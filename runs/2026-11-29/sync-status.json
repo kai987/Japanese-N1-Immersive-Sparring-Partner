@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-11-29",
   "day": 92,
-  "stage": "validating",
+  "stage": "published",
   "schemaVersion": 1,
-  "status": "validating",
+  "status": "published",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "cd2709e8ad540bdbdcd03fe9666c10a0770f2d46",
   "sourcePagesRunId": 46210375342,
@@ -17,8 +17,24 @@
     "allPassed": true
   },
   "lastError": null,
-  "nextStep": "Verify exact Sync and Pages plus live deployment",
-  "updatedAt": "2026-11-29T01:24:24.127Z",
+  "nextStep": "Verify the exact shared audio continuation and await the separate unique-audio worker and verifier",
+  "updatedAt": "2026-11-29T01:31:43.913Z",
   "requestCommit": "ea788d3565370c58e64abb590874801633e867fa",
-  "requestBlobSha": "c3a8580b705a9175cc89ca4fe7d530c99e33c339"
+  "requestBlobSha": "c3a8580b705a9175cc89ca4fe7d530c99e33c339",
+  "manifestSha256": "25eda2675ba5518bfe38f9ccf4b097a6fdc9eaeacfe31299b9c154a13a40542a",
+  "verifiedFiles": 265,
+  "latestDate": "2026-11-29",
+  "title": "知識の一覧と、仕事の中での学び",
+  "sourceCommit": "cd2709e8ad540bdbdcd03fe9666c10a0770f2d46",
+  "releaseCommit": "6fc4101b56d7115786a523c3db9cbc20082a4fe1",
+  "pagesRunId": 46211462965,
+  "syncRunId": 46211033619,
+  "counts": {
+    "vocabularyNew": 6,
+    "vocabularyReview": 14,
+    "grammarNew": 0,
+    "grammarReview": 8
+  },
+  "verifiedAt": "2026-11-29T01:31:43.599Z",
+  "textPublicationVerified": true
 }
