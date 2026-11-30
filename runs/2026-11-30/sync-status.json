@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-11-30",
   "day": 93,
-  "stage": "validating",
+  "stage": "published",
   "schemaVersion": 1,
-  "status": "validating",
+  "status": "published",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "1416f46d0db6152db8b68325a4bae1d386b06732",
   "sourcePagesRunId": 46334268608,
@@ -17,8 +17,24 @@
     "allPassed": true
   },
   "lastError": null,
-  "nextStep": "Verify exact Sync and Pages plus live deployment",
-  "updatedAt": "2026-11-30T01:27:32.750Z",
+  "nextStep": "Verify the exact shared audio continuation and await the separate unique-audio worker and verifier",
+  "updatedAt": "2026-11-30T01:35:26.155Z",
   "requestCommit": "415021ef46b8835fd38c643414586cfbb8ae0f29",
-  "requestBlobSha": "6890020f9ead7e5a94ad19a95a346b1c4131876e"
+  "requestBlobSha": "6890020f9ead7e5a94ad19a95a346b1c4131876e",
+  "manifestSha256": "6ce5fe19dd0a06b3d74a9cb81f3e4c4e0cda584f39dec0d50340fcf346a8f1ed",
+  "verifiedFiles": 267,
+  "latestDate": "2026-11-30",
+  "title": "提案を受け取る人の仕事",
+  "sourceCommit": "1416f46d0db6152db8b68325a4bae1d386b06732",
+  "releaseCommit": "dd4156e69adec4b82f6bfc51f6ce6503b25a4cb7",
+  "pagesRunId": 46335657249,
+  "syncRunId": 46335007415,
+  "counts": {
+    "vocabularyNew": 5,
+    "vocabularyReview": 15,
+    "grammarNew": 0,
+    "grammarReview": 8
+  },
+  "verifiedAt": "2026-11-30T01:35:25.779Z",
+  "textPublicationVerified": true
 }
