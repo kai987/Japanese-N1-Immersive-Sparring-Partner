@@ -11,6 +11,7 @@ import { liveNovember9Groups } from './live-reactions-2026-11-09.ts'
 import { liveNovember13Groups } from './live-reactions-2026-11-13.ts'
 import { liveNovember18Groups } from './live-reactions-2026-11-18.ts'
 import { liveNovember23Groups } from './live-reactions-2026-11-23.ts'
+import { liveDecember1Groups } from './live-reactions-2026-12-01.ts'
 import { osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -81,6 +82,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-01', date: '2026-12-01', title: 'ドラえもん関連・口語と語彙（篇名未確認）',
+    description: '2026年12月1日（日本时间）整理的独立直播条反。根据15张手机笔记与汉字挑战截图，覆盖跨午夜的连续内容；截图没有完整日历日期或可确认的漫画篇名，不推断准确直播日期及篇名。合并重叠笔记，收录5道汉字测验原句，补充日语读音、中文释义、用法辨析及原创日中例句。疑似速记、用字错误及未完句保留来源并在卡片中说明，不当作漫画原句或统一标为N1。暂不关联未经确认的漫画原图。',
+    countLabel: liveUnitCountLabel(liveDecember1Groups), groups: liveDecember1Groups,
+  },
+
   {
     id: '2026-11-23', date: '2026-11-23', title: 'ドラえもん「大人をしかる腕章」関連・口語と語彙',
     description: '2026年11月23日的「直播条反」独立单元。依据7张直播截图（IMG_3441.PNG、IMG_3447.PNG、IMG_3450.PNG、IMG_3454.PNG、IMG_3455.PNG、IMG_3456.PNG、IMG_3457.PNG），其中备忘录可见日期「2026年11月23日 11:49」，不以手机录制时间推断准确开播时刻。关联11月18日的「大人をしかる腕章」和「叱ってほしい大人」等用语，但截图混有延伸词汇、口语和5题测验结果，不把全部笔记称作原作对白，也不推断本期另有新篇名。重复拍摄的表达只收录一次；保留原笔记中的片段、用字和语气，辨析「携わる／携える」「励む／励ます」「揉める／揉む」「ろくに～ない」等，并附读音、中文释义及原创日中例句。关联漫画沿用11月18日已经上传的中日对照原图。',

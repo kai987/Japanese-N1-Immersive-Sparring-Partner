@@ -5,8 +5,9 @@ import { liveNovember23Groups } from '../src/data/live-reactions-2026-11-23.ts'
 
 // Source completeness and identity regression for seven uploaded screenshots.
 test('Nov 23 live notes are independently selectable, source-linked, and deduplicated', () => {
-  assert.equal(liveUnits[0].id, '2026-11-23')
-  assert.equal(liveUnits[0].groups, liveNovember23Groups)
+  const unit = liveUnits.find(item => item.id === '2026-11-23')
+  assert.ok(unit)
+  assert.equal(unit.groups, liveNovember23Groups)
   assert.equal(liveNovember23Groups.length, 23)
   const entries = liveNovember23Groups.flatMap(group => group.entries)
   const originals = entries.map(entry => entry.expression)
@@ -30,5 +31,5 @@ test('Nov 23 live notes are independently selectable, source-linked, and dedupli
   const previous = liveUnits.find(unit => unit.id === '2026-11-18')
   assert.ok(previous)
   assert.notEqual(previous.groups, liveNovember23Groups)
-  assert.equal(liveUnits[0].manga, previous.manga)
+  assert.equal(unit.manga, previous.manga)
 })
