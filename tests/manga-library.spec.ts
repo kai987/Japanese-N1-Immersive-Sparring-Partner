@@ -65,3 +65,23 @@ test('a short landscape drawer can scroll to the manga library', async ({ page }
   await tab.click()
   await expect(page.getByRole('heading', { name: '漫画专栏' })).toBeVisible()
 })
+
+test('library page buttons share a row below the spread at desktop and mobile widths', async ({ page }) => {
+  await page.goto('/#manga/payan-unso/2')
+  const image = page.getByRole('img', { name: '「パーやん運送でアルバイト」第 2 张双页图' })
+  const previous = page.getByRole('button', { name: '上一页', exact: true })
+  const next = page.getByRole('button', { name: '下一页', exact: true })
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await image.scrollIntoViewIfNeeded()
+    const [spread, left, right] = await Promise.all([image.boundingBox(), previous.boundingBox(), next.boundingBox()])
+    if (!spread || !left || !right) throw new Error('Missing spread or page control')
+    expect(left.y).toBeGreaterThan(spread.y + spread.height)
+    expect(right.y).toBe(left.y)
+    expect(left.x + left.width).toBeLessThan(right.x)
+  }
+  await next.click()
+  await expect(page).toHaveURL(/#manga\/payan-unso\/3$/)
+  await previous.click()
+  await expect(page).toHaveURL(/#manga\/payan-unso\/2$/)
+})

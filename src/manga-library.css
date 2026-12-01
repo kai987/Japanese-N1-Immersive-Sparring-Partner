@@ -34,8 +34,9 @@
 .manga-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 8px; font-weight: 650; }
 .manga-story .live-manga-reader { padding: 0; }
 .manga-story .live-manga-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.manga-story .live-manga-page { grid-column: 1 / -1; grid-row: 2; }
+.manga-story .live-manga-page { grid-column: 1 / -1; grid-row: 1; }
 .manga-story .live-manga-navigation > button {
+  grid-row: 2;
   position: static; transform: none; width: auto; min-height: 44px; flex-direction: row; gap: 5px;
   padding: 4px 14px; box-shadow: none; background: var(--surface);
 }
