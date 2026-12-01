@@ -53,3 +53,15 @@ test('mobile drawer, direct spread links, refresh and browser back preserve the 
   await page.goBack()
   await expect(page.getByRole('heading', { name: '漫画专栏' })).toBeVisible()
 })
+
+test('a short landscape drawer can scroll to the manga library', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'ナビゲーションを開く' }).click()
+  const drawer = page.locator('.sidebar.open')
+  const tab = drawer.getByRole('button', { name: '漫画专栏', exact: true })
+  await tab.scrollIntoViewIfNeeded()
+  expect(await drawer.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await tab.click()
+  await expect(page.getByRole('heading', { name: '漫画专栏' })).toBeVisible()
+})
