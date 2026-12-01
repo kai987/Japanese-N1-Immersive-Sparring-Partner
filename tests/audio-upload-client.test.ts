@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { AUDIO_PUBLIC_BASE, AUDIO_UPLOAD_ENDPOINT, AudioUploadError, ensureAudioUploaded } from '../scripts/lib/audioUpload.ts'
+import { AUDIO_PUBLIC_BASE, AUDIO_UPLOAD_ENDPOINT, AudioUploadError, ensureAudioUploaded, verifyExistingUpload } from '../scripts/lib/audioUpload.ts'
 
 const mp3 = Buffer.from([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xfb, 0x90, 0x64])
 const clip = { id: '1234567890abcdef', sha256: createHash('sha256').update(mp3).digest('hex'), bytes: mp3.length }
@@ -183,4 +183,17 @@ test('unsafe identifiers, oversize objects and non-MP3 bytes fail before upload'
     fetch: network.fetch, getToken: async () => 'unused',
   }), (error: unknown) => error instanceof AudioUploadError && error.code === 'LOCAL_MISMATCH')
   assert.equal(network.calls.length, 1)
+})
+
+test('receipt rechecks verify complete remote bytes without uploading on a miss or mismatch', async () => {
+  for (const code of [200, 404]) {
+    const proof = await verifyExistingUpload(clip, { fetch: async (url, init) => {
+      assert.equal(url, publicUrl)
+      assert.equal(init?.method, 'GET')
+      return new Response(code === 200 ? mp3 : null, { status: code })
+    } })
+    assert.equal(proof?.verified ?? false, code === 200)
+  }
+  await assert.rejects(verifyExistingUpload(clip, { fetch: async () => new Response(Buffer.alloc(mp3.length)) }),
+    (error: unknown) => error instanceof AudioUploadError && error.code === 'REMOTE_MISMATCH')
 })

@@ -21,6 +21,17 @@ function validClip(id: string, clip: Clip) {
     && /^[a-f0-9]{64}$/.test(clip.sha256)
 }
 
+export function matchingUpload(entry: Catalog['entries'][number], candidate: Manifest | undefined,
+  published: Manifest, receipt: unknown): Clip | undefined {
+  const clip = candidate?.clips?.[entry.id]
+  if (!clip || candidate?.version !== 1 || !sameVoice(candidate.voice, published.voice)
+    || candidate.modelVersion !== published.modelVersion || !validClip(entry.id, clip) || clip.text !== entry.text
+    || !receipt || typeof receipt !== 'object') return
+  const row = receipt as Partial<VerifiedUpload>
+  if (row.verified === true && row.sha256 === clip.sha256 && row.bytes === clip.bytes
+    && row.path === `morioki-normal/${entry.id}--${clip.sha256}.mp3`) return clip
+}
+
 /** Publish a complete verified upload batch without rewriting hosted history. */
 export function mergeUploadedRecordings(catalog: Catalog, manifest: Manifest, index: AudioIndex,
   sources: AudioSources, candidateManifest: Manifest, verifiedUploads: Record<string, VerifiedUpload>, now: string) {

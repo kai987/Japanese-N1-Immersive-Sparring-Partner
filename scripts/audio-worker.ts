@@ -6,8 +6,8 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
-import { ensureAudioUploaded } from './lib/audioUpload.ts'
-import { mergeUploadedRecordings } from './lib/audioWorkerState.ts'
+import { ensureAudioUploaded, verifyExistingUpload } from './lib/audioUpload.ts'
+import { matchingUpload, mergeUploadedRecordings, type VerifiedUpload } from './lib/audioWorkerState.ts'
 import type { Manifest } from './validate-audio.ts'
 import type { AudioSources } from '../src/lib/audioSources.ts'
 import type { collectAudio } from './collect-audio.ts'
@@ -406,24 +406,44 @@ export async function audioWorker(repair?: AudioRepair) {
         phase('waiting_daily_audio', { pendingClips: missing.length, waitingDates })
         return
       }
-      phase('generating', { pendingClips: missing.length })
-      usedEngine = true
-      await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4'], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: Math.min(20 * 60_000, windowDeadline - Date.now()) })
-      const candidate = readJson(join(work, 'manifest.json')) as Manifest
-      const verified: Record<string, { path: string; sha256: string; bytes: number; verified: true }> = {}
+      const progressPath = join(root, 'uploads.json')
+      const uploads = recoverableCheckpoint(progressPath)
+      const candidatePath = join(work, 'manifest.json')
+      let candidate = recoverableCheckpoint(candidatePath) as unknown as Manifest
+      const verified: Record<string, VerifiedUpload> = {}
+      phase('checking_uploads', { pendingClips: missing.length })
+      for (const entry of missing) {
+        checkRunning()
+        const clip = matchingUpload(entry, candidate, published, uploads[entry.id])
+        if (!clip) continue
+        const proof = await verifyExistingUpload(clip, { signal: abort.signal })
+        if (proof) verified[entry.id] = { path: proof.path, sha256: proof.sha256, bytes: proof.bytes, verified: true }
+      }
+      const remaining = missing.filter(entry => !verified[entry.id])
+      atomicJson(join(diagnostics, 'reused-uploads.json'), { checkedAt: new Date().toISOString(), clips: verified })
+      if (remaining.length) {
+        phase('generating', { pendingClips: remaining.length })
+        usedEngine = true
+        const reusePath = join(diagnostics, 'generation-reuse.json')
+        atomicJson(reusePath, verified)
+        await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4', '--verified-uploads', reusePath], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: Math.min(20 * 60_000, windowDeadline - Date.now()) })
+        candidate = readJson(candidatePath) as Manifest
+      }
       const helper = join(root, 'bin/n1-audio-keychain')
       let token: string | undefined
       const getToken = async () => token ??= await run(helper, ['get'])
-      const progressPath = join(root, 'uploads.json')
-      const uploads = recoverableCheckpoint(progressPath)
-      phase('uploading', { pendingClips: missing.length })
-      for (const entry of missing) {
+      phase('uploading', { pendingClips: remaining.length })
+      for (const entry of remaining) {
         checkRunning()
         const clip = candidate.clips[entry.id]
         if (!clip || clip.text !== entry.text) throw new Error(`Missing generated recording: ${entry.id}`)
         const result = await ensureAudioUploaded(clip, join(work, 'morioki-normal', `${entry.id}.mp3`), { getToken, signal: abort.signal })
         verified[entry.id] = { path: result.path, sha256: result.sha256, bytes: result.bytes, verified: true }
-        uploads[entry.id] = { ...verified[entry.id], verifiedAt: new Date().toISOString(), uploaded: result.uploaded, uploadAttempts: result.attempts }
+        const prior = uploads[entry.id] as Record<string, unknown> | undefined
+        if (result.uploaded || !matchingUpload(entry, candidate, published, prior)) {
+          uploads[entry.id] = { ...verified[entry.id], verifiedAt: new Date().toISOString(), uploaded: result.uploaded, uploadAttempts: result.attempts,
+            ...(prior ? { previousReceipt: prior } : {}) }
+        }
         atomicJson(progressPath, uploads)
         phase('uploading', { pendingClips: missing.length - Object.keys(verified).length })
       }

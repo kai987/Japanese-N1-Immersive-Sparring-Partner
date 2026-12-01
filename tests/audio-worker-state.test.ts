@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mergeUploadedRecordings, type AudioIndex, type VerifiedUpload } from '../scripts/lib/audioWorkerState.ts'
+import { matchingUpload, mergeUploadedRecordings, type AudioIndex, type VerifiedUpload } from '../scripts/lib/audioWorkerState.ts'
 import type { Manifest } from '../scripts/validate-audio.ts'
 import type { AudioSources } from '../src/lib/audioSources.ts'
 import { audioId, audioVoice } from '../src/lib/audioText.ts'
@@ -107,4 +107,14 @@ test('audio worker rejects different voices, models, identities and invalid synt
     assert.throws(() => mergeUploadedRecordings(catalog, manifest, index, sources, invalid, verified, now), /Missing or invalid/)
   }
   assert.throws(() => mergeUploadedRecordings(catalog, manifest, index, sources, candidate, verified, 'not-a-date'), /verification time/)
+})
+
+test('only matching text, voice, model and immutable upload receipts can skip synthesis', () => {
+  const { manifest, candidate, verified } = fixture()
+  const receipt = verified[added.id]
+  assert.equal(matchingUpload(added, candidate, manifest, receipt), candidate.clips[added.id])
+  assert.equal(matchingUpload({ ...added, text: 'changed' }, candidate, manifest, receipt), undefined)
+  assert.equal(matchingUpload(added, { ...candidate, modelVersion: 'other' }, manifest, receipt), undefined)
+  assert.equal(matchingUpload(added, candidate, manifest, { ...receipt, path: 'other' }), undefined)
+  assert.equal(matchingUpload(added, candidate, manifest, undefined), undefined)
 })

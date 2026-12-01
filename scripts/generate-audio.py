@@ -223,6 +223,7 @@ def generation_metadata(plan, current, engine_version, model_version, published=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--engine', action='append', help='Local engine URL; repeat to spread work across local engines')
+    parser.add_argument('--verified-uploads', type=Path, help='Verified remote objects from this locked worker attempt')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--limit', type=int)
     parser.add_argument('--plan', type=Path, help='Frozen collect-audio JSON; do not recollect a changing checkout')
@@ -273,6 +274,14 @@ def main():
     sources_path = ROOT / 'src/data/audio-sources.json'
     sources = json.loads(sources_path.read_text()) if sources_path.exists() else {}
     hosted_clips = sources.get('clips', {}) if hosted_cache_matches(previous, sources) else {}
+    if args.verified_uploads:
+        if not args.work_dir:
+            parser.error('--verified-uploads requires a private work directory')
+        for clip_id, proof in json.loads(args.verified_uploads.read_text()).items():
+            old = cached.get('clips', {}).get(clip_id)
+            if not old or proof.get('verified') is not True or proof.get('sha256') != old['sha256'] or proof.get('bytes') != old['bytes']:
+                raise RuntimeError(f'Verified upload no longer matches the cached recording: {clip_id}')
+            hosted_clips[clip_id] = {**proof, 'provider': 'supabase'}
     # An engine patch must not invalidate already verified speech made with the
     # same voice/model. A model change requires an explicit migration instead.
     same_model = previous.get('modelVersion') == actual['version']

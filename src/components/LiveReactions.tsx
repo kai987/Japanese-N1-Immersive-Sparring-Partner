@@ -60,6 +60,7 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
 
   useEffect(() => {
     const url = new URL(window.location.href)
+    if (url.searchParams.get('live-unit') !== unitId) url.searchParams.delete('manga-page')
     url.searchParams.set('live-unit', unitId)
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
   }, [unitId])
@@ -98,7 +99,7 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
       <div><span className="section-index">{unit.date}</span><h2 id="live-unit-title">{unit.title}</h2></div>
       <p>{unit.description}</p><span className="live-unit-count">{unit.countLabel}</span>
     </div>
-    {mangaGalleries.map(gallery => <LiveMangaGallery key={`${unit.id}:${gallery.id}`} gallery={gallery} showTitle={mangaGalleries.length > 1} />)}
+    {mangaGalleries.map(gallery => <LiveMangaGallery key={`${unit.id}:${gallery.id}`} unitId={unit.id} gallery={gallery} showTitle={mangaGalleries.length > 1} />)}
     <div className="live-summary" aria-label="直播笔记学习概要">
       <div><span>当前单元</span><strong>{groups.length}<small> 组</small></strong></div>
       <div><span>词条与表达</span><strong>{entries}<small> 条</small></strong></div>

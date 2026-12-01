@@ -63,6 +63,18 @@ function digest(data: Uint8Array): string {
  * Public verification comes first on every attempt, including retries after a lost response.
  */
 export async function ensureAudioUploaded(clip: UploadClip, mp3Path: string, options: AudioUploadOptions): Promise<AudioUploadResult> {
+  const result = await verifyOrUpload(clip, options, { mp3Path, getToken: options.getToken })
+  if (!result) throw new Error('Upload returned without public verification')
+  return result
+}
+
+/** GET only. Only a confirmed missing object may fall back to generation/upload. */
+export function verifyExistingUpload(clip: UploadClip, options: Omit<AudioUploadOptions, 'getToken'>) {
+  return verifyOrUpload(clip, options)
+}
+
+async function verifyOrUpload(clip: UploadClip, options: Omit<AudioUploadOptions, 'getToken'>,
+  upload?: { mp3Path: string; getToken: AudioUploadOptions['getToken'] }): Promise<AudioUploadResult | null> {
   if (!/^[a-f0-9]{16}$/.test(clip.id) || !/^[a-f0-9]{64}$/.test(clip.sha256)
     || !Number.isSafeInteger(clip.bytes) || clip.bytes < 4 || clip.bytes > MAX_AUDIO_BYTES) {
     throw new AudioUploadError('INVALID_CLIP', 'Audio metadata does not describe an allowed immutable MP3')
@@ -143,7 +155,7 @@ export async function ensureAudioUploaded(clip: UploadClip, mp3Path: string, opt
     return true
   }
 
-  async function validatedBody(): Promise<ArrayBuffer> {
+  async function validatedBody(mp3Path: string): Promise<ArrayBuffer> {
     if (localBody) return localBody
     let data: Uint8Array
     try {
@@ -161,10 +173,11 @@ export async function ensureAudioUploaded(clip: UploadClip, mp3Path: string, opt
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       if (await isPublicObjectVerified()) return { ...clip, path, url, uploaded, verified: true, attempts: attempt }
-      const body = await validatedBody()
+      if (!upload) return null
+      const body = await validatedBody(upload.mp3Path)
       let token: string
       try {
-        token = await options.getToken()
+        token = await upload.getToken()
       } catch {
         throw new AudioUploadError('CREDENTIAL_UNAVAILABLE', 'The audio upload credential is unavailable')
       }

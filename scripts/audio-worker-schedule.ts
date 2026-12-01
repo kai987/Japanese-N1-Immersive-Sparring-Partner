@@ -36,7 +36,7 @@ export function audioSchedule(now = new Date(), state: AudioScheduleState = {}) 
     nextOpening: now < todayOpening && state.claimedDate !== date ? todayOpening : tomorrowOpening }
 }
 
-const resumablePhases = new Set(['waiting_daily_audio', 'generating', 'uploading', 'validating', 'pushing', 'awaiting_deploy'])
+const resumablePhases = new Set(['waiting_daily_audio', 'checking_uploads', 'generating', 'uploading', 'validating', 'pushing', 'awaiting_deploy'])
 export function unfinishedAudio(state: Record<string, unknown>): boolean {
   if (state.phase === 'complete') return false
   return state.jobPending === true || resumablePhases.has(String(state.phase))
