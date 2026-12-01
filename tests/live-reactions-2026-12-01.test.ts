@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { liveUnits, liveUnitFromSearch } from '../src/data/live-reaction-units.ts'
+import { getLiveMangaGalleries, liveUnits, liveUnitFromSearch } from '../src/data/live-reaction-units.ts'
 import { liveDecember1Groups } from '../src/data/live-reactions-2026-12-01.ts'
 import { getVisibleLiveSource } from '../src/lib/liveSourcePresentation.ts'
 import { liveGroupSearchFields } from '../src/lib/liveReactions.ts'
@@ -10,7 +10,16 @@ test('December 1 notes retain all deduplicated study cards and 15 screenshot ref
   assert.equal(unit.id, '2026-12-01')
   assert.equal(unit.groups, liveDecember1Groups)
   assert.equal(liveUnits[0].id, unit.id)
-  assert.equal(unit.manga, undefined)
+  const [manga] = getLiveMangaGalleries(unit)
+  assert.equal(manga?.id, 'mujinto-e-iede')
+  assert.equal(manga?.title, '無人島へ家出')
+  assert.deepEqual(manga.pages.map(page => page.id), [
+    'mujinto-cover-ja',
+    ...[224, 225, 226, 227, 228, 229].flatMap(page => [
+      `mujinto-page-${page}-zh`,
+      `mujinto-page-${page}-ja`,
+    ]),
+  ])
   assert.equal(unit.groups.length, 38)
   const entries = unit.groups.flatMap(group => group.entries)
   assert.equal(entries.length, 102)

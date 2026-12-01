@@ -12,7 +12,7 @@ import { liveNovember13Groups } from './live-reactions-2026-11-13.ts'
 import { liveNovember18Groups } from './live-reactions-2026-11-18.ts'
 import { liveNovember23Groups } from './live-reactions-2026-11-23.ts'
 import { liveDecember1Groups } from './live-reactions-2026-12-01.ts'
-import { osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
+import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
   { id: 'grammar', label: '文法・口语' },
@@ -86,6 +86,7 @@ export const liveUnits: LiveUnit[] = [
     id: '2026-12-01', date: '2026-12-01', title: 'ドラえもん「無人島へ家出」',
     description: '相关短篇：無人島へ家出。根据补充的日文漫画标题页和第224—229页中「遊び歩く」「ほんのちょっと」「ぼくの決心はかたいんだ」「さっぱりわからない」「つれもどされちゃ」「なかなかよさそう」「くたびれた」等内容，与本期笔记交叉确认篇名。2026年12月1日（日本时间）整理的独立直播条反。根据15张手机笔记与汉字挑战截图，覆盖跨午夜的连续内容；不推断准确直播日期。合并重叠笔记，收录5道汉字测验原句，补充日语读音、中文释义、用法辨析及原创日中例句。疑似速记、用字错误及未完句保留来源并在卡片中说明，不当作漫画原句或统一标为N1。',
     countLabel: liveUnitCountLabel(liveDecember1Groups), groups: liveDecember1Groups,
+    manga: mujintoManga,
   },
 
   {

@@ -109,3 +109,24 @@ export const otonaWanshoManga: LiveMangaGallery = {
     { id: 'page-511-ja', file: 'otona-wo-shikaru-wansho/wansho-page-511-ja.jpg', label: '第511页 · 日文黑白', alt: '「大人をしかる腕章」日文第511页：胖虎变得更嚣张，大雄发现腕章对小孩不起作用', width: 1352, height: 1920, originalFilename: 'IMG_3430(1).JPG' },
   ],
 }
+
+export const mujintoManga: LiveMangaGallery = {
+  id: 'mujinto-e-iede',
+  title: '無人島へ家出',
+  description: '12月1日直播条反的13张漫画原图。先看日文标题页，再按第224—229页逐页对照，每页先中文彩色、后日文黑白。点击图片或“打开原图”可查看原始尺寸。',
+  pages: [
+    { id: 'mujinto-cover-ja', file: 'mujinto-e-iede/mujinto-cover-ja.jpg', label: '标题页 · 日文黑白', alt: '「無人島へ家出」标题页 · 日文黑白：标题页：无人的小岛与哆啦A梦', width: 1352, height: 1920, originalFilename: 'IMG_3488.JPG' },
+    { id: 'mujinto-page-224-zh', file: 'mujinto-e-iede/mujinto-page-224-zh.jpg', label: '第224页对应 · 中文彩色', alt: '「無人島へ家出」第224页对应 · 中文彩色：大雄晚归受到父母训斥', width: 1280, height: 1815, originalFilename: 'IMG_3489.JPG' },
+    { id: 'mujinto-page-224-ja', file: 'mujinto-e-iede/mujinto-page-224-ja.jpg', label: '第224页 · 日文黑白', alt: '「無人島へ家出」第224页 · 日文黑白：大雄晚归受到父母训斥', width: 1352, height: 1920, originalFilename: 'IMG_3490.JPG' },
+    { id: 'mujinto-page-225-zh', file: 'mujinto-e-iede/mujinto-page-225-zh.jpg', label: '第225页对应 · 中文彩色', alt: '「無人島へ家出」第225页对应 · 中文彩色：大雄决定离家出走并带走道具', width: 1280, height: 1815, originalFilename: 'IMG_3491.JPG' },
+    { id: 'mujinto-page-225-ja', file: 'mujinto-e-iede/mujinto-page-225-ja.jpg', label: '第225页 · 日文黑白', alt: '「無人島へ家出」第225页 · 日文黑白：大雄决定离家出走并带走道具', width: 1352, height: 1920, originalFilename: 'IMG_3492.JPG' },
+    { id: 'mujinto-page-226-zh', file: 'mujinto-e-iede/mujinto-page-226-zh.jpg', label: '第226页对应 · 中文彩色', alt: '「無人島へ家出」第226页对应 · 中文彩色：大雄找到无人岛', width: 1280, height: 1815, originalFilename: 'IMG_3493.JPG' },
+    { id: 'mujinto-page-226-ja', file: 'mujinto-e-iede/mujinto-page-226-ja.jpg', label: '第226页 · 日文黑白', alt: '「無人島へ家出」第226页 · 日文黑白：大雄找到无人岛', width: 1352, height: 1920, originalFilename: 'IMG_3494.JPG' },
+    { id: 'mujinto-page-227-zh', file: 'mujinto-e-iede/mujinto-page-227-zh.jpg', label: '第227页对应 · 中文彩色', alt: '「無人島へ家出」第227页对应 · 中文彩色：大雄被闹钟叫醒，准备探索岛屿', width: 1280, height: 1815, originalFilename: 'IMG_3495.JPG' },
+    { id: 'mujinto-page-227-ja', file: 'mujinto-e-iede/mujinto-page-227-ja.jpg', label: '第227页 · 日文黑白', alt: '「無人島へ家出」第227页 · 日文黑白：大雄被闹钟叫醒，准备探索岛屿', width: 1352, height: 1920, originalFilename: 'IMG_3496.JPG' },
+    { id: 'mujinto-page-228-zh', file: 'mujinto-e-iede/mujinto-page-228-zh.jpg', label: '第228页对应 · 中文彩色', alt: '「無人島へ家出」第228页对应 · 中文彩色：大雄从岩石上眺望岛屿', width: 1280, height: 1815, originalFilename: 'IMG_3497.JPG' },
+    { id: 'mujinto-page-228-ja', file: 'mujinto-e-iede/mujinto-page-228-ja.jpg', label: '第228页 · 日文黑白', alt: '「無人島へ家出」第228页 · 日文黑白：大雄从岩石上眺望岛屿', width: 1352, height: 1920, originalFilename: 'IMG_3499.JPG' },
+    { id: 'mujinto-page-229-zh', file: 'mujinto-e-iede/mujinto-page-229-zh.jpg', label: '第229页对应 · 中文彩色', alt: '「無人島へ家出」第229页对应 · 中文彩色：大雄尝试使用带来的道具', width: 1280, height: 1815, originalFilename: 'IMG_3500.JPG' },
+    { id: 'mujinto-page-229-ja', file: 'mujinto-e-iede/mujinto-page-229-ja.jpg', label: '第229页 · 日文黑白', alt: '「無人島へ家出」第229页 · 日文黑白：大雄尝试使用带来的道具', width: 1352, height: 1920, originalFilename: 'IMG_3501.JPG' },
+  ],
+}

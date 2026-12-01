@@ -323,3 +323,38 @@ test('mobile reader recovers one failed JPEG and fits 390px and 320px screens', 
   await expectLoadedPage(page, 'page-043')
   await expect(gallery(page).getByRole('button', { name: '下一页', exact: true })).toBeDisabled()
 })
+
+test('December 1 shows all thirteen paired manga images in reading order', async ({ page }) => {
+  const unit = liveUnits.find(item => item.id === '2026-12-01')!
+  const [manga] = getLiveMangaGalleries(unit)
+  await page.goto('/?live-unit=2026-12-01#live-reactions')
+  await expect(unitPicker(page)).toHaveValue('2026-12-01')
+  const reader = page.locator('details[data-manga-gallery="mujinto-e-iede"]')
+  await expect(reader.locator('summary')).toHaveText('漫画原图 · 13 张')
+  await expect(reader.locator('img')).toHaveCount(0)
+  await reader.locator('summary').click()
+  await expect(reader.getByRole('heading', { name: '無人島へ家出', exact: true })).toBeVisible()
+
+  const picker = reader.getByLabel('选择漫画页', { exact: true })
+  await expect(picker.locator('option')).toHaveText(manga.pages.map((item, index) => `${index + 1} / 13 · ${item.label}`))
+  const previous = reader.getByRole('button', { name: '上一页', exact: true })
+  const next = reader.getByRole('button', { name: '下一页', exact: true })
+  await expect(previous).toBeDisabled()
+  const sources = new Set<string>()
+  for (const [index, item] of manga.pages.entries()) {
+    if (index > 0) await next.click()
+    await expect(picker).toHaveValue(item.id)
+    const image = reader.locator('img')
+    await image.scrollIntoViewIfNeeded()
+    await expect(image).toHaveJSProperty('naturalWidth', item.width)
+    await expect(image).toHaveJSProperty('naturalHeight', item.height)
+    await expect(image).toHaveAttribute('alt', item.alt)
+    const source = (await image.getAttribute('src'))!
+    sources.add(source)
+    await expect(reader.getByRole('link', { name: '打开原图', exact: true })).toHaveAttribute('href', source)
+  }
+  expect(sources.size).toBe(13)
+  await expect(next).toBeDisabled()
+  await previous.click()
+  await expect(picker).toHaveValue('mujinto-page-229-zh')
+})
