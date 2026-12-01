@@ -38,6 +38,8 @@ import { HistoryPage } from './pages/HistoryPage'
 const CompoundVerbs = lazy(() => import('./components/CompoundVerbs'))
 const LiveReactions = lazy(() => import('./components/LiveReactions'))
 
+const MangaLibrary = lazy(() => import('./components/MangaLibrary'))
+
 const navigation: { id: SectionId; label: string; short: string }[] = [
   { id: 'today', label: '今日の学習', short: '今日' },
   { id: 'immersion', label: '没入読解', short: '没入' },
@@ -47,6 +49,7 @@ const navigation: { id: SectionId; label: string; short: string }[] = [
   { id: 'review', label: '誤答復習', short: '復習' },
   { id: 'compound-verbs', label: '複合動詞', short: '複合' },
   { id: 'live-reactions', label: '直播条反', short: '条反' },
+  { id: 'manga', label: '漫画专栏', short: '漫画' },
   { id: 'history', label: '学習履歴', short: '履歴' },
 ]
 
@@ -92,7 +95,8 @@ export default function App() {
   const storageStates = [themeStorage, progressStorage, completedStorage]
   const [today, setToday] = useState(tokyoDate)
   const { payload: { lesson, reviewFocus }, loading: lessonLoading, failed: lessonFailed, expired: lessonExpired, retry: retryLesson } = useLesson(selectedDate)
-  const lessonUnavailable = (lessonLoading || lessonFailed) && !['compound-verbs', 'live-reactions', 'history'].includes(active)
+  const lessonPage = !['compound-verbs', 'live-reactions', 'manga', 'history'].includes(active)
+  const lessonUnavailable = (lessonLoading || lessonFailed) && lessonPage
   useEffect(() => {
     if (!questionTarget || lessonLoading || lessonFailed || lesson.date !== questionTarget.date || active !== questionTarget.category) return
     const found = getAllLessonQuestions(lesson).find(item => item.question.id === questionTarget.questionId && item.category === questionTarget.category)
@@ -196,6 +200,7 @@ export default function App() {
   }, [lesson, progress])
 
   const go = (section: SectionId) => {
+    if (section === 'manga' && active === 'manga') window.location.hash = 'manga'
     setQuestionTarget(null)
     setQuestionLinkError(false)
     setLessonSearchTarget(null)
@@ -339,19 +344,19 @@ export default function App() {
       <main className="main">
         <header className="topbar">
           <button className="mobile-menu" onClick={() => setMobileNavOpen(true)} aria-label="ナビゲーションを開く"><Icon name="menu" /></button>
-          {active === 'compound-verbs' ? <div className="compound-topbar-label"><strong>複合動詞</strong><small>構造と意味から広げる</small></div> : active === 'live-reactions' ? <div className="live-topbar-label"><strong>直播条反</strong><small>独立知识库 · 日中对照</small></div> : <DateDropdown date={selectedDate} day={historyItems.find(item => item.date === selectedDate)?.day ?? lesson.day} activeSection={active} onOpen={openLesson} />}
+          {active === 'compound-verbs' ? <div className="compound-topbar-label"><strong>複合動詞</strong><small>構造と意味から広げる</small></div> : active === 'live-reactions' ? <div className="live-topbar-label"><strong>直播条反</strong><small>独立知识库 · 日中对照</small></div> : active === 'manga' ? <strong className="manga-topbar-label">漫画专栏</strong> : <DateDropdown date={selectedDate} day={historyItems.find(item => item.date === selectedDate)?.day ?? lesson.day} activeSection={active} onOpen={openLesson} />}
           <ProjectSearch query={searchQuery} contentQuery={contentQuery} onChange={changeSearch} onOpen={openSearchResult} located={searchLocated}
             onNavigateMatches={active === 'compound-verbs' ? direction => setSearchStep(step => ({ id: step.id + 1, direction })) : undefined} />
           <div className="topbar-actions">
-            <div className="quiet-stat"><Icon name={active === 'live-reactions' || active === 'compound-verbs' ? 'book' : 'clock'} size={17} /><span>{active === 'compound-verbs' ? '語彙を広げる' : active === 'live-reactions' ? '直播笔记' : lesson.practice ? `演習 約 ${lesson.practice.estimatedMinutes} 分` : `約 ${lesson.estimatedMinutes} 分`}</span></div>
+            {active !== 'manga' && <div className="quiet-stat"><Icon name={active === 'live-reactions' || active === 'compound-verbs' ? 'book' : 'clock'} size={17} /><span>{active === 'compound-verbs' ? '語彙を広げる' : active === 'live-reactions' ? '直播笔记' : lesson.practice ? `演習 約 ${lesson.practice.estimatedMinutes} 分` : `約 ${lesson.estimatedMinutes} 分`}</span></div>}
             <button className="icon-button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label="読解テーマを切り替える"><Icon name={theme === 'light' ? 'moon' : 'sun'} size={18} /></button>
           </div>
         </header>
 
         <div className="content-shell">
-          <AudioScope scope={['compound-verbs', 'live-reactions', 'history'].includes(active) || lessonUnavailable ? undefined : `lesson/${lesson.date}`} searchQuery={searchQuery}>
+          <AudioScope scope={lessonPage && !lessonUnavailable ? `lesson/${lesson.date}` : undefined} searchQuery={searchQuery}>
           {questionLinkError ? <p className="storage-notice" role="alert">指定された問題はこの教材に見つかりませんでした。分類から問題を選び直してください。学習記録は変更していません。</p> : null}
-          {active !== 'live-reactions' ? <AudioAvailability /> : null}
+          {active !== 'live-reactions' && active !== 'manga' ? <AudioAvailability /> : null}
           {lessonUnavailable ? lessonFailed ? <div className="storage-notice" role="alert"><p>{lessonExpired ? '教材が更新されています。ページを再読み込みすると、選択した日付から再開できます。' : 'この日の教材を読み込めませんでした。学習記録は保持されています。'}</p><button className="text-btn" onClick={lessonExpired ? () => reloadWithSearch(searchQuery) : retryLesson}>{lessonExpired ? 'ページを再読み込み' : '教材を再読み込み'}</button></div>
             : <p className="lesson-loading" role="status">この日の教材を読み込んでいます…</p> : null}
           {storageStates.some(state => state.failed) ? <div className="storage-notice" role="alert">
@@ -364,6 +369,7 @@ export default function App() {
           {active === 'compound-verbs' && <ResourceBoundary resetKey={compoundSeriesId} searchQuery={searchQuery}><Suspense fallback={<p role="status">複合動詞を読み込んでいます…</p>}><CompoundVerbs selectedId={compoundSeriesId} onSelect={setCompoundSeriesId} origin={compoundOrigin} onReturn={returnToVocabulary}
             query={contentQuery} composing={searchComposing} onClear={() => changeSearch('')}
             selectionToken={searchSelection} step={searchStep} onLocated={() => setSearchLocated(count => count + 1)} /></Suspense></ResourceBoundary>}
+          {active === 'manga' && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">正在加载漫画…</p>}><MangaLibrary /></Suspense></ResourceBoundary>}
           {active === 'live-reactions' && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">正在加载直播笔记…</p>}><LiveReactions query={contentQuery} composing={searchComposing} onClear={() => changeSearch('')} searchTarget={liveSearchTarget} onTargetLocated={() => setLiveSearchTarget(null)} /></Suspense></ResourceBoundary>}
           {!lessonUnavailable && <>
           {active === 'today' && <TodayPage lesson={lesson} highlight={highlight} go={go} isLatest={isLatest} historyEntry={historyEntry} today={today} progressValue={progressValue} practiceNavigation={practiceNavigation} practiceQuestionCount={practiceQuestions.length} practiceCount={practiceCount} reviewCount={reviewItems.length} reviewFocus={reviewFocus} />}

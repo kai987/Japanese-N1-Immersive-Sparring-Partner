@@ -40,7 +40,7 @@ test('unknown dates and malformed incoming practice links consistently show a li
     const chosen = appNavigationUrl(retained, { ...initial, active: 'vocabulary', questionLinkError: false })
     assert.equal(chosen.hash, '')
   }
-  for (const section of ['live-reactions', 'compound-verbs']) {
+  for (const section of ['live-reactions', 'compound-verbs', 'manga']) {
     const url = new URL(`https://example.test/?date=${latest}&section=${section}#practice/2027-01-01/reading/missing`)
     const state = parse(url.href)
     assert.equal(state.questionLinkError, true)
@@ -68,7 +68,7 @@ test('only missing or retired resource responses request a version refresh', () 
 })
 
 test('independent pages preserve canonical links and any explicitly carried lesson context', () => {
-  for (const path of ['/?live-unit=2026-09-28#live-reactions', '/#compound-verbs/komu']) {
+  for (const path of ['/?live-unit=2026-09-28#live-reactions', '/#compound-verbs/komu', '/#manga', '/#manga/kozure-lion/14']) {
     const url = new URL(path, 'https://example.test/')
     assert.equal(appNavigationUrl(url, parse(url.href)).href, url.href)
     const dated = new URL(url.href)

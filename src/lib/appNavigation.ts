@@ -17,7 +17,11 @@ export interface AppNavigation {
   questionLinkError: boolean
 }
 
-const sections: readonly SectionId[] = ['today', 'immersion', 'vocabulary', 'grammar', 'reading', 'review', 'history', 'compound-verbs', 'live-reactions']
+const sections: readonly SectionId[] = ['today', 'immersion', 'vocabulary', 'grammar', 'reading', 'review', 'history', 'compound-verbs', 'live-reactions', 'manga']
+
+function isMangaHash(hash: string) {
+  return hash === '#manga' || hash.startsWith('#manga/')
+}
 
 /** One parser for a fresh tab, hash navigation, and browser back/forward. */
 export function parseAppNavigation(
@@ -46,6 +50,7 @@ export function parseAppNavigation(
     const series = resolveCompound(url.hash)
     if (series) { state.active = 'compound-verbs'; state.compoundSeriesId = series }
     else if (url.hash === '#live-reactions') state.active = 'live-reactions'
+    else if (isMangaHash(url.hash)) state.active = 'manga'
   }
   return state
 }
@@ -53,7 +58,7 @@ export function parseAppNavigation(
 /** Preserve unrelated query parameters and the established practice/live links. */
 export function appNavigationUrl(current: URL, state: AppNavigation): URL {
   const url = new URL(current.href)
-  const independentPage = !state.questionLinkError && (state.active === 'compound-verbs' || state.active === 'live-reactions')
+  const independentPage = !state.questionLinkError && (state.active === 'compound-verbs' || state.active === 'live-reactions' || state.active === 'manga')
   if (independentPage) {
     // These hashes already identify the page. Preserve a lesson date carried
     // from ordinary navigation without adding parameters to established links.
@@ -68,8 +73,10 @@ export function appNavigationUrl(current: URL, state: AppNavigation): URL {
     // including when the URL also carries a previous live/compound section.
   } else if (state.active === 'compound-verbs') url.hash = `compound-verbs/${state.compoundSeriesId}`
   else if (state.active === 'live-reactions') url.hash = 'live-reactions'
-  else if (state.questionTarget && state.questionTarget.date === state.selectedDate && state.questionTarget.category === state.active) {
+  else if (state.active === 'manga') {
+    if (!isMangaHash(url.hash)) url.hash = 'manga'
+  } else if (state.questionTarget && state.questionTarget.date === state.selectedDate && state.questionTarget.category === state.active) {
     url.hash = practiceHref(state.selectedDate, state.questionTarget.category, state.questionTarget.questionId)
-  } else if (url.hash === '#live-reactions' || url.hash.startsWith('#compound-verbs') || url.hash.startsWith('#practice/')) url.hash = ''
+  } else if (isMangaHash(url.hash) || url.hash === '#live-reactions' || url.hash.startsWith('#compound-verbs') || url.hash.startsWith('#practice/')) url.hash = ''
   return url
 }
