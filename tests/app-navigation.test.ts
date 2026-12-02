@@ -68,7 +68,7 @@ test('only missing or retired resource responses request a version refresh', () 
 })
 
 test('independent pages preserve canonical links and any explicitly carried lesson context', () => {
-  for (const path of ['/?live-unit=2026-09-28#live-reactions', '/#compound-verbs/komu', '/#manga', '/#manga/kozure-lion/14']) {
+  for (const path of ['/?live-unit=2026-09-28#live-reactions', '/#compound-verbs/komu', '/#manga', '/#manga/kozure-lion/14', '/#notebook']) {
     const url = new URL(path, 'https://example.test/')
     assert.equal(appNavigationUrl(url, parse(url.href)).href, url.href)
     const dated = new URL(url.href)
@@ -82,4 +82,19 @@ test('independent pages preserve canonical links and any explicitly carried less
     assert.equal(retained.searchParams.get('source'), 'bookmark')
     assert.deepEqual(parse(retained.href), state)
   }
+})
+
+test('notebook is independent of the selected lesson, and leaving it removes its hash', () => {
+  const source = new URL('https://example.test/?date=2026-08-30&section=grammar&source=bookmark#notebook')
+  const state = parse(source.href)
+  assert.equal(state.active, 'notebook')
+  assert.equal(state.selectedDate, '2026-08-30')
+  const url = appNavigationUrl(source, state)
+  assert.equal(url.searchParams.get('section'), null)
+  assert.equal(url.hash, '#notebook')
+  assert.deepEqual(parse(url.href), state)
+  const next = appNavigationUrl(url, { ...state, active: 'history' })
+  assert.equal(next.hash, '')
+  assert.equal(next.searchParams.get('section'), 'history')
+  assert.equal(next.searchParams.get('source'), 'bookmark')
 })

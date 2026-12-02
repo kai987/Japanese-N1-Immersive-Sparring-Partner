@@ -11,3 +11,7 @@ Before adding or editing a live reaction unit, read [docs/live-note-identities.m
 - Run the content, unit, build and browser tests before publication, including the automatic coverage for newly registered units. Preserve the existing audio queue and release contract.
 
 For daily N1 source/lesson automation follow [docs/automation/README.md](docs/automation/README.md) and its policy file; these rules do not change the daily schedule or content contract.
+
+## Personal notebook / 记事本
+
+Explicitly supplied repository notebook entries belong in `src/data/notebook.ts` with stable IDs. Preserve the supplied original text, and label any explanatory additions as study notes. The notebook is date-independent; browser-added notes, edits and deletion markers stay in local storage, separate from daily lesson history, project-wide public search indexing, and the published audio catalog. Do not overwrite existing IDs or reset browser records when adding repository seeds.
