@@ -113,7 +113,7 @@ export default function NotebookPage() {
     {message && !storage.failed ? <p className="notebook-message" role="status">{message}</p> : null}
     <div className="notebook-results" aria-label="收藏的词句">
       {visible.length === 0 ? <div className="empty-state"><Icon name="notebook" size={28} /><p>{entries.length ? '没有找到符合条件的笔记。' : '还没有收藏，点击「新增笔记」开始记录。'}</p></div> : null}
-      {visible.map(entry => <article className="notebook-card" key={entry.id} data-notebook-id={entry.id}>
+      {visible.map(entry => <article className="notebook-card" key={entry.id} data-notebook-id={entry.id} data-notebook-kind={entry.kind}>
         <div className="notebook-card-meta"><span className="tag">{notebookKindLabels[entry.kind]}</span><time dateTime={entry.createdOn}>{entry.createdOn}</time></div>
         <h3 lang="ja" className={entry.kind === 'sentence' ? 'notebook-sentence' : ''}>{entry.text}</h3>
         {entry.reading ? <p className="notebook-reading" lang="ja">{entry.reading}</p> : null}

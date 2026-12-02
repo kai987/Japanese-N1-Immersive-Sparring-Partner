@@ -101,3 +101,58 @@ test('mobile notebook is reachable via the sidebar, handles long sentences and f
   await expect(card).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })
+
+
+test('notebook vocabulary uses compact responsive columns and sentences keep the full reading width', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/#notebook')
+  const notebook = page.locator('.notebook-page')
+  const results = notebook.locator('.notebook-results')
+  const words = results.locator('[data-notebook-kind="word"]')
+  const sentence = results.locator('[data-notebook-kind="sentence"]')
+  await expect(words).toHaveCount(3)
+  await expect(sentence).toHaveCount(1)
+  const geometry = () => results.evaluate(el => {
+    const bounds = el.getBoundingClientRect()
+    const cards = Array.from(el.querySelectorAll<HTMLElement>('[data-notebook-kind="word"]'), card => {
+      const rect = card.getBoundingClientRect()
+      return { x: rect.x, y: rect.y, width: rect.width, right: rect.right, bottom: rect.bottom,
+        fits: card.scrollWidth <= card.clientWidth + 1 }
+    })
+    const long = el.querySelector<HTMLElement>('[data-notebook-kind="sentence"]')?.getBoundingClientRect()
+    return { x: bounds.x, width: bounds.width, right: bounds.right, cards,
+      sentence: long ? { x: long.x, width: long.width, y: long.y } : null,
+      overflow: document.documentElement.scrollWidth > innerWidth + 1 }
+  })
+  for (const [width, columns] of [[1440, 3], [1024, 2], [390, 1], [320, 1]]) {
+    await page.setViewportSize({ width, height: 1000 })
+    await expect.poll(async () => {
+      const layout = await geometry()
+      return layout.cards.filter(card => Math.abs(card.y - layout.cards[0].y) < 1).length
+    }).toBe(columns)
+    const layout = await geometry()
+    const first = layout.cards[0]
+    expect(first.width).toBeCloseTo((layout.width - (columns - 1) * 14) / columns, 0)
+    expect(layout.cards.every(card => card.fits && card.right <= layout.right + 1)).toBe(true)
+    expect(layout.sentence).not.toBeNull()
+    expect(layout.sentence!.width).toBeCloseTo(layout.width, 0)
+    expect(layout.sentence!.x).toBeCloseTo(layout.x, 0)
+    expect(layout.sentence!.y).toBeGreaterThanOrEqual(Math.max(...layout.cards.map(card => card.bottom)))
+    expect(layout.overflow).toBe(false)
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const originalWidth = (await geometry()).cards[0].width
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('やしなう')
+  await expect(words).toHaveCount(1)
+  await expect(sentence).toHaveCount(0)
+  expect((await geometry()).cards[0].width).toBeCloseTo(originalWidth, 0)
+  await expect(words.first().locator('.notebook-usage')).toContainText('判断力を養う')
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('no-match-fixture-8295')
+  await expect(results.locator('.empty-state')).toBeVisible()
+  const empty = await results.locator('.empty-state').boundingBox()
+  expect(empty!.width).toBeCloseTo((await results.boundingBox())!.width, 0)
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).clear()
+  await notebook.getByRole('button', { name: /^句子 / }).click()
+  await expect(sentence).toHaveCount(1)
+  expect((await geometry()).sentence!.width).toBeCloseTo((await geometry()).width, 0)
+})
