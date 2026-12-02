@@ -103,3 +103,9 @@ Run the [Rust audio sidecar](../tools/n1-tool/README.md) with
 compares main-thread TypeScript, a TypeScript Worker, and the same Worker with a
 resident Rust/WASM lesson ranker. Its experimental modules are built separately
 from the application.
+
+## December CI latency optimization
+
+The successful Pages run 46796720007 (2026-12-02) took 8m38s wall time. Its build job took 55s, while the two browser jobs took 412s and 273s. Browser installation alone took 286s on the slower mirror (principally Ubuntu system/font packages); the other shard spent 232s on tests. The full daily sync run 46787835995 spent 181s installing browsers and 239s running 343 browser tests. Queue delays during the GitHub incident are separate from execution time.
+
+Use four Pages shards with two workers each and keep the daily before-commit gate intact. Interleave the existing historical legacy and category-navigation browser cases by date so the expensive cases are not concentrated in one contiguous shard. The pinned Chromium headless shell is sufficient for the unchanged headless test configuration; preflight checks browser launch, MP3 support and CJK font coverage, falling back to the official full dependency installer when necessary. An optional exact-key runner font cache avoids repeat font downloads; it contains no browser binaries, site data or release proofs. All jobs still test the same verified archive, retain failure evidence and require the complete set of browser tests to pass before deployment. Cold-cache, fallback and warm-cache timings must be measured separately; do not infer actual speedup from the planned parallelism.

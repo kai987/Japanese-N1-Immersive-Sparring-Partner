@@ -123,7 +123,9 @@ test('Pages reuses only a verified candidate and otherwise retains every full va
   const browserJob = pages.slice(pages.indexOf('\n  browser:'), pages.indexOf('\n  deploy:'))
   assert.match(browserJob, /permissions:\s+contents: read\s+actions: read/)
   assert.match(browserJob, /needs: build\s+if: needs\.build\.outputs\.browser_validated != 'true'/)
-  assert.match(pages, /shard: \[1, 2\]/)
+  assert.match(pages, /shard: \[1, 2, 3, 4\]/)
+  assert.match(browserJob, /--shard=\$\{\{ matrix\.shard \}\}\/4 --workers=2/)
+  assert.match(browserJob, /fail-fast: false/)
   assert.match(pages, /needs: \[build, browser\]/)
   assert.match(pages, /needs\.browser\.result == 'success'/)
   assert.match(pages, /needs\.browser\.result == 'skipped' && needs\.build\.outputs\.browser_validated == 'true'/)
@@ -251,5 +253,30 @@ test('an unchanged release is an opt-in verified equivalent, not a blind path-ig
   assert.match(audioStep('Check publication trigger'), /skipped\)[\s\S]*?execute=false/)
   for (const name of ['Checkout current N1 main', 'Plan shared audio candidates', 'Verify and merge shared audio, record pending utterances']) {
     assert.match(audioStep(name), /if: steps\.publication\.outputs\.execute == 'true'/)
+  }
+})
+
+
+test('browser preparation is shared, cache is optional and both workflows retain the full browser gate', () => {
+  for (const [source, installName] of [[pages, 'Install test browser'], [workflow, 'Install browser']]) {
+    const step = (name: string) => {
+      const start = source.indexOf('      - name: ' + name + '\n')
+      assert.ok(start >= 0, name)
+      const end = source.indexOf('\n      - name:', start + 1)
+      return source.slice(start, end < 0 ? undefined : end)
+    }
+    const install = step(installName), tests = step('Browser tests')
+    assert.match(install, /node scripts\/ci-install-browser\.mjs/)
+    assert.match(install, /timeout-minutes: 8/)
+    assert.doesNotMatch(install, /continue-on-error/)
+    assert.doesNotMatch(tests, /continue-on-error|--grep|--grep-invert|--max-failures/)
+    assert.match(tests, /--reporter=line,json --trace=retain-on-failure/)
+    for (const name of ['Restore CJK test fonts', 'Cache verified CJK test fonts']) {
+      const cache = step(name)
+      assert.match(cache, /continue-on-error: true/)
+      assert.match(cache, /path: ~\/\.local\/share\/fonts\/n1-ci/)
+      assert.match(cache, /hashFiles\([^)]*ci-install-browser\.mjs[^)]*package-lock\.json/)
+    }
+    assert.ok(source.indexOf('- name: ' + installName + '\n') < source.indexOf('- name: Browser tests\n'))
   }
 })

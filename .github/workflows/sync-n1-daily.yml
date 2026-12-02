@@ -196,10 +196,31 @@ jobs:
         if: steps.gate.outputs.execute == 'true'
         working-directory: n1
         run: npm run build:ci
+      - name: Restore CJK test fonts
+        if: steps.gate.outputs.execute == 'true'
+        id: browser_font_cache
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/share/fonts/n1-ci
+          key: n1-ci-fonts-ubuntu24-${{ runner.arch }}-${{ hashFiles('n1/scripts/ci-install-browser.mjs', 'n1/package-lock.json') }}
+
       - name: Install browser
         if: steps.gate.outputs.execute == 'true'
+        id: browser_install
+        timeout-minutes: 8
         working-directory: n1
-        run: npx playwright install --with-deps chromium
+        run: node scripts/ci-install-browser.mjs
+
+      - name: Cache verified CJK test fonts
+        if: steps.gate.outputs.execute == 'true' && steps.browser_install.outputs.cache_ready == 'true' && steps.browser_font_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.local/share/fonts/n1-ci
+          key: n1-ci-fonts-ubuntu24-${{ runner.arch }}-${{ hashFiles('n1/scripts/ci-install-browser.mjs', 'n1/package-lock.json') }}
       - name: Browser tests
         if: steps.gate.outputs.execute == 'true'
         working-directory: n1

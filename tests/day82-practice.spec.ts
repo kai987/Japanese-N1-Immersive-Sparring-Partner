@@ -175,7 +175,7 @@ test('one real correct retry remains daily; two correct retries extend to three 
   expect((await records(page)).readingAttempts[question.id]).toHaveLength(3)
 })
 
-for (const archivedLesson of archivedPracticeLessons) test(`the archived Day${archivedLesson.day} question keeps its original ID, option indexes, and undated legacy history`, async ({ page }) => {
+const registerLegacyCheck = (archivedLesson: typeof archivedPracticeLessons[number]) => test(`the archived Day${archivedLesson.day} question keeps its original ID, option indexes, and undated legacy history`, async ({ page }) => {
   const original = archivedLesson.reading.question
   await page.addInitScript(({ id, answer }) => localStorage.setItem('n1-progress', JSON.stringify({
     vocab: { 'old-absent-vocab': 'mastered' }, grammar: {}, readingAnswers: { [id]: answer },
@@ -200,7 +200,7 @@ for (const archivedLesson of archivedPracticeLessons) test(`the archived Day${ar
   await expect(page.locator('.review-row')).toHaveCount(0)
 })
 
-for (const historicalLesson of historicalPracticeLessons) test(`Day${historicalLesson.day} category links load the archived lesson and keep its mistakes separate from other dates`, async ({ page }) => {
+const registerCategoryCheck = (historicalLesson: typeof historicalPracticeLessons[number]) => test(`Day${historicalLesson.day} category links load the archived lesson and keep its mistakes separate from other dates`, async ({ page }) => {
   expect(historicalLesson.practice).toBeDefined()
   const questions = getPracticeQuestions(historicalLesson)
   // Full all-date isolation is exercised by the shared UI selector in
@@ -250,6 +250,15 @@ for (const historicalLesson of historicalPracticeLessons) test(`Day${historicalL
   expect(saved.readingAnswers[historicalLesson.reading.question.id]).toBeUndefined()
   expect(Object.keys(saved.readingAnswers)).toEqual([readingQuestion.id])
 })
+
+// Playwright shards balance by test count, not execution time. Interleave the
+// long category-navigation cases with the shorter legacy checks so contiguous
+// shards do not collect an entire block of the expensive historical cases.
+// Keep both original test bodies, names and every historical date.
+for (const archivedLesson of archivedPracticeLessons) {
+  registerLegacyCheck(archivedLesson)
+  if (historicalPracticeLessons.includes(archivedLesson)) registerCategoryCheck(archivedLesson)
+}
 
 test('a nonexistent question link cannot point at another exercise or create an answer', async ({ page }) => {
   await page.goto(`/${practiceHref(date, 'grammar', `${date}-question-does-not-exist`)}`)

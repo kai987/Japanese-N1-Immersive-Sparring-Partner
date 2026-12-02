@@ -33,8 +33,17 @@ test('notebook sits before learning history, shows original entries, and support
   await notebook.getByLabel('读音（可选）', { exact: true }).fill('とりくむ')
   await notebook.getByLabel('中文释义（可选）', { exact: true }).fill('致力于')
   await notebook.getByRole('button', { name: '保存笔记' }).click()
-  const added = notebook.locator('.notebook-card').filter({ has: notebook.getByRole('heading', { name: '取り組む', exact: true }) })
+  // A has locator is evaluated relative to each candidate card, not the page.
+  // Do not put the notebook ancestor into the inner selector.
+  await expect(notebook.getByRole('form', { name: '新增笔记' })).toHaveCount(0)
+  await expect(notebook.getByRole('heading', { name: '取り組む', exact: true })).toBeVisible()
+  const added = notebook.locator('.notebook-card').filter({ has: page.getByRole('heading', { name: '取り組む', exact: true }) })
+  await expect(added).toHaveCount(1)
   await expect(added).toBeVisible()
+  expect(await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('n1-notebook-v1') || '{}')
+    return Object.values(state.overrides ?? {}).some(value => typeof value === 'string' && JSON.parse(value).text === '取り組む')
+  })).toBe(true)
   await added.getByRole('button', { name: '编辑', exact: true }).click()
   await expect(notebook.getByLabel('日语原文', { exact: true })).toHaveValue('取り組む')
   await expect(notebook.getByLabel('读音（可选）', { exact: true })).toHaveValue('とりくむ')
