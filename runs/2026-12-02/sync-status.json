@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-12-02",
   "day": 95,
-  "stage": "validating",
+  "stage": "published",
   "schemaVersion": 1,
-  "status": "validating",
+  "status": "published",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "f2c5d0e939dd8216e48cd3bf9213ff5c21c41511",
   "sourcePagesRunId": 46786769661,
@@ -17,8 +17,24 @@
     "allPassed": true
   },
   "lastError": null,
-  "nextStep": "Verify exact Sync and Pages plus live deployment",
-  "updatedAt": "2026-12-02T01:30:58.699Z",
+  "nextStep": "Verify the exact shared audio continuation and await the separate unique-audio worker and verifier",
+  "updatedAt": "2026-12-02T01:41:32.808Z",
   "requestCommit": "a027b7fc775e7b50148a4fd588cf38fe4ec3df63",
-  "requestBlobSha": "6e4a4924c91d263c8791d6c3e85d68c166320ec7"
+  "requestBlobSha": "6e4a4924c91d263c8791d6c3e85d68c166320ec7",
+  "manifestSha256": "fd4cd45f5bc349c2e2249cb92561afe91fb7d3a2b737be5e40d062433f17fff4",
+  "verifiedFiles": 321,
+  "latestDate": "2026-12-02",
+  "title": "不確かな時期に何を伝えるか",
+  "sourceCommit": "f2c5d0e939dd8216e48cd3bf9213ff5c21c41511",
+  "releaseCommit": "9e0d93ed5c6d2891e2c58ebc689e01470831c0cd",
+  "pagesRunId": 46788975109,
+  "syncRunId": 46787835995,
+  "counts": {
+    "vocabularyNew": 5,
+    "vocabularyReview": 15,
+    "grammarNew": 0,
+    "grammarReview": 8
+  },
+  "verifiedAt": "2026-12-02T01:41:32.470Z",
+  "textPublicationVerified": true
 }
