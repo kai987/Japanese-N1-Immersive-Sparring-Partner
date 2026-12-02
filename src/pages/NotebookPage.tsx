@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Icon, SectionHeader } from '../components/StudyUI'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { tokyoDate } from '../lib/progress'
@@ -20,6 +20,7 @@ export default function NotebookPage() {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const textInput = useRef<HTMLTextAreaElement>(null)
   const visible = useMemo(() => filterNotebookEntries(entries, kind, query), [entries, kind, query])
   const formOpen = creating || editing !== null
   const counts = { all: entries.length, word: entries.filter(item => item.kind === 'word').length,
@@ -46,7 +47,10 @@ export default function NotebookPage() {
       setStored(previous => saveNotebookEntry(previous, entry))
       setMessage(editing ? '已更新这条记录。' : '已添加到记事本。')
       clearEditor(); setQuery(''); setKind('all')
-    } catch (reason) { setError(reason instanceof Error ? reason.message : '无法保存这条记录。') }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '无法保存这条记录。')
+      textInput.current?.focus({ preventScroll: true })
+    }
   }
   const remove = (entry: NotebookEntry) => {
     setStored(previous => removeNotebookEntry(previous, entry.id))
@@ -73,18 +77,36 @@ export default function NotebookPage() {
       : storage.recovered ? <div className="storage-notice" role="status"><p>部分本地笔记数据无法读取，其他有效记录已保留。</p><button className="text-btn" onClick={storage.dismiss}>关闭提示</button></div> : null}
     {formOpen ? <form className="notebook-editor" id="notebook-editor" onSubmit={save} aria-label={editing ? '编辑笔记' : '新增笔记'}>
       <h3>{editing ? '编辑笔记' : '新增笔记'}</h3>
-      <label>类型<select value={draft.kind} onChange={event => setDraft(value => ({ ...value, kind: event.target.value as NotebookKind }))}>
-        <option value="word">词汇 / 短语</option><option value="sentence">句子</option>
-      </select></label>
-      <label>日语原文<textarea autoFocus required rows={draft.kind === 'sentence' ? 4 : 2} maxLength={notebookLimits.text}
-        value={draft.text} onChange={event => setDraft(value => ({ ...value, text: event.target.value }))} /></label>
-      <label>读音（可选）<textarea rows={2} maxLength={notebookLimits.reading}
-        value={draft.reading} onChange={event => setDraft(value => ({ ...value, reading: event.target.value }))} /></label>
-      <label>中文释义（可选）<textarea rows={2} maxLength={notebookLimits.meaning}
-        value={draft.meaning} onChange={event => setDraft(value => ({ ...value, meaning: event.target.value }))} /></label>
-      <label>用法与例句（可选）<textarea rows={4} maxLength={notebookLimits.notes}
-        value={draft.notes} onChange={event => setDraft(value => ({ ...value, notes: event.target.value }))} /></label>
-      {error ? <p className="notebook-error" role="alert">{error}</p> : null}
+      <div className="notebook-field">
+        <label htmlFor="notebook-kind">类型</label>
+        <select id="notebook-kind" value={draft.kind} onChange={event => setDraft(value => ({ ...value, kind: event.target.value as NotebookKind }))}>
+          <option value="word">词汇 / 短语</option><option value="sentence">句子</option>
+        </select>
+      </div>
+      {/* Keep labels outside textareas: React may update their text content,
+          which otherwise changes the implicit label after a validation retry. */}
+      <div className="notebook-field">
+        <label htmlFor="notebook-text">日语原文</label>
+        <textarea id="notebook-text" ref={textInput} autoFocus required rows={draft.kind === 'sentence' ? 4 : 2} maxLength={notebookLimits.text}
+          aria-invalid={error ? true : undefined} aria-describedby={error ? 'notebook-error' : undefined}
+          value={draft.text} onChange={event => { setDraft(value => ({ ...value, text: event.target.value })); setError('') }} />
+      </div>
+      <div className="notebook-field">
+        <label htmlFor="notebook-reading">读音（可选）</label>
+        <textarea id="notebook-reading" rows={2} maxLength={notebookLimits.reading}
+          value={draft.reading} onChange={event => setDraft(value => ({ ...value, reading: event.target.value }))} />
+      </div>
+      <div className="notebook-field">
+        <label htmlFor="notebook-meaning">中文释义（可选）</label>
+        <textarea id="notebook-meaning" rows={2} maxLength={notebookLimits.meaning}
+          value={draft.meaning} onChange={event => setDraft(value => ({ ...value, meaning: event.target.value }))} />
+      </div>
+      <div className="notebook-field">
+        <label htmlFor="notebook-notes">用法与例句（可选）</label>
+        <textarea id="notebook-notes" rows={4} maxLength={notebookLimits.notes}
+          value={draft.notes} onChange={event => setDraft(value => ({ ...value, notes: event.target.value }))} />
+      </div>
+      {error ? <p className="notebook-error" id="notebook-error" role="alert">{error}</p> : null}
       <div className="notebook-actions"><button className="primary-btn" type="submit">保存笔记</button>
         <button className="notebook-secondary" type="button" onClick={clearEditor}>取消</button></div>
     </form> : null}
