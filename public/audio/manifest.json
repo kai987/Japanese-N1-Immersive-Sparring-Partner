@@ -12,8 +12,9 @@
   },
   "engineVersion": "1.1.0-dev",
   "modelVersion": "1.0.0",
-  "generatedAt": "2026-12-02T01:43:22.293Z",
+  "generatedAt": "2026-12-02T02:14:54.930Z",
   "lessonDates": [
+    "2026-12-02",
     "2026-12-01",
     "2026-11-30",
     "2026-11-29",
@@ -109,7 +110,7 @@
     "2026-08-31",
     "2026-08-30"
   ],
-  "expectedClips": 11082,
+  "expectedClips": 11155,
   "complete": true,
   "clips": {
     "000508138c45e52f": {
@@ -1839,6 +1840,18 @@
       "bytes": 19821,
       "sha256": "0602d07775fca7fe238c87f7d7e5bc05e4df9df459cd250b5a626950ac5e2855",
       "rms": 0.162627
+    },
+    "0343535662314272": {
+      "id": "0343535662314272",
+      "text": "原因が確定していない時期に、筆者は障害について何を知らせるべきだと考えているか。",
+      "label": "原因が確定していない時期に、筆者は障害について何を知らせるべきだと考えているか。",
+      "references": [
+        "lesson/2026-12-02/question/0"
+      ],
+      "duration": 6.909,
+      "bytes": 55725,
+      "sha256": "bb5a979659794fd1025114ec03fe3288054a9dc34514f0ab5920aa4a4320aa51",
+      "rms": 0.161616
     },
     "034948000b52dfc4": {
       "id": "034948000b52dfc4",
@@ -4168,6 +4181,19 @@
       "sha256": "a144802922dab581ccf0a9df436c6efbed22417d7544b0498f497020b2e25b5f",
       "rms": 0.137555
     },
+    "074f38bbea4e66a7": {
+      "id": "074f38bbea4e66a7",
+      "text": "ある架空の会社では、予約を受け付けるシステムに障害が起きた際、原因が判明してから利用者に知らせる方針を取っていた。",
+      "label": "ある架空の会社では、予約を受け付けるシステムに障害が起きた際、原因が判明してから利用者に知らせる方針を取っていた。",
+      "references": [
+        "lesson/2026-12-02/immersion/0/0",
+        "lesson/2026-12-02/reading/0/0"
+      ],
+      "duration": 9.02,
+      "bytes": 72621,
+      "sha256": "d94f1c38b2a1cca52567bbc2de16b914ced439f10912bef6642e04fd9943518c",
+      "rms": 0.11632
+    },
     "075d1fe7c9bd883b": {
       "id": "075d1fe7c9bd883b",
       "text": "4 書類を目まぐるしく正確に書いた。",
@@ -5872,6 +5898,18 @@
       "sha256": "e693cf53ef86cb7d1fdd6c1fb4a3c1c0013d4c08d01a4de8b61e8b4440bc7601",
       "rms": 0.143867
     },
+    "09cea05649f57fea": {
+      "id": "09cea05649f57fea",
+      "text": "Android Test Orchestratorで手順の前に状態をそろえ、Allureで落ちたケースを絞って再実行します。",
+      "label": "Android Test Orchestratorで手順の前に状態をそろえ、Allureで落ちたケースを絞って再実行します。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-b229a0e0/evidence/0"
+      ],
+      "duration": 7.511,
+      "bytes": 60717,
+      "sha256": "8903e734e2b5f8ae1f1dda25187faea300ab1e8cf32bb0ecf43086b7ca030654",
+      "rms": 0.141839
+    },
     "09d50842adb69bc6": {
       "id": "09d50842adb69bc6",
       "text": "筆者の考えに最も近いものはどれですか。",
@@ -7428,6 +7466,19 @@
       "sha256": "130a6507c40b38ce725eb78043c24c3f8b263555816229860267862cc5828539",
       "rms": 0.149969
     },
+    "0c7ba77691ee4fba": {
+      "id": "0c7ba77691ee4fba",
+      "text": "すべてを一つの長い文章にまとめるよりも、対象ごとに必要な案内を整理する方が、情報を見落とす可能性を減らせる。",
+      "label": "すべてを一つの長い文章にまとめるよりも、対象ごとに必要な案内を整理する方が、情報を見落とす可能性を減らせる。",
+      "references": [
+        "lesson/2026-12-02/immersion/4/2",
+        "lesson/2026-12-02/reading/4/2"
+      ],
+      "duration": 8.893,
+      "bytes": 71661,
+      "sha256": "d56c3b3065d86e87d930eced0500c3f35a15034b5b404b1fba01db2868304690",
+      "rms": 0.145076
+    },
     "0c8a73bba77abaff": {
       "id": "0c8a73bba77abaff",
       "text": "測りやすい数字だけが重視されると、例外的だが影響の大きい質問が評価からこぼれ落ちかねない。",
@@ -8290,6 +8341,19 @@
       "sha256": "bcf0990170b2e9c646dac2480367e70b2e98ef741302e452515e820856dd2d66",
       "rms": 0.118723
     },
+    "0e507ff669eee36a": {
+      "id": "0e507ff669eee36a",
+      "text": "ただし、情報を更新する予定については、実行できる範囲で具体的に示す。",
+      "label": "ただし、情報を更新する予定については、実行できる範囲で具体的に示す。",
+      "references": [
+        "lesson/2026-12-02/immersion/2/2",
+        "lesson/2026-12-02/reading/2/2"
+      ],
+      "duration": 6.165,
+      "bytes": 49773,
+      "sha256": "f05c40926b58a53715a4edeae87f7ed6f501a7e118ea68e611eab6883ac5419b",
+      "rms": 0.15091
+    },
     "0e520d5147998a35": {
       "id": "0e520d5147998a35",
       "text": "本文では自然言語AIを新しい入口として導入しつつ、既存のアクセス権限・業務ルールを維持し、重要な更新には確認画面も残している。",
@@ -8696,6 +8760,19 @@
       "bytes": 41709,
       "sha256": "e5e8f346d39f0963ce8e17e473736854ff7f2dc2104a5eedd2e1e3c3e299f8f4",
       "rms": 0.116231
+    },
+    "0edb68b94f24494d": {
+      "id": "0edb68b94f24494d",
+      "text": "もっとも、通知の回数を増やしさえすればよいというものでもない。",
+      "label": "もっとも、通知の回数を増やしさえすればよいというものでもない。",
+      "references": [
+        "lesson/2026-12-02/immersion/3/0",
+        "lesson/2026-12-02/reading/3/0"
+      ],
+      "duration": 4.773,
+      "bytes": 38637,
+      "sha256": "4d7477f64c2d604eefd17cd173d847ff939be4658ed650f54ac2456b9d369f53",
+      "rms": 0.158898
     },
     "0ee2523a4fe558be": {
       "id": "0ee2523a4fe558be",
@@ -9736,6 +9813,18 @@
       "sha256": "44c652381fdc52ecf98d36bab6d11713eede89dbd5d96e3f0a9284ded91e3e63",
       "rms": 0.208408
     },
+    "10cda5b37b6bf63f": {
+      "id": "10cda5b37b6bf63f",
+      "text": "すべての利用者に調査経過を毎回同じ長文で送る。",
+      "label": "すべての利用者に調査経過を毎回同じ長文で送る。",
+      "references": [
+        "lesson/2026-12-02/option/1/0"
+      ],
+      "duration": 4.331,
+      "bytes": 35181,
+      "sha256": "7c01bf9ef8a2ce934614a84fde3f83452a516f5b4842d7115a8ce3d6084bf83d",
+      "rms": 0.106838
+    },
     "10d358f3ef048a9f": {
       "id": "10d358f3ef048a9f",
       "text": "とおもってた",
@@ -9795,6 +9884,18 @@
       "bytes": 79725,
       "sha256": "4bafb8aa1d9809999b7985bf6d19725d4d77dc1456c538d0a7e73a139bb6c9df",
       "rms": 0.138018
+    },
+    "10f55edcab444c90": {
+      "id": "10f55edcab444c90",
+      "text": "規約違反",
+      "label": "規約違反",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-7229dd320a0d/collocation/0"
+      ],
+      "duration": 1.36,
+      "bytes": 11373,
+      "sha256": "eaf0c5d219671a064ddff73a54b264da3dec432ae6826d43c61dc9977d3c6d43",
+      "rms": 0.152415
     },
     "1100989c3d755088": {
       "id": "1100989c3d755088",
@@ -15202,6 +15303,18 @@
       "sha256": "0391f032d3da8a753ba39c3688ce4260ae292f724903e4ae7560f32b803a21d2",
       "rms": 0.116287
     },
+    "1b78341742113b63": {
+      "id": "1b78341742113b63",
+      "text": "CSSとフォントの生成に加え、リンクやフォームの作用を確認します。",
+      "label": "CSSとフォントの生成に加え、リンクやフォームの作用を確認します。",
+      "references": [
+        "lesson/2026-12-02/grammar/2026-12-02-g-study-2c43f688/evidence/1"
+      ],
+      "duration": 5.478,
+      "bytes": 44397,
+      "sha256": "47adea178bfce0cca150a6146308b5dc724e3f5d3d922047da697f098ed9681b",
+      "rms": 0.135964
+    },
     "1b7a07bc91b3b9a0": {
       "id": "1b7a07bc91b3b9a0",
       "text": "早速確認する",
@@ -15432,6 +15545,18 @@
       "sha256": "201965c11e18c03a1be6df2e71cdb99efe5b0ddeb1cc4d12810e5a387f23a740",
       "rms": 0.165664
     },
+    "1bcef81938e84f9d": {
+      "id": "1bcef81938e84f9d",
+      "text": "標準ランナーには失敗分だけの再試行がないため、Allure結果から失敗したメソッドを選んで再実行し、初回成功、再試行成功、失敗を区別します。",
+      "label": "標準ランナーには失敗分だけの再試行がないため、Allure結果から失敗したメソッドを選んで再実行し、初回成功、再試行成功、失敗を区別します。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-7deda27e/evidence/0"
+      ],
+      "duration": 11.657,
+      "bytes": 93741,
+      "sha256": "55be5a5ed8efba6f7c2ec477b34d2178c40b08e57b0359af92bd55d25e9ab390",
+      "rms": 0.136697
+    },
     "1bdfd282c6873a96": {
       "id": "1bdfd282c6873a96",
       "text": "ただし、モデルを実際に呼び出すのは設定を受け取ったアプリです。",
@@ -15455,6 +15580,19 @@
       "duration": 4.032,
       "rms": 0.15261,
       "sha256": "fa92ff78c2e7f3cae806fed57aaa11df46f934bbb26d005e590d959ad3af9500"
+    },
+    "1be5de477624eb03": {
+      "id": "1be5de477624eb03",
+      "text": "利用はアカウントとリージョンの組ごとに有効化が必要で、接続とデータへの権限もそれぞれ要ります。",
+      "label": "利用はアカウントとリージョンの組ごとに有効化が必要で、接続とデータへの権限もそれぞれ要ります。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-72cf604e/evidence/0",
+        "lesson/2026-12-02/grammar/2026-12-02-g-study-2ffedd9c/evidence/0"
+      ],
+      "duration": 7.582,
+      "bytes": 61293,
+      "sha256": "72682059f41eeb00723e6e08500039c4db6da244d86c41ab5d53291758c6bc05",
+      "rms": 0.160916
     },
     "1bea1618997cc8dc": {
       "id": "1bea1618997cc8dc",
@@ -21108,6 +21246,19 @@
       "sha256": "2e0dc28ae5483ede238ce9f57e9e85c55017abf94c0e377a1caba6bc39bb32a7",
       "rms": 0.164043
     },
+    "25f1aa9bbb7655e7": {
+      "id": "25f1aa9bbb7655e7",
+      "text": "正確さと速さを単純に対立させるのではなく、確認の程度と相手の必要性に応じて伝える内容を選んでこそ、通知は役に立つのである。",
+      "label": "正確さと速さを単純に対立させるのではなく、確認の程度と相手の必要性に応じて伝える内容を選んでこそ、通知は役に立つのである。",
+      "references": [
+        "lesson/2026-12-02/immersion/6/2",
+        "lesson/2026-12-02/reading/6/2"
+      ],
+      "duration": 11.053,
+      "bytes": 88941,
+      "sha256": "ee7fb5bf24a01030775be8d613365428f96c3d0140408514feb7e4d182c9cbde",
+      "rms": 0.136418
+    },
     "25f40ba056711644": {
       "id": "25f40ba056711644",
       "text": "短い会話、前段の変更、期限切れでは構成が変わります。",
@@ -21495,6 +21646,18 @@
       "bytes": 9645,
       "sha256": "0b37fdb6dc46cbe3f68db1d31839126023b5022099fc2b1930c35af356382a05",
       "rms": 0.201174
+    },
+    "26d75e5b6bbdbecf": {
+      "id": "26d75e5b6bbdbecf",
+      "text": "約束できない時刻を断定しない方針です。",
+      "label": "約束できない時刻を断定しない方針です。",
+      "references": [
+        "lesson/2026-12-02/option-note/3/0"
+      ],
+      "duration": 3.473,
+      "bytes": 28269,
+      "sha256": "b0e18a2348bdc6b43f1fe039db2e3eca64c0b894857340578da5b4877940b208",
+      "rms": 0.14714
     },
     "26e6b841092decd5": {
       "id": "26e6b841092decd5",
@@ -22432,6 +22595,18 @@
       "bytes": 30765,
       "sha256": "119d575c45b017bd22efb89a294f0444a35df9306033c64947605674fd193085",
       "rms": 0.155827
+    },
+    "290e13c3fb83d167": {
+      "id": "290e13c3fb83d167",
+      "text": "対象や状況によって必要な情報を整理します。",
+      "label": "対象や状況によって必要な情報を整理します。",
+      "references": [
+        "lesson/2026-12-02/option-note/1/0"
+      ],
+      "duration": 4.053,
+      "bytes": 32877,
+      "sha256": "53629fe147ce359f8e53e8c36d5e9967cec66a4dd713e053265fcf74a62c485f",
+      "rms": 0.147066
     },
     "29167a178c89eb4b": {
       "id": "29167a178c89eb4b",
@@ -26294,6 +26469,18 @@
       "sha256": "766b4d23a990e85507075ae2d3b62e29aa5a7782eff9ac152f1c51866bab6503",
       "rms": 0.178142
     },
+    "308ec10ab1347bce": {
+      "id": "308ec10ab1347bce",
+      "text": "悔しがった",
+      "label": "悔しがった",
+      "references": [
+        "lesson/2026-12-02/review/2/detail/8"
+      ],
+      "duration": 1.395,
+      "bytes": 11757,
+      "sha256": "a412520f11df10d3ce1c6e4f6e1fddf2a0c5c7b1330a95dde6046c147e569dab",
+      "rms": 0.122978
+    },
     "30a5b2fe29ebc932": {
       "id": "30a5b2fe29ebc932",
       "text": "うえでの",
@@ -27629,6 +27816,19 @@
       "sha256": "3ef15407d06d7ae01b212cce4be1efda29bf87e401520a1a73cfec4796e1c22c",
       "rms": 0.140678
     },
+    "3382ef7cc91b5ee0": {
+      "id": "3382ef7cc91b5ee0",
+      "text": "予約を済ませた人は予約の有効性を知りたいが、これから申し込む人は代替手段を知りたいかもしれない。",
+      "label": "予約を済ませた人は予約の有効性を知りたいが、これから申し込む人は代替手段を知りたいかもしれない。",
+      "references": [
+        "lesson/2026-12-02/immersion/4/1",
+        "lesson/2026-12-02/reading/4/1"
+      ],
+      "duration": 8.209,
+      "bytes": 66285,
+      "sha256": "2901f709506409acfd9ccb70805fa3daf098f5f772c2fc2b68020f27b15da55c",
+      "rms": 0.145339
+    },
     "3384b04c54c51110": {
       "id": "3384b04c54c51110",
       "text": "あったじゃねえか",
@@ -27703,6 +27903,18 @@
       "duration": 3.504,
       "rms": 0.131321,
       "sha256": "671ffded8ba9b7dd9c8e4febe12233afda4eeeae0f32467a778c76b5fe339d4c"
+    },
+    "339e673abba8c7d6": {
+      "id": "339e673abba8c7d6",
+      "text": "規則に違反する",
+      "label": "規則に違反する",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-7229dd320a0d/collocation/1"
+      ],
+      "duration": 1.696,
+      "bytes": 14061,
+      "sha256": "ca69ea8bdc34279b8f5ea9e9cafd89d9801a3c9c21607a219abfc2efe468b809",
+      "rms": 0.119655
     },
     "33a899efe16c596b": {
       "id": "33a899efe16c596b",
@@ -28854,6 +29066,18 @@
       "sha256": "de2c42b04fb3daeffefae2e281a957334c4f1a3863b9080f3535e35421f73262",
       "rms": 0.110657
     },
+    "35e6b04e3680fe5a": {
+      "id": "35e6b04e3680fe5a",
+      "text": "不明な復旧時刻でも、とにかく時刻を約束する。",
+      "label": "不明な復旧時刻でも、とにかく時刻を約束する。",
+      "references": [
+        "lesson/2026-12-02/option/3/0"
+      ],
+      "duration": 4.425,
+      "bytes": 35949,
+      "sha256": "6a274d166bf63a3f3929c5bb632dc22749e0e87738093478ea8e1f7e81099c33",
+      "rms": 0.156441
+    },
     "35f65b1b86cf825f": {
       "id": "35f65b1b86cf825f",
       "text": "なだらか",
@@ -29721,6 +29945,18 @@
       "bytes": 29037,
       "sha256": "be1ce31c5aae7235bd134607a3c457f88030789753cd6e9c2f1fd2fad9ab6c8d",
       "rms": 0.101765
+    },
+    "37cdaffe7fcd57ba": {
+      "id": "37cdaffe7fcd57ba",
+      "text": "本番のAzure費用では、二次・三次の費用が約3倍に増える一方で、AI判定全体は85%減りました。",
+      "label": "本番のAzure費用では、二次・三次の費用が約3倍に増える一方で、AI判定全体は85%減りました。",
+      "references": [
+        "lesson/2026-12-02/grammar/2026-12-02-g-study-73890ec9/evidence/0"
+      ],
+      "duration": 9.17,
+      "bytes": 73965,
+      "sha256": "994e67b1eeb39ecb16e365721e4d1acf5c7c1610bbd4d543383376716b0be2ef",
+      "rms": 0.15871
     },
     "37d285ed24e367b1": {
       "id": "37d285ed24e367b1",
@@ -31749,6 +31985,18 @@
       "duration": 1.08,
       "rms": 0.17136,
       "sha256": "be61ab17a1dfb5718b23bd69a228e3b28138eac8bbd49f7a8d587204016cd5fd"
+    },
+    "3ba6bb8d84cff701": {
+      "id": "3ba6bb8d84cff701",
+      "text": "まず余裕度だけを見る基準に対して、順序を変えて配信価値と受け入れ数を試します。",
+      "label": "まず余裕度だけを見る基準に対して、順序を変えて配信価値と受け入れ数を試します。",
+      "references": [
+        "lesson/2026-12-02/grammar/2026-12-02-g-study-f9bbc75/evidence/0"
+      ],
+      "duration": 6.798,
+      "bytes": 54957,
+      "sha256": "c5dfeb70c403bc4197edbc3c7e881c7fcbfb950d9670a547411504414ec42ca2",
+      "rms": 0.124644
     },
     "3ba8a23953cbcae5": {
       "id": "3ba8a23953cbcae5",
@@ -40095,6 +40343,31 @@
       "sha256": "085fe29c4285605c7deedaa178c831114c4eef38d49c58152e5218756f55a182",
       "rms": 0.167645
     },
+    "4a11de083420dc4c": {
+      "id": "4a11de083420dc4c",
+      "text": "現場の協力( )、この仕組みを改善することは難しい。",
+      "label": "現場の協力（　）、この仕組みを改善することは難しい。",
+      "references": [
+        "lesson/2026-12-02/review/3/detail/1"
+      ],
+      "duration": 4.587,
+      "bytes": 37293,
+      "sha256": "2c5738b716a3decd63f727467caaba20dd3bbbdb4e0bf0fa99953af4ce94d0e7",
+      "rms": 0.112945
+    },
+    "4a12144d99f029b9": {
+      "id": "4a12144d99f029b9",
+      "text": "原因の説明と、当面の行動を案内することは、必ずしも同時に行う必要はないのである。",
+      "label": "原因の説明と、当面の行動を案内することは、必ずしも同時に行う必要はないのである。",
+      "references": [
+        "lesson/2026-12-02/immersion/1/3",
+        "lesson/2026-12-02/reading/1/3"
+      ],
+      "duration": 7.176,
+      "bytes": 58029,
+      "sha256": "76fe59c81e4a2f7629804f65711dc80f6a1effd96ee3c8b5312849ca7b95a888",
+      "rms": 0.182196
+    },
     "4a12dccd45c05049": {
       "id": "4a12dccd45c05049",
       "text": "原Q13の復習:むしゃくしゃする",
@@ -40302,6 +40575,18 @@
       "bytes": 8493,
       "sha256": "1d80899721c8056703b1a35b0213dad46770cfcf3ee427e53287f9c2509f3cee",
       "rms": 0.167007
+    },
+    "4aa54df9547b222d": {
+      "id": "4aa54df9547b222d",
+      "text": "利用の条件",
+      "label": "利用の条件",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-82ccc8ffb0f1/collocation/1"
+      ],
+      "duration": 1.534,
+      "bytes": 12717,
+      "sha256": "7ce29ee5c11ca4af0373068261e8272d40ffa9c3b59166d1ae206777eb2584a7",
+      "rms": 0.155496
     },
     "4aae446e602eaeaa": {
       "id": "4aae446e602eaeaa",
@@ -43202,6 +43487,19 @@
       "bytes": 56877,
       "sha256": "dd01ea6c7ef858c0d804dbe7ddab2e9f3ddb09a546531f7d1ba7038622ee5cb2",
       "rms": 0.137822
+    },
+    "4f7bedd276d5562e": {
+      "id": "4f7bedd276d5562e",
+      "text": "正確な説明をしようとする姿勢は重要だが、説明を待つ人の事情にも目を向ける必要がある。",
+      "label": "正確な説明をしようとする姿勢は重要だが、説明を待つ人の事情にも目を向ける必要がある。",
+      "references": [
+        "lesson/2026-12-02/immersion/0/3",
+        "lesson/2026-12-02/reading/0/3"
+      ],
+      "duration": 7.338,
+      "bytes": 59181,
+      "sha256": "e017768dfe42e8c9854251789f2397e0c12982b974c6f1104d3b14e2d73b50e8",
+      "rms": 0.151858
     },
     "4f7c525eb2149c4a": {
       "id": "4f7c525eb2149c4a",
@@ -50520,6 +50818,19 @@
       "sha256": "2910557782e770fb1872ef529c5f95552ea7bb4bbc691916944f3934ebc805be",
       "rms": 0.178274
     },
+    "5c7520a44ddf8860": {
+      "id": "5c7520a44ddf8860",
+      "text": "だからといって、何も知らせない方がよいとは限らない。",
+      "label": "だからといって、何も知らせない方がよいとは限らない。",
+      "references": [
+        "lesson/2026-12-02/immersion/1/1",
+        "lesson/2026-12-02/reading/1/1"
+      ],
+      "duration": 4.181,
+      "bytes": 34029,
+      "sha256": "f87486b1f3db36c359013934f4dafda1be17fa96d09b03fe1b8cbaa1788612ae",
+      "rms": 0.15037
+    },
     "5c819ecf1c6086eb": {
       "id": "5c819ecf1c6086eb",
       "text": "いぎ",
@@ -52489,6 +52800,18 @@
       "sha256": "3db3dfc268b0b8458cf29fa40efb92f1ac9c29ffe4956f6cd5692d49769a08b7",
       "rms": 0.122812
     },
+    "5fc6f4c4538b7e48": {
+      "id": "5fc6f4c4538b7e48",
+      "text": "新商品の売れ行きは【芳しくない】。",
+      "label": "新商品の売れ行きは【芳しくない】。",
+      "references": [
+        "lesson/2026-12-02/review/0/detail/1"
+      ],
+      "duration": 2.892,
+      "bytes": 23661,
+      "sha256": "32664d52ccc094b2fa03f325135102bd214e7575b490c478c8eea0c05b556a68",
+      "rms": 0.139128
+    },
     "5fcf8e54238f9ba0": {
       "id": "5fcf8e54238f9ba0",
       "text": "一回のBenchmark結果が自社環境でも再現するとは限りません。",
@@ -52636,6 +52959,19 @@
       "sha256": "de10a7587c9186752d7da31d671fcf405afe354522b59257a17704d2021b6d97",
       "rms": 0.126233
     },
+    "6024b051a084bcbd": {
+      "id": "6024b051a084bcbd",
+      "text": "復旧の時刻が分からなければ、無理に時刻を約束しない。",
+      "label": "復旧の時刻が分からなければ、無理に時刻を約束しない。",
+      "references": [
+        "lesson/2026-12-02/immersion/2/1",
+        "lesson/2026-12-02/reading/2/1"
+      ],
+      "duration": 4.726,
+      "bytes": 38445,
+      "sha256": "cebe232a465e0a2b068a84343f126fe0d0fd9f87eccbecb44975571af1105c97",
+      "rms": 0.135009
+    },
     "6029d82963bd8f05": {
       "id": "6029d82963bd8f05",
       "text": "予定が埋まる",
@@ -52708,6 +53044,18 @@
       "duration": 0.848,
       "rms": 0.155341,
       "sha256": "b7219b5460c825b2da7fc2b17098665b55e8f2bd23141b3a03c9bcd4d5b62edb"
+    },
+    "6055622faf377fb3": {
+      "id": "6055622faf377fb3",
+      "text": "いちじるしくない",
+      "label": "いちじるしくない",
+      "references": [
+        "lesson/2026-12-02/review/0/detail/6"
+      ],
+      "duration": 1.569,
+      "bytes": 13101,
+      "sha256": "eea221113555731dcb67557a9a28944c12fc751e754ff6a98f5173148fd91a12",
+      "rms": 0.159927
     },
     "60558673f81ea27f": {
       "id": "60558673f81ea27f",
@@ -55674,6 +56022,18 @@
       "bytes": 19437,
       "sha256": "72df1c645a04010ea4f001be2a1c70fbcd27d56ca7bcb058f914a73acbaa4bfd",
       "rms": 0.150082
+    },
+    "65d7480e3e91c362": {
+      "id": "65d7480e3e91c362",
+      "text": "とあって",
+      "label": "とあって",
+      "references": [
+        "lesson/2026-12-02/review/3/detail/9"
+      ],
+      "duration": 1.173,
+      "bytes": 9837,
+      "sha256": "951636fe67df51e15572afa5634d740384fc597f725ce9f1cbcca0ee691a23e4",
+      "rms": 0.12711
     },
     "65d9679a32488e9e": {
       "id": "65d9679a32488e9e",
@@ -59916,6 +60276,18 @@
       "bytes": 83373,
       "sha256": "c72e9c590b8e96afdfd50b63d25c943877aceabf656fc62a3aca0627c6108424",
       "rms": 0.128455
+    },
+    "6ce828f467b1ebd0": {
+      "id": "6ce828f467b1ebd0",
+      "text": "調査を始める",
+      "label": "調査を始める",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-b1c26b2b4e7e/collocation/0"
+      ],
+      "duration": 1.638,
+      "bytes": 13677,
+      "sha256": "0e031d9f59f38a1fff898b54fad1d15a04a336ccf1277afcc0060527d7aa9654",
+      "rms": 0.121908
     },
     "6cebcd5d7e8fded1": {
       "id": "6cebcd5d7e8fded1",
@@ -69571,6 +69943,18 @@
       "sha256": "79b1e12943c7071f851880cd7d0cde3271ecbb97f838faa851e35784a1c1bdee",
       "rms": 0.140384
     },
+    "7dd9525f93318e93": {
+      "id": "7dd9525f93318e93",
+      "text": "サービスを利用する",
+      "label": "サービスを利用する",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-82ccc8ffb0f1/collocation/0"
+      ],
+      "duration": 1.836,
+      "bytes": 15213,
+      "sha256": "af6c6400a30f8407607096b726bd7dfd2c4c09a3fa571ac434727cfddd78c1f3",
+      "rms": 0.116141
+    },
     "7ddced753e53b899": {
       "id": "7ddced753e53b899",
       "text": "ちしきがひんじゃくだ",
@@ -72307,6 +72691,18 @@
       "sha256": "f9f62aab89300c8934dc995f535d45146ab5cf0249023b856ebf3e981942c266",
       "rms": 0.11688
     },
+    "8264c482a6e144a6": {
+      "id": "8264c482a6e144a6",
+      "text": "本番と同じ判定条件で、監視チームがラベルを付けた991件の発話を検証しました。",
+      "label": "本番と同じ判定条件で、監視チームがラベルを付けた991件の発話を検証しました。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-a47c5cf6/evidence/0"
+      ],
+      "duration": 7.687,
+      "bytes": 62061,
+      "sha256": "74401ca1da1a6c725bc801b9f7e11ba9024b4d17974e05187a9619a1c358e675",
+      "rms": 0.149786
+    },
     "826598db7dc6f52f": {
       "id": "826598db7dc6f52f",
       "text": "かんがつ",
@@ -73347,6 +73743,19 @@
       "bytes": 31149,
       "sha256": "32b782a9ee73f9736c5c3f9f42e544290d0dc6cf8973d513d4f417a59084786d",
       "rms": 0.12304
+    },
+    "8450d3ae8e3ffbb2": {
+      "id": "8450d3ae8e3ffbb2",
+      "text": "また、同じ障害でも、利用者によって必要な情報は異なる。",
+      "label": "また、同じ障害でも、利用者によって必要な情報は異なる。",
+      "references": [
+        "lesson/2026-12-02/immersion/4/0",
+        "lesson/2026-12-02/reading/4/0"
+      ],
+      "duration": 5.47,
+      "bytes": 44205,
+      "sha256": "102d0d90f25676d2dd7df3599285809eb316d6541b3f697aa90b607ccb182ca6",
+      "rms": 0.167844
     },
     "84546f61a41e0945": {
       "id": "84546f61a41e0945",
@@ -75640,6 +76049,19 @@
       "bytes": 11373,
       "sha256": "112176ea32411d5f34f5aca416d4acb5681620879e17db99dce7739f0f19c5ab",
       "rms": 0.112735
+    },
+    "893bc2fc356ea4e0": {
+      "id": "893bc2fc356ea4e0",
+      "text": "新しい情報がないのに、表現だけを変えて何度も知らせれば、かえって利用者を混乱させることもある。",
+      "label": "新しい情報がないのに、表現だけを変えて何度も知らせれば、かえって利用者を混乱させることもある。",
+      "references": [
+        "lesson/2026-12-02/immersion/3/1",
+        "lesson/2026-12-02/reading/3/1"
+      ],
+      "duration": 7.383,
+      "bytes": 59565,
+      "sha256": "2eac2c736dad64364f0e3ea4bbc29e25498fd7ec5db6427a3e9e4e3caa0ee2c9",
+      "rms": 0.134456
     },
     "893ee7a44b79bfb8": {
       "id": "893ee7a44b79bfb8",
@@ -83777,6 +84199,19 @@
       "sha256": "aef957ddc5028be8f119660fec4af4bf315f7b8705cb3f20c96d091d2d9b42a0",
       "rms": 0.137577
     },
+    "983844285a674e6c": {
+      "id": "983844285a674e6c",
+      "text": "情報の量ではなく、その情報によって相手が何を判断できるかを考えたい。",
+      "label": "情報の量ではなく、その情報によって相手が何を判断できるかを考えたい。",
+      "references": [
+        "lesson/2026-12-02/immersion/3/3",
+        "lesson/2026-12-02/reading/3/3"
+      ],
+      "duration": 6.27,
+      "bytes": 50733,
+      "sha256": "098a8be4ab1a8aafa292802e8082d2b7e6e821d53b3588785408f0f865ea9df5",
+      "rms": 0.139482
+    },
     "983a296d221c08c9": {
       "id": "983a296d221c08c9",
       "text": "よびかける",
@@ -83885,6 +84320,19 @@
       "bytes": 45933,
       "sha256": "0bb18a05002c0cefab448ef8c9f43569b0886300796ab443c3af991688b43bf9",
       "rms": 0.140292
+    },
+    "98680b883f160354": {
+      "id": "98680b883f160354",
+      "text": "しかし、調査が長引く間、利用者は予約が成立したのかどうか分からず、同じ操作を何度も繰り返していた。",
+      "label": "しかし、調査が長引く間、利用者は予約が成立したのかどうか分からず、同じ操作を何度も繰り返していた。",
+      "references": [
+        "lesson/2026-12-02/immersion/0/2",
+        "lesson/2026-12-02/reading/0/2"
+      ],
+      "duration": 8.859,
+      "bytes": 71469,
+      "sha256": "3f680a1fc6a2dbf11ab8ea7c3e8e2e7c8e03ad0dc25b0040429d3413bb6248fe",
+      "rms": 0.114328
     },
     "986d60c6f08a44a2": {
       "id": "986d60c6f08a44a2",
@@ -85072,6 +85520,18 @@
       "bytes": 13677,
       "sha256": "bb11a6991ed726372f4154adbf5b44d4747b0315610aad0b8800021c39bf2d5b",
       "rms": 0.157581
+    },
+    "9ac1b6710cc3af5d": {
+      "id": "9ac1b6710cc3af5d",
+      "text": "主な要因",
+      "label": "主な要因",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-6bbaa0c3c410/collocation/0"
+      ],
+      "duration": 1.383,
+      "bytes": 11565,
+      "sha256": "3adb969bf0ae975bd1effb7ba2c10281e9b50998fd6d44325ac6617ca4ea946d",
+      "rms": 0.159322
     },
     "9ac208874ad0e10b": {
       "id": "9ac208874ad0e10b",
@@ -87473,6 +87933,19 @@
       "sha256": "9f5014641c2b203c9e4148760d8dad05b3fa8d4a4b9280d653f4772d6671697e",
       "rms": 0.113377
     },
+    "9f840001972bd02d": {
+      "id": "9f840001972bd02d",
+      "text": "ピグパーティのボイス監視は、文字起こしした発話を三段階で調べ、最後は監視チームが判断する仕組みです。",
+      "label": "ピグパーティのボイス監視は、文字起こしした発話を三段階で調べ、最後は監視チームが判断する仕組みです。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-1e18d506/evidence/0",
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-4785c5c0/evidence/0"
+      ],
+      "duration": 8.07,
+      "bytes": 65133,
+      "sha256": "8c78ca327fd22c52f1a63d982a0aaf39fdb28dc8315171c8770771bbb1cda03f",
+      "rms": 0.151875
+    },
     "9f8d3acc76dc90b0": {
       "id": "9f8d3acc76dc90b0",
       "text": "Localへ切り出す",
@@ -89408,6 +89881,18 @@
       "sha256": "9a968a2de9154885f6f0370fd1acd06a5dc894114d740c3fbcfb3960adfbc3be",
       "rms": 0.139027
     },
+    "a282dc6494513298": {
+      "id": "a282dc6494513298",
+      "text": "条件に該当する",
+      "label": "条件に該当する",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-09fd694aca1a/collocation/0"
+      ],
+      "duration": 1.894,
+      "bytes": 15597,
+      "sha256": "4f151590affc471b30910bc6db2d51c967c0422ef07c9a42573c1bb1dd383add",
+      "rms": 0.114882
+    },
     "a289f04599f29f69": {
       "id": "a289f04599f29f69",
       "text": "迷子の猫を保護したら、飼い主が迎えに来た。",
@@ -90129,6 +90614,18 @@
       "sha256": "965eb3d3399c7c614c775d3cddae27e4c91346b084ea4f260adcef23be98b5bf",
       "rms": 0.130741
     },
+    "a3c0c50ea602149a": {
+      "id": "a3c0c50ea602149a",
+      "text": "現在分かることと次の行動を区別する方針に一致します。",
+      "label": "現在分かることと次の行動を区別する方針に一致します。",
+      "references": [
+        "lesson/2026-12-02/option-note/2/0"
+      ],
+      "duration": 4.761,
+      "bytes": 38637,
+      "sha256": "7c52ce8feba1d317ee0110f214cf84ddf55a7499c91c779641fc3190e8b13527",
+      "rms": 0.127884
+    },
     "a3c1a2ade0052089": {
       "id": "a3c1a2ade0052089",
       "text": "見た目を統一することよりも、信頼できる範囲を伝えることが大切なのである。",
@@ -90465,6 +90962,18 @@
       "bytes": 11181,
       "sha256": "865ae12a3caf462c9ec858acd258606fcded763ecb28c5b0c1dedcc62df38f1b",
       "rms": 0.175088
+    },
+    "a449cc1cc1ba8ec0": {
+      "id": "a449cc1cc1ba8ec0",
+      "text": "Page Object Modelで操作をまとめ、画面の実装変更で業務シナリオを書き直す範囲を減らす構成です。",
+      "label": "Page Object Modelで操作をまとめ、画面の実装変更で業務シナリオを書き直す範囲を減らす構成です。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-d20f029e/evidence/0"
+      ],
+      "duration": 7.639,
+      "bytes": 61677,
+      "sha256": "9f48593500d633cd975d5a938bcc5241e1086ee58f6536b274a45b83e04a9f02",
+      "rms": 0.135849
     },
     "a44af28344c0ca9f": {
       "id": "a44af28344c0ca9f",
@@ -91382,6 +91891,18 @@
       "bytes": 13869,
       "sha256": "7111671ce855d4ee09e85b7663fa3fb61554df11ce20f11b26052b4c8ac60584",
       "rms": 0.148609
+    },
+    "a62a0bd3b46d93ef": {
+      "id": "a62a0bd3b46d93ef",
+      "text": "AWS文書の約2秒は、32リージョンの新規2,727インスタンスで最初のリクエストから実行可能になるまでを測った中央値です。",
+      "label": "AWS文書の約2秒は、32リージョンの新規2,727インスタンスで最初のリクエストから実行可能になるまでを測った中央値です。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-d898be90/evidence/0"
+      ],
+      "duration": 11.007,
+      "bytes": 88557,
+      "sha256": "507ba0bf3f4f7d9571fdfca70615d54f1458d56b9aebee3e1ce68640a5174a4a",
+      "rms": 0.155857
     },
     "a62d71ad8365f849": {
       "id": "a62d71ad8365f849",
@@ -92613,6 +93134,18 @@
       "sha256": "4110e289dfbd40ca01a31c038ed8b2222a693d1a9754f87297764aefc364b502",
       "rms": 0.134035
     },
+    "a84586eb7a1cc3bf": {
+      "id": "a84586eb7a1cc3bf",
+      "text": "してくれたはずだ",
+      "label": "してくれたはずだ",
+      "references": [
+        "lesson/2026-12-02/review/4/detail/6"
+      ],
+      "duration": 1.731,
+      "bytes": 14445,
+      "sha256": "1612bc08b1a2388446d493d8e709f7d2598ac5cc0e38adb7cf67b3bfe0406a92",
+      "rms": 0.138466
+    },
     "a84a5555da7ae251": {
       "id": "a84a5555da7ae251",
       "text": "ひととおり",
@@ -93797,6 +94330,18 @@
       "rms": 0.139847,
       "sha256": "e96fe422952006c14a7a0913c50908c399b144b2d9c4dcbe8b09ddc89849bbf0"
     },
+    "aa5f46fb45543c47": {
+      "id": "aa5f46fb45543c47",
+      "text": "ただし、本番では後段の費用が三倍ほどになりました。",
+      "label": "ただし、本番では後段の費用が三倍ほどになりました。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-73083d1e/evidence/0"
+      ],
+      "duration": 4.587,
+      "bytes": 37293,
+      "sha256": "737553b73d2889d17daa91014f67e39b1b9d1c9632a32ea5770a75ae03acbc32",
+      "rms": 0.14923
+    },
     "aa67e4707ccf2a1c": {
       "id": "aa67e4707ccf2a1c",
       "text": "2 ことにもあります",
@@ -94562,6 +95107,18 @@
       "bytes": 12333,
       "sha256": "59faf53ecf92919c63433928bc76d6dae772c07bc823a12d73327b0a39af4059",
       "rms": 0.162359
+    },
+    "abfbb4ffe73edbb3": {
+      "id": "abfbb4ffe73edbb3",
+      "text": "申込みが届くたび、まだ見えていない次の案件のためにどの枠を残すかが問題になります。",
+      "label": "申込みが届くたび、まだ見えていない次の案件のためにどの枠を残すかが問題になります。",
+      "references": [
+        "lesson/2026-12-02/grammar/2026-12-02-g-study-1739e8be/evidence/0"
+      ],
+      "duration": 7.06,
+      "bytes": 57069,
+      "sha256": "418fc96130ca9d47c1c68f6cfbf2ef526633599e2230ffc8aabca2dafc9ba5ce",
+      "rms": 0.128591
     },
     "abfe44c9e701603d": {
       "id": "abfe44c9e701603d",
@@ -96287,6 +96844,19 @@
       "sha256": "cec66efd5f6a64c680e2f47c750e6fe3bf2c279218d96750b81aacb654893555",
       "rms": 0.125556
     },
+    "af7cb0997e3ebc15": {
+      "id": "af7cb0997e3ebc15",
+      "text": "担当者の推測に頼るのではなく、実際の記録に照らして通知方法を改めることが、次の対応につながる。",
+      "label": "担当者の推測に頼るのではなく、実際の記録に照らして通知方法を改めることが、次の対応につながる。",
+      "references": [
+        "lesson/2026-12-02/immersion/5/2",
+        "lesson/2026-12-02/reading/5/2"
+      ],
+      "duration": 8.361,
+      "bytes": 67437,
+      "sha256": "fb3563576127a90dc48ba315953133e41cc4cc06d51f5326d56929475c208c15",
+      "rms": 0.15247
+    },
     "af812693540f4787": {
       "id": "af812693540f4787",
       "text": "あこがれる",
@@ -96590,6 +97160,18 @@
       "bytes": 28461,
       "sha256": "60d2644ef53a7ee8d4473b5497c7fcabf34f9e298b40a76002cc8d560b5db92d",
       "rms": 0.152646
+    },
+    "b00c0ab39f3393cf": {
+      "id": "b00c0ab39f3393cf",
+      "text": "復旧時刻が確定するまで、利用者への案内を一切出さない。",
+      "label": "復旧時刻が確定するまで、利用者への案内を一切出さない。",
+      "references": [
+        "lesson/2026-12-02/option/0/0"
+      ],
+      "duration": 4.703,
+      "bytes": 38253,
+      "sha256": "ef9438353c7123eab709c59be2bd00aded7a07768a00ba6afc493a999713fe76",
+      "rms": 0.122203
     },
     "b00f80a7fb10e36b": {
       "id": "b00f80a7fb10e36b",
@@ -96985,6 +97567,19 @@
       "duration": 0.953,
       "rms": 0.144268,
       "sha256": "4593dbbc958236794831fd2323355791e08deded4e4f7fd561c7d05544a2614f"
+    },
+    "b0d47d9f12ed0473": {
+      "id": "b0d47d9f12ed0473",
+      "text": "不確かな情報を不確かなまま扱いながら、相手が必要な判断をできるようにすることでもある。",
+      "label": "不確かな情報を不確かなまま扱いながら、相手が必要な判断をできるようにすることでもある。",
+      "references": [
+        "lesson/2026-12-02/immersion/6/1",
+        "lesson/2026-12-02/reading/6/1"
+      ],
+      "duration": 6.839,
+      "bytes": 55341,
+      "sha256": "5e9441e5a1378584cc42e953ba917482e55207014b3e3fa143b01991bca1d951",
+      "rms": 0.126802
     },
     "b0d7d33a69f53c46": {
       "id": "b0d7d33a69f53c46",
@@ -100381,6 +100976,18 @@
       "bytes": 14253,
       "sha256": "fcf532d4b9e9d1a354afcc08bfb4a000057ef5a53da1a2f1e835bff59b874811",
       "rms": 0.158554
+    },
+    "b73b324eb0d78ce2": {
+      "id": "b73b324eb0d78ce2",
+      "text": "理由の文章は後段で必要になった時点で生成します。",
+      "label": "理由の文章は後段で必要になった時点で生成します。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-41640d3b/evidence/0"
+      ],
+      "duration": 4.401,
+      "bytes": 35757,
+      "sha256": "153109d13464875b639c2612b847f61ca1b52142c067deae207bc4151f399563",
+      "rms": 0.131282
     },
     "b7430bb7656bee5b": {
       "id": "b7430bb7656bee5b",
@@ -105432,6 +106039,18 @@
       "sha256": "cebc2d6c5fd3e3e5cbb72fe8791943a5e278fe30bcf8490d9f4d7b10bdc4ad02",
       "rms": 0.113125
     },
+    "c0e1457f787c885b": {
+      "id": "c0e1457f787c885b",
+      "text": "しかねないはずだ",
+      "label": "しかねないはずだ",
+      "references": [
+        "lesson/2026-12-02/review/4/detail/4"
+      ],
+      "duration": 1.731,
+      "bytes": 14445,
+      "sha256": "a76ed5cbd52d51df5d8f6a339f95b90e75f13500008369d17b501a95194a4515",
+      "rms": 0.168016
+    },
     "c0e86c8fc6dfc6eb": {
       "id": "c0e86c8fc6dfc6eb",
       "text": "「ひとまず」に最も近いものはどれか。",
@@ -105931,6 +106550,19 @@
       "bytes": 38253,
       "sha256": "531de80b41ca6ecba17f4babd24498e6466b4a382d2ce2e4df4a6e593bd63f31",
       "rms": 0.176441
+    },
+    "c1d8886abe1689ce": {
+      "id": "c1d8886abe1689ce",
+      "text": "記事の成果は同社アプリを対象とした運用到達で、速度や失敗率の改善幅を同条件で比較した数値はありません。",
+      "label": "記事の成果は同社アプリを対象とした運用到達で、速度や失敗率の改善幅を同条件で比較した数値はありません。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-966a7d9e/evidence/0",
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-ae31608c/evidence/0"
+      ],
+      "duration": 9.498,
+      "bytes": 76461,
+      "sha256": "9358249f10649db8315afbde83a216d8d35b7b64951e99e93814b8d14a8e79d7",
+      "rms": 0.119524
     },
     "c1dcccc9deba68dd": {
       "id": "c1dcccc9deba68dd",
@@ -108253,6 +108885,18 @@
       "sha256": "8261f471d388ae289be105a5a0dcc4945d1e2f2eb5b7d4c9d5cf7f9fcd4a12aa",
       "rms": 0.170889
     },
+    "c61d421d156d8599": {
+      "id": "c61d421d156d8599",
+      "text": "原因が未確定でも必要な案内ができます。",
+      "label": "原因が未確定でも必要な案内ができます。",
+      "references": [
+        "lesson/2026-12-02/option-note/0/0"
+      ],
+      "duration": 3.67,
+      "bytes": 29805,
+      "sha256": "de463a741385689da8f91fd3049f0c5e51801bffc70ce16bc1836e34e492b576",
+      "rms": 0.199295
+    },
     "c61eb164cba26ec8": {
       "id": "c61eb164cba26ec8",
       "text": "画面を行き来する",
@@ -109460,6 +110104,18 @@
       "sha256": "cc7095f6b90ec79876447186381015dd9ea6d00bf5f800fbabf443d8ad798a23",
       "rms": 0.195593
     },
+    "c7ed2ff2c7ef5b4e": {
+      "id": "c7ed2ff2c7ef5b4e",
+      "text": "せっかく話がまとまりかけていたのに、彼が昔の問題を持ち出してしまった。",
+      "label": "せっかく話がまとまりかけていたのに、彼が昔の問題を持ち出してしまった。",
+      "references": [
+        "lesson/2026-12-02/review/4/detail/1"
+      ],
+      "duration": 6.05,
+      "bytes": 49005,
+      "sha256": "ae5f77c21d184ea5f47f0cedeadcf550488873e5de4359cac0a9f8600cc13490",
+      "rms": 0.144581
+    },
     "c7eede3d8cbbb1a9": {
       "id": "c7eede3d8cbbb1a9",
       "text": "承認処理の制御を自分たちで握り、書き込み前に停止できるようにします。",
@@ -110049,6 +110705,18 @@
       "sha256": "0a06013ecf5be810e01047b18062d3c34e61f8d4d5f0448c00af05d358d5fe06",
       "rms": 0.162915
     },
+    "c8d2977448599128": {
+      "id": "c8d2977448599128",
+      "text": "フォント指定が解析できない場合はビルドを止め、ずれが見過ごされるのを防ぎます。",
+      "label": "フォント指定が解析できない場合はビルドを止め、ずれが見過ごされるのを防ぎます。",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-study-a6d41e4d/evidence/0"
+      ],
+      "duration": 5.897,
+      "bytes": 47661,
+      "sha256": "6b698fd351d33f6f4d509696629651e93ee6a5e53ae67d4e59455a90510376ed",
+      "rms": 0.126187
+    },
     "c8d688034791ecb7": {
       "id": "c8d688034791ecb7",
       "text": "構造的な欠落",
@@ -110328,6 +110996,19 @@
       "duration": 1.082,
       "rms": 0.133888,
       "sha256": "8ef7184b76b28bedbd8a0adcd86609823be45fd359060b38c26daf42c3f43c77"
+    },
+    "c919b5131e541407": {
+      "id": "c919b5131e541407",
+      "text": "知らせることは、文章を公開することだけを意味しない。",
+      "label": "知らせることは、文章を公開することだけを意味しない。",
+      "references": [
+        "lesson/2026-12-02/immersion/6/0",
+        "lesson/2026-12-02/reading/6/0"
+      ],
+      "duration": 4.459,
+      "bytes": 36141,
+      "sha256": "7d084458eb56b3b008750cee14fd728db1abc3913cf75350c972c0d9402baf8e",
+      "rms": 0.12514
     },
     "c91c126a9615a2fe": {
       "id": "c91c126a9615a2fe",
@@ -111839,6 +112520,18 @@
       "bytes": 30573,
       "sha256": "2add01b4f3ab989824a507afa95bceefefb94e051a0b3f1634add68b6f63c678",
       "rms": 0.187759
+    },
+    "cb7b8640f153c80c": {
+      "id": "cb7b8640f153c80c",
+      "text": "突然予定が変わり、彼は一瞬【うろたえた】。",
+      "label": "突然予定が変わり、彼は一瞬【うろたえた】。",
+      "references": [
+        "lesson/2026-12-02/review/2/detail/1"
+      ],
+      "duration": 3.821,
+      "bytes": 31149,
+      "sha256": "80528bc21f9dfe4b511dd05b81c9bd67b35b33cbe0532f74df77f188e2dafd47",
+      "rms": 0.156855
     },
     "cb881bdb14cb1e97": {
       "id": "cb881bdb14cb1e97",
@@ -113430,6 +114123,18 @@
       "sha256": "b81c0a57bd3d6af953e219601ac2490f8f84477041e4802bf54bd85507f03a9f",
       "rms": 0.136376
     },
+    "ceb9b78232ab3ca6": {
+      "id": "ceb9b78232ab3ca6",
+      "text": "経験や得意分野に応じて、各担当者に作業を( )。",
+      "label": "経験や得意分野に応じて、各担当者に作業を（　）。",
+      "references": [
+        "lesson/2026-12-02/review/1/detail/1"
+      ],
+      "duration": 4.297,
+      "bytes": 34989,
+      "sha256": "02e6dd0a6fb8f438a5f1f88119187dd41e86bab731dc7e6cbf3efb7333a8f0d8",
+      "rms": 0.172204
+    },
     "ced8e926a52b5672": {
       "id": "ced8e926a52b5672",
       "text": "原則に立ち戻る",
@@ -114037,6 +114742,20 @@
       "sha256": "71cfb000df13db46a0c5adba06d288e80314b15ea200e1712dc047d8bb15db41",
       "rms": 0.133237
     },
+    "d00134f5931d2971": {
+      "id": "d00134f5931d2971",
+      "text": "不確かな時期に何を伝えるか",
+      "label": "不確かな時期に何を伝えるか",
+      "references": [
+        "lesson/2026-12-02/title",
+        "lesson/2026-12-02/immersion/title",
+        "lesson/2026-12-02/reading/title"
+      ],
+      "duration": 2.729,
+      "bytes": 22317,
+      "sha256": "57f244f9f5cc7175995b19a4d22042d5048431c470f8a413b76b9a881be1aa69",
+      "rms": 0.136085
+    },
     "d0023b1dd830f331": {
       "id": "d0023b1dd830f331",
       "text": "人を呼び出す",
@@ -114258,6 +114977,18 @@
       "bytes": 13485,
       "sha256": "1e99ff0ada73a89704b664de9fc78d5f3dffa16d9c86ed81f3e8e77791ba0fc8",
       "rms": 0.141241
+    },
+    "d078690b7cb2edcf": {
+      "id": "d078690b7cb2edcf",
+      "text": "要因を調べる",
+      "label": "要因を調べる",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-6bbaa0c3c410/collocation/1"
+      ],
+      "duration": 1.569,
+      "bytes": 13101,
+      "sha256": "be8ea8d9a939fbd56cb9db182c486330e89d4c16e9c80aa827546b36552318d5",
+      "rms": 0.192469
     },
     "d081444638747d5a": {
       "id": "d081444638747d5a",
@@ -115183,6 +115914,18 @@
       "bytes": 63789,
       "sha256": "328c91d867fa7d12af89fa9217a924c42367c4a0f1c0e4def3dda532e8c50bc9",
       "rms": 0.135618
+    },
+    "d228e7d760d84dc3": {
+      "id": "d228e7d760d84dc3",
+      "text": "小さな例から始める",
+      "label": "小さな例から始める",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-b1c26b2b4e7e/collocation/1"
+      ],
+      "duration": 2.078,
+      "bytes": 17133,
+      "sha256": "2f55e71c2af1a047e162960f1ac354c58be8c530925ed263593b955cedec19a9",
+      "rms": 0.138853
     },
     "d228fac4a04cf4b0": {
       "id": "d228fac4a04cf4b0",
@@ -117437,6 +118180,19 @@
       "sha256": "8c40def97d21141d095423284674924056aae72188e8be52a5bd83519518d024",
       "rms": 0.149679
     },
+    "d6596e794b014035": {
+      "id": "d6596e794b014035",
+      "text": "復旧の見通しが立つことと、次の報告時刻を決めることを区別したのである。",
+      "label": "復旧の見通しが立つことと、次の報告時刻を決めることを区別したのである。",
+      "references": [
+        "lesson/2026-12-02/immersion/2/3",
+        "lesson/2026-12-02/reading/2/3"
+      ],
+      "duration": 6.026,
+      "bytes": 48813,
+      "sha256": "9d0fc368ced9dfbfd933e182ccb6bdb69816afa2d87c318456041fd269352d0e",
+      "rms": 0.126287
+    },
     "d662dafd15935d49": {
       "id": "d662dafd15935d49",
       "text": "ページが開くまでの待ち時間だけでなく、文字を入力したときの反応や、商品を選んで次の画面に移る際の滑らかさも関係する。",
@@ -117617,6 +118373,18 @@
       "bytes": 10797,
       "sha256": "6a9b696bbf287253b35cefb2fe45fe0e649c9eb209faeeb25e3784ff9f98145e",
       "rms": 0.18164
+    },
+    "d6c6d7b22ba8dfee": {
+      "id": "d6c6d7b22ba8dfee",
+      "text": "確認済みの事実と調査中の点を区別し、今できる行動や次の確認時点を示す。",
+      "label": "確認済みの事実と調査中の点を区別し、今できる行動や次の確認時点を示す。",
+      "references": [
+        "lesson/2026-12-02/option/2/0"
+      ],
+      "duration": 7.336,
+      "bytes": 59181,
+      "sha256": "38f8ccd70619ffea0322a06dedfc020aa95512cc854eef19fcc0956d215fca48",
+      "rms": 0.133147
     },
     "d6cc8bfa648c01b6": {
       "id": "d6cc8bfa648c01b6",
@@ -118739,6 +119507,19 @@
       "bytes": 12333,
       "sha256": "587527a42e3021464a04952e9ed9148998f54d3d5275457b20f2b4694b6e6d27",
       "rms": 0.118257
+    },
+    "d8d89772db9ce2f6": {
+      "id": "d8d89772db9ce2f6",
+      "text": "現時点で確認できた事実と、調査中の事項を分けて伝えれば、確定していないことを断定せずに、利用者が次の行動を選ぶための情報を提供できる。",
+      "label": "現時点で確認できた事実と、調査中の事項を分けて伝えれば、確定していないことを断定せずに、利用者が次の行動を選ぶための情報を提供できる。",
+      "references": [
+        "lesson/2026-12-02/immersion/1/2",
+        "lesson/2026-12-02/reading/1/2"
+      ],
+      "duration": 11.263,
+      "bytes": 90669,
+      "sha256": "646a76ca2f2bef9fb5eb82041b1d25aa9515fc26bad1a509d3b798e7c6c784d6",
+      "rms": 0.130967
     },
     "d8dc84f0754fc6e4": {
       "id": "d8dc84f0754fc6e4",
@@ -121179,6 +121960,19 @@
       "sha256": "f16320286d6482999268ec84c5d3c738cb5d54e61a72735d7ae383bad30a65a9",
       "rms": 0.137094
     },
+    "dcc5645cb57b9868": {
+      "id": "dcc5645cb57b9868",
+      "text": "通知が予定どおり公開されたかだけでなく、問い合わせがどの段階で増え、どの説明が不足していたかも調べる。",
+      "label": "通知が予定どおり公開されたかだけでなく、問い合わせがどの段階で増え、どの説明が不足していたかも調べる。",
+      "references": [
+        "lesson/2026-12-02/immersion/5/1",
+        "lesson/2026-12-02/reading/5/1"
+      ],
+      "duration": 8.302,
+      "bytes": 66861,
+      "sha256": "7cb228708816d7c66681eb6fcc8dab8fdfed450c0b52190c158fa0ae59862ba0",
+      "rms": 0.141955
+    },
     "dcd0439a4d2ee6be": {
       "id": "dcd0439a4d2ee6be",
       "text": "旬の話題",
@@ -122546,6 +123340,18 @@
       "sha256": "2608c88727f8af0a3037dc08719189ae8657823d7df6da05aa137320e8b5ab22",
       "rms": 0.13224
     },
+    "dec7ceb5f373c111": {
+      "id": "dec7ceb5f373c111",
+      "text": "該当箇所",
+      "label": "該当箇所",
+      "references": [
+        "lesson/2026-12-02/vocabulary/2026-12-02-v-09fd694aca1a/collocation/1"
+      ],
+      "duration": 1.441,
+      "bytes": 12141,
+      "sha256": "7544136ff9f1c3de76ed1d470d2a4e63c30f873982165dd3bd76a2798f6680a4",
+      "rms": 0.127105
+    },
     "dec9f4c34413abc7": {
       "id": "dec9f4c34413abc7",
       "text": "だいしょう",
@@ -122803,6 +123609,19 @@
       "bytes": 28845,
       "sha256": "b567d0a6739270e2b1a00031441a4e83a9ff2d154cd221493b9f435e9b8e0e6f",
       "rms": 0.139876
+    },
+    "df467a0f732741bb": {
+      "id": "df467a0f732741bb",
+      "text": "障害が起きた直後には、原因だけでなく、影響の範囲も十分に把握できない場合がある。",
+      "label": "障害が起きた直後には、原因だけでなく、影響の範囲も十分に把握できない場合がある。",
+      "references": [
+        "lesson/2026-12-02/immersion/1/0",
+        "lesson/2026-12-02/reading/1/0"
+      ],
+      "duration": 6.804,
+      "bytes": 54957,
+      "sha256": "41f75f40af79ac42f960598ab2dd6a738da82a16f939fc0e7505862e181b5b59",
+      "rms": 0.152076
     },
     "df4b45dd8608d4a1": {
       "id": "df4b45dd8608d4a1",
@@ -124631,6 +125450,18 @@
       "bytes": 75117,
       "sha256": "9abc6133797c5bbd14261f7521085db0daf6d14de61aa1c0ce9d3c5e69d1b193",
       "rms": 0.128293
+    },
+    "e2c0397eda4d04e2": {
+      "id": "e2c0397eda4d04e2",
+      "text": "落ち込んだ",
+      "label": "落ち込んだ",
+      "references": [
+        "lesson/2026-12-02/review/2/detail/4"
+      ],
+      "duration": 1.302,
+      "bytes": 10989,
+      "sha256": "b9dd1b1e09a0b1e83cd84a31a86fd4640c3072e3a06431e03fc44e721833a9ac",
+      "rms": 0.140405
     },
     "e2c05d361585135a": {
       "id": "e2c05d361585135a",
@@ -127638,6 +128469,19 @@
       "sha256": "c1ba8343c1396c19040dd354d1b14fb14c8d532c2db691151d3928e13bb8649e",
       "rms": 0.122678
     },
+    "e829fc273cc305cb": {
+      "id": "e829fc273cc305cb",
+      "text": "復旧後には、最初の通知から業務再開までを振り返ることにした。",
+      "label": "復旧後には、最初の通知から業務再開までを振り返ることにした。",
+      "references": [
+        "lesson/2026-12-02/immersion/5/0",
+        "lesson/2026-12-02/reading/5/0"
+      ],
+      "duration": 5.376,
+      "bytes": 43629,
+      "sha256": "4632a4274d83a2e7cfa398c8232f637c24f251535672758fa31a37fc878ab98e",
+      "rms": 0.150148
+    },
     "e82c808730145f8b": {
       "id": "e82c808730145f8b",
       "text": "チョロチョロ",
@@ -128598,6 +129442,19 @@
       "sha256": "61944b7795a34626758887c1e5ece00d4d7be3f3c7c92b5a1ae1648ff7fe348e",
       "rms": 0.16372
     },
+    "e9db3d97e622a103": {
+      "id": "e9db3d97e622a103",
+      "text": "誤った情報を伝えることを避けるためである。",
+      "label": "誤った情報を伝えることを避けるためである。",
+      "references": [
+        "lesson/2026-12-02/immersion/0/1",
+        "lesson/2026-12-02/reading/0/1"
+      ],
+      "duration": 3.368,
+      "bytes": 27501,
+      "sha256": "fad7947b7d4539d15811853548038ca3abcb12296030f586fb1fea98a62f6fde",
+      "rms": 0.110081
+    },
     "e9e0a4cc19fd1038": {
       "id": "e9e0a4cc19fd1038",
       "text": "第5题|原Q53知识点・改编|細部の特定: ある観察用カメラは、離れた対象の色や輪郭を精密に捉えることが難しい。",
@@ -129262,6 +130119,18 @@
       "bytes": 58989,
       "sha256": "36f555c72ce24df3f00057e1e13b4006189038af65afd7e5989dbd6af661c843",
       "rms": 0.119079
+    },
+    "eb12e9880828d63c": {
+      "id": "eb12e9880828d63c",
+      "text": "記事によれば、違反とされた発話の検出割合は従来とほぼ同じで、二次に回す数は8%少なくなりました。",
+      "label": "記事によれば、違反とされた発話の検出割合は従来とほぼ同じで、二次に回す数は8%少なくなりました。",
+      "references": [
+        "lesson/2026-12-02/grammar/2026-12-02-g-study-625f95e7/evidence/0"
+      ],
+      "duration": 9.37,
+      "bytes": 75501,
+      "sha256": "3f2386dc1cfc78d228554b564f35c88f4dca63664cc8e40301a4e14aba37d4dc",
+      "rms": 0.131716
     },
     "eb238a87639cb1f3": {
       "id": "eb238a87639cb1f3",
@@ -130176,6 +131045,31 @@
       "bytes": 56301,
       "sha256": "ad452095695108ef8b9531e29c4e489b3a5f8bc46a14f941de324d48ffe585d6",
       "rms": 0.114728
+    },
+    "ed192ca8116ea07c": {
+      "id": "ed192ca8116ea07c",
+      "text": "そこで会社は、最初の通知に、利用できない機能、利用者に控えてもらいたい操作、次回の情報更新の予定を示すことにした。",
+      "label": "そこで会社は、最初の通知に、利用できない機能、利用者に控えてもらいたい操作、次回の情報更新の予定を示すことにした。",
+      "references": [
+        "lesson/2026-12-02/immersion/2/0",
+        "lesson/2026-12-02/reading/2/0"
+      ],
+      "duration": 9.881,
+      "bytes": 79533,
+      "sha256": "49d3688a69a6d921a284fcaf8b775c15282c451d4ba5d4fb8fee9b60c66db2d2",
+      "rms": 0.139162
+    },
+    "ed1940d672a35b1a": {
+      "id": "ed1940d672a35b1a",
+      "text": "事実と未確定事項を分け、必要な判断に使える情報を提供することが本文の主張です。",
+      "label": "事実と未確定事項を分け、必要な判断に使える情報を提供することが本文の主張です。",
+      "references": [
+        "lesson/2026-12-02/explanation/0"
+      ],
+      "duration": 7.211,
+      "bytes": 58221,
+      "sha256": "e003480eecfe52cc3782ae48a2f0cec3758ad2dcdd6a1626f769adc9c6486ffc",
+      "rms": 0.145286
     },
     "ed2aac16f29593d2": {
       "id": "ed2aac16f29593d2",
@@ -134049,6 +134943,19 @@
       "bytes": 12717,
       "sha256": "edf8986500de34efad08343c18abe5abe6af00d21c05dd9f2ec9ccd9d660963c",
       "rms": 0.12721
+    },
+    "f42ff1380e77ac94": {
+      "id": "f42ff1380e77ac94",
+      "text": "前回から何が変わったのかを明示し、変更がない場合はその旨を伝えることが望ましい。",
+      "label": "前回から何が変わったのかを明示し、変更がない場合はその旨を伝えることが望ましい。",
+      "references": [
+        "lesson/2026-12-02/immersion/3/2",
+        "lesson/2026-12-02/reading/3/2"
+      ],
+      "duration": 6.547,
+      "bytes": 52845,
+      "sha256": "6a7dac2d5140d44de8a13e837aacc8c9377a53fff03ac4813c52f83ef491a2f1",
+      "rms": 0.162842
     },
     "f43063b616ec3582": {
       "id": "f43063b616ec3582",
