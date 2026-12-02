@@ -114,23 +114,42 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
   await expect(sentence).toHaveCount(1)
   const geometry = () => results.evaluate(el => {
     const bounds = el.getBoundingClientRect()
+    const shell = el.closest<HTMLElement>('.content-shell')!
+    const shellStyle = getComputedStyle(shell)
+    const padding = parseFloat(shellStyle.paddingLeft)
+    const columns = getComputedStyle(el).gridTemplateColumns.split(/\s+/).length
     const cards = Array.from(el.querySelectorAll<HTMLElement>('[data-notebook-kind="word"]'), card => {
       const rect = card.getBoundingClientRect()
       return { x: rect.x, y: rect.y, width: rect.width, right: rect.right, bottom: rect.bottom,
         fits: card.scrollWidth <= card.clientWidth + 1 }
     })
     const long = el.querySelector<HTMLElement>('[data-notebook-kind="sentence"]')?.getBoundingClientRect()
-    return { x: bounds.x, width: bounds.width, right: bounds.right, cards,
+    return { viewport: innerWidth, padding, columns, x: bounds.x, width: bounds.width, right: bounds.right, cards,
       sentence: long ? { x: long.x, width: long.width, y: long.y } : null,
       overflow: document.documentElement.scrollWidth > innerWidth + 1 }
   })
-  for (const [width, columns] of [[1440, 3], [1024, 2], [390, 1], [320, 1]]) {
-    await page.setViewportSize({ width, height: 1000 })
+  // Chromium can report the new viewport and columns before the ancestor's
+  // responsive padding has settled. Poll the complete geometry, not only the
+  // row count, and compare the filtered card to the original stable desktop.
+  const waitForLayout = async (width: number, columns: number) => {
+    const padding = width <= 680 ? 16 : width <= 900 ? 28 : 44
+    const shellWidth = Math.min(1080, width - (width > 900 ? 248 : 0))
+    const expectedWidth = shellWidth - 2 * padding
     await expect.poll(async () => {
       const layout = await geometry()
-      return layout.cards.filter(card => Math.abs(card.y - layout.cards[0].y) < 1).length
-    }).toBe(columns)
-    const layout = await geometry()
+      const first = layout.cards[0]
+      return layout.viewport === width && layout.padding === padding
+        && layout.columns === columns && Math.abs(layout.width - expectedWidth) <= 1
+        && !!first && Math.abs(first.width - (expectedWidth - (columns - 1) * 14) / columns) <= 1
+    }).toBe(true)
+    return geometry()
+  }
+  let originalWidth = 0
+  for (const [width, columns] of [[1440, 3], [1024, 2], [768, 2], [390, 1], [320, 1]]) {
+    await page.setViewportSize({ width, height: 1000 })
+    const layout = await waitForLayout(width, columns)
+    expect(layout.cards.filter(card => Math.abs(card.y - layout.cards[0].y) < 1)).toHaveLength(columns)
+    if (width === 1440) originalWidth = layout.cards[0].width
     const first = layout.cards[0]
     expect(first.width).toBeCloseTo((layout.width - (columns - 1) * 14) / columns, 0)
     expect(layout.cards.every(card => card.fits && card.right <= layout.right + 1)).toBe(true)
@@ -141,11 +160,15 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
     expect(layout.overflow).toBe(false)
   }
   await page.setViewportSize({ width: 1440, height: 1000 })
-  const originalWidth = (await geometry()).cards[0].width
+  const restored = await waitForLayout(1440, 3)
+  expect(restored.cards[0].width).toBeCloseTo(originalWidth, 0)
   await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('やしなう')
   await expect(words).toHaveCount(1)
   await expect(sentence).toHaveCount(0)
-  expect((await geometry()).cards[0].width).toBeCloseTo(originalWidth, 0)
+  const filtered = await waitForLayout(1440, 3)
+  expect(filtered.cards[0].width).toBeCloseTo(originalWidth, 0)
+  expect(filtered.cards[0].fits).toBe(true)
+  expect(filtered.overflow).toBe(false)
   await expect(words.first().locator('.notebook-usage')).toContainText('判断力を養う')
   await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('no-match-fixture-8295')
   await expect(results.locator('.empty-state')).toBeVisible()
