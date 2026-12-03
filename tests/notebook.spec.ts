@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test'
+import { notebookSeeds } from '../src/data/notebook.ts'
+
+const seedWordCount = notebookSeeds.filter(item => item.kind === 'word').length
+const seedSentenceCount = notebookSeeds.filter(item => item.kind === 'sentence').length
 
 test('notebook sits before learning history, shows original entries, and supports independent filters and durable edits', async ({ page }) => {
   await page.goto('/')
@@ -15,7 +19,11 @@ test('notebook sits before learning history, shows original entries, and support
   const original = 'InterBEE に無事多くの方に来ていただいて盛況でした！ ただお一人 Discord に参加されている方で自分がお話できなかった人がいるっぽく、申し訳ないです。'
   await expect(notebook.locator('[data-notebook-id="seed-2026-12-03-interbee"] h3')).toHaveText(original)
   await notebook.getByRole('button', { name: /^句子 / }).click()
-  await expect(notebook.locator('.notebook-card')).toHaveCount(1)
+  await expect(notebook.locator('.notebook-card')).toHaveCount(seedSentenceCount)
+  await expect(notebook.locator('[data-notebook-id="seed-2026-12-03-funbatteru"] h3')).toHaveText('自分ができることで踏ん張ってるだけ')
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('ふんばってる')
+  await expect(notebook.locator('.notebook-card h3')).toHaveText('自分ができることで踏ん張ってるだけ')
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).clear()
   await notebook.getByRole('button', { name: /^全部 / }).click()
   await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('やしなう')
   await expect(notebook.locator('.notebook-card h3')).toHaveText('養う')
@@ -110,8 +118,8 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
   const results = notebook.locator('.notebook-results')
   const words = results.locator('[data-notebook-kind="word"]')
   const sentence = results.locator('[data-notebook-kind="sentence"]')
-  await expect(words).toHaveCount(3)
-  await expect(sentence).toHaveCount(1)
+  await expect(words).toHaveCount(seedWordCount)
+  await expect(sentence).toHaveCount(seedSentenceCount)
   const geometry = () => results.evaluate(el => {
     const bounds = el.getBoundingClientRect()
     const shell = el.closest<HTMLElement>('.content-shell')!
@@ -123,9 +131,12 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
       return { x: rect.x, y: rect.y, width: rect.width, right: rect.right, bottom: rect.bottom,
         fits: card.scrollWidth <= card.clientWidth + 1 }
     })
-    const long = el.querySelector<HTMLElement>('[data-notebook-kind="sentence"]')?.getBoundingClientRect()
+    const sentences = Array.from(el.querySelectorAll<HTMLElement>('[data-notebook-kind="sentence"]'), card => {
+      const rect = card.getBoundingClientRect()
+      return { x: rect.x, width: rect.width, y: rect.y, bottom: rect.bottom, fits: card.scrollWidth <= card.clientWidth + 1 }
+    })
     return { viewport: innerWidth, padding, columns, x: bounds.x, width: bounds.width, right: bounds.right, cards,
-      sentence: long ? { x: long.x, width: long.width, y: long.y } : null,
+      sentences,
       overflow: document.documentElement.scrollWidth > innerWidth + 1 }
   })
   // Chromium can report the new viewport and columns before the ancestor's
@@ -153,10 +164,15 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
     const first = layout.cards[0]
     expect(first.width).toBeCloseTo((layout.width - (columns - 1) * 14) / columns, 0)
     expect(layout.cards.every(card => card.fits && card.right <= layout.right + 1)).toBe(true)
-    expect(layout.sentence).not.toBeNull()
-    expect(layout.sentence!.width).toBeCloseTo(layout.width, 0)
-    expect(layout.sentence!.x).toBeCloseTo(layout.x, 0)
-    expect(layout.sentence!.y).toBeGreaterThanOrEqual(Math.max(...layout.cards.map(card => card.bottom)))
+    expect(layout.sentences).toHaveLength(seedSentenceCount)
+    let previousBottom = Math.max(...layout.cards.map(card => card.bottom))
+    for (const card of layout.sentences) {
+      expect(card.width).toBeCloseTo(layout.width, 0)
+      expect(card.x).toBeCloseTo(layout.x, 0)
+      expect(card.y).toBeGreaterThanOrEqual(previousBottom)
+      expect(card.fits).toBe(true)
+      previousBottom = card.bottom
+    }
     expect(layout.overflow).toBe(false)
   }
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -176,6 +192,11 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
   expect(empty!.width).toBeCloseTo((await results.boundingBox())!.width, 0)
   await notebook.getByRole('searchbox', { name: '搜索记事本' }).clear()
   await notebook.getByRole('button', { name: /^句子 / }).click()
-  await expect(sentence).toHaveCount(1)
-  expect((await geometry()).sentence!.width).toBeCloseTo((await geometry()).width, 0)
+  await expect(sentence).toHaveCount(seedSentenceCount)
+  const sentenceOnly = await geometry()
+  expect(sentenceOnly.sentences).toHaveLength(seedSentenceCount)
+  for (const card of sentenceOnly.sentences) {
+    expect(card.width).toBeCloseTo(sentenceOnly.width, 0)
+    expect(card.fits).toBe(true)
+  }
 })
