@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-12-04",
   "day": 97,
-  "stage": "waiting_upstream",
+  "stage": "published",
   "schemaVersion": 1,
-  "status": "waiting_upstream",
+  "status": "published",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "98f7aa96ec88d3829539956fbae94f32bf0bf8e7",
   "sourcePagesRunId": 47245580488,
@@ -16,29 +16,26 @@
   "localValidation": {
     "allPassed": true
   },
-  "lastError": {
-    "phase": "upstream_post_deploy_metadata",
-    "message": "upstream build/deploy/post-deployment verification incomplete",
-    "workflowRunId": 47246908485,
-    "upstreamRunId": 47245580488,
-    "jobMetadata": [
-      {
-        "name": "build",
-        "conclusion": "success",
-        "stepCount": 0
-      },
-      {
-        "name": "deploy",
-        "conclusion": "success",
-        "stepCount": 0
-      }
-    ],
-    "logUrl": "https://github.com/kai987/Japanese-N1-Immersive-Sparring-Partner/actions/runs/47246908485"
-  },
-  "nextStep": "Resume only this saved exact source-bound request when the GitHub Actions API exposes the required upstream verification step. Do not remap or replay the upstream report.",
-  "updatedAt": "2026-12-04T01:55:52.831Z",
+  "lastError": null,
+  "nextStep": "Verify the exact shared audio continuation and await the separate unique-audio worker and verifier",
+  "updatedAt": "2026-12-04T02:12:28.668Z",
   "requestCommit": "1df770a14d8e06b1f8580aa843112e7e24e88e7a",
   "requestBlobSha": "79184da48c150f7b74773347d064d90b8febec8d",
   "syncRunId": 47246908485,
-  "syncRunAttempt": 2
+  "syncRunAttempt": 2,
+  "manifestSha256": "f0dd2dc6106e530b999f0fe59eee03c6cf9a0501bc158699f006c1f11f045ef9",
+  "verifiedFiles": 327,
+  "latestDate": "2026-12-04",
+  "title": "順位の外にある事情",
+  "sourceCommit": "98f7aa96ec88d3829539956fbae94f32bf0bf8e7",
+  "releaseCommit": "b7eafd690d8c5f8cacaa5b1447909896187387e7",
+  "pagesRunId": 47249129404,
+  "counts": {
+    "vocabularyNew": 1,
+    "vocabularyReview": 19,
+    "grammarNew": 0,
+    "grammarReview": 8
+  },
+  "verifiedAt": "2026-12-04T02:12:28.257Z",
+  "textPublicationVerified": true
 }
