@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-12-04",
   "day": 97,
-  "stage": "validating",
+  "stage": "waiting_upstream",
   "schemaVersion": 1,
-  "status": "validating",
+  "status": "waiting_upstream",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "98f7aa96ec88d3829539956fbae94f32bf0bf8e7",
   "sourcePagesRunId": 47245580488,
@@ -16,9 +16,29 @@
   "localValidation": {
     "allPassed": true
   },
-  "lastError": null,
-  "nextStep": "Verify exact Sync and Pages plus live deployment",
-  "updatedAt": "2026-12-04T01:50:43.029Z",
+  "lastError": {
+    "phase": "upstream_post_deploy_metadata",
+    "message": "upstream build/deploy/post-deployment verification incomplete",
+    "workflowRunId": 47246908485,
+    "upstreamRunId": 47245580488,
+    "jobMetadata": [
+      {
+        "name": "build",
+        "conclusion": "success",
+        "stepCount": 0
+      },
+      {
+        "name": "deploy",
+        "conclusion": "success",
+        "stepCount": 0
+      }
+    ],
+    "logUrl": "https://github.com/kai987/Japanese-N1-Immersive-Sparring-Partner/actions/runs/47246908485"
+  },
+  "nextStep": "Resume only this saved exact source-bound request when the GitHub Actions API exposes the required upstream verification step. Do not remap or replay the upstream report.",
+  "updatedAt": "2026-12-04T01:53:11.303Z",
   "requestCommit": "1df770a14d8e06b1f8580aa843112e7e24e88e7a",
-  "requestBlobSha": "79184da48c150f7b74773347d064d90b8febec8d"
+  "requestBlobSha": "79184da48c150f7b74773347d064d90b8febec8d",
+  "syncRunId": 47246908485,
+  "syncRunAttempt": 1
 }
