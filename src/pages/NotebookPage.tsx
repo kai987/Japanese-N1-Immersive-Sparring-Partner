@@ -132,7 +132,7 @@ export default function NotebookPage() {
             : <><button type="button" className="notebook-secondary" onClick={() => edit(entry)} disabled={formOpen}>编辑</button>
               <button type="button" className="notebook-secondary notebook-danger" onClick={() => setDeleting(entry.id)} disabled={formOpen}>删除</button></>}
         </div>
-      </article>})
+      </article>})}
     </div>
   </div>
 }
