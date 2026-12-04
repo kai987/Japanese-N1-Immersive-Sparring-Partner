@@ -1,0 +1,22 @@
+{
+  "targetDate": "2026-12-04",
+  "day": 97,
+  "stage": "request_ready",
+  "schemaVersion": 1,
+  "status": "waiting_request",
+  "reason": "source_and_upstream_verified",
+  "upstreamSourceCommit": "98f7aa96ec88d3829539956fbae94f32bf0bf8e7",
+  "sourcePagesRunId": 47245580488,
+  "snapshotSha256": "bd8c931f08b9f1ff54569fc5ed12bd508aa3d6b0691b2b6ded65b27ac83a3449",
+  "sourceBlobSha": "798a4b2e0f268a79501af558dd3dcc6813b24041",
+  "issueNumber": 115,
+  "totalDays": 115,
+  "requestSha256": "2b3cad113d267317177339e7641fb058b1d5339d2a4d25673fa63da569849c62",
+  "requestSubmitted": false,
+  "localValidation": {
+    "allPassed": true
+  },
+  "lastError": null,
+  "nextStep": "Submit one source-bound request",
+  "updatedAt": "2026-12-04T01:50:31.590Z"
+}
