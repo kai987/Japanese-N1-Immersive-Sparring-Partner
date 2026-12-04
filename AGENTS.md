@@ -15,3 +15,7 @@ For daily N1 source/lesson automation follow [docs/automation/README.md](docs/au
 ## Personal notebook / 记事本
 
 Explicitly supplied repository notebook entries belong in `src/data/notebook.ts` with stable IDs. Preserve the supplied original text, and label any explanatory additions as study notes. The notebook is date-independent; browser-added notes, edits and deletion markers stay in local storage, separate from daily lesson history, project-wide public search indexing, and the published audio catalog. Do not overwrite existing IDs or reset browser records when adding repository seeds.
+
+## Release cleanup
+
+For every published commit, finish the [local release cleanup](docs/automation/README.md#local-release-cleanup) before closing the release task. Apply it only to that release's temporary files and previously recorded deferred cleanup.
