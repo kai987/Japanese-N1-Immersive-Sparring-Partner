@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Icon, SectionHeader } from '../components/StudyUI'
+import { NotebookSentenceAnalysis } from '../components/NotebookSentenceAnalysis'
+import { getNotebookSentenceAnalysis, getNotebookVisibleNotes } from '../lib/notebookSentenceAnalysis'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { tokyoDate } from '../lib/progress'
 import { decodeNotebook, filterNotebookEntries, initialNotebook, notebookEntries, notebookKey,
@@ -113,12 +115,16 @@ export default function NotebookPage() {
     {message && !storage.failed ? <p className="notebook-message" role="status">{message}</p> : null}
     <div className="notebook-results" aria-label="收藏的词句">
       {visible.length === 0 ? <div className="empty-state"><Icon name="notebook" size={28} /><p>{entries.length ? '没有找到符合条件的笔记。' : '还没有收藏，点击「新增笔记」开始记录。'}</p></div> : null}
-      {visible.map(entry => <article className="notebook-card" key={entry.id} data-notebook-id={entry.id} data-notebook-kind={entry.kind}>
+      {visible.map(entry => {
+        const analysis = getNotebookSentenceAnalysis(entry)
+        const visibleNotes = getNotebookVisibleNotes(entry)
+        return <article className="notebook-card" key={entry.id} data-notebook-id={entry.id} data-notebook-kind={entry.kind}>
         <div className="notebook-card-meta"><span className="tag">{notebookKindLabels[entry.kind]}</span><time dateTime={entry.createdOn}>{entry.createdOn}</time></div>
         <h3 lang="ja" className={entry.kind === 'sentence' ? 'notebook-sentence' : ''}>{entry.text}</h3>
         {entry.reading ? <p className="notebook-reading" lang="ja">{entry.reading}</p> : null}
-        {entry.meaning ? <div className="notebook-meaning"><span className="detail-label">中文释义</span><p>{entry.meaning}</p></div> : null}
-        {entry.notes ? <div className="notebook-usage"><span className="detail-label">用法与例句</span><p>{entry.notes}</p></div> : null}
+        {analysis ? <NotebookSentenceAnalysis entry={entry} analysis={analysis} /> :
+          entry.meaning ? <div className="notebook-meaning"><span className="detail-label">中文释义</span><p>{entry.meaning}</p></div> : null}
+        {visibleNotes ? <div className="notebook-usage"><span className="detail-label">{analysis ? '个人备注' : '用法与例句'}</span><p>{visibleNotes}</p></div> : null}
         <div className="notebook-actions">
           {deleting === entry.id ? <><span className="notebook-delete-question">确认删除这条笔记？</span>
             <button type="button" className="notebook-secondary notebook-danger" onClick={() => remove(entry)}>确认删除</button>
@@ -126,7 +132,7 @@ export default function NotebookPage() {
             : <><button type="button" className="notebook-secondary" onClick={() => edit(entry)} disabled={formOpen}>编辑</button>
               <button type="button" className="notebook-secondary notebook-danger" onClick={() => setDeleting(entry.id)} disabled={formOpen}>删除</button></>}
         </div>
-      </article>)}
+      </article>})
     </div>
   </div>
 }

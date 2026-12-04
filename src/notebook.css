@@ -60,3 +60,39 @@
   .notebook-toolbar { gap: 8px; }
   .notebook-add, .notebook-secondary, .notebook-filters button { min-height: 44px; }
 }
+
+/* Full-width sentence intensive reading. These styles do not change the
+   vocabulary grid, the editor, or other learning modules. */
+.notebook-sentence-analysis { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.85; color: var(--text-soft); }
+.notebook-sentence-analysis section { min-width: 0; border-top: 1px solid var(--border); margin-top: 22px; padding-top: 18px; }
+.notebook-sentence-analysis h4 { color: var(--text); font-size: 18px; line-height: 1.5; margin: 0 0 13px; }
+.notebook-sentence-analysis h5 { color: var(--accent); font-size: 16px; line-height: 1.6; margin: 0 0 10px; }
+.notebook-sentence-analysis p { margin: 8px 0; white-space: pre-wrap; }
+.notebook-analysis-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.notebook-analysis-table :is(th, td) { text-align: left; vertical-align: top; padding: 9px 10px; border: 1px solid var(--border); overflow-wrap: anywhere; }
+.notebook-analysis-table th { background: var(--surface-2); color: var(--text); font-weight: 700; }
+[data-analysis-section="vocabulary"] .notebook-analysis-table th:nth-child(1) { width: 27%; }
+[data-analysis-section="vocabulary"] .notebook-analysis-table th:nth-child(2) { width: 22%; }
+.notebook-grammar-block { min-width: 0; padding: 16px 0; }
+.notebook-grammar-block + .notebook-grammar-block { border-top: 1px solid var(--border); }
+.notebook-analysis-quote { min-width: 0; background: var(--surface-2); border-left: 3px solid var(--accent); padding: 11px 14px; border-radius: 0 9px 9px 0; margin: 10px 0; }
+.notebook-analysis-quote :is(strong, p[lang="ja"]) { color: var(--text); }
+.notebook-analysis-quote p { margin: 5px 0; }
+.notebook-analysis-examples { margin: 14px 0; padding: 11px 14px; border-radius: 9px; background: var(--surface-2); }
+.notebook-analysis-example + .notebook-analysis-example { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+.notebook-analysis-example p { margin: 3px 0; }
+.notebook-analysis-example p[lang="ja"] { color: var(--text); font-weight: 600; }
+.notebook-analysis-extension { border-left: 2px solid var(--accent-2); padding-left: 11px; }
+.notebook-analysis-structure { margin: 0; }
+.notebook-analysis-structure > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; border-bottom: 1px solid var(--border); padding: 11px 0; }
+.notebook-analysis-structure dt { color: var(--text); font-weight: 650; min-width: 0; }
+.notebook-analysis-structure dd { margin: 0; min-width: 0; }
+.notebook-analysis-structure dd p { margin: 0 0 5px; }
+.notebook-analysis-structure dd p:last-child { font-size: 13px; color: var(--muted); margin-bottom: 0; }
+@container notebook (max-width: 519px) {
+  .notebook-sentence-analysis h4 { font-size: 16px; }
+  .notebook-analysis-table { font-size: 12px; line-height: 1.65; }
+  .notebook-analysis-table :is(th,td) { padding: 7px 5px; }
+  .notebook-analysis-structure > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .notebook-analysis-quote, .notebook-analysis-examples { padding: 10px 9px; }
+}

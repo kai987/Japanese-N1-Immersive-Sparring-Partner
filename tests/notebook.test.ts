@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { notebookSeeds } from '../src/data/notebook.ts'
+import { notebookSentenceAnalyses } from '../src/data/notebook-sentence-analyses.ts'
+import { getNotebookSentenceAnalysis, getNotebookVisibleNotes, notebookAnalysisSearchFields } from '../src/lib/notebookSentenceAnalysis.ts'
 import { decodeNotebook, initialNotebook, notebookEntries, saveNotebookEntry, removeNotebookEntry,
   filterNotebookEntries, notebookKey, type NotebookEntry } from '../src/lib/notebook.ts'
 import { SharedStorage, type StorageLike } from '../src/lib/sharedStorage.ts'
@@ -63,4 +65,53 @@ test('different tabs merge independent note edits and preserve deletions using t
   assert.equal(entries.find(item => item.id === seed.id)?.notes, '编辑内容')
   assert.ok(!entries.some(item => item.id === notebookSeeds[1].id))
   assert.equal(a.getSnapshot().recovered, false)
+})
+
+test('every repository sentence has exact-source five-part intensive reading with complete vocabulary, grammar, structure and formal usage', () => {
+  const sentences = notebookSeeds.filter(item => item.kind === 'sentence')
+  assert.equal(notebookSentenceAnalyses.length, sentences.length)
+  assert.equal(new Set(notebookSentenceAnalyses.map(item => item.id)).size, sentences.length)
+  for (const seed of sentences) {
+    const analysis = getNotebookSentenceAnalysis(seed)
+    assert.ok(analysis, seed.id)
+    assert.equal(analysis.sourceText, seed.text)
+    assert.ok(seed.meaning.trim())
+    assert.ok(analysis.vocabulary.length >= 5)
+    assert.ok(analysis.grammar.length >= 4)
+    assert.ok(analysis.vocabulary.every(item => item.word.trim() && item.reading.trim() && item.meaning.trim()))
+    for (const grammar of analysis.grammar) {
+      assert.ok(seed.text.includes(grammar.excerpt), grammar.title)
+      assert.ok(grammar.title && grammar.translation && grammar.explanation)
+      assert.ok(grammar.examples.length >= 2)
+      assert.ok(grammar.examples.every(item => item.japanese.trim() && item.chinese.trim()))
+      if (grammar.comparison) {
+        assert.ok(grammar.comparison.headers.length >= 2)
+        assert.ok(grammar.comparison.rows.length >= 2)
+        assert.ok(grammar.comparison.rows.every(row => row.length === grammar.comparison!.headers.length && row.every(cell => cell.trim())))
+      }
+    }
+    assert.equal(analysis.structure.map(part => part.japanese).join('').replace(/\s/g, ''), seed.text.replace(/\s/g, ''))
+    assert.ok(analysis.structure.every(part => part.chinese.trim() && part.role.trim()))
+    assert.ok(analysis.formal.context && analysis.formal.japanese && analysis.formal.chinese && analysis.register)
+    assert.equal(getNotebookVisibleNotes(seed), '', 'avoid duplicate legacy seed explanation')
+  }
+})
+
+test('detailed notes follow the exact original, preserve local changes and remain searchable without stale analysis', () => {
+  const seed = notebookSeeds.find(item => item.id === 'seed-2026-12-03-funbatteru')!
+  assert.ok(getNotebookSentenceAnalysis(seed))
+  const updated = { ...seed, notes: '自己的补充说明', meaning: '我的译文' }
+  const stored = saveNotebookEntry(initialNotebook, updated)
+  const preserved = notebookEntries(decodeNotebook(JSON.parse(JSON.stringify(stored))).value).find(item => item.id === seed.id)!
+  assert.equal(preserved.meaning, '我的译文')
+  assert.equal(getNotebookVisibleNotes(preserved), '自己的补充说明')
+  assert.ok(getNotebookSentenceAnalysis(preserved))
+  assert.equal(getNotebookSentenceAnalysis({ ...preserved, text: '別の文章' }), undefined)
+  assert.equal(getNotebookSentenceAnalysis({ ...preserved, kind: 'word' }), undefined)
+  assert.deepEqual(notebookAnalysisSearchFields({ ...preserved, text: '別の文章' }), [])
+  assert.equal(getNotebookVisibleNotes({ ...preserved, text: '別の文章' }), '自己的补充说明')
+  assert.ok(!notebookEntries(removeNotebookEntry(stored, seed.id)).some(item => item.id === seed.id))
+  assert.equal(filterNotebookEntries(notebookEntries(initialNotebook), 'sentence', '持ちこたえる')[0]?.id, seed.id)
+  assert.equal(filterNotebookEntries(notebookEntries(initialNotebook), 'sentence', '怒りっぽい')[0]?.id, 'seed-2026-12-03-interbee')
+  assert.equal(getNotebookSentenceAnalysis({ ...seed, id: 'local-other' }), undefined)
 })

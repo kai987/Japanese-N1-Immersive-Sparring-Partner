@@ -200,3 +200,55 @@ test('notebook vocabulary uses compact responsive columns and sentences keep the
     expect(card.fits).toBe(true)
   }
 })
+
+test('curated sentence analysis renders five sections, searchable tables and personal notes without stale explanations', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/#notebook')
+  const notebook = page.locator('.notebook-page')
+  await notebook.getByRole('button', { name: /^句子 / }).click()
+  const sentences = notebook.locator('[data-notebook-kind="sentence"]')
+  await expect(sentences).toHaveCount(seedSentenceCount)
+  for (const seed of notebookSeeds.filter(item => item.kind === 'sentence')) {
+    const card = notebook.locator('[data-notebook-id="' + seed.id + '"]')
+    await expect(card.locator('h3')).toHaveText(seed.text)
+    await expect(card.locator('.notebook-sentence-analysis h4')).toHaveText([
+      '1. 全文翻译', '2. 词汇解析', '3. 语法解析', '4. 长句结构拆解', '5. 更正式的日语表达',
+    ])
+    await expect(card.getByRole('table', { name: '词汇解析', exact: true })).toBeVisible()
+    await expect(card.locator('[data-analysis-section="translation"]')).toContainText(seed.meaning)
+    await expect(card.locator('.notebook-usage')).toHaveCount(0)
+  }
+  const interbee = notebook.locator('[data-notebook-id="seed-2026-12-03-interbee"]')
+  await expect(interbee.getByRole('table', { name: '～っぽく：口语推测的连用形：表达辨析', exact: true })).toContainText('人がいるらしいです')
+  const fun = notebook.locator('[data-notebook-id="seed-2026-12-03-funbatteru"]')
+  await expect(fun.getByRole('table', { name: '踏ん張る 与 頑張る：表达辨析', exact: true })).toContainText('持ちこたえる')
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('持ちこたえる')
+  await expect(sentences).toHaveCount(1)
+  await expect(fun).toBeVisible()
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).clear()
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 &&
+      [...document.querySelectorAll<HTMLElement>('.notebook-sentence-analysis table')].every(table => {
+        const card = table.closest<HTMLElement>('.notebook-card')!
+        return table.scrollWidth <= table.clientWidth + 1 && table.getBoundingClientRect().right <= card.getBoundingClientRect().right + 1
+      }))).toBe(true)
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await fun.getByRole('button', { name: '编辑', exact: true }).click()
+  await notebook.getByLabel('用法与例句（可选）', { exact: true }).fill('个人补充：继续坚持')
+  await notebook.getByRole('button', { name: '保存笔记' }).click()
+  await expect(fun.locator('.notebook-sentence-analysis h4')).toHaveCount(5)
+  await expect(fun.locator('.notebook-usage')).toContainText('个人补充：继续坚持')
+  await page.reload()
+  await expect(fun.locator('.notebook-usage')).toContainText('个人补充：继续坚持')
+  await fun.getByRole('button', { name: '编辑', exact: true }).click()
+  await notebook.getByLabel('日语原文', { exact: true }).fill('今日も頑張る')
+  await notebook.getByRole('button', { name: '保存笔记' }).click()
+  await expect(fun.locator('h3')).toHaveText('今日も頑張る')
+  await expect(fun.locator('.notebook-sentence-analysis')).toHaveCount(0)
+  await expect(fun.locator('.notebook-usage')).toContainText('个人补充：继续坚持')
+  await page.reload()
+  await expect(fun.locator('.notebook-sentence-analysis')).toHaveCount(0)
+  await expect(fun.locator('h3')).toHaveText('今日も頑張る')
+})

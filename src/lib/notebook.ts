@@ -1,6 +1,7 @@
 import { notebookSeeds } from '../data/notebook.ts'
 import { isDate, isRecord, type Decoded } from './progress.ts'
 import { getSearchTerms, normalizeSearchText } from './searchHighlight.ts'
+import { getNotebookVisibleNotes, notebookAnalysisSearchFields } from './notebookSentenceAnalysis.ts'
 
 export const notebookKey = 'n1-notebook-v1'
 export type NotebookKind = 'word' | 'sentence'
@@ -77,7 +78,7 @@ export function filterNotebookEntries(entries: readonly NotebookEntry[], kind: N
   const terms = getSearchTerms(query)
   return entries.filter(entry => {
     if (kind !== 'all' && entry.kind !== kind) return false
-    const haystack = normalizeSearchText(fields.map(field => entry[field]).join(' '))
+    const haystack = normalizeSearchText([entry.text, entry.reading, entry.meaning, getNotebookVisibleNotes(entry), ...notebookAnalysisSearchFields(entry)].join(' '))
     return terms.every(term => haystack.includes(term))
   })
 }
