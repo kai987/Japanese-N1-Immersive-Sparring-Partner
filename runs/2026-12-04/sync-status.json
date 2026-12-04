@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-12-04",
   "day": 97,
-  "stage": "request_ready",
+  "stage": "validating",
   "schemaVersion": 1,
-  "status": "waiting_request",
+  "status": "validating",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "98f7aa96ec88d3829539956fbae94f32bf0bf8e7",
   "sourcePagesRunId": 47245580488,
@@ -12,11 +12,13 @@
   "issueNumber": 115,
   "totalDays": 115,
   "requestSha256": "2b3cad113d267317177339e7641fb058b1d5339d2a4d25673fa63da569849c62",
-  "requestSubmitted": false,
+  "requestSubmitted": true,
   "localValidation": {
     "allPassed": true
   },
   "lastError": null,
-  "nextStep": "Submit one source-bound request",
-  "updatedAt": "2026-12-04T01:50:31.590Z"
+  "nextStep": "Verify exact Sync and Pages plus live deployment",
+  "updatedAt": "2026-12-04T01:50:43.029Z",
+  "requestCommit": "1df770a14d8e06b1f8580aa843112e7e24e88e7a",
+  "requestBlobSha": "79184da48c150f7b74773347d064d90b8febec8d"
 }
