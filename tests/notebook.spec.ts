@@ -16,6 +16,17 @@ test('notebook sits before learning history, shows original entries, and support
   await expect(notebook.getByRole('heading', { name: '姿', exact: true })).toBeVisible()
   await expect(notebook.getByRole('heading', { name: '養う', exact: true })).toBeVisible()
   await expect(notebook.getByRole('heading', { name: '認めて', exact: true })).toBeVisible()
+  for (const [id, word, reading, comparison] of [
+    ['seed-2026-12-05-setsujoku', '雪辱を果たす', 'せつじょくをはたす', '雪辱を期す'],
+    ['seed-2026-12-05-ikoi-no-ba', '憩いの場', 'いこいのば', '休憩所'],
+  ]) {
+    const card = notebook.locator('[data-notebook-id="' + id + '"]')
+    await expect(card).toHaveAttribute('data-notebook-kind', 'word')
+    await expect(card.getByRole('heading', { name: word, exact: true })).toBeVisible()
+    await expect(card.locator('.notebook-reading')).toHaveText(reading)
+    await expect(card.locator('.notebook-usage')).toContainText(comparison)
+    await expect(card.locator('.notebook-sentence-analysis')).toHaveCount(0)
+  }
   const original = 'InterBEE に無事多くの方に来ていただいて盛況でした！ ただお一人 Discord に参加されている方で自分がお話できなかった人がいるっぽく、申し訳ないです。'
   await expect(notebook.locator('[data-notebook-id="seed-2026-12-03-interbee"] h3')).toHaveText(original)
   await notebook.getByRole('button', { name: /^句子 / }).click()

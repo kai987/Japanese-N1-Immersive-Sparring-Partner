@@ -115,3 +115,23 @@ test('detailed notes follow the exact original, preserve local changes and remai
   assert.equal(filterNotebookEntries(notebookEntries(initialNotebook), 'sentence', '怒りっぽい')[0]?.id, 'seed-2026-12-03-interbee')
   assert.equal(getNotebookSentenceAnalysis({ ...seed, id: 'local-other' }), undefined)
 })
+
+test('December 5 idiom and phrase retain their original wording, readings and searchable explanations', () => {
+  const entries = notebookEntries(initialNotebook)
+  for (const [id, text, reading, term] of [
+    ['seed-2026-12-05-setsujoku', '雪辱を果たす', 'せつじょくをはたす', '雪辱を期す'],
+    ['seed-2026-12-05-ikoi-no-ba', '憩いの場', 'いこいのば', '休憩所'],
+  ]) {
+    const entry = entries.find(item => item.id === id)
+    assert.ok(entry)
+    assert.equal(entry.kind, 'word')
+    assert.equal(entry.createdOn, '2026-12-05')
+    assert.equal(entry.text, text)
+    assert.equal(entry.reading, reading)
+    assert.ok(entry.notes.includes(term))
+    assert.equal(filterNotebookEntries(entries, 'word', reading)[0]?.id, id)
+    assert.equal(filterNotebookEntries(entries, 'word', term)[0]?.id, id)
+    assert.equal(filterNotebookEntries(entries, 'sentence', text).length, 0)
+    assert.equal(getNotebookSentenceAnalysis(entry), undefined)
+  }
+})
