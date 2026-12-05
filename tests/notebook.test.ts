@@ -124,6 +124,9 @@ test('December 5 idioms and phrases retain their original wording, readings and 
     ['seed-2026-12-05-hachiku', '破竹の勢い', 'はちくのいきおい', '飛ぶ鳥を落とす勢い'],
     ['seed-2026-12-05-mi-wo-musubu', '実を結ぶ', 'みをむすぶ', '成果を上げる'],
     ['seed-2026-12-05-hana-sakasete', '花咲かせて', 'はなさかせて', '話に花を咲かせる'],
+    ['seed-2026-12-05-zurashite', 'ずらして', 'ずらして', '予定をずらす'],
+    ['seed-2026-12-05-funbari', 'ふんばり', 'ふんばり', '最後の踏ん張り'],
+    ['seed-2026-12-05-tsuranuku', '貫く', 'つらぬく', '信念を貫く'],
   ]) {
     const entry = entries.find(item => item.id === id)
     assert.ok(entry)
@@ -137,4 +140,11 @@ test('December 5 idioms and phrases retain their original wording, readings and 
     assert.equal(filterNotebookEntries(entries, 'sentence', text).length, 0)
     assert.equal(getNotebookSentenceAnalysis(entry), undefined)
   }
+})
+
+test('the Japanese spelling 貫く remains searchable by the supplied simplified spelling', () => {
+  const entry = filterNotebookEntries(notebookEntries(initialNotebook), 'word', '贯く')[0]
+  assert.equal(entry?.text, '貫く')
+  assert.equal(entry?.reading, 'つらぬく')
+  assert.ok(entry?.notes.includes('原输入：贯く'))
 })

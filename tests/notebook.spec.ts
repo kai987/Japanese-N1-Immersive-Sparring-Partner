@@ -22,6 +22,9 @@ test('notebook sits before learning history, shows original entries, and support
     ['seed-2026-12-05-hachiku', '破竹の勢い', 'はちくのいきおい', '飛ぶ鳥を落とす勢い'],
     ['seed-2026-12-05-mi-wo-musubu', '実を結ぶ', 'みをむすぶ', '成果を上げる'],
     ['seed-2026-12-05-hana-sakasete', '花咲かせて', 'はなさかせて', '話に花を咲かせる'],
+    ['seed-2026-12-05-zurashite', 'ずらして', 'ずらして', '予定をずらす'],
+    ['seed-2026-12-05-funbari', 'ふんばり', 'ふんばり', '最後の踏ん張り'],
+    ['seed-2026-12-05-tsuranuku', '貫く', 'つらぬく', '信念を貫く'],
   ]) {
     const card = notebook.locator('[data-notebook-id="' + id + '"]')
     await expect(card).toHaveAttribute('data-notebook-kind', 'word')
@@ -228,18 +231,61 @@ test('curated sentence analysis renders five sections, searchable tables and per
     await expect(card.locator('.notebook-sentence-analysis h4')).toHaveText([
       '1. 全文翻译', '2. 词汇解析', '3. 语法解析', '4. 长句结构拆解', '5. 更正式的日语表达',
     ])
+    const sections = card.locator('.notebook-sentence-analysis section[data-analysis-section]')
+    await expect(sections).toHaveCount(5)
+    // Each disclosure starts in the documented state, changes only its own
+    // panel and supports opening and closing without losing the content.
+    for (let i = 0; i < 5; i++) {
+      const section = sections.nth(i)
+      const toggle = section.getByRole('button')
+      const content = section.locator('.notebook-analysis-content')
+      const initiallyOpen = i === 0
+      await expect(toggle).toHaveAttribute('aria-expanded', String(initiallyOpen))
+      await expect(content).toHaveJSProperty('hidden', !initiallyOpen)
+      await expect(toggle).toHaveAttribute('aria-controls', (await content.getAttribute('id'))!)
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', String(!initiallyOpen))
+      await expect(content).toHaveJSProperty('hidden', initiallyOpen)
+      // Other panels are still in their original state.
+      for (let j = 0; j < 5; j++) {
+        if (i !== j) await expect(sections.nth(j).getByRole('button')).toHaveAttribute('aria-expanded', String(j === 0))
+      }
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', String(initiallyOpen))
+      await expect(content).toHaveJSProperty('hidden', !initiallyOpen)
+    }
+    await card.getByRole('button', { name: '全部展开', exact: true }).click()
+    await expect(sections.locator('button[aria-expanded="true"]')).toHaveCount(5)
     await expect(card.getByRole('table', { name: '词汇解析', exact: true })).toBeVisible()
     await expect(card.locator('[data-analysis-section="translation"]')).toContainText(seed.meaning)
+    await card.getByRole('button', { name: '全部折叠', exact: true }).click()
+    await expect(sections.locator('button[aria-expanded="false"]')).toHaveCount(5)
+    await expect(card.locator('h3')).toHaveText(seed.text)
+    await expect(card.locator('.notebook-analysis-content[hidden]')).toHaveCount(5)
+    await card.getByRole('button', { name: '全部展开', exact: true }).click()
+    await expect(sections.locator('button[aria-expanded="true"]')).toHaveCount(5)
     await expect(card.locator('.notebook-usage')).toHaveCount(0)
   }
   const interbee = notebook.locator('[data-notebook-id="seed-2026-12-03-interbee"]')
   await expect(interbee.getByRole('table', { name: '～っぽく：口语推测的连用形：表达辨析', exact: true })).toContainText('人がいるらしいです')
   const fun = notebook.locator('[data-notebook-id="seed-2026-12-03-funbatteru"]')
   await expect(fun.getByRole('table', { name: '踏ん張る 与 頑張る：表达辨析', exact: true })).toContainText('持ちこたえる')
+  // The data remains searchable while its grammar panel is collapsed.
+  await fun.getByRole('button', { name: '全部折叠', exact: true }).click()
   await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('持ちこたえる')
   await expect(sentences).toHaveCount(1)
   await expect(fun).toBeVisible()
+  await expect(fun.locator('[data-analysis-section="grammar"] .notebook-analysis-content')).toBeHidden()
+  await fun.locator('[data-analysis-section="grammar"]').getByRole('button').click()
+  await expect(fun.getByRole('table', { name: '踏ん張る 与 頑張る：表达辨析', exact: true })).toBeVisible()
   await notebook.getByRole('searchbox', { name: '搜索记事本' }).clear()
+  await expect(sentences).toHaveCount(seedSentenceCount)
+  for (const seed of notebookSeeds.filter(item => item.kind === 'sentence')) {
+    const card = notebook.locator('[data-notebook-id="' + seed.id + '"]')
+    const expand = card.getByRole('button', { name: '全部展开', exact: true })
+    if (await expand.count()) await expand.click()
+    await expect(card.locator('button[aria-expanded="true"]')).toHaveCount(5)
+  }
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 &&
