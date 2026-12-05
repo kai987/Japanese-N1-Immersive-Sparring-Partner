@@ -19,6 +19,9 @@ test('notebook sits before learning history, shows original entries, and support
   for (const [id, word, reading, comparison] of [
     ['seed-2026-12-05-setsujoku', '雪辱を果たす', 'せつじょくをはたす', '雪辱を期す'],
     ['seed-2026-12-05-ikoi-no-ba', '憩いの場', 'いこいのば', '休憩所'],
+    ['seed-2026-12-05-hachiku', '破竹の勢い', 'はちくのいきおい', '飛ぶ鳥を落とす勢い'],
+    ['seed-2026-12-05-mi-wo-musubu', '実を結ぶ', 'みをむすぶ', '成果を上げる'],
+    ['seed-2026-12-05-hana-sakasete', '花咲かせて', 'はなさかせて', '話に花を咲かせる'],
   ]) {
     const card = notebook.locator('[data-notebook-id="' + id + '"]')
     await expect(card).toHaveAttribute('data-notebook-kind', 'word')
