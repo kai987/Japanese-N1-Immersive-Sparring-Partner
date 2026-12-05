@@ -31,6 +31,7 @@ test('notebook sits before learning history, shows original entries, and support
     await expect(card.getByRole('heading', { name: word, exact: true })).toBeVisible()
     await expect(card.locator('.notebook-reading')).toHaveText(reading)
     await expect(card.locator('.notebook-usage')).toContainText(comparison)
+    await expect(card.locator('.notebook-usage strong').filter({ hasText: comparison }).first()).toBeVisible()
     await expect(card.locator('.notebook-sentence-analysis')).toHaveCount(0)
   }
   const original = 'InterBEE に無事多くの方に来ていただいて盛況でした！ ただお一人 Discord に参加されている方で自分がお話できなかった人がいるっぽく、申し訳ないです。'
@@ -311,4 +312,29 @@ test('curated sentence analysis renders five sections, searchable tables and per
   await page.reload()
   await expect(fun.locator('.notebook-sentence-analysis')).toHaveCount(0)
   await expect(fun.locator('h3')).toHaveText('今日も頑張る')
+})
+
+test('word usage displays emphasized collocations and inflected examples with intact notes in light and dark mode', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/#notebook')
+  const notebook = page.locator('.notebook-page')
+  await notebook.getByRole('button', { name: /^词汇 / }).click()
+  for (const seed of notebookSeeds.filter(item => item.kind === 'word')) {
+    const usage = notebook.locator('[data-notebook-id="' + seed.id + '"] .notebook-usage')
+    await expect(usage.locator('strong').first()).toBeVisible()
+    expect(await usage.locator('p').textContent()).toBe(seed.notes)
+  }
+  const convictions = notebook.locator('[data-notebook-id="seed-2026-12-05-tsuranuku"]')
+  const example = convictions.locator('.notebook-usage strong').filter({ hasText: /^信念を貫いた$/ })
+  await expect(example).toBeVisible()
+  expect(await example.evaluate(el => Number(getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700)
+  const app = page.locator('.app')
+  await page.locator('.sidebar').getByRole('button', { name: '表示テーマを切り替える', exact: true }).click()
+  await expect(app).toHaveAttribute('data-theme', 'dark')
+  expect(await example.evaluate(el => Number(getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  await notebook.getByRole('searchbox', { name: '搜索记事本' }).fill('信念を貫く')
+  await expect(notebook.locator('.notebook-card')).toHaveCount(1)
+  await expect(convictions.locator('.notebook-usage strong').filter({ hasText: /^信念を貫く$/ }).first()).toBeVisible()
 })

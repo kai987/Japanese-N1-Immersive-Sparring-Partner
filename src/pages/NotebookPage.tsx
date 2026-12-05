@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Icon, SectionHeader } from '../components/StudyUI'
 import { NotebookSentenceAnalysis } from '../components/NotebookSentenceAnalysis'
+import { NotebookWordUsage } from '../components/NotebookWordUsage'
 import { getNotebookSentenceAnalysis, getNotebookVisibleNotes } from '../lib/notebookSentenceAnalysis'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { tokyoDate } from '../lib/progress'
@@ -124,7 +125,7 @@ export default function NotebookPage() {
         {entry.reading ? <p className="notebook-reading" lang="ja">{entry.reading}</p> : null}
         {analysis ? <NotebookSentenceAnalysis entry={entry} analysis={analysis} /> :
           entry.meaning ? <div className="notebook-meaning"><span className="detail-label">中文释义</span><p>{entry.meaning}</p></div> : null}
-        {visibleNotes ? <div className="notebook-usage"><span className="detail-label">{analysis ? '个人备注' : '用法与例句'}</span><p>{visibleNotes}</p></div> : null}
+        {visibleNotes ? <div className="notebook-usage"><span className="detail-label">{analysis ? '个人备注' : '用法与例句'}</span>{entry.kind === 'word' ? <NotebookWordUsage entry={entry} notes={visibleNotes} /> : <p>{visibleNotes}</p>}</div> : null}
         <div className="notebook-actions">
           {deleting === entry.id ? <><span className="notebook-delete-question">确认删除这条笔记？</span>
             <button type="button" className="notebook-secondary notebook-danger" onClick={() => remove(entry)}>确认删除</button>

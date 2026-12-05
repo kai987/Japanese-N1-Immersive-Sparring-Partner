@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { notebookSeeds } from '../src/data/notebook.ts'
+import { notebookWordKeywords } from '../src/data/notebook-word-keywords.ts'
+import { notebookWordUsageParts } from '../src/lib/notebookWordUsage.ts'
 import { notebookSentenceAnalyses } from '../src/data/notebook-sentence-analyses.ts'
 import { getNotebookSentenceAnalysis, getNotebookVisibleNotes, notebookAnalysisSearchFields } from '../src/lib/notebookSentenceAnalysis.ts'
 import { decodeNotebook, initialNotebook, notebookEntries, saveNotebookEntry, removeNotebookEntry,
@@ -147,4 +149,45 @@ test('the Japanese spelling 貫く remains searchable by the supplied simplified
   assert.equal(entry?.text, '貫く')
   assert.equal(entry?.reading, 'つらぬく')
   assert.ok(entry?.notes.includes('原输入：贯く'))
+})
+
+test('all curated vocabulary notes emphasize literal keywords without changing any stored text', () => {
+  const words = notebookSeeds.filter(item => item.kind === 'word')
+  assert.deepEqual(Object.keys(notebookWordKeywords).sort(), words.map(item => item.id).sort())
+  for (const word of words) {
+    const annotation = notebookWordKeywords[word.id]
+    assert.equal(annotation.sourceText, word.text)
+    assert.ok(annotation.terms.length >= 3)
+    assert.ok(annotation.terms.every(term => term.trim() && word.notes.includes(term)))
+    const parts = notebookWordUsageParts(word)
+    assert.equal(parts.map(part => part.text).join(''), word.notes)
+    assert.ok(parts.some(part => part.bold))
+    assert.ok(parts.some(part => !part.bold))
+    assert.ok(parts.filter(part => part.bold).every(part => annotation.terms.includes(part.text) || part.text === word.text))
+  }
+  const perseverance = notebookSeeds.find(item => item.id === 'seed-2026-12-05-funbari')!
+  assert.ok(notebookWordUsageParts(perseverance).some(part => part.bold && part.text === '踏ん張りどころ'))
+  const result = notebookSeeds.find(item => item.id === 'seed-2026-12-05-mi-wo-musubu')!
+  assert.ok(notebookWordUsageParts(result).some(part => part.bold && part.text === '実を結んだ'))
+  const convictions = notebookSeeds.find(item => item.id === 'seed-2026-12-05-tsuranuku')!
+  assert.ok(notebookWordUsageParts(convictions).some(part => part.bold && part.text === '信念を貫いた'))
+})
+
+test('usage emphasis supports local edits and new vocabulary without stale markup or HTML interpretation', () => {
+  const original = notebookSeeds.find(item => item.id === 'seed-2026-12-05-tsuranuku')!
+  const notes = '信念を貫く。\n<strong>个人备注</strong>。'
+  const edited = { ...original, notes }
+  assert.deepEqual(notebookWordUsageParts(edited), [
+    { text: '信念を貫く', bold: true }, { text: '。\n<strong>个人备注</strong>。', bold: false },
+  ])
+  const renamed = { ...edited, text: '続く' }
+  assert.deepEqual(notebookWordUsageParts(renamed), [{ text: notes, bold: false }])
+  const added: NotebookEntry = { ...sample, text: 'a+b', notes: 'a+b と a+b。<img src=x>' }
+  assert.deepEqual(notebookWordUsageParts(added), [
+    { text: 'a+b', bold: true }, { text: ' と ', bold: false },
+    { text: 'a+b', bold: true }, { text: '。<img src=x>', bold: false },
+  ])
+  const sentence = notebookSeeds.find(item => item.kind === 'sentence')!
+  assert.deepEqual(notebookWordUsageParts(sentence), [{ text: sentence.notes, bold: false }])
+  assert.deepEqual(notebookWordUsageParts({ ...sample, notes: '' }), [])
 })
