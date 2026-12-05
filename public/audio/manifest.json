@@ -12,8 +12,9 @@
   },
   "engineVersion": "1.1.0-dev",
   "modelVersion": "1.0.0",
-  "generatedAt": "2026-12-05T01:32:43.248Z",
+  "generatedAt": "2026-12-05T02:14:13.240Z",
   "lessonDates": [
+    "2026-12-05",
     "2026-12-04",
     "2026-12-03",
     "2026-12-02",
@@ -112,7 +113,7 @@
     "2026-08-31",
     "2026-08-30"
   ],
-  "expectedClips": 11315,
+  "expectedClips": 11369,
   "complete": true,
   "clips": {
     "000508138c45e52f": {
@@ -3072,6 +3073,18 @@
       "sha256": "1663f0a393b3b4c77681cb1e6f75fd687a7beff0dd5b88a53c5423476544e2ee",
       "rms": 0.16341
     },
+    "0565152f2af08313": {
+      "id": "0565152f2af08313",
+      "text": "第4段落の「だけでは測れない」に反します。",
+      "label": "第4段落の「だけでは測れない」に反します。",
+      "references": [
+        "lesson/2026-12-05/option-note/3/0"
+      ],
+      "duration": 3.704,
+      "bytes": 30189,
+      "sha256": "dc9ec60650593bd0c1cb7cb58b366d865eb2c53d4d7ee03036e18a8795b619d7",
+      "rms": 0.149034
+    },
     "0569a81db50bf6f1": {
       "id": "0569a81db50bf6f1",
       "text": "先生が丁寧に指導してくれたおかげで、発表に自信がついた。",
@@ -3133,6 +3146,18 @@
       "bytes": 12717,
       "sha256": "bc4cb91b033c703512bb7def9589dafea61b6547a74c7942602b292a0a4acc1c",
       "rms": 0.148789
+    },
+    "057357bb5f85821f": {
+      "id": "057357bb5f85821f",
+      "text": "SQLSTATEの接続例外とNode.jsのECONNRESETなどを区別して、古い接続を捨てます。",
+      "label": "SQLSTATEの接続例外とNode.jsのECONNRESETなどを区別して、古い接続を捨てます。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-7deda27e/evidence/0"
+      ],
+      "duration": 7.527,
+      "bytes": 60717,
+      "sha256": "793d09177ab0a87ca7fdf0126548c82bdf7ec87c07d062cff344f81f83b90f89",
+      "rms": 0.111055
     },
     "057543257ac3a7f1": {
       "id": "057543257ac3a7f1",
@@ -3257,6 +3282,18 @@
       "bytes": 17517,
       "sha256": "7a6dff2337f29fbe62e261572b5a3fbe7e5c63d65190882fbc846091f1ea136b",
       "rms": 0.162544
+    },
+    "05a982abbaa616df": {
+      "id": "05a982abbaa616df",
+      "text": "ただし、事例では差し替えた素材を同一性の比較から外しています。",
+      "label": "ただし、事例では差し替えた素材を同一性の比較から外しています。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-73083d1e/evidence/0"
+      ],
+      "duration": 5.528,
+      "bytes": 44781,
+      "sha256": "07bbf52b5e7963e67dbe230cca32f4cf3c99bb3c5f76cbbded7e48a2e9c7bc6e",
+      "rms": 0.140045
     },
     "05b0250d7fb22621": {
       "id": "05b0250d7fb22621",
@@ -3662,6 +3699,19 @@
       "duration": 5.088,
       "rms": 0.190774,
       "sha256": "4474e7f47f26e45c8ca538e57279ac3210bd3c35d22ba81adad44403ccfecc4d"
+    },
+    "064ce3b46e3028a8": {
+      "id": "064ce3b46e3028a8",
+      "text": "異なる利用条件に目を向け、必要な行動を最後まで行えるようにしてこそ、技術は多くの人の役に立つのである。",
+      "label": "異なる利用条件に目を向け、必要な行動を最後まで行えるようにしてこそ、技術は多くの人の役に立つのである。",
+      "references": [
+        "lesson/2026-12-05/immersion/3/1",
+        "lesson/2026-12-05/reading/3/1"
+      ],
+      "duration": 8.848,
+      "bytes": 71277,
+      "sha256": "f0d86980103ea9cf38bbf8db8bf3f7ca53edc912492912ff8b2d0624a7534859",
+      "rms": 0.104928
     },
     "06539b6944e54d75": {
       "id": "06539b6944e54d75",
@@ -6098,6 +6148,18 @@
       "sha256": "652619c598483c98f899b2192c370f35a3f618bdbf454c6709757de9c9b52b8c",
       "rms": 0.156739
     },
+    "09e5e12f21f7cfbb": {
+      "id": "09e5e12f21f7cfbb",
+      "text": "緻密に駅まで走った。",
+      "label": "緻密に駅まで走った。",
+      "references": [
+        "lesson/2026-12-05/review/1/detail/7"
+      ],
+      "duration": 2.218,
+      "bytes": 18285,
+      "sha256": "bb0d4fa7afeea1c1a9329c80fad00ab22ef2cc603d2902b55916eb6da725c961",
+      "rms": 0.158678
+    },
     "09e64e987d0f4ba4": {
       "id": "09e64e987d0f4ba4",
       "text": "どの条件で何ができたのか、どの条件ではまだ確かめられていないのかを説明し、現場の人が責任を持って判断できる状態を整えることにある。",
@@ -7216,6 +7278,18 @@
       "sha256": "b2d5550725f088bb1189e02161c155fcb4cb2e92ef719210bf62e0ea963bfc05",
       "rms": 0.155698
     },
+    "0bf0c2283314df6c": {
+      "id": "0bf0c2283314df6c",
+      "text": "緻密な味の水を飲んだ。",
+      "label": "緻密な味の水を飲んだ。",
+      "references": [
+        "lesson/2026-12-05/review/1/detail/9"
+      ],
+      "duration": 2.242,
+      "bytes": 18477,
+      "sha256": "59754d5347daf54bdc74457133a5c23b87526fed99e9ef04ae9d80763ecb9d4f",
+      "rms": 0.225876
+    },
     "0bf39723892933b7": {
       "id": "0bf39723892933b7",
       "text": "判断基準を設ける",
@@ -8200,6 +8274,18 @@
       "sha256": "d6492b031859b07e1cc07e0ced9707ba1dd0afa45ee7df1df72794873fd1b107",
       "rms": 0.168907
     },
+    "0dc1bccd5f6cf241": {
+      "id": "0dc1bccd5f6cf241",
+      "text": "一回のワークフローには六つの並列テストジョブがあり、双方ともUbuntu 24.04、八つの仮想CPU、32 GBの構成です。",
+      "label": "一回のワークフローには六つの並列テストジョブがあり、双方ともUbuntu 24.04、八つの仮想CPU、32 GBの構成です。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-d20f029e/evidence/0"
+      ],
+      "duration": 10.914,
+      "bytes": 87789,
+      "sha256": "d61339b7de74009449ef148bc8b33963bfff6be93f8b82827a06348e7ced42aa",
+      "rms": 0.124498
+    },
     "0dc2d9f5810dc6d1": {
       "id": "0dc2d9f5810dc6d1",
       "text": "反論を示す",
@@ -8271,6 +8357,18 @@
       "duration": 4.584,
       "rms": 0.147495,
       "sha256": "3d28b141a96b90d37c387fcc0c86cd23bce5da2401db6fa573895374400194ab"
+    },
+    "0dde038d135316e1": {
+      "id": "0dde038d135316e1",
+      "text": "統合の対象はCMチャンネルに限るという制約があり、個人向けに順位を変える広告経路は含まれません。",
+      "label": "統合の対象はCMチャンネルに限るという制約があり、個人向けに順位を変える広告経路は含まれません。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-450e451b/evidence/0"
+      ],
+      "duration": 7.547,
+      "bytes": 60909,
+      "sha256": "0d1473dafb0130d761446a5ea649a9af82891afbb0ff467701c1abba22584cc9",
+      "rms": 0.133768
     },
     "0dde5907a8179b33": {
       "id": "0dde5907a8179b33",
@@ -8419,6 +8517,18 @@
       "bytes": 15213,
       "sha256": "0a1a2513c7319388dddc5d795a1940ca7b97d554161da5aa31f99b1195d45212",
       "rms": 0.124538
+    },
+    "0e2b9c76a3eb49a2": {
+      "id": "0e2b9c76a3eb49a2",
+      "text": "異なる条件の下で、利用者が最後まで手続きできるかを確かめる。",
+      "label": "異なる条件の下で、利用者が最後まで手続きできるかを確かめる。",
+      "references": [
+        "lesson/2026-12-05/option/1/0"
+      ],
+      "duration": 5.467,
+      "bytes": 44205,
+      "sha256": "3fdc04dca9c838fc10853de401429d953878c1390d859b46f4d00381496db7e2",
+      "rms": 0.137478
     },
     "0e3b52debbc39c22": {
       "id": "0e3b52debbc39c22",
@@ -12743,6 +12853,18 @@
       "rms": 0.146279,
       "sha256": "6fbddbda5d8458cd015b809208939e66b44f820ef062ffa343098c0f906d2dde"
     },
+    "1663f4507be5058c": {
+      "id": "1663f4507be5058c",
+      "text": "よく分からないまま答える( )、もう一度資料を確認したい。",
+      "label": "よく分からないまま答える（　）、もう一度資料を確認したい。",
+      "references": [
+        "lesson/2026-12-05/review/2/detail/1"
+      ],
+      "duration": 4.436,
+      "bytes": 35949,
+      "sha256": "d00dcd81559ce097beebc39baddc2e30f78bda118a725ec10c088fa10b79bd8e",
+      "rms": 0.132517
+    },
     "1669d6230a33bf4f": {
       "id": "1669d6230a33bf4f",
       "text": "デジタルツインに映る「現在」は、本当に今なのか——空間ID・時間情報・現実とのずれ",
@@ -13713,6 +13835,18 @@
       "sha256": "57571ca315de657194f2f56ad455085d23dc87d9ed789abdd12abc51c5b67160",
       "rms": 0.139349
     },
+    "1833a7537b034ca7": {
+      "id": "1833a7537b034ca7",
+      "text": "実行記録も見返し、昔追加した手順が今も生成物や確認工程に効いているかを判断します。",
+      "label": "実行記録も見返し、昔追加した手順が今も生成物や確認工程に効いているかを判断します。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-41640d3b/evidence/0"
+      ],
+      "duration": 8.198,
+      "bytes": 66093,
+      "sha256": "786c91369bc9920dc11f63430e5e9c7a9be0858719113455b474e7fd0a7bf18e",
+      "rms": 0.137516
+    },
     "183b72c4a7ac4620": {
       "id": "183b72c4a7ac4620",
       "text": "状況を立て直す",
@@ -14302,6 +14436,18 @@
       "bytes": 81261,
       "sha256": "780dc89bedaa3e294055e9b330d3b140548aeafdfef13bfe8acd06b41c4f21ca",
       "rms": 0.150638
+    },
+    "1928f19f65e81fdb": {
+      "id": "1928f19f65e81fdb",
+      "text": "使用量を節約する",
+      "label": "使用量を節約する",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-40de4ad78712/collocation/2"
+      ],
+      "duration": 2.08,
+      "bytes": 17133,
+      "sha256": "6d1ab25124f54f793842289d1b920ec817cb4aa9bd5fffdcd78bab41fcc10ac4",
+      "rms": 0.131382
     },
     "19394791fcf5151d": {
       "id": "19394791fcf5151d",
@@ -18681,6 +18827,18 @@
       "sha256": "08a12ddfbec5bf9347e75b54a975a651b72393d99bccb1478385fb19016828ec",
       "rms": 0.156352
     },
+    "20dbda1dceffad91": {
+      "id": "20dbda1dceffad91",
+      "text": "Blacksmithの事例なら、全体の時間に加え、sticky diskを使った依存関係の準備と、テスト自体の時間を別々に見ます。",
+      "label": "Blacksmithの事例なら、全体の時間に加え、sticky diskを使った依存関係の準備と、テスト自体の時間を別々に見ます。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-2c43f688/evidence/0"
+      ],
+      "duration": 9.649,
+      "bytes": 77805,
+      "sha256": "e4fd7e9572e3b627a616581f281d8d5cc1858a455992476eba9ac14ddd577b91",
+      "rms": 0.128466
+    },
     "20de683b51d0ac8f": {
       "id": "20de683b51d0ac8f",
       "text": "所蔵機関へのリンクがあるからといって、あらゆる用途が許可されているとはいえない。",
@@ -22912,6 +23070,18 @@
       "duration": 5.744,
       "rms": 0.147044,
       "sha256": "d5c5763816bfc8a3084ca3bbf8f527fa1c8df0f80f33ac07248bf0eb471130d7"
+    },
+    "28be59db3723e3ef": {
+      "id": "28be59db3723e3ef",
+      "text": "電力を節約する",
+      "label": "電力を節約する",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-40de4ad78712/collocation/1"
+      ],
+      "duration": 2.067,
+      "bytes": 17133,
+      "sha256": "b894323fe22cfd3b517db470d12118424328fe7d89c1ee53a014f633ac806ec4",
+      "rms": 0.152914
     },
     "28cadf4ad71e6f2e": {
       "id": "28cadf4ad71e6f2e",
@@ -35573,6 +35743,19 @@
       "sha256": "f253a074ff0cf3990470c1f23492b0dd8a641e9f49a66b228b9704bc3b4c1127",
       "rms": 0.179995
     },
+    "40f0b8cb1296d50f": {
+      "id": "40f0b8cb1296d50f",
+      "text": "作業を終えた後には、実際に手続きができるかどうかを確かめる必要がある。",
+      "label": "作業を終えた後には、実際に手続きができるかどうかを確かめる必要がある。",
+      "references": [
+        "lesson/2026-12-05/immersion/2/2",
+        "lesson/2026-12-05/reading/2/2"
+      ],
+      "duration": 5.62,
+      "bytes": 45549,
+      "sha256": "05f2f4b08351b61b543ad6a96c47af2d46218d3dbd0676b46edacea126cce401",
+      "rms": 0.148655
+    },
     "40f164d144a1da55": {
       "id": "40f164d144a1da55",
       "text": "本文はScoreそのものより、誤答原因を分類して別問題へ転移できる理解に変えることを重視している。",
@@ -36165,6 +36348,18 @@
       "sha256": "4846feb6e8fd371253584711c38e48809ebc48b63dace5eb0600d2c8731e08c1",
       "rms": 0.135959
     },
+    "41fd41619e517ffd": {
+      "id": "41fd41619e517ffd",
+      "text": "寄せられた希望をすべて取り入れる。",
+      "label": "寄せられた希望をすべて取り入れる。",
+      "references": [
+        "lesson/2026-12-05/option/2/0"
+      ],
+      "duration": 2.73,
+      "bytes": 22317,
+      "sha256": "c4a71785643954dcdebdf65786a29c6df79072a18edf8ac0e38af7ac680ae53a",
+      "rms": 0.127327
+    },
     "41fd99073f447f13": {
       "id": "41fd99073f447f13",
       "text": "つくりあげる",
@@ -36677,6 +36872,20 @@
       "bytes": 34797,
       "sha256": "cbfe62e0c7fc6a700b0f9fd92a7f75de735762072809c3349a3d687b36c04b52",
       "rms": 0.140919
+    },
+    "42c315f0f383e3f4": {
+      "id": "42c315f0f383e3f4",
+      "text": "使えるということ",
+      "label": "使えるということ",
+      "references": [
+        "lesson/2026-12-05/title",
+        "lesson/2026-12-05/immersion/title",
+        "lesson/2026-12-05/reading/title"
+      ],
+      "duration": 1.836,
+      "bytes": 15213,
+      "sha256": "3b22cb58a97bc0b8cd5ddc5d48032d64717e2c82b499ac66af8e3a4e5c06cd93",
+      "rms": 0.117065
     },
     "42d22b6afd6c80f6": {
       "id": "42d22b6afd6c80f6",
@@ -37325,6 +37534,18 @@
       "bytes": 60909,
       "sha256": "9652f1c21975b76ded5449e84153f9af6d2d1e172ee7cbc6cd1f2e43d866f199",
       "rms": 0.134387
+    },
+    "441376c4e86a46d0": {
+      "id": "441376c4e86a46d0",
+      "text": "時間を節約する",
+      "label": "時間を節約する",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-40de4ad78712/collocation/0"
+      ],
+      "duration": 1.917,
+      "bytes": 15789,
+      "sha256": "9ffd5a024cc706c94f0f59b0999912ee35c0adc997de27d72ff4d3f834610e83",
+      "rms": 0.121564
     },
     "441a8ce8ef6e0edc": {
       "id": "441a8ce8ef6e0edc",
@@ -38449,6 +38670,19 @@
       "bytes": 20205,
       "sha256": "8dbdcaaa2b4b25bd66bf4817efec4728fc714b1efe677b577381d8c8b2b1f915",
       "rms": 0.125836
+    },
+    "45d68452f77abb3e": {
+      "id": "45d68452f77abb3e",
+      "text": "まず何が手続きを妨げているのかを見極め、その問題を解消できる方法を検討する。",
+      "label": "まず何が手続きを妨げているのかを見極め、その問題を解消できる方法を検討する。",
+      "references": [
+        "lesson/2026-12-05/immersion/2/1",
+        "lesson/2026-12-05/reading/2/1"
+      ],
+      "duration": 6.77,
+      "bytes": 54765,
+      "sha256": "4b80b1fc2d1134a2b66edf9bcefde4c3af2b1b801f111b0aee279683caeca4b0",
+      "rms": 0.106716
     },
     "45debaf1d67bcd95": {
       "id": "45debaf1d67bcd95",
@@ -42697,6 +42931,18 @@
       "sha256": "fd4837a8fdd78d954b7a829064afafb0ee273a2dfd1d85d4f4ea6fb52db50714",
       "rms": 0.160229
     },
+    "4d7452e8c6853bac": {
+      "id": "4d7452e8c6853bac",
+      "text": "ただし、古いADRと食い違うときは、AIの分類だけで廃止を決めません。",
+      "label": "ただし、古いADRと食い違うときは、AIの分類だけで廃止を決めません。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-48e1043d/evidence/0"
+      ],
+      "duration": 6.073,
+      "bytes": 49197,
+      "sha256": "de4c3123c38c9a4ff5c18a3fa899df07affc8b1373eacb2c0af6f96f440d2148",
+      "rms": 0.15778
+    },
     "4d81273e5a3554ca": {
       "id": "4d81273e5a3554ca",
       "text": "普及を後押しする",
@@ -45061,6 +45307,19 @@
       "bytes": 65133,
       "sha256": "c1b40415314722c3c1aedfc286767735f0481ff9cc9018199d431f98b088fcff",
       "rms": 0.123526
+    },
+    "50bef66f46abe8ab": {
+      "id": "50bef66f46abe8ab",
+      "text": "ある架空の施設では、予約手続きをオンラインで行えるようにした。",
+      "label": "ある架空の施設では、予約手続きをオンラインで行えるようにした。",
+      "references": [
+        "lesson/2026-12-05/immersion/0/0",
+        "lesson/2026-12-05/reading/0/0"
+      ],
+      "duration": 5.107,
+      "bytes": 41325,
+      "sha256": "8e483f60ca1bdaf48e4d6a2ac11ea828089c118b32a5509757671a1526c32a2f",
+      "rms": 0.120274
     },
     "50c488aac39e5026": {
       "id": "50c488aac39e5026",
@@ -54097,6 +54356,18 @@
       "sha256": "542e44514c9793e4d7bc461ea73d647547afadf9be61603cdcb17a194188a9ff",
       "rms": 0.119061
     },
+    "60852ebaac2b430e": {
+      "id": "60852ebaac2b430e",
+      "text": "| CI、CD | ジョブの内訳と条件をそろえて実行基盤を評価する |",
+      "label": "| CI/CD | ジョブの内訳と条件をそろえて実行基盤を評価する |",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-66614293/evidence/0"
+      ],
+      "duration": 5.69,
+      "bytes": 46125,
+      "sha256": "5008dba324bb41f7b5b4a4332479f47ce42d80ff9363bb5170261b4b3b92d4da",
+      "rms": 0.12509
+    },
     "608e9cb285078dce": {
       "id": "608e9cb285078dce",
       "text": "インスタンスの複製",
@@ -55118,6 +55389,18 @@
       "sha256": "efda288470706e069c557bc9ccfaf94c60efa52a3176dca9f51799762e170fef",
       "rms": 0.174683
     },
+    "627e23c714bc0e3b": {
+      "id": "627e23c714bc0e3b",
+      "text": "切り替え前に新旧のVASTの出力や配信内容を比較し、差し替えを行った広告は検証時の同一性比較から外しました。",
+      "label": "切り替え前に新旧のVASTの出力や配信内容を比較し、差し替えを行った広告は検証時の同一性比較から外しました。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-a47c5cf6/evidence/0"
+      ],
+      "duration": 9.867,
+      "bytes": 79533,
+      "sha256": "b72f3e917f22fb3db088aa087422c3291eae751b0442b58cf843f7c12a657d73",
+      "rms": 0.157287
+    },
     "6280a48a8a39fa1e": {
       "id": "6280a48a8a39fa1e",
       "text": "冷却する",
@@ -55240,6 +55523,19 @@
       "bytes": 13485,
       "sha256": "1050da9ee3b033dae28929d6e9688c46db7be3535d690a816ee8f27beb06343a",
       "rms": 0.126379
+    },
+    "62b0c6a30af4216f": {
+      "id": "62b0c6a30af4216f",
+      "text": "担当者は、窓口に出向く必要がなくなれば、誰にとっても便利になると考えていた。",
+      "label": "担当者は、窓口に出向く必要がなくなれば、誰にとっても便利になると考えていた。",
+      "references": [
+        "lesson/2026-12-05/immersion/0/1",
+        "lesson/2026-12-05/reading/0/1"
+      ],
+      "duration": 6.711,
+      "bytes": 54189,
+      "sha256": "33a981e2d097232bcecbe27b18cd5768fd2ff5b9f51e7bb6d4ff0d2418e3b5f4",
+      "rms": 0.135145
     },
     "62b13ab3ce7cac17": {
       "id": "62b13ab3ce7cac17",
@@ -59071,6 +59367,18 @@
       "sha256": "48078d6a3d6c235b021a618bb77491c2ae6e0eb2c0090495b92b6fa6e1212ed7",
       "rms": 0.182955
     },
+    "698650fb461bcd97": {
+      "id": "698650fb461bcd97",
+      "text": "仕組みを簡素にするには、残す仕事と、やめてもよい重複を見極める必要があります。",
+      "label": "仕組みを簡素にするには、残す仕事と、やめてもよい重複を見極める必要があります。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-4785c5c0/evidence/0"
+      ],
+      "duration": 6.862,
+      "bytes": 55533,
+      "sha256": "a3fe7c897ec8c1472553124855a20ed184c987ad825b832f92b7afdae58654d2",
+      "rms": 0.145464
+    },
     "698731b30dfb3377": {
       "id": "698731b30dfb3377",
       "text": "逆に、新しい資格を持っていなくても、すでに仕事の中で身に付けている能力があるかもしれない。",
@@ -60960,6 +61268,18 @@
       "bytes": 9837,
       "sha256": "d0b165ba074030b2c51e007e4713a55f3b439297c5ff4ad325d4c48991b6d626",
       "rms": 0.15967
+    },
+    "6c534fa3997c5e4f": {
+      "id": "6c534fa3997c5e4f",
+      "text": "長年この地域で暮らしてきた人( )の視点だ。",
+      "label": "長年この地域で暮らしてきた人（　）の視点だ。",
+      "references": [
+        "lesson/2026-12-05/review/3/detail/1"
+      ],
+      "duration": 3.531,
+      "bytes": 28845,
+      "sha256": "c6769813d45d13ea8b4614057927d456e0e0a6f39d45461c909859b29658a4de",
+      "rms": 0.148405
     },
     "6c5a38294e485ce5": {
       "id": "6c5a38294e485ce5",
@@ -63269,6 +63589,19 @@
       "sha256": "0aea38fe4de3641dfe45b75fd7231b6e4d7f3cb6ee8e0d90d198c19204b195a6",
       "rms": 0.12727
     },
+    "6ff3b2e1de80f985": {
+      "id": "6ff3b2e1de80f985",
+      "text": "テストや権限の境界まで省く話ではない点に注意が必要です。",
+      "label": "テストや権限の境界まで省く話ではない点に注意が必要です。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-167ee02e/evidence/0",
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-8cdb27ff/evidence/0"
+      ],
+      "duration": 5.284,
+      "bytes": 42861,
+      "sha256": "7c4fdd4058e19f665cdd87831574b35e0e278bd4ffdc14d766bf2f5e8dc5949b",
+      "rms": 0.164925
+    },
     "6ffbcacc796ac2f8": {
       "id": "6ffbcacc796ac2f8",
       "text": "1 くれたものだ 2 いただきたいものだ 3 おくところだ 4 みせるわけだ",
@@ -64034,6 +64367,18 @@
       "bytes": 20205,
       "sha256": "07034647f9a5f5b36f55b8d7a8b0a4c7cd8377f0d38ed10972041600b4e78850",
       "rms": 0.185601
+    },
+    "7117746416ad1d18": {
+      "id": "7117746416ad1d18",
+      "text": "緻密に昼寝をした。",
+      "label": "緻密に昼寝をした。",
+      "references": [
+        "lesson/2026-12-05/review/1/detail/3"
+      ],
+      "duration": 1.94,
+      "bytes": 15981,
+      "sha256": "30b276ddf2ce19c1ddc8d5c4a0dc14b63d323c76584cf062828d01638d9f4323",
+      "rms": 0.201769
     },
     "7120019afc96c2e6": {
       "id": "7120019afc96c2e6",
@@ -66470,6 +66815,19 @@
       "bytes": 66093,
       "sha256": "a2c063167b661aea6cbf66a7173286301702385fce8f3943ab82864cec57502b",
       "rms": 0.154783
+    },
+    "753ae99f35878993": {
+      "id": "753ae99f35878993",
+      "text": "ところが、画面の文字が読みづらいという声や、マウスを使わずには操作を完了できないという声が寄せられた。",
+      "label": "ところが、画面の文字が読みづらいという声や、マウスを使わずには操作を完了できないという声が寄せられた。",
+      "references": [
+        "lesson/2026-12-05/immersion/0/2",
+        "lesson/2026-12-05/reading/0/2"
+      ],
+      "duration": 7.813,
+      "bytes": 63021,
+      "sha256": "8082a78aa1f51469a180c806989922e3241c3182ece42d0c9e1420b4a336830b",
+      "rms": 0.144228
     },
     "753e2df8bb6bb6fc": {
       "id": "753e2df8bb6bb6fc",
@@ -70752,6 +71110,18 @@
       "sha256": "f4911484f3a6f7aa7b447bb99b62d40f742f168201ff96d2d445eeae5d72dc28",
       "rms": 0.16354
     },
+    "7d11d05cfbdc11d8": {
+      "id": "7d11d05cfbdc11d8",
+      "text": "緻密な分析に基づいて結論を出した。",
+      "label": "緻密な分析に基づいて結論を出した。",
+      "references": [
+        "lesson/2026-12-05/review/1/detail/5"
+      ],
+      "duration": 3.415,
+      "bytes": 27885,
+      "sha256": "c4475d661955e89b8f8d615db22bfe07d2079e31e25fdcf84175509492943b8b",
+      "rms": 0.190472
+    },
     "7d1f325e481725d2": {
       "id": "7d1f325e481725d2",
       "text": "資格情報の拡散",
@@ -71480,6 +71850,18 @@
       "bytes": 12333,
       "sha256": "fe5df104ceb24d8919b226ad32d54ba79671831f952769832a76a9c2672f6470",
       "rms": 0.195121
+    },
+    "7e5556531d13627f": {
+      "id": "7e5556531d13627f",
+      "text": "Lambdaの実行環境を再利用すると、前回開いたPostgreSQL接続も残ることがあります。",
+      "label": "Lambdaの実行環境を再利用すると、前回開いたPostgreSQL接続も残ることがあります。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-72cf604e/evidence/0"
+      ],
+      "duration": 7.348,
+      "bytes": 59373,
+      "sha256": "88e3d27eafea0ee9ade413a6c49e6a7c0d48b33d589c199e0ee909f61a7a57ff",
+      "rms": 0.128539
     },
     "7e5aa5ee1e1838c2": {
       "id": "7e5aa5ee1e1838c2",
@@ -81554,6 +81936,18 @@
       "sha256": "d05f08d94416147e6efdbef2a754432496fa6f1cbb57cbd879836940530e5296",
       "rms": 0.159324
     },
+    "9098048b8a7208a7": {
+      "id": "9098048b8a7208a7",
+      "text": "日本の開発チームに取り入れる場面では、既存のSlackや文書、テスト構成といった仕事の流れを先に確認します。",
+      "label": "日本の開発チームに取り入れる場面では、既存のSlackや文書、テスト構成といった仕事の流れを先に確認します。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-61650e08/evidence/0"
+      ],
+      "duration": 8.65,
+      "bytes": 69741,
+      "sha256": "20f9f899c3b5eb8b210b8e02c40fdb459662c4f9679c5cd3a29868fa1b2b0a12",
+      "rms": 0.15528
+    },
     "909aa0584aa7594c": {
       "id": "909aa0584aa7594c",
       "text": "たべたければ、たべればいい",
@@ -82471,6 +82865,18 @@
       "bytes": 12909,
       "sha256": "2b3407b2ed041dbedf07698f7647f386ae4066efc1ab057c5c11c54fd023f9fd",
       "rms": 0.141817
+    },
+    "9203ee8ef2a58f8a": {
+      "id": "9203ee8ef2a58f8a",
+      "text": "特に時間が縮んだのはツール準備と依存関係の解決で、記事ではsticky diskを使っています。",
+      "label": "特に時間が縮んだのはツール準備と依存関係の解決で、記事ではsticky diskを使っています。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-a20c26b7/evidence/0"
+      ],
+      "duration": 7.943,
+      "bytes": 64173,
+      "sha256": "f1ca0459bedc16c9d912f5a97218113e44b278a1790a9dc6fead695e2d996a50",
+      "rms": 0.136506
     },
     "920a511b075ba42f": {
       "id": "920a511b075ba42f",
@@ -85063,6 +85469,19 @@
       "sha256": "89aed333ab833ac9516bc73c7a7f83706503477a5b9962d889af7aebb7be1c50",
       "rms": 0.158139
     },
+    "974ba1501c468af4": {
+      "id": "974ba1501c468af4",
+      "text": "公開された運用記録では、導入前の72日間の38件から、導入後の88日間には83件となり、そのうち61件をDevinが作成しました。",
+      "label": "公開された運用記録では、導入前の72日間の38件から、導入後の88日間には83件となり、そのうち61件をDevinが作成しました。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-966a7d9e/evidence/0",
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-339df203/evidence/0"
+      ],
+      "duration": 12.737,
+      "bytes": 102381,
+      "sha256": "4b97243ca3025a32f563e85b06a65d9b7c5bb4111f67f3612791bfd91a7e5457",
+      "rms": 0.16875
+    },
     "97549a0723fd9dab": {
       "id": "97549a0723fd9dab",
       "text": "零式戦闘機は一般にゼロ戦の名でも知られている。",
@@ -86615,6 +87034,18 @@
       "bytes": 9645,
       "sha256": "1d695969a2b6068feb474f6bb07c43972ca4cc367f3c6dc70f85487cfeb23e25",
       "rms": 0.132052
+    },
+    "9a19072fd6cce7d3": {
+      "id": "9a19072fd6cce7d3",
+      "text": "機能数は利用できるかどうかを直接示しません。",
+      "label": "機能数は利用できるかどうかを直接示しません。",
+      "references": [
+        "lesson/2026-12-05/option-note/0/0"
+      ],
+      "duration": 4.227,
+      "bytes": 34413,
+      "sha256": "efdfdeeaa8242d163ace262e70e363fe135cc684522e72f83fec7f6eb03ab667",
+      "rms": 0.152622
     },
     "9a20c3f90563f78d": {
       "id": "9a20c3f90563f78d",
@@ -88274,6 +88705,19 @@
       "sha256": "fd73841acb67b0e6547b07ffba7bff1be3c7aefca7c9089bae28a2194589e155",
       "rms": 0.148506
     },
+    "9db7a89e2cd38602": {
+      "id": "9db7a89e2cd38602",
+      "text": "起動対象のチャンネルを限り、1時間5回までという制約を置いたうえで、食い違いは担当者が解決しています。",
+      "label": "起動対象のチャンネルを限り、1時間5回までという制約を置いたうえで、食い違いは担当者が解決しています。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-4b544f6d/evidence/0",
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-d2cbbb23/evidence/0"
+      ],
+      "duration": 8.383,
+      "bytes": 67629,
+      "sha256": "7ed69853907b9bff7ad8b642e122b2dcb879685284856e84c7296852b6f9747d",
+      "rms": 0.133469
+    },
     "9dbaba2887a48094": {
       "id": "9dbaba2887a48094",
       "text": "運用開始後は、利用状況とコストを確認しながら、業務に合う使い方を増やしていく。",
@@ -88776,6 +89220,18 @@
       "bytes": 14445,
       "sha256": "080e23b47f387b49bc682a1851ecfd72acc72293bdb86e927ffa12e82032c615",
       "rms": 0.125563
+    },
+    "9eb9af0946fd8ccd": {
+      "id": "9eb9af0946fd8ccd",
+      "text": "条件と実際の行動の完了をともに確認します。",
+      "label": "条件と実際の行動の完了をともに確認します。",
+      "references": [
+        "lesson/2026-12-05/option-note/1/0"
+      ],
+      "duration": 4.355,
+      "bytes": 35373,
+      "sha256": "667672cd10c3712434b13352cc514e6e47bf84091dd388be61aded3f86bc8375",
+      "rms": 0.123373
     },
     "9eba8814643a5c00": {
       "id": "9eba8814643a5c00",
@@ -95228,6 +95684,18 @@
       "sha256": "9bb0bd95ddef9422e1e40f407c516d8d7e458ec36a1060ef1ec26f1a21817de7",
       "rms": 0.144738
     },
+    "a8f60014f3aab358": {
+      "id": "a8f60014f3aab358",
+      "text": "関連プロジェクト例: テストの並列度を固定し、ウォーム・コールドキャッシュ別の準備時間と費用を測る。",
+      "label": "関連プロジェクト例: テストの並列度を固定し、ウォーム・コールドキャッシュ別の準備時間と費用を測る。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-9541792b/evidence/0"
+      ],
+      "duration": 7.812,
+      "bytes": 63021,
+      "sha256": "b97ba5caccec548ef95fdbccbeddb0ca2531dc7f55e674f5d225592545e5a5f1",
+      "rms": 0.140312
+    },
     "a8ff1df25a2fecbe": {
       "id": "a8ff1df25a2fecbe",
       "text": "遠くの雲が山に見える。",
@@ -95469,6 +95937,19 @@
       "bytes": 59565,
       "sha256": "607fa52d09a5cb392b7715bab47f41f4466aa6ba08bbc73492bb496db4620cd1",
       "rms": 0.143029
+    },
+    "a9834c977720274b": {
+      "id": "a9834c977720274b",
+      "text": "便利さは、作る側が想定した使い方だけでは測れない。",
+      "label": "便利さは、作る側が想定した使い方だけでは測れない。",
+      "references": [
+        "lesson/2026-12-05/immersion/3/0",
+        "lesson/2026-12-05/reading/3/0"
+      ],
+      "duration": 4.692,
+      "bytes": 38061,
+      "sha256": "0d528887ca47632d09e1981632dec442e7bb5422f570563788debb7433053bf3",
+      "rms": 0.13565
     },
     "a986d5863e7cd4e2": {
       "id": "a986d5863e7cd4e2",
@@ -97717,6 +98198,18 @@
       "sha256": "f5c6cfdefbe87c8346208a0fbfa113e169b64f0e7bb035d317c690cd1b22ed5e",
       "rms": 0.159693
     },
+    "ae0a8584b2eb3968": {
+      "id": "ae0a8584b2eb3968",
+      "text": "開発者が想定した方法だけを試す。",
+      "label": "開発者が想定した方法だけを試す。",
+      "references": [
+        "lesson/2026-12-05/option/3/0"
+      ],
+      "duration": 3.205,
+      "bytes": 26157,
+      "sha256": "06532aa52741437b2ab98d9c68cc41b9774ccb21161aa247cd0f8c887333b532",
+      "rms": 0.097391
+    },
     "ae11282ffaa8d003": {
       "id": "ae11282ffaa8d003",
       "text": "素通りしてしまう",
@@ -99215,6 +99708,19 @@
       "bytes": 140781,
       "sha256": "54147643d9358d5b206dd116c3f5cb6b818aaa750dcd157dc809383b2d213bf7",
       "rms": 0.129987
+    },
+    "b0c0ca049a9c9d58": {
+      "id": "b0c0ca049a9c9d58",
+      "text": "機能を備えていることと、必要な人がその機能を使えることは同じではない。",
+      "label": "機能を備えていることと、必要な人がその機能を使えることは同じではない。",
+      "references": [
+        "lesson/2026-12-05/immersion/1/0",
+        "lesson/2026-12-05/reading/1/0"
+      ],
+      "duration": 6.05,
+      "bytes": 49005,
+      "sha256": "0b82e92ceff30c9be1d65809a9225027072c9de73ad3c009e32b4327a5104b2b",
+      "rms": 0.155917
     },
     "b0c1a0dd855a6879": {
       "id": "b0c1a0dd855a6879",
@@ -101250,6 +101756,18 @@
       "sha256": "bdf0872157b7d4486516b78e2b8848746dbd2ecf379fadd6a2d375b86da42538",
       "rms": 0.150638
     },
+    "b44c34233d132f7f": {
+      "id": "b44c34233d132f7f",
+      "text": "用意した機能の数を数える。",
+      "label": "用意した機能の数を数える。",
+      "references": [
+        "lesson/2026-12-05/option/0/0"
+      ],
+      "duration": 2.614,
+      "bytes": 21357,
+      "sha256": "c437fdfb9f498d7ceaa256c076a1f59cefc0b6a49e877a33b3248de882a0ab0a",
+      "rms": 0.150362
+    },
     "b46215777c82ae13": {
       "id": "b46215777c82ae13",
       "text": "運用負荷",
@@ -101753,6 +102271,19 @@
       "bytes": 49773,
       "sha256": "b1389d96a7eb1212c08e215f534fb55e192e5965f86cd2bc31556f439f7c6ee4",
       "rms": 0.140803
+    },
+    "b5a67ed73f34009b": {
+      "id": "b5a67ed73f34009b",
+      "text": "もっとも、改善を進めるにあたって、利用者の要望をすべてそのまま取り入れればよいというものでもない。",
+      "label": "もっとも、改善を進めるにあたって、利用者の要望をすべてそのまま取り入れればよいというものでもない。",
+      "references": [
+        "lesson/2026-12-05/immersion/2/0",
+        "lesson/2026-12-05/reading/2/0"
+      ],
+      "duration": 7.211,
+      "bytes": 58221,
+      "sha256": "61e67bb943f23384a65fb57ee3bef35c7258407559515841dea0064b43592269",
+      "rms": 0.153803
     },
     "b5a9b904df3dbac0": {
       "id": "b5a9b904df3dbac0",
@@ -107462,6 +107993,19 @@
       "bytes": 35565,
       "sha256": "9e471a4e034e25eed92714f6c6fa7b24b76fe5533b3047a217b161795272ef23",
       "rms": 0.120747
+    },
+    "bfd9c8d4d79c31e0": {
+      "id": "bfd9c8d4d79c31e0",
+      "text": "Finatextの技術ブログが提案するハーネスは、コーディングエージェントに渡す指示、使う手順、結果を確かめる仕組みをまとめたものです。",
+      "label": "Finatextの技術ブログが提案するハーネスは、コーディングエージェントに渡す指示、使う手順、結果を確かめる仕組みをまとめたものです。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-b229a0e0/evidence/0",
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-15e3c6b7/evidence/0"
+      ],
+      "duration": 9.823,
+      "bytes": 79149,
+      "sha256": "646cd4ba99dfdad5a37da3df4ebb90540a805c78c491a19931e825fc32e2c7bc",
+      "rms": 0.13504
     },
     "bfdb5daaf9027d86": {
       "id": "bfdb5daaf9027d86",
@@ -114600,6 +115144,19 @@
       "sha256": "0bfb016d1382bf25d6997d226a341a8d4a034dd4d6e665fbedde099a787fa2e2",
       "rms": 0.091638
     },
+    "cbdb1ec0aa164334": {
+      "id": "cbdb1ec0aa164334",
+      "text": "今号では、実行回数や待ち時間を減らしながら、配信の順序や判断の根拠を維持した事例を取り上げます。",
+      "label": "今号では、実行回数や待ち時間を減らしながら、配信の順序や判断の根拠を維持した事例を取り上げます。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-1e18d506/evidence/0",
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-d898be90/evidence/0"
+      ],
+      "duration": 8.242,
+      "bytes": 66477,
+      "sha256": "fe8627d1ea5777533803d5e43daa2799d7c4c1b51af99265085cc4763bf0b4a1",
+      "rms": 0.148991
+    },
     "cbde749aab45277e": {
       "id": "cbde749aab45277e",
       "text": "この窓から山が見える。",
@@ -117458,6 +118015,18 @@
       "bytes": 41517,
       "sha256": "6c59a497629d13ccc00f82ff28e4e2022ca0bc1024730c634ffb5a99df068dab",
       "rms": 0.147398
+    },
+    "d1a3acc2613de336": {
+      "id": "d1a3acc2613de336",
+      "text": "テストの総時間だけでなく環境構築、依存解決、テストと静的解析の内訳を確かめる。",
+      "label": "テストの総時間だけでなく環境構築、依存解決、テストと静的解析の内訳を確かめる。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-61aee9b6/evidence/1"
+      ],
+      "duration": 7.873,
+      "bytes": 63597,
+      "sha256": "419dca8b477f1c3932c2c672df2b1b978ba8f57d7141b09f1397cc43531a7422",
+      "rms": 0.118375
     },
     "d1a7a9688d956fac": {
       "id": "d1a7a9688d956fac",
@@ -127854,6 +128423,18 @@
       "sha256": "6a61ceaf68032842f27df6910ca8274556868638ef389b998c256217667d3c7f",
       "rms": 0.154604
     },
+    "e34308df041871bb": {
+      "id": "e34308df041871bb",
+      "text": "別に行ったバックグラウンド処理の改善では、Redisで広告枠ごとに広告素材を繰り返し展開する代わりに、広告IDを集約して内容を一括で取得します。",
+      "label": "別に行ったバックグラウンド処理の改善では、Redisで広告枠ごとに広告素材を繰り返し展開する代わりに、広告IDを集約して内容を一括で取得します。",
+      "references": [
+        "lesson/2026-12-05/vocabulary/2026-12-05-v-study-ae31608c/evidence/0"
+      ],
+      "duration": 12.031,
+      "bytes": 96813,
+      "sha256": "bac1614bbb2a67db2646b75fb4bd0687b475105a2cef20ff342c6dae8db13f64",
+      "rms": 0.124406
+    },
     "e344b139993b223d": {
       "id": "e344b139993b223d",
       "text": "専門用語を別の言葉に置き換えられるとしても、制度上の意味が変わってしまえば、読み手は自分が対象者なのか判断できなくなる。",
@@ -129509,6 +130090,18 @@
       "bytes": 97965,
       "sha256": "129dd3aa87bf0c5f89624f6a516d7243536e13fb7952542f1d9963e37a2146ad",
       "rms": 0.167922
+    },
+    "e67a0f67d7de263b": {
+      "id": "e67a0f67d7de263b",
+      "text": "筆者は、便利さをどのように確かめるべきだと述べていますか。",
+      "label": "筆者は、便利さをどのように確かめるべきだと述べていますか。",
+      "references": [
+        "lesson/2026-12-05/question/0"
+      ],
+      "duration": 4.689,
+      "bytes": 38061,
+      "sha256": "c9f59fd287ede78a6212d105999aeaa5a929e02bf17f83b9cc3fe1ddec04a5af",
+      "rms": 0.148068
     },
     "e67ab54f80d52e1b": {
       "id": "e67ab54f80d52e1b",
@@ -134617,6 +135210,19 @@
       "sha256": "6ba561efdd8993e53feee926ae7e133bf79d2a5bb69a124971dbb114ab33b514",
       "rms": 0.135827
     },
+    "ef90311ebee25e52": {
+      "id": "ef90311ebee25e52",
+      "text": "例えば、入力の誤りを色だけで知らせると、色の違いを見分けにくい人には原因が伝わらない場合がある。",
+      "label": "例えば、入力の誤りを色だけで知らせると、色の違いを見分けにくい人には原因が伝わらない場合がある。",
+      "references": [
+        "lesson/2026-12-05/immersion/1/1",
+        "lesson/2026-12-05/reading/1/1"
+      ],
+      "duration": 8.279,
+      "bytes": 66861,
+      "sha256": "f0ae2eaf8090238e76455dbacd129cfaaf73785059655523d3e91e4d30a2937b",
+      "rms": 0.145302
+    },
     "ef903cef0e026523": {
       "id": "ef903cef0e026523",
       "text": "AとBの共通点は何か。",
@@ -134643,6 +135249,18 @@
       "bytes": 32109,
       "sha256": "d683350489fca8c51b1eb78c3723e71e9d250a7becdd727966795639349d9093",
       "rms": 0.164935
+    },
+    "ef97d6bf8ffdf58b": {
+      "id": "ef97d6bf8ffdf58b",
+      "text": "要望をそのまま採用することは第3段落で退けています。",
+      "label": "要望をそのまま採用することは第3段落で退けています。",
+      "references": [
+        "lesson/2026-12-05/option-note/2/0"
+      ],
+      "duration": 4.643,
+      "bytes": 37677,
+      "sha256": "77e575d27d705eda3b71cf324016761f1b22cd13a058a06f9d0c23af117c36e2",
+      "rms": 0.168284
     },
     "ef9a0696e32c1a3a": {
       "id": "ef9a0696e32c1a3a",
@@ -137299,6 +137917,19 @@
       "bytes": 11949,
       "sha256": "a8bed7fdcce2a45e63f4ca06f900cd9042be801d95a74ccd06dd4637cccd453b",
       "rms": 0.195726
+    },
+    "f4867c100b4cae34": {
+      "id": "f4867c100b4cae34",
+      "text": "文字でも説明を添えるなど、情報を受け取る方法が一つに限られないようにしたい。",
+      "label": "文字でも説明を添えるなど、情報を受け取る方法が一つに限られないようにしたい。",
+      "references": [
+        "lesson/2026-12-05/immersion/1/2",
+        "lesson/2026-12-05/reading/1/2"
+      ],
+      "duration": 6.073,
+      "bytes": 49197,
+      "sha256": "a8f77c650d6f8985b4cd27ab6f2e5461bae6c719225dd0396ea735a831d45a20",
+      "rms": 0.108939
     },
     "f4883c02761ae5f6": {
       "id": "f4883c02761ae5f6",
@@ -142534,6 +143165,18 @@
       "sha256": "6a1519d71164f09f736d67a1f71bee04daca3ba5869a40d98af72ba1c2ee5978",
       "rms": 0.166569
     },
+    "fe543a15e1e2b241": {
+      "id": "fe543a15e1e2b241",
+      "text": "第3段落で実際に手続きできるかを確認すると述べ、第4段落で利用条件の違いにも目を向けています。",
+      "label": "第3段落で実際に手続きできるかを確認すると述べ、第4段落で利用条件の違いにも目を向けています。",
+      "references": [
+        "lesson/2026-12-05/explanation/0"
+      ],
+      "duration": 8.593,
+      "bytes": 69357,
+      "sha256": "6c0005b8942d70e9f835e36333b9e74dc1d988ae9c1855dc7448f8822e578bd5",
+      "rms": 0.142755
+    },
     "fe575f3528a49721": {
       "id": "fe575f3528a49721",
       "text": "まずEvidence GatheringとRoot Cause候補を自動化し、ActionのSeverityや可逆性に応じてHuman Approvalを残す設計が必要です。",
@@ -143060,6 +143703,18 @@
       "sha256": "53f9c13a01b0075ec601d4e940cb71b476216599d96cb62fa941b7f5681bbca8",
       "rms": 0.14584
     },
+    "ff4625725c517b56": {
+      "id": "ff4625725c517b56",
+      "text": "配信順の取得先は通常枠と分けつつ、配信可否の確認とVAST構築を既存部品で共通化する。",
+      "label": "配信順の取得先は通常枠と分けつつ、配信可否の確認とVAST構築を既存部品で共通化する。",
+      "references": [
+        "lesson/2026-12-05/grammar/2026-12-05-g-study-356b3c79/evidence/1"
+      ],
+      "duration": 8.209,
+      "bytes": 66285,
+      "sha256": "7274dfef0a2dacead99d396cbc30281cf899d81c12c6ebd196faa272f85c8a72",
+      "rms": 0.128524
+    },
     "ff5177b9484806ed": {
       "id": "ff5177b9484806ed",
       "text": "動画の切り替えを音楽のビートに同期させます。",
@@ -143131,6 +143786,18 @@
       "bytes": 47853,
       "sha256": "22b0c872aa98ddbbcc06fbd7c904524f7966e13d9fa949889704cb09d7f87a9a",
       "rms": 0.133729
+    },
+    "ff5c65d9f26e6225": {
+      "id": "ff5c65d9f26e6225",
+      "text": "雨が強くなったので、( )近くの店で待つことにした。",
+      "label": "雨が強くなったので、（　）近くの店で待つことにした。",
+      "references": [
+        "lesson/2026-12-05/review/0/detail/1"
+      ],
+      "duration": 4.215,
+      "bytes": 34221,
+      "sha256": "631badb88041e48a3fcbcda2c9767f8f07956714a46fb904d489927c8919c848",
+      "rms": 0.115405
     },
     "ff6766d64a5e70a2": {
       "id": "ff6766d64a5e70a2",
