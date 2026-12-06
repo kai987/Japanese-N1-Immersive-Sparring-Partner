@@ -1,9 +1,9 @@
 {
   "targetDate": "2026-12-06",
   "day": 99,
-  "stage": "validating",
+  "stage": "published",
   "schemaVersion": 1,
-  "status": "validating",
+  "status": "published",
   "reason": "source_and_upstream_verified",
   "upstreamSourceCommit": "f850711049dc0609110756d877d341ffc2e2ce0a",
   "sourcePagesRunId": 47592438862,
@@ -17,8 +17,24 @@
     "allPassed": true
   },
   "lastError": null,
-  "nextStep": "Verify exact Sync and Pages plus live deployment",
-  "updatedAt": "2026-12-06T01:26:38.351Z",
+  "nextStep": "Verify the exact shared audio continuation and await the separate unique-audio worker and verifier",
+  "updatedAt": "2026-12-06T01:34:03.550Z",
   "requestCommit": "ea272bf87c86a8c44142b76965477ea832835190",
-  "requestBlobSha": "844216f063cccbb93bc265b68a0f9fa418e598e9"
+  "requestBlobSha": "844216f063cccbb93bc265b68a0f9fa418e598e9",
+  "manifestSha256": "ef3b38dd8afca581a2c88c5fb82df35214383f58c789f0ec07bd889366446ebf",
+  "verifiedFiles": 331,
+  "latestDate": "2026-12-06",
+  "title": "学んだことを使うということ",
+  "sourceCommit": "f850711049dc0609110756d877d341ffc2e2ce0a",
+  "releaseCommit": "c283b44863a32c8991b23ea54fc8e37f3e39819c",
+  "pagesRunId": 47593587917,
+  "syncRunId": 47593108858,
+  "counts": {
+    "vocabularyNew": 3,
+    "vocabularyReview": 17,
+    "grammarNew": 0,
+    "grammarReview": 8
+  },
+  "verifiedAt": "2026-12-06T01:34:03.227Z",
+  "textPublicationVerified": true
 }
