@@ -26,7 +26,9 @@
     "audio:publish": "node scripts/verify-audio-storage.ts --publish",
     "audio:validate:remote": "node scripts/verify-audio-storage.ts",
     "audio:compare": "node tools/n1-tool/compare.mjs",
-    "bench:search": "npm run build && node benchmarks/search/run.mjs"
+    "bench:search": "npm run build && node benchmarks/search/run.mjs",
+    "bench:site": "node benchmarks/site/run.mjs",
+    "bench:site:compare": "node benchmarks/site/compare.mjs"
   },
   "dependencies": {
     "react": "19.2.8",
