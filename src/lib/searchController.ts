@@ -30,11 +30,17 @@ export class SearchController {
   private running = false
   private desired: Query = { query: '', limit: 4 }
 
-  constructor(private readonly config: SearchConfig, private readonly workerFactory?: WorkerTransportFactory,
-    private readonly localFactory: () => SearchTransport = () => {
+  private readonly workerFactory?: WorkerTransportFactory
+  private readonly localFactory: () => SearchTransport
+
+  constructor(config: SearchConfig, workerFactory?: WorkerTransportFactory,
+    localFactory: () => SearchTransport = () => {
       const engine = createProjectSearchEngine(config)
       return { request: command => engine.execute(command), close() {} }
-    }) {}
+    }) {
+    this.workerFactory = workerFactory
+    this.localFactory = localFactory
+  }
 
   getSnapshot = () => this.snapshot
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
