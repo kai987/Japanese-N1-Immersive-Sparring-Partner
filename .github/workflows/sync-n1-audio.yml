@@ -184,6 +184,12 @@ jobs:
         working-directory: n1
         run: npm run validate:content
 
+      - name: Prepare manga thumbnail encoder
+        if: steps.metadata.outputs.changed == 'true'
+        working-directory: n1
+        timeout-minutes: 5
+        run: bash scripts/ci-prepare-manga-encoder.sh
+
       - name: Validate audio snapshot, content and unit contracts
         if: steps.metadata.outputs.changed == 'true'
         working-directory: n1
