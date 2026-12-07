@@ -368,6 +368,18 @@ jobs:
         run: npm run bench:site
       - name: Measure isolated snippet hot path
         run: npm run bench:search:snippets
+      - name: Measure long learning history
+        env:
+          N1_STORAGE_REPORT: ${{ runner.temp }}/n1-storage-performance.json
+        run: npm run bench:storage
+      - name: Retain storage performance report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-storage-performance-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/n1-storage-performance.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
       - name: Retain site performance report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

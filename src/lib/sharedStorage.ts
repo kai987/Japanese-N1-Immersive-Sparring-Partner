@@ -4,6 +4,11 @@ import { applyStorageMutations, decodeStorageMutation, stableValue, storageChang
 export interface StorageLike { readonly length: number; key(index: number): string | null; getItem(key: string): string | null; setItem(key: string, value: string): void }
 type Snapshot<T> = { value: T; failed: boolean; recovered: boolean }
 type JournalRead = { text: string; mutation: StorageMutation | null }
+type RawJournalRow = { name: string; text: string | null }
+type ReplayResult<T> = { value: T; recovered: boolean; serialized?: string }
+type ExactReplay<T> = { projection: string | null; rows: RawJournalRow[]; result: ReplayResult<T> }
+// Exact input equality, not a clock watermark or probabilistic hash.
+export const exactReplayBudget = { entries: 12_000, textUnits: 2 * 1024 * 1024 } as const
 type ReadCache<T> = {
   projection?: { text: string | null; parsed: Decoded<T> }
   journals: Map<string, JournalRead>
@@ -38,16 +43,20 @@ const actor = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.random
 let clock = 0
 
 export function readStorageMutations(storage: StorageLike, key: string): StorageMutation[] {
-  return readJournal(storage, key)
+  return readJournal(scanJournal(storage, key))
 }
 
-function readJournal(storage: StorageLike, key: string, cache?: Map<string, JournalRead>, retained?: JournalDecodeCache): StorageMutation[] {
-  const prefix = storageJournalPrefix(key), result: StorageMutation[] = []
-  // Snapshot key names first: another tab may append while this tab is reading.
+function scanJournal(storage: StorageLike, key: string): RawJournalRow[] {
+  const prefix = storageJournalPrefix(key)
+  // Preserve enumeration order, including foreign duplicate mutation IDs.
   const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((name): name is string => !!name?.startsWith(prefix))
-  retained?.prune(new Set(keys))
-  for (const name of keys) {
-    const text = storage.getItem(name)
+  return keys.map(name => ({ name, text: storage.getItem(name) }))
+}
+
+function readJournal(rows: RawJournalRow[], cache?: Map<string, JournalRead>, retained?: JournalDecodeCache): StorageMutation[] {
+  const result: StorageMutation[] = []
+  if (retained) retained.prune(new Set(rows.map(row => row.name)))
+  for (const { name, text } of rows) {
     if (!text) { retained?.remove(name); continue }
     let entry = cache?.get(name)
     if (entry?.text !== text) entry = retained?.get(name, text)
@@ -74,12 +83,17 @@ export class SharedStorage<T> {
   private checkedMutations = new Map<string, { encoded: string; valid: boolean }>()
   private journalCache = new JournalDecodeCache()
   private encodings = new WeakMap<StorageMutation, string>()
+  private exactReplay: ExactReplay<T> | undefined
+  private exactReplayEnabled: boolean
   readonly key: string
   private initial: T
   private decode: (input: unknown) => Decoded<T>
   private storage: () => StorageLike
-  constructor(key: string, initial: T, decode: (input: unknown) => Decoded<T>, storage: () => StorageLike = () => window.localStorage) {
+  constructor(key: string, initial: T, decode: (input: unknown) => Decoded<T>, storage: () => StorageLike = () => window.localStorage,
+    exactReplayEnabled = true) {
     this.key = key; this.initial = initial; this.decode = decode; this.storage = storage
+    // False is used only for the paired reference benchmark and tests.
+    this.exactReplayEnabled = exactReplayEnabled
     this.snapshot = { value: initial, failed: false, recovered: false }
     this.refresh(false)
   }
@@ -92,9 +106,19 @@ export class SharedStorage<T> {
     this.snapshot = next
     this.listeners.forEach(listener => listener())
   }
-  private read(storage: StorageLike, cache?: ReadCache<T>): { value: T; recovered: boolean } {
+  private read(storage: StorageLike, cache?: ReadCache<T>): ReplayResult<T> {
     let value = this.initial, recovered = false
     const text = storage.getItem(this.key)
+    const rows = scanJournal(storage, this.key)
+    const previous = this.exactReplay
+    // Re-read EVERY durable key and byte before reuse, including after a write.
+    // A newly written projection is not assumed to be an idempotent input.
+    if (this.exactReplayEnabled && !this.pending.length && previous &&
+      previous.projection === text && previous.rows.length === rows.length &&
+      rows.every((row, index) => row.name === previous.rows[index].name && row.text === previous.rows[index].text)) {
+      return previous.result
+    }
+    this.exactReplay = undefined
     if (cache?.projection?.text === text) {
       value = cache.projection.parsed.value; recovered = cache.projection.parsed.recovered
     } else if (text !== null) {
@@ -102,7 +126,7 @@ export class SharedStorage<T> {
       catch { recovered = true }
     }
     if (cache) cache.projection = { text, parsed: { value, recovered } }
-    const mutations = [...new Map([...readJournal(storage, this.key, cache?.journals, this.journalCache), ...this.pending].map(item => [item.id, item])).values()]
+    const mutations = [...new Map([...readJournal(rows, cache?.journals, this.journalCache), ...this.pending].map(item => [item.id, item])).values()]
       .sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
     let accepted: StorageMutation[] = []
     const reject = (mutation: StorageMutation) => {
@@ -145,7 +169,18 @@ export class SharedStorage<T> {
     }
     // A corrupt, later-masked operation must not advance the durable clock.
     for (const mutation of accepted) clock = Math.max(clock, mutation.clock)
-    return { value: parsed.value, recovered: recovered || parsed.recovered }
+    const result: ReplayResult<T> = { value: parsed.value, recovered: recovered || parsed.recovered }
+    // Never bypass recovery for rejected/context-invalid operations.
+    if (this.exactReplayEnabled && !this.pending.length && !result.recovered &&
+      accepted.length === mutations.length && rows.length <= exactReplayBudget.entries) {
+      let units = text?.length ?? 0
+      for (const row of rows) {
+        units += row.name.length + (row.text?.length ?? 0)
+        if (units > exactReplayBudget.textUnits) break
+      }
+      if (units <= exactReplayBudget.textUnits) this.exactReplay = { projection: text, rows, result }
+    }
+    return result
   }
   refresh = (write = true, forceProbe = false) => this.synchronize(write, forceProbe)
   private synchronize(write: boolean, forceProbe: boolean, cache?: ReadCache<T>) {
@@ -160,11 +195,12 @@ export class SharedStorage<T> {
       }
       const result = this.read(storage, cache)
       if (write) {
-        const serialized = JSON.stringify(result.value)
+        const serialized = result.serialized ??= JSON.stringify(result.value)
         if (forceProbe || storage.getItem(this.key) !== serialized) storage.setItem(this.key, serialized)
       }
       this.publish({ value: result.value, failed: write ? false : this.snapshot.failed, recovered: this.snapshot.recovered || result.recovered })
     } catch {
+      this.exactReplay = undefined
       this.publish({ ...this.snapshot, failed: true })
     }
   }
@@ -183,7 +219,7 @@ export class SharedStorage<T> {
     try {
       const observed = this.read(this.storage(), cache)
       if (observed.recovered) this.publish({ ...this.snapshot, recovered: true })
-    } catch { /* Retain the action in memory if storage is unavailable. */ }
+    } catch { this.exactReplay = undefined; /* Retain the action in memory if storage is unavailable. */ }
     clock = Math.max(Date.now() * 1000, clock + 1)
     this.pending.push({ version: 1, id: `${clock.toString(36)}-${actor}`, clock, changes })
     this.publish({ ...this.snapshot, value: desired })

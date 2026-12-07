@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SharedStorage, journalDecodeBudget, type StorageLike } from '../src/lib/sharedStorage.ts'
+import { SharedStorage, exactReplayBudget, journalDecodeBudget, type StorageLike } from '../src/lib/sharedStorage.ts'
 import { applyStorageMutations, decodeStorageMutation, storageChanges, storageJournalPrefix, type StorageMutation } from '../src/lib/storageMerge.ts'
 import { decodeCompleted, decodeProgress, initialProgress } from '../src/lib/progress.ts'
 import type { ReadingAttempt, StoredProgress } from '../src/types.ts'
@@ -163,7 +163,9 @@ test('cached valid journals use one bulk schema check rather than one full-recor
   const state = new SharedStorage('large', initialProgress, decode, () => storage)
   assert.equal(Object.keys(state.getSnapshot().value.vocab).length, count)
   state.retry(); decodes = 0; state.refresh()
-  assert.equal(decodes, 2, 'one raw-value decode and one combined projection decode')
+  assert.equal(decodes, 2, 'changed projection still requires one raw-value and one combined decode')
+  decodes = 0; state.refresh()
+  assert.equal(decodes, 0, 'exactly repeated input requires no decoder pass')
   assert.equal(Object.keys(state.getSnapshot().value.vocab).length, count)
 })
 
@@ -324,7 +326,7 @@ test('large uncached rows still use transaction-local reuse and are not silently
   const word = 'x'.repeat(journalDecodeBudget.textUnits + 1)
   const mutation: StorageMutation = { version: 1, id: 'large', clock: 1, changes: [{ path: ['vocab', word], kind: 'set', value: 'mastered' }] }
   storage.setItem(prefix + mutation.id, JSON.stringify(mutation))
-  const state = new SharedStorage(key, initialProgress, decodeProgress, () => storage)
+  const state = new SharedStorage(key, initialProgress, decodeProgress, () => storage, false)
   const parse = JSON.parse
   let parsed = 0
   try {
@@ -335,4 +337,86 @@ test('large uncached rows still use transaction-local reuse and are not silently
   assert.equal(parsed, 2, 'oversized row is parsed once per independent operation, not twice per update')
   assert.equal(state.getSnapshot().value.vocab[word], 'mastered')
   assert.equal(state.getSnapshot().value.vocab.normal, 'review')
+})
+
+
+test('exact replay re-reads durable bytes, skips only unchanged work and preserves forced retry', () => {
+  const storage = new MemoryStorage(), key = 'exact', prefix = storageJournalPrefix(key)
+  const row = (id: string, clock: number, word: string, value: string) =>
+    JSON.stringify({ version: 1, id, clock, changes: [{ path: ['vocab', word], kind: 'set', value }] })
+  storage.setItem(prefix + 'one', row('one', 1, 'x', 'review'))
+  storage.setItem(key, JSON.stringify(initialProgress))
+  let decodes = 0
+  const decode = (input: unknown) => { decodes++; return decodeProgress(input) }
+  const state = new SharedStorage(key, initialProgress, decode, () => storage)
+  state.retry(); state.refresh()
+  const before = state.getSnapshot()
+  let reads = 0, writes = 0
+  const get = storage.getItem.bind(storage), set = storage.setItem.bind(storage)
+  storage.getItem = name => { if (name.startsWith(prefix)) reads++; return get(name) }
+  storage.setItem = (name, value) => { writes++; set(name, value) }
+  decodes = 0; state.refresh()
+  assert.equal(reads, 1); assert.equal(decodes, 0); assert.equal(writes, 0)
+  assert.equal(state.getSnapshot(), before)
+  state.retry()
+  assert.equal(writes, 1); assert.equal(reads, 2); assert.equal(decodes, 0)
+  storage.setItem(prefix + 'one', row('one', 1, 'x', 'mastered'))
+  state.refresh(false)
+  assert.ok(decodes > 0); assert.equal(state.getSnapshot().value.vocab.x, 'mastered')
+  storage.setItem(key, JSON.stringify({ ...initialProgress, vocab: { remote: 'review' } }))
+  state.refresh(false)
+  assert.equal(state.getSnapshot().value.vocab.remote, 'review')
+  storage.values.delete(prefix + 'one'); state.refresh(false)
+  assert.equal(state.getSnapshot().value.vocab.x, undefined)
+  storage.setItem(prefix + 'two', row('two', 2, 'new', 'review')); state.refresh(false)
+  assert.equal(state.getSnapshot().value.vocab.new, 'review')
+})
+
+test('exact replay does not retain over-budget input or bypass rejected recovery', () => {
+  const storage = new MemoryStorage(), key = 'exact-limit'
+  const large = 'x'.repeat(exactReplayBudget.textUnits)
+  storage.setItem(storageJournalPrefix(key) + 'large', JSON.stringify({ version: 1, id: 'large', clock: 1,
+    changes: [{ path: ['vocab', large], kind: 'set', value: 'review' }] }))
+  let decodes = 0
+  const decode = (input: unknown) => { decodes++; return decodeProgress(input) }
+  const state = new SharedStorage(key, initialProgress, decode, () => storage)
+  decodes = 0; state.refresh(false)
+  assert.ok(decodes > 0); assert.equal(state.getSnapshot().value.vocab[large], 'review')
+  const bad = new MemoryStorage(), badKey = 'exact-invalid'
+  bad.setItem(storageJournalPrefix(badKey) + 'bad', JSON.stringify({ version: 1, id: 'bad', clock: 1,
+    changes: [{ path: ['vocab','x'], kind: 'set', value: 'invalid' }] }))
+  const recovered = new SharedStorage(badKey, initialProgress, decode, () => bad)
+  assert.equal(recovered.getSnapshot().recovered, true)
+  recovered.dismiss(); decodes = 0; recovered.refresh(false)
+  assert.ok(decodes > 0); assert.equal(recovered.getSnapshot().recovered, false)
+  assert.deepEqual(recovered.getSnapshot().value, initialProgress)
+})
+
+test('exact replay preserves attempt multiplicity and detects changed duplicate-ID ordering', () => {
+  const key = 'exact-parity', prefix = storageJournalPrefix(key), stores = [new MemoryStorage(), new MemoryStorage()]
+  const a = new SharedStorage(key, initialProgress, decodeProgress, () => stores[0])
+  const b = new SharedStorage(key, initialProgress, decodeProgress, () => stores[1], false)
+  const attempt = { answer: 1, at: '2026-10-30T02:10:00.000Z' }
+  const row = (id: string, clock: number, changes: StorageMutation['changes']) => JSON.stringify({ version: 1, id, clock, changes })
+  const changes: StorageMutation['changes'] = [{ path: ['readingAttempts', 'q'], kind: 'attempts', before: [], add: [attempt] }]
+  for (const storage of stores) {
+    storage.setItem(prefix + 'a', row('a', 1, changes)); storage.setItem(prefix + 'b', row('b', 1, changes))
+  }
+  const equal = () => {
+    for (const state of [a,b]) { state.refresh(); state.refresh(); state.refresh(false) }
+    assert.deepEqual(a.getSnapshot(), b.getSnapshot())
+  }
+  equal(); assert.equal(a.getSnapshot().value.readingAttempts.q.length, 2)
+  for (const storage of stores) {
+    storage.setItem(key, JSON.stringify(initialProgress))
+    storage.setItem(prefix + 'one', row('duplicate', 2, [{ path: ['vocab', 'word'], kind: 'set', value: 'review' }]))
+    storage.setItem(prefix + 'two', row('duplicate', 2, [{ path: ['vocab', 'word'], kind: 'set', value: 'mastered' }]))
+  }
+  equal(); assert.equal(a.getSnapshot().value.vocab.word, 'mastered')
+  for (const storage of stores) {
+    const raw = storage.getItem(prefix + 'one')!
+    storage.values.delete(prefix + 'one'); storage.setItem(prefix + 'one', raw)
+  }
+  equal(); assert.equal(a.getSnapshot().value.vocab.word, 'review')
+  assert.equal(a.getSnapshot().value.readingAttempts.q.length, 2)
 })
