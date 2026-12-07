@@ -12,7 +12,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { mangaBooks } from '../../src/data/manga-library.ts'
 import { storageJournalPrefix } from '../../src/lib/storageMerge.ts'
-import { completedCiTimings, summarizeSamples } from './report.ts'
+import { completedCiTimings, summarizeSamples, balancedSearchOrder } from './report.ts'
+import { decodeLessonSearchIndex, packLessonSearchIndexV2, packLessonSearchIndex } from '../../src/lib/searchIndexCodec.ts'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const dist = join(root, 'dist')
@@ -32,15 +33,18 @@ const book = mangaBooks.find(item => item.id === settings.mangaId)
 assert.ok(book && book.pages.length > 1)
 const mime = { js: 'text/javascript', css: 'text/css', json: 'application/json', html: 'text/html', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml', avif: 'image/avif' }
 const validPath = path => /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(path) && !path.split('/').some(part => !part || part === '.' || part === '..')
-// Controlled comparison uses the same encoded bytes and server-side pacing
-// for Worker and main. Do not rely on page CDP network throttling to cover
-// dedicated Worker fetches. The ordinary whole-site benchmark is unchanged.
-const threadSettings = { rounds: 3, viewport: profiles.mobile, pageCpuThrottle: 4,
-  initialDelayMs: 80, bytesPerSecondPerIndex: 625_000, chunkBytes: 32_768, encoding: 'gzip',
+// The normal benchmark always serves the exact verified release bytes.
+// Only the isolated matrix substitutes a losslessly equivalent encoding in
+// memory. Never write alternate indexes to dist or the Pages archive.
+const threadSettings = { rounds: 4, viewport: profiles.mobile, pageCpuThrottle: 4,
+  networks: { fast: { initialDelayMs: 0, bytesPerSecondPerIndex: null },
+    paced: { initialDelayMs: 80, bytesPerSecondPerIndex: 625_000 } },
+  chunkBytes: 32_768, encoding: 'gzip',
   firstQuery: settings.firstQuery, warmQuery: settings.warmQuery }
-const compressedIndexes = new Map()
-let pacedSearch = false
+const combinations = ['v2-main', 'v2-worker', 'v3-main', 'v3-worker']
 const searchPaths = new Set([manifest.searchIndex, manifest.noteSearchIndex].filter(Boolean))
+let matrixTrial = null
+let matrixAssets
 const server = createServer(async (request, response) => {
   try {
     const pathname = new URL(request.url, 'http://localhost').pathname
@@ -48,24 +52,25 @@ const server = createServer(async (request, response) => {
     const path = pathname.slice('/n1/'.length) || 'index.html'
     if (!validPath(path) || (!Object.hasOwn(manifest.files, path) && path !== 'n1-release.json')) { response.writeHead(404); response.end(); return }
     const body = await readFile(join(dist, path))
-    if (pacedSearch && searchPaths.has(path)) {
-      let compressed = compressedIndexes.get(path)
-      if (!compressed) {
-        assert.equal(hash(body), manifest.files[path].sha256)
-        compressed = gzipSync(body)
-        compressedIndexes.set(path, compressed)
-      }
-      await sleep(threadSettings.initialDelayMs)
+    const trial = matrixTrial
+    if (trial && searchPaths.has(path)) {
+      const key = path === manifest.searchIndex ? trial.version : 'notes'
+      const payload = matrixAssets[key]
+      assert.ok(payload, 'Missing benchmark payload ' + key)
+      trial.requests.push({ path, encoding: key, rawBytes: payload.raw.length, gzipBytes: payload.gzip.length, sha256: payload.sha256 })
+      const { initialDelayMs, bytesPerSecondPerIndex } = threadSettings.networks[trial.network]
+      if (initialDelayMs) await sleep(initialDelayMs)
       if (response.destroyed) return
       response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip',
-        'Content-Length': compressed.length, 'Cache-Control': 'no-cache' })
+        'Content-Length': payload.gzip.length, 'Cache-Control': 'no-store' })
+      if (bytesPerSecondPerIndex === null) { response.end(payload.gzip); return }
       const start = performance.now()
-      for (let offset = 0; offset < compressed.length; offset += threadSettings.chunkBytes) {
-        const end = Math.min(compressed.length, offset + threadSettings.chunkBytes)
-        const due = start + end / threadSettings.bytesPerSecondPerIndex * 1000
+      for (let offset = 0; offset < payload.gzip.length; offset += threadSettings.chunkBytes) {
+        const end = Math.min(payload.gzip.length, offset + threadSettings.chunkBytes)
+        const due = start + end / bytesPerSecondPerIndex * 1000
         await sleep(Math.max(0, due - performance.now()))
         if (response.destroyed) return
-        response.write(compressed.subarray(offset, end))
+        response.write(payload.gzip.subarray(offset, end))
       }
       response.end()
       return
@@ -249,6 +254,7 @@ async function threadTrial(browser, mode) {
     await expect(page.locator('.hero h1')).toBeVisible()
     await expect(page.locator('.daily-search')).toHaveAttribute('data-search-engine', 'idle')
     assert.ok(await page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes('longtask')), 'Long Task API unavailable')
+    assert.equal(matrixTrial.requests.length, 0, 'Search index loaded before first interaction')
     const input = page.getByRole('textbox', { name: '全站搜索', exact: true })
     const popup = page.getByRole('region', { name: '教材の検索結果', exact: true })
     const waitComplete = async () => {
@@ -274,32 +280,56 @@ async function threadTrial(browser, mode) {
       await waitComplete()
     })
     signatures.push(await signature())
-    return { first, warm, signature: hash(JSON.stringify(signatures)) }
+    assert.equal(matrixTrial.requests.length, searchPaths.size, 'Unexpected index downloads/retries during cold and warm search')
+    assert.equal(matrixTrial.requests.filter(request => request.path === manifest.searchIndex && request.encoding === matrixTrial.version).length, 1)
+    if (manifest.noteSearchIndex) assert.equal(matrixTrial.requests.filter(request => request.path === manifest.noteSearchIndex && request.encoding === 'notes').length, 1)
+    return { first, warm, signature: hash(JSON.stringify(signatures)), requests: [...matrixTrial.requests] }
   } finally { await context.close() }
 }
-async function compareThreads(browser) {
-  const samples = { worker: [], main: [] }
-  // Compress both indexes outside the timed region for both backends.
-  for (const path of searchPaths) {
-    const bytes = readFileSync(join(dist, path))
-    assert.equal(hash(bytes), manifest.files[path].sha256)
-    compressedIndexes.set(path, gzipSync(bytes))
+async function compareSearchMatrix(browser) {
+  const original = readFileSync(join(dist, manifest.searchIndex))
+  assert.equal(hash(original), manifest.files[manifest.searchIndex].sha256)
+  const wire = JSON.parse(original)
+  const decoded = decodeLessonSearchIndex(wire)
+  const v2 = wire.version === 2 ? original : Buffer.from(JSON.stringify(packLessonSearchIndexV2(decoded)))
+  const v3 = wire.version === 3 ? original : Buffer.from(JSON.stringify(packLessonSearchIndex(decoded)))
+  assert.deepEqual(decodeLessonSearchIndex(JSON.parse(v2)), decoded, 'V2 matrix corpus parity')
+  assert.deepEqual(decodeLessonSearchIndex(JSON.parse(v3)), decoded, 'V3 matrix corpus parity')
+  const makePayload = raw => ({ raw, gzip: gzipSync(raw), sha256: hash(raw) })
+  matrixAssets = { v2: makePayload(v2), v3: makePayload(v3) }
+  if (manifest.noteSearchIndex) {
+    const notes = readFileSync(join(dist, manifest.noteSearchIndex))
+    assert.equal(hash(notes), manifest.files[manifest.noteSearchIndex].sha256)
+    matrixAssets.notes = makePayload(notes)
   }
-  pacedSearch = true
-  try {
-    for (let round = 0; round < threadSettings.rounds; round++) {
-      for (const mode of round % 2 ? ['main', 'worker'] : ['worker', 'main']) {
-        const row = await threadTrial(browser, mode)
-        samples[mode].push(row)
-        console.log('Search thread sample ' + (round + 1) + ' ' + mode + ': ' + JSON.stringify(row))
+  const samples = {}, signatures = new Set()
+  // Counterbalance the four modes; alternate which network runs first.
+  for (let round = 0; round < threadSettings.rounds; round++) {
+    for (const network of round % 2 ? ['paced', 'fast'] : ['fast', 'paced']) {
+      samples[network] ??= Object.fromEntries(combinations.map(key => [key, []]))
+      for (const key of balancedSearchOrder(combinations, round)) {
+        const [version, mode] = key.split('-')
+        matrixTrial = { version, network, requests: [] }
+        try {
+          const row = await threadTrial(browser, mode)
+          samples[network][key].push({ round: round + 1, ...row })
+          signatures.add(row.signature)
+          assert.equal(signatures.size, 1, 'Four-way result signatures differ')
+          console.log('Search matrix sample ' + (round + 1) + ' ' + network + ' ' + key + ': ' + JSON.stringify(row))
+        } finally { matrixTrial = null }
       }
-      assert.equal(samples.worker[round].signature, samples.main[round].signature, 'Worker/fallback results differ')
     }
-  } finally { pacedSearch = false }
+  }
   const summarize = rows => Object.fromEntries(['first', 'warm'].map(phase => [phase,
     Object.fromEntries(['elapsedMs', 'longTaskCount', 'longTaskTotalMs', 'longestTaskMs'].map(key =>
       [key, summarizeSamples(rows.map(row => row[phase][key]))]))]))
-  return { settings: threadSettings, samples, summaries: { worker: summarize(samples.worker), main: summarize(samples.main) } }
+  const summaries = Object.fromEntries(Object.entries(samples).map(([network, groups]) =>
+    [network, Object.fromEntries(Object.entries(groups).map(([key, rows]) => [key, summarize(rows)]))]))
+  return { settings: threadSettings, releaseEncoding: wire.version,
+    corpus: { lessons: decoded.length, chunks: decoded.reduce((sum, lesson) => sum + lesson.chunks.length, 0) },
+    assets: Object.fromEntries(Object.entries(matrixAssets).map(([key, payload]) => [key,
+      { rawBytes: payload.raw.length, gzipBytes: payload.gzip.length, sha256: payload.sha256 }])),
+    signature: [...signatures][0], samples, summaries }
 }
 
 let browser
@@ -315,7 +345,11 @@ try {
   }
   const summaries = Object.fromEntries(Object.entries(samples).map(([name, rows]) => [name, Object.fromEntries(Object.keys(rows[0].metrics).map(key =>
     [key, summarizeSamples(rows.map(row => row.metrics[key]))]))]))
-  const threadComparison = await compareThreads(browser)
+  const searchMatrix = await compareSearchMatrix(browser)
+  // Keep the previous V3-only report surface readable for existing consumers.
+  const threadComparison = { settings: { ...threadSettings, network: 'paced' },
+    samples: { worker: searchMatrix.samples.paced['v3-worker'], main: searchMatrix.samples.paced['v3-main'] },
+    summaries: { worker: searchMatrix.summaries.paced['v3-worker'], main: searchMatrix.summaries.paced['v3-main'] } }
   const ci = process.env.N1_CI_JOBS && existsSync(process.env.N1_CI_JOBS) ? completedCiTimings(JSON.parse(readFileSync(process.env.N1_CI_JOBS, 'utf8'))) : null
   const git = args => { try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return null } }
   const report = { schema: 1, generatedAt: new Date().toISOString(), settings,
@@ -325,7 +359,7 @@ try {
       workflowRun: process.env.GITHUB_RUN_ID || null, attempt: process.env.GITHUB_RUN_ATTEMPT || null },
     environment: { node: process.version, chromium: browser.version(), platform: platform(), release: release(), arch: arch(),
       cpu: cpus()[0]?.model || 'unknown', availableParallelism: availableParallelism(), runnerImage: process.env.ImageVersion || null },
-    samples, summaries, ci, threadComparison }
+    samples, summaries, ci, threadComparison, searchMatrix }
   mkdirSync(dirname(reportPath), { recursive: true })
   writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n')
   const lines = ['### Exact-release site performance (observational)', 'Release SHA-256: ' + report.source.releaseSha256,
@@ -336,13 +370,16 @@ try {
       return '| ' + key + ' | ' + format('desktop') + ' | ' + format('mobile') + ' |'
     }),
     '', ci ? 'Completed validation/deploy job span (not sum of parallel jobs): ' + ci.observedSpanSeconds + ' s.' : 'CI timing metadata unavailable or not requested.',
-    'No wall-clock threshold blocks deployment.', '', '### Same-release Worker / main-thread comparison',
-    '390px, page CPU throttling ×4 (not a physical phone; Worker CPU may not be throttled), 80ms initial server delay plus 625,000 gzip bytes/s per search index. Three paired samples, alternating order.',
-    '| Metric | Worker median | Main median |', '| --- | ---: | ---: |',
-    ...['first', 'warm'].flatMap(phase => ['elapsedMs', 'longTaskCount', 'longTaskTotalMs', 'longestTaskMs'].map(key => {
-      const m = threadComparison.summaries
-      return '| ' + phase + ' ' + key + ' | ' + m.worker[phase][key].median.toFixed(1) + ' | ' + m.main[phase][key].median.toFixed(1) + ' |'
-    })), 'Result signatures agree for every pair. Long tasks measure document main-thread work only.']
+    'No wall-clock threshold blocks deployment.', '', '### Four-way search encoding × execution backend',
+    'Same application, identical decoded corpus, alternative index encoding served only by this loopback benchmark. Four fresh contexts per combination/network, balanced order.',
+    '390px, page CPU ×4 (Worker CPU may not be throttled). Fast = gzip loopback; paced = 80ms delay + 625,000 bytes/s per index response.',
+    '| Encoding | Raw bytes | Gzip bytes | SHA-256 |', '| --- | ---: | ---: | --- |',
+    ...Object.entries(searchMatrix.assets).map(([key, value]) => '| ' + key + ' | ' + value.rawBytes + ' | ' + value.gzipBytes + ' | ' + value.sha256 + ' |'),
+    ...Object.entries(searchMatrix.summaries).flatMap(([network, groups]) => [
+      '', '#### ' + network, '| Metric | V2 main | V2 Worker | V3 main | V3 Worker |', '| --- | ---: | ---: | ---: | ---: |',
+      ...['first', 'warm'].flatMap(phase => ['elapsedMs', 'longTaskCount', 'longTaskTotalMs', 'longestTaskMs'].map(key =>
+        '| ' + phase + ' ' + key + ' | ' + combinations.map(mode => groups[mode][phase][key].median.toFixed(1)).join(' | ') + ' |'))
+    ]), 'All 32 result signatures agree. Long tasks measure document main-thread work only.']
   const markdown = lines.join('\n') + '\n'
   console.log(markdown)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)

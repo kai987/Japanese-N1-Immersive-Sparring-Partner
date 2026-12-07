@@ -33,3 +33,17 @@ responses for both backends, and first/warm search latency plus main-thread
 long task count, total and maximum. Each pair must have the same result
 signature and the intended backend. The worker itself may not be throttled
 by the page-target CPU setting; this does not simulate a physical phone.
+
+
+### Four-way encoding decision
+
+The follow-up benchmark compares both compatible lesson encodings with
+the same production controller and both execution backends. Four fresh
+contexts per combination are tested at fast gzip loopback and paced
+gzip, with balanced order. The alternative encoding is derived and
+checked against every decoded field, then served solely in benchmark
+memory. It is never added to the production archive. The measured
+outcomes include both cold and warm latency, document long tasks and
+exact result signatures. Acceptance must consider fast and paced
+conditions, not infer worker benefits from reduced main-thread heap
+alone or mistake page CPU throttling for equal worker CPU throttling.

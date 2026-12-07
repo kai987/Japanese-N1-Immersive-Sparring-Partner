@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { completedCiTimings, relativeChange, summarizeSamples } from '../benchmarks/site/report.ts'
+import { balancedSearchOrder, completedCiTimings, relativeChange, summarizeSamples } from '../benchmarks/site/report.ts'
 
 test('performance summary keeps actual sample count and nearest-rank p95', () => {
   const input = [8, 1, 6, 3, 4]
@@ -28,4 +28,16 @@ test('comparisons handle zero and preserve the direction of changes', () => {
   assert.deepEqual(relativeChange(100, 80), { before: 100, after: 80, delta: -20, percent: -20 })
   assert.equal(relativeChange(0, 3).percent, null)
   assert.throws(() => relativeChange(1, -1), /Invalid metric comparison/)
+})
+
+
+test('four-mode search benchmark balances order and every adjacent pair', () => {
+  const keys = ['v2-main', 'v2-worker', 'v3-main', 'v3-worker']
+  const rows = Array.from({ length: 4 }, (_, round) => balancedSearchOrder(keys, round))
+  for (const row of rows) assert.deepEqual([...row].sort(), [...keys].sort())
+  for (let col = 0; col < 4; col++) assert.equal(new Set(rows.map(row => row[col])).size, 4)
+  const neighbors = rows.flatMap(row => row.slice(1).map((key, i) => row[i] + '/' + key))
+  assert.equal(new Set(neighbors).size, 12)
+  assert.throws(() => balancedSearchOrder(['x', 'x', 'y', 'z'], 0), /Invalid four-mode/)
+  assert.throws(() => balancedSearchOrder(keys, -1), /Invalid four-mode/)
 })
