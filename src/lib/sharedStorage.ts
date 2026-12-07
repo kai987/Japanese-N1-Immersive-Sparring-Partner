@@ -53,7 +53,7 @@ function scanJournal(storage: StorageLike, key: string): RawJournalRow[] {
   return keys.map(name => ({ name, text: storage.getItem(name) }))
 }
 
-function readJournal(rows: RawJournalRow[], cache?: Map<string, JournalRead>, retained?: JournalDecodeCache): StorageMutation[] {
+function readJournal(rows: RawJournalRow[], cache?: Map<string, JournalRead>, retained?: JournalDecodeCache, encodings?: WeakMap<StorageMutation, string>): StorageMutation[] {
   const result: StorageMutation[] = []
   if (retained) retained.prune(new Set(rows.map(row => row.name)))
   for (const { name, text } of rows) {
@@ -67,7 +67,13 @@ function readJournal(rows: RawJournalRow[], cache?: Map<string, JournalRead>, re
       retained?.remember(name, entry)
     }
     cache?.set(name, entry)
-    if (entry.mutation) result.push(entry.mutation)
+    if (entry.mutation) {
+      // The decoded row is immutable and was read from these exact bytes.
+      // Reuse the raw identity for schema-validation caching instead of
+      // serializing every nonresident row on every changed-input replay.
+      encodings?.set(entry.mutation, text)
+      result.push(entry.mutation)
+    }
   }
   return result
 }
@@ -126,7 +132,7 @@ export class SharedStorage<T> {
       catch { recovered = true }
     }
     if (cache) cache.projection = { text, parsed: { value, recovered } }
-    const mutations = [...new Map([...readJournal(rows, cache?.journals, this.journalCache), ...this.pending].map(item => [item.id, item])).values()]
+    const mutations = [...new Map([...readJournal(rows, cache?.journals, this.journalCache, this.encodings), ...this.pending].map(item => [item.id, item])).values()]
       .sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
     let accepted: StorageMutation[] = []
     const reject = (mutation: StorageMutation) => {

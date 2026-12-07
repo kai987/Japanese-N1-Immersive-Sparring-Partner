@@ -23,3 +23,24 @@ real save and peer UI synchronization, preserved attempts and reload.
 No machine-dependent timing gates. The performance job retains raw paired
 samples. Actual learners' data is never used. Quota and concentrated
 attempt-history growth remain distinct risks.
+
+
+## Changed-input replay hot path
+
+Native Set membership is used only for dense string lists (including
+study dates); mixed/object members keep canonical JSON semantics and
+cloning. Primitive stableValue avoids the object-key replacer. Decoded
+journal rows retain the original exact byte string as their validation
+cache identity instead of reserializing a parsed row. An altered row,
+including whitespace changes, is revalidated. No durable reads or
+operations are removed.
+
+To compare against the first PR #34 commit (cf7bf5fcdc59f06cf7bebeee9a4a06a9f757552a),
+check it out separately and run npm run bench:storage:compare -- /path/to/reference
+/tmp/storage-compare.json from the candidate root. The reference and
+candidate both enable exact replay; five alternating pairs compare cold,
+unchanged, save, peer sync, reopen and recovery at 1k/5k/10k, check full
+state and read counts, and record source SHA-256 hashes. 300 differential
+mixed/string membership histories check the original canonical replay.
+Timing remains observational. Full browser and Node CI is still mandatory
+before merging; a passing local subset is not a substitute for CI.

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { SharedStorage, exactReplayBudget, journalDecodeBudget, type StorageLike } from '../src/lib/sharedStorage.ts'
-import { applyStorageMutations, decodeStorageMutation, storageChanges, storageJournalPrefix, type StorageMutation } from '../src/lib/storageMerge.ts'
+import { applyStorageMutations, decodeStorageMutation, stableValue, storageChanges, storageJournalPrefix, type StorageMutation } from '../src/lib/storageMerge.ts'
 import { decodeCompleted, decodeProgress, initialProgress } from '../src/lib/progress.ts'
 import type { ReadingAttempt, StoredProgress } from '../src/types.ts'
 
@@ -419,4 +419,49 @@ test('exact replay preserves attempt multiplicity and detects changed duplicate-
   }
   equal(); assert.equal(a.getSnapshot().value.vocab.word, 'review')
   assert.equal(a.getSnapshot().value.readingAttempts.q.length, 2)
+})
+
+
+test('native string membership agrees with canonical JSON order and does not alias inputs', () => {
+  const values = ['2026-09-01', '2026-09-02', '2026-09-01', '', '日本語', '"', '\\', '𠮷']
+  const add = ['2026-09-01', '新規', '"', '\u0000'], remove = ['2026-09-01', '', '\\']
+  const canonical = new Map(values.map(value => [JSON.stringify(value), value]))
+  for (const value of remove) canonical.delete(JSON.stringify(value))
+  for (const value of add) canonical.set(JSON.stringify(value), value)
+  const base = { dates: values }, rows: StorageMutation[] = [{ version: 1, id: 'strings', clock: 1,
+    changes: [{ path: ['dates'], kind: 'members', add, remove }] }]
+  const before = structuredClone({ base, rows })
+  const result = applyStorageMutations(base, rows)
+  assert.deepEqual(result.dates, [...canonical.values()])
+  result.dates.push('later')
+  assert.deepEqual({ base, rows }, before)
+  const replacement: StorageMutation = { version: 1, id: 'replace', clock: 2, changes: [{ path: [], kind: 'set', value: { dates: ['reset'] } }] }
+  const after: StorageMutation = { version: 1, id: 'after', clock: 3, changes: [{ path: ['dates'], kind: 'members', add: ['next'], remove: [] }] }
+  assert.deepEqual(applyStorageMutations(base, [...rows, replacement, after]), { dates: ['reset', 'next'] })
+  // Structured and mixed members still use canonical-value equality.
+  const mixed = { values: [{ a: 1, b: 2 }, '1', 1, null, false] }
+  const change: StorageMutation = { version: 1, id: 'mixed', clock: 1, changes: [{ path: ['values'], kind: 'members',
+    remove: [{ b: 2, a: 1 }, 1], add: [{ c: 3, d: 4 }, '1'] }] }
+  assert.deepEqual(applyStorageMutations(mixed, [change]).values, ['1', null, false, { c: 3, d: 4 }])
+  for (const value of ['x', '𠮷', '"', '\u0000', 0, -0, NaN, Infinity, true, false, null, undefined]) assert.equal(stableValue(value), JSON.stringify(value))
+  assert.equal(stableValue({ b: 2, a: 1 }), '{"a":1,"b":2}')
+})
+
+test('raw journal identity never reuses a schema check for changed bytes, even with the same mutation id and clock', () => {
+  const storage = new MemoryStorage(), key = 'raw-identity', prefix = storageJournalPrefix(key)
+  const payload = (value: string) => ({ version: 1, id: 'same', clock: 1, changes: [{ path: ['vocab', 'word'], kind: 'set', value }] })
+  storage.setItem(prefix + 'same', JSON.stringify(payload('review')))
+  const state = new SharedStorage(key, initialProgress, decodeProgress, () => storage)
+  state.retry(); state.refresh()
+  assert.equal(state.getSnapshot().value.vocab.word, 'review')
+  storage.setItem(prefix + 'same', JSON.stringify(payload('review'), null, 2))
+  state.refresh()
+  assert.equal(state.getSnapshot().value.vocab.word, 'review')
+  storage.setItem(prefix + 'same', JSON.stringify(payload('invalid')))
+  state.refresh()
+  assert.equal(state.getSnapshot().recovered, true)
+  assert.equal(state.getSnapshot().value.vocab.word, 'review')
+  storage.setItem(prefix + 'same', JSON.stringify(payload('mastered')))
+  state.refresh()
+  assert.equal(state.getSnapshot().value.vocab.word, 'mastered')
 })
