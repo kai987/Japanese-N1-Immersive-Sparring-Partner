@@ -1,4 +1,4 @@
-export const mangaBooks = [
+const standardMangaBooks = [
   { id: 'payan-unso', title: 'パーやん運送でアルバイト', edition: 'てんとう虫コミックス『パーマン』新装版6巻', count: 5, width: 2080 },
   { id: 'warikomi-video', title: 'わりこみビデオでテレビ出演', edition: '藤子・F・不二雄大全集『ドラえもん』10巻', count: 4, width: 2304 },
   { id: 'kozure-lion', title: '子連れライオンを救え', edition: '藤子・F・不二雄大全集『ミラ・クル・1』', count: 14, width: 2304 },
@@ -12,3 +12,23 @@ export const mangaBooks = [
     width, height: 1636,
   })),
 }))
+
+// The supplied screenshots include a portrait title/cover and nine spreads.
+// Preserve their exact dimensions and reading order. No unseen page is invented.
+export const mangaBooks = [
+  ...standardMangaBooks,
+  {
+    id: 'doraemon-to-dorami',
+    title: 'ドラえもんとドラミちゃん',
+    edition: '提供された日本語版（本文126〜142ページ）',
+    pages: [
+      { id: 'cover', label: '封面', alt: '「ドラえもんとドラミちゃん」封面', width: 1180, height: 1860 },
+      ...Array.from({ length: 9 }, (_, index) => ({
+        id: 'spread-' + String(index + 1).padStart(2, '0'),
+        label: index === 8 ? '正文第142页（附展览宣传页）' : `正文第${126 + index * 2}–${127 + index * 2}页`,
+        alt: `「ドラえもんとドラミちゃん」第 ${index + 2} 张漫画图`,
+        width: 2048, height: 1614,
+      })),
+    ],
+  },
+]

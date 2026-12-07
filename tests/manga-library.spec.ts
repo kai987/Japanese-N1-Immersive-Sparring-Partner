@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { mangaBooks } from '../src/data/manga-library.ts'
 
-test('the library follows live notes and serves all four complete stories in order', async ({ page }) => {
+test('the library follows live notes and serves every registered story in order', async ({ page }) => {
   const requests: string[] = []
   page.on('request', request => { if (request.url().endsWith('.webp')) requests.push(request.url()) })
   await page.goto('/')
@@ -10,9 +10,9 @@ test('the library follows live notes and serves all four complete stories in ord
   await nav.getByRole('button', { name: '漫画专栏' }).click()
   await expect(page.getByRole('heading', { name: '漫画专栏' })).toBeVisible()
   const covers = page.locator('.manga-cover img')
-  await expect(covers).toHaveCount(4)
+  await expect(covers).toHaveCount(mangaBooks.length)
   await expect.poll(() => covers.evaluateAll(imgs => imgs.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true)
-  expect(requests).toHaveLength(4)
+  expect(requests).toHaveLength(mangaBooks.length)
 
   const allImages = new Set()
   for (const book of mangaBooks) {
@@ -33,7 +33,7 @@ test('the library follows live notes and serves all four complete stories in ord
     await expect(page.getByRole('button', { name: '下一页' })).toBeDisabled()
     await page.getByRole('link', { name: '返回漫画目录' }).click()
   }
-  expect(allImages.size).toBe(27)
+  expect(allImages.size).toBe(mangaBooks.reduce((sum, book) => sum + book.pages.length, 0))
 })
 
 test('mobile drawer, direct spread links, refresh and browser back preserve the shelf', async ({ page }) => {
@@ -84,4 +84,34 @@ test('library page buttons share a row below the spread at desktop and mobile wi
   await expect(page).toHaveURL(/#manga\/payan-unso\/3$/)
   await previous.click()
   await expect(page).toHaveURL(/#manga\/payan-unso\/2$/)
+})
+
+
+test('Dorami story keeps its portrait cover, all nine supplied spreads and direct links', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#manga')
+  const book = mangaBooks.find(item => item.id === 'doraemon-to-dorami')!
+  await expect(page.getByRole('link', { name: book.title, exact: true })).toBeVisible()
+  await page.getByRole('link', { name: book.title, exact: true }).click()
+  const image = page.locator('.live-manga-image')
+  await expect(image).toHaveAttribute('alt', '「ドラえもんとドラミちゃん」封面')
+  await image.scrollIntoViewIfNeeded()
+  await expect(image).toHaveJSProperty('naturalWidth', 1180)
+  await expect(image).toHaveJSProperty('naturalHeight', 1860)
+  await expect(page.getByRole('button', { name: '上一页' })).toBeDisabled()
+  const select = page.getByLabel('选择漫画页')
+  await expect(select.locator('option')).toHaveCount(10)
+  await select.selectOption('spread-09')
+  await expect(page).toHaveURL(/#manga\/doraemon-to-dorami\/10$/)
+  await expect(page.getByRole('status').filter({ hasText: '第142页' })).toBeVisible()
+  await page.reload()
+  await expect(select).toHaveValue('spread-09')
+  await image.scrollIntoViewIfNeeded()
+  await expect(image).toHaveJSProperty('naturalWidth', 2048)
+  await expect(image).toHaveJSProperty('naturalHeight', 1614)
+  await expect(page.getByRole('button', { name: '下一页' })).toBeDisabled()
+  await page.setViewportSize({ width: 320, height: 844 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+  await page.getByRole('button', { name: '上一页' }).click()
+  await expect(select).toHaveValue('spread-08')
 })

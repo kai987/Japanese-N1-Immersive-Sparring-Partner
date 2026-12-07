@@ -50,7 +50,7 @@ export default function MangaLibrary() {
         <div className="manga-book-info">
           <h2 id={'title-' + item.id} lang="ja">{item.title}</h2>
           <p lang="ja">{item.edition}</p>
-          <span>{item.pages.length} 张双页图</span>
+          <span>{item.pages.length} 张{item.pages.every(page => page.width > page.height) ? '双页图' : '漫画图'}</span>
         </div>
       </a>
     </li>)}</ul>
