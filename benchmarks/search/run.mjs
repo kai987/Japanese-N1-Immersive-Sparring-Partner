@@ -223,6 +223,8 @@ try {
         lessons: packed.lessons.length,
         chunks: packed.lessons.reduce((n, r) => n + r[3].length, 0),
         strings: packed.strings.length,
+        indexVersion: packed.version,
+        textPairs: packed.texts?.length ?? null,
         indexBytes: payload.length,
         indexGzipBytes: gzipSync(payload).length,
         parity: reference.size,

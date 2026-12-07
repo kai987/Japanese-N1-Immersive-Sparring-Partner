@@ -12,7 +12,9 @@ const sameHash = async (bytes: ArrayBuffer, expected: string) => {
 /** Exact-release cache only. A failed read/write never blocks normal network
  * search. Do not store a fallback from a different version or user records. */
 export async function loadVerifiedNoteSearch(url: string, sha256: string, persistent: boolean): Promise<ProjectNotesIndex> {
-  const address = new URL(url, document.baseURI)
+  // Callers pass the release's absolute asset URL. In a Worker there is no
+  // document, and its own script directory is not the document base.
+  const address = new URL(url, globalThis.location.href)
   const canVerify = !!globalThis.crypto?.subtle
   const canCache = persistent && canVerify && address.origin === location.origin &&
     /^n1-note-search-index-[A-Za-z0-9_-]+\.json$/.test(address.pathname.split('/').at(-1) ?? '') &&
