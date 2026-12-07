@@ -98,7 +98,7 @@ test('Yamaoku village keeps the nine supplied original spreads in reading order 
     assert.equal(data.length, item.bytes)
     assert.equal(createHash('sha256').update(data).digest('hex'), item.sha256)
     if (index === 0) continue // The shelf thumbnail is not an additional reading page.
-    const page = book.pages[index - 1]
+    const page: (typeof mangaBooks)[number]['pages'][number] = book.pages[index - 1]
     assert.equal(page.id + '.webp', item.name)
     assert.equal(page.label, item.label)
     assert.equal(page.width, item.width)

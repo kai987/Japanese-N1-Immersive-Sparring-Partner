@@ -94,7 +94,7 @@ test('Chu Poko keeps the ten supplied originals, order, labels, and dimensions',
   assert.equal(book.pages.length, expected.length)
   assert.equal(new Set(mangaBooks.map(item => item.id)).size, mangaBooks.length)
   for (const [index, item] of expected.entries()) {
-    const page = book.pages[index]
+    const page: (typeof mangaBooks)[number]['pages'][number] = book.pages[index]
     assert.equal(page.id + '.webp', item.name)
     assert.equal(page.label, item.label)
     assert.equal(page.width, item.width)
