@@ -45,14 +45,15 @@ const combinations = ['v2-main', 'v2-worker', 'v3-main', 'v3-worker']
 const searchPaths = new Set([manifest.searchIndex, manifest.noteSearchIndex].filter(Boolean))
 let matrixTrial = null
 let matrixAssets
+let matrixOverrides
 const server = createServer(async (request, response) => {
   try {
     const pathname = new URL(request.url, 'http://localhost').pathname
     if (!pathname.startsWith('/n1/')) { response.writeHead(404); response.end(); return }
     const path = pathname.slice('/n1/'.length) || 'index.html'
     if (!validPath(path) || (!Object.hasOwn(manifest.files, path) && path !== 'n1-release.json')) { response.writeHead(404); response.end(); return }
-    const body = await readFile(join(dist, path))
     const trial = matrixTrial
+    const body = (trial && matrixOverrides?.[trial.version]?.get(path)) || await readFile(join(dist, path))
     if (trial && searchPaths.has(path)) {
       const key = path === manifest.searchIndex ? trial.version : 'notes'
       const payload = matrixAssets[key]
@@ -297,6 +298,24 @@ async function compareSearchMatrix(browser) {
   assert.deepEqual(decodeLessonSearchIndex(JSON.parse(v3)), decoded, 'V3 matrix corpus parity')
   const makePayload = raw => ({ raw, gzip: gzipSync(raw), sha256: hash(raw) })
   matrixAssets = { v2: makePayload(v2), v3: makePayload(v3) }
+  matrixOverrides = { v2: new Map(), v3: new Map() }
+  // The production bundle now pins the lesson digest. The alternate codec
+  // test must provide its own digest, not disable verification. Rewrite only
+  // that exact 64-character literal in a verified in-memory JS copy.
+  const releasedHash = manifest.files[manifest.searchIndex].sha256
+  const matching = Object.keys(manifest.files).filter(path => path.endsWith('.js')).flatMap(path => {
+    const bytes = readFileSync(join(dist, path))
+    const source = bytes.toString('utf8')
+    if (!source.includes(releasedHash)) return []
+    assert.equal(hash(bytes), manifest.files[path].sha256)
+    return [{ path, source }]
+  })
+  assert.ok(matching.length, 'Release bundle is missing the pinned lesson digest')
+  for (const version of ['v2', 'v3']) {
+    const digest = matrixAssets[version].sha256
+    if (digest === releasedHash) continue
+    for (const { path, source } of matching) matrixOverrides[version].set(path, Buffer.from(source.replaceAll(releasedHash, digest)))
+  }
   if (manifest.noteSearchIndex) {
     const notes = readFileSync(join(dist, manifest.noteSearchIndex))
     assert.equal(hash(notes), manifest.files[manifest.noteSearchIndex].sha256)
@@ -329,7 +348,59 @@ async function compareSearchMatrix(browser) {
     corpus: { lessons: decoded.length, chunks: decoded.reduce((sum, lesson) => sum + lesson.chunks.length, 0) },
     assets: Object.fromEntries(Object.entries(matrixAssets).map(([key, payload]) => [key,
       { rawBytes: payload.raw.length, gzipBytes: payload.gzip.length, sha256: payload.sha256 }])),
-    signature: [...signatures][0], samples, summaries }
+    signature: [...signatures][0], substitutedDigestFiles: Object.fromEntries(Object.entries(matrixOverrides).map(([version, files]) => [version, [...files.keys()]])), samples, summaries }
+}
+
+
+async function comparePersistentCache(browser) {
+  assert.equal(JSON.parse(matrixAssets.v3.raw).version, 3)
+  assert.equal(matrixAssets.v3.sha256, manifest.files[manifest.searchIndex].sha256, 'Cache benchmark requires actual V3 release bytes')
+  const samples = []
+  for (let round = 0; round < 3; round++) {
+    const context = await browser.newContext({ viewport: threadSettings.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+    matrixTrial = { version: 'v3', network: 'paced', requests: [] }
+    try {
+      const page = await context.newPage()
+      const cdp = await context.newCDPSession(page)
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: threadSettings.pageCpuThrottle })
+      const search = page.getByRole('textbox', { name: '全站搜索', exact: true })
+      const popup = page.getByRole('region', { name: '教材の検索結果', exact: true })
+      const ready = async () => {
+        await expect(page.locator('.hero h1')).toBeVisible()
+        await expect(page.locator('.daily-search')).toHaveAttribute('data-search-engine', 'idle')
+      }
+      const searchOnce = async () => {
+        await search.fill(threadSettings.firstQuery)
+        await expect(popup.locator('[data-search-kind="lesson"]').first()).toBeVisible()
+        await expect(popup.locator('[data-search-kind="compound"]')).toHaveCount(2)
+        await expect(popup).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 })
+        await expect(page.locator('.daily-search')).toHaveAttribute('data-search-engine', 'worker')
+      }
+      await page.goto(base); await ready()
+      const cold = await observeSearch(page, searchOnce)
+      const expected = await popup.locator('.project-search-group').allTextContents()
+      const downloads = [...matrixTrial.requests]
+      assert.equal(downloads.length, searchPaths.size)
+      assert.equal(downloads.filter(row => row.encoding === 'v3').length, 1)
+      const cacheKeys = await page.evaluate(async () => (await (await caches.open('n1-lesson-index-v1')).keys()).map(request => request.url))
+      assert.equal(cacheKeys.filter(url => /n1-search-index-.*\.json/.test(url)).length, 1)
+      await page.reload(); await ready()
+      const cached = await observeSearch(page, searchOnce)
+      assert.deepEqual(await popup.locator('.project-search-group').allTextContents(), expected)
+      assert.equal(matrixTrial.requests.length, downloads.length, 'Cached search downloaded an index again')
+      const row = { cold, cached, coldDownloads: downloads, cachedDownloads: 0,
+        avoidedRawBytes: downloads.reduce((sum, item) => sum + item.rawBytes, 0),
+        avoidedGzipBytes: downloads.reduce((sum, item) => sum + item.gzipBytes, 0) }
+      samples.push(row)
+      console.log('Persistent search cache sample ' + (round + 1) + ': ' + JSON.stringify(row))
+    } finally { await context.close(); matrixTrial = null }
+  }
+  return { settings: { rounds: 3, network: 'paced', viewport: threadSettings.viewport, pageCpuThrottle: threadSettings.pageCpuThrottle,
+    comparison: 'first query in a new document, same context and release, with/without verified cache' }, samples,
+    summaries: { coldMs: summarizeSamples(samples.map(row => row.cold.elapsedMs)), cachedMs: summarizeSamples(samples.map(row => row.cached.elapsedMs)),
+      coldLongTasksMs: summarizeSamples(samples.map(row => row.cold.longTaskTotalMs)),
+      cachedLongTasksMs: summarizeSamples(samples.map(row => row.cached.longTaskTotalMs)),
+      avoidedRawBytes: summarizeSamples(samples.map(row => row.avoidedRawBytes)), avoidedGzipBytes: summarizeSamples(samples.map(row => row.avoidedGzipBytes)) } }
 }
 
 let browser
@@ -346,6 +417,7 @@ try {
   const summaries = Object.fromEntries(Object.entries(samples).map(([name, rows]) => [name, Object.fromEntries(Object.keys(rows[0].metrics).map(key =>
     [key, summarizeSamples(rows.map(row => row.metrics[key]))]))]))
   const searchMatrix = await compareSearchMatrix(browser)
+  const persistentCache = await comparePersistentCache(browser)
   // Keep the previous V3-only report surface readable for existing consumers.
   const threadComparison = { settings: { ...threadSettings, network: 'paced' },
     samples: { worker: searchMatrix.samples.paced['v3-worker'], main: searchMatrix.samples.paced['v3-main'] },
@@ -359,7 +431,7 @@ try {
       workflowRun: process.env.GITHUB_RUN_ID || null, attempt: process.env.GITHUB_RUN_ATTEMPT || null },
     environment: { node: process.version, chromium: browser.version(), platform: platform(), release: release(), arch: arch(),
       cpu: cpus()[0]?.model || 'unknown', availableParallelism: availableParallelism(), runnerImage: process.env.ImageVersion || null },
-    samples, summaries, ci, threadComparison, searchMatrix }
+    samples, summaries, ci, threadComparison, searchMatrix, persistentCache }
   mkdirSync(dirname(reportPath), { recursive: true })
   writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n')
   const lines = ['### Exact-release site performance (observational)', 'Release SHA-256: ' + report.source.releaseSha256,
@@ -371,7 +443,7 @@ try {
     }),
     '', ci ? 'Completed validation/deploy job span (not sum of parallel jobs): ' + ci.observedSpanSeconds + ' s.' : 'CI timing metadata unavailable or not requested.',
     'No wall-clock threshold blocks deployment.', '', '### Four-way search encoding × execution backend',
-    'Same application, identical decoded corpus, alternative index encoding served only by this loopback benchmark. Four fresh contexts per combination/network, balanced order.',
+    'Same application and decoded corpus; only the isolated alternate-codec response and its pinned SHA-256 literal differ in memory. Four fresh contexts per combination/network, balanced order.',
     '390px, page CPU ×4 (Worker CPU may not be throttled). Fast = gzip loopback; paced = 80ms delay + 625,000 bytes/s per index response.',
     '| Encoding | Raw bytes | Gzip bytes | SHA-256 |', '| --- | ---: | ---: | --- |',
     ...Object.entries(searchMatrix.assets).map(([key, value]) => '| ' + key + ' | ' + value.rawBytes + ' | ' + value.gzipBytes + ' | ' + value.sha256 + ' |'),
@@ -379,7 +451,11 @@ try {
       '', '#### ' + network, '| Metric | V2 main | V2 Worker | V3 main | V3 Worker |', '| --- | ---: | ---: | ---: | ---: |',
       ...['first', 'warm'].flatMap(phase => ['elapsedMs', 'longTaskCount', 'longTaskTotalMs', 'longestTaskMs'].map(key =>
         '| ' + phase + ' ' + key + ' | ' + combinations.map(mode => groups[mode][phase][key].median.toFixed(1)).join(' | ') + ' |'))
-    ]), 'All 32 result signatures agree. Long tasks measure document main-thread work only.']
+    ]), 'All 32 result signatures agree. Long tasks measure document main-thread work only.',
+    '', '### Persistent exact-release search cache',
+    'Three cold/cached document pairs, same Worker, V3 release, paced gzip network. Both complete indexes are verified; cached visits issue no index requests.',
+    '| Metric | Median |', '| --- | ---: |',
+    ...Object.entries(persistentCache.summaries).map(([key, value]) => '| ' + key + ' | ' + value.median.toFixed(1) + ' |')]
   const markdown = lines.join('\n') + '\n'
   console.log(markdown)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)

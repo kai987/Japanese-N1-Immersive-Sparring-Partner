@@ -49,7 +49,9 @@ test('blocked Worker script automatically falls back, with the current keyword a
   await waitResults(page)
   await expect(input(page)).toHaveValue('間に合う')
 })
-test('a running Worker crash falls back, and stale queries cannot override the latest input', async ({ page }) => {
+test('a running Worker crash falls back offline using verified indexes, and stale queries cannot override the latest input', async ({ page, context }) => {
+  let indexRequests = 0
+  page.on('request', request => { if (/n1-(?:note-)?search-index-.*\.json/.test(request.url())) indexRequests++ })
   await page.addInitScript(() => {
     const Native = window.Worker
     const state = window as unknown as { searchTestWorker?: Worker }
@@ -66,6 +68,8 @@ test('a running Worker crash falls back, and stale queries cannot override the l
   await waitResults(page)
   await expect(engine(page)).toHaveAttribute('data-search-engine', 'worker')
   await expect(popup(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  expect(indexRequests).toBe(2)
+  await context.setOffline(true)
   await page.evaluate(() => {
     const worker = (window as unknown as { searchTestWorker?: Worker }).searchTestWorker
     if (!worker) throw Error('Expected real search Worker')
@@ -77,6 +81,12 @@ test('a running Worker crash falls back, and stale queries cannot override the l
   await expect(popup(page).locator('[data-search-kind="live"]').first()).toHaveAttribute('data-search-target', 'live-2026-10-29-prohibition')
   await waitResults(page)
   await expect(input(page)).toHaveValue('いけない')
+  await input(page).fill('間に合う')
+  await waitResults(page)
+  await expect(popup(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(popup(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  expect(indexRequests).toBe(2)
+  await context.setOffline(false)
   await page.getByRole('button', { name: '検索をクリア' }).click()
   await expect(popup(page)).toHaveCount(0)
 })
