@@ -90,3 +90,29 @@ test('a running Worker crash falls back offline using verified indexes, and stal
   await page.getByRole('button', { name: '検索をクリア' }).click()
   await expect(popup(page)).toHaveCount(0)
 })
+
+
+test('cached offline document can search even when Worker construction is unavailable', async ({ page, context }) => {
+  let downloads = 0
+  page.on('request', request => { if (/n1-(?:note-)?search-index-.*\.json/.test(request.url())) downloads++ })
+  await page.goto('/')
+  const expected = await readRows(page, '間に合う')
+  await expect(engine(page)).toHaveAttribute('data-search-engine', 'worker')
+  await expect(popup(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(popup(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  expect(downloads).toBe(2)
+  // A new document must not rely on an already-started Worker or a lazy
+  // network import of the fallback module. The saved indexes are sufficient.
+  await page.addInitScript(() => Object.defineProperty(window, 'Worker', { configurable: true, value: undefined }))
+  await page.reload()
+  await expect(page.locator('.hero h1')).toBeVisible()
+  await expect(engine(page)).toHaveAttribute('data-search-engine', 'idle')
+  await context.setOffline(true)
+  try {
+    expect(await readRows(page, '間に合う')).toEqual(expected)
+    await expect(engine(page)).toHaveAttribute('data-search-engine', 'main')
+    await expect(popup(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+    await expect(popup(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+    expect(downloads).toBe(2)
+  } finally { await context.setOffline(false) }
+})
