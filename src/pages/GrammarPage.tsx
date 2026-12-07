@@ -1,9 +1,10 @@
 import { Icon, SectionHeader } from '../components/StudyUI'
-import { Fragment } from 'react'
+import { Fragment, memo } from 'react'
 import { StatusButton } from '../components/StudyUI'
 import { AudioButton, SentenceAudio } from '../components/AudioButton'
 import { StudyReference, ReviewEvidence } from '../components/StudyReference'
 import type { PracticePageProps } from './types'
+import type { GrammarItem, LearningStatus } from '../types'
 
 export function GrammarPage({ lesson, highlight, go, practiceNavigation, practiceContent, progress, updateStatus }: PracticePageProps) {
   return (
@@ -20,18 +21,7 @@ export function GrammarPage({ lesson, highlight, go, practiceNavigation, practic
         return (
           <Fragment key={item.id}>
           {item.studyKind==='review' && (index===0 || lesson.grammar[index-1].studyKind!=='review') && <h2 className="review-group-title">本文で復習できる既習文法</h2>}
-          <article className="learning-card" data-study-kind={item.studyKind} data-grammar-id={item.id} id={`grammar-${item.id}`} tabIndex={-1}>
-            <div className="card-index">{String(index + 1).padStart(2, '0')}</div>
-            <div className="card-content">
-              <div className="grammar-top"><div><div className="audio-heading"><h3>{highlight(item.pattern)}</h3><AudioButton text={item.pattern} /></div><p className="meaning">{highlight(item.meaning)}</p></div><StudyReference item={item} level={item.level ?? 'N1'} /><div className="frequency" title="読解・表現での実用度"><span>実用度</span><div>{[1,2,3,4,5].map((n) => <i key={n} className={n <= item.frequency ? 'on' : ''} />)}</div></div></div>
-              <div className="grammar-meta"><span><b>接続</b>{highlight(item.form)}</span><span><b>文体</b>{highlight(item.register)}</span></div>
-              <p className="grammar-explain">{highlight(item.explanation)}</p>
-              <ReviewEvidence item={item} />
-              <div className="example-box"><p><SentenceAudio text={item.example} renderText={highlight} /></p><span>{highlight(item.translation)}</span></div>
-              <div className="compare-box"><span>類似表現との比較</span><p>{highlight(item.comparison)}</p></div>
-              <StatusButton status={status} onChange={(next) => updateStatus('grammar', item.id, next)} />
-            </div>
-          </article>
+          <GrammarCard item={item} index={index} status={status} highlight={highlight} updateStatus={updateStatus} />
           </Fragment>
         )
       })}
@@ -40,3 +30,22 @@ export function GrammarPage({ lesson, highlight, go, practiceNavigation, practic
   </div>
   )
 }
+
+// The item reference and scalar status are stable for unchanged cards.
+// Do not pass the entire progress store: editing one card must not redraw all.
+const GrammarCard = memo(function GrammarCard({ item, index, status, highlight, updateStatus }: { item: GrammarItem; index: number; status: LearningStatus; highlight: PracticePageProps['highlight']; updateStatus: PracticePageProps['updateStatus'] }) {
+  return (
+  <article className="learning-card" data-study-kind={item.studyKind} data-grammar-id={item.id} id={`grammar-${item.id}`} tabIndex={-1}>
+    <div className="card-index">{String(index + 1).padStart(2, '0')}</div>
+    <div className="card-content">
+      <div className="grammar-top"><div><div className="audio-heading"><h3>{highlight(item.pattern)}</h3><AudioButton text={item.pattern} /></div><p className="meaning">{highlight(item.meaning)}</p></div><StudyReference item={item} level={item.level ?? 'N1'} /><div className="frequency" title="読解・表現での実用度"><span>実用度</span><div>{[1,2,3,4,5].map((n) => <i key={n} className={n <= item.frequency ? 'on' : ''} />)}</div></div></div>
+      <div className="grammar-meta"><span><b>接続</b>{highlight(item.form)}</span><span><b>文体</b>{highlight(item.register)}</span></div>
+      <p className="grammar-explain">{highlight(item.explanation)}</p>
+      <ReviewEvidence item={item} />
+      <div className="example-box"><p><SentenceAudio text={item.example} renderText={highlight} /></p><span>{highlight(item.translation)}</span></div>
+      <div className="compare-box"><span>類似表現との比較</span><p>{highlight(item.comparison)}</p></div>
+      <StatusButton status={status} onChange={(next) => updateStatus('grammar', item.id, next)} />
+    </div>
+  </article>
+  )
+})

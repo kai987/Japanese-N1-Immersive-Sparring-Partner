@@ -4,12 +4,11 @@ import type {Candidate,Entry,Pair,Snapshot} from '../vendor/jlpt-vocab/client.mj
 import {candidateDetail,clearDictionarySnapshot,compatibleSenses,dictionarySnapshot,noteLines,queryAllowed,selectedWord} from '../lib/sharedDictionary'
 import {reviewAddLink,reviewHomeLink} from '../vendor/jlpt-vocab/handoff.mjs'
 import type {Reference} from '../vendor/jlpt-vocab/handoff.mjs'
-import {resolveLexical} from '../vendor/jlpt-vocab/lexical.mjs'
 import type {LookupContext,LexicalCandidate,ContextReview,Extension} from '../vendor/jlpt-vocab/lexical.mjs'
 import '../shared-dictionary.css'
 
 type Query={word:string;reading:string;prefix:boolean;context?:LookupContext}
-type View={kind:'loading'}|{kind:'error'}|{kind:'candidates';snapshot:Snapshot;items:Candidate[];prefix:boolean;reviewed?:ContextReview}|{kind:'related';snapshot:Snapshot;items:LexicalCandidate[]}|{kind:'extension';extension:Extension}|{kind:'detail';snapshot:Snapshot;entry:Entry;pair:Pair;reference:Reference;association?:LexicalCandidate;reviewed?:ContextReview}|{kind:'missing'}
+type View={kind:'loading'}|{kind:'error'}|{kind:'module-error'}|{kind:'candidates';snapshot:Snapshot;items:Candidate[];prefix:boolean;reviewed?:ContextReview}|{kind:'related';snapshot:Snapshot;items:LexicalCandidate[]}|{kind:'extension';extension:Extension}|{kind:'detail';snapshot:Snapshot;entry:Entry;pair:Pair;reference:Reference;association?:LexicalCandidate;reviewed?:ContextReview}|{kind:'missing'}
 function ExtensionDetail({value}:{value:Extension}){
  return <div className="dictionary-entry" data-lexical-extension={value.id}>
   <div className="dictionary-entry-head"><strong>{value.word}（{value.reading}）</strong><small>{value.id}</small></div>
@@ -20,6 +19,8 @@ function ExtensionDetail({value}:{value:Extension}){
   <p className="dictionary-muted">保留原教材释义与记录，不将整个表达自动添加为组成词汇的复习卡片。</p>
  </div>
 }
+class LexicalModuleLoadError extends Error {}
+
 function DictionaryResults({query}:{query:Query}){
  const [view,setView]=useState<View>({kind:'loading'})
  const [attempt,setAttempt]=useState(0),token=useRef(0),contextKey=JSON.stringify(query.context??{})
@@ -29,9 +30,15 @@ function DictionaryResults({query}:{query:Query}){
  }
  useEffect(()=>{
   const n=++token.current;setView({kind:'loading'})
-  void dictionarySnapshot().then(async s=>{
+  // Prefix search needs only the base SDK. Load lexical evidence in parallel
+  // with the snapshot on the first explicit exact lookup, never on startup.
+  const lexical = query.prefix ? Promise.resolve(null) : import('../vendor/jlpt-vocab/lexical.mjs')
+   .catch(() => { throw new LexicalModuleLoadError('词库关联模块加载失败') })
+  void Promise.all([dictionarySnapshot(), lexical]).then(async ([s, engine])=>{
+   if(n!==token.current)return
    if(query.prefix){const items=await s.search(query,20);if(n!==token.current)return;setView(items.length?{kind:'candidates',snapshot:s,items,prefix:true}:{kind:'missing'});return}
-   const resolved=await resolveLexical(s,query,query.context)
+   if(!engine)throw new Error('Missing lexical engine for exact lookup')
+   const resolved=await engine.resolveLexical(s,query,query.context)
    if(n!==token.current)return
    if(resolved.extension){setView({kind:'extension',extension:resolved.extension});return}
    if(resolved.candidates.length){
@@ -43,11 +50,15 @@ function DictionaryResults({query}:{query:Query}){
    if(!items.length){setView({kind:'missing'});return}
    if(resolved.status==='exact'&&items.length===1&&items[0].pairs.length===1)await select(s,items[0],items[0].pairs[0],n)
    else setView({kind:'candidates',snapshot:s,items,prefix:false,reviewed:resolved.reviewed})
-  }).catch(()=>{if(n===token.current){clearDictionarySnapshot();setView({kind:'error'})}})
+  }).catch(error=>{if(n===token.current){
+   if(error instanceof LexicalModuleLoadError)setView({kind:'module-error'})
+   else{clearDictionarySnapshot();setView({kind:'error'})}
+  }})
   return()=>{++token.current}
  },[query.word,query.reading,query.prefix,contextKey,attempt])
  const retry=()=>{clearDictionarySnapshot();setAttempt(v=>v+1)}
  if(view.kind==='loading')return <p role="status">正在查询共通词库…</p>
+ if(view.kind==='module-error')return <div role="status"><p>词库关联模块暂时无法加载，教材与已保存的学习记录不受影响。</p><button type="button" onClick={()=>window.location.reload()}>刷新页面后重新查词</button></div>
  if(view.kind==='error')return <div role="status"><p>词库暂时不可用，教材与学习记录不受影响。</p><button type="button" onClick={retry}>重试</button></div>
  if(view.kind==='missing')return <p role="status">没有找到{query.prefix?'匹配':'精确词条或有证据的关联候选'}。请尝试词汇原形或核对读音；不自动改写教材。</p>
  if(view.kind==='extension')return <ExtensionDetail value={view.extension}/>
