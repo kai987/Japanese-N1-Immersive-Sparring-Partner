@@ -30,3 +30,11 @@ test('lexical engine and reviewed evidence must remain outside the static entry 
     assert.throws(() => assertBrowserDataBudget(bundle, 'search.json'), /On-demand lexical evidence/)
   }
 })
+
+test('note search must be a separate verified asset and stay out of static JavaScript', () => {
+  const bundle = { ...fixture(), 'notes.json': { type: 'asset' as const, fileName: 'notes.json', source: '{"version":1}' } }
+  assert.equal(assertBrowserDataBudget(bundle, 'search.json', 'notes.json').noteSearchIndex?.bytes, Buffer.byteLength(bundle['notes.json'].source))
+  assert.throws(() => assertBrowserDataBudget(bundle, 'search.json', 'missing.json'), /Note search payload missing/)
+  bundle['shared.js'].modules = { '\0virtual:n1-note-search': {} }
+  assert.throws(() => assertBrowserDataBudget(bundle, 'search.json', 'notes.json'), /Note search projection entered/)
+})

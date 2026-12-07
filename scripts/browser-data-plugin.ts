@@ -19,7 +19,7 @@ export function browserDataPlugin(): Plugin {
   let notes: ReturnType<typeof packProjectNotesIndex> | undefined
   let building = false
   let base = '/'
-  let assets: { lessons: Record<string, string>; searchIndex: string; audioScopes: Record<string, string> } | undefined
+  let assets: { lessons: Record<string, string>; searchIndex: string; noteSearchIndex: string; audioScopes: Record<string, string> } | undefined
   const current = () => data ??= createBrowserLessons()
   const currentIndex = () => searchIndex ??= packLessonSearchIndex(createLessonSearchIndex(current().lessons, current().reviewFocusByDate))
   const currentAudio = () => audio ??= createBrowserAudioScopes()
@@ -41,6 +41,7 @@ export function browserDataPlugin(): Plugin {
         assets = {
           lessons: Object.fromEntries(current().catalog.historyItems.map(({ date }) => [date, emit(`n1-lesson-${date}.json`, current().byDate[date])])),
           searchIndex: emit('n1-search-index.json', currentIndex()),
+          noteSearchIndex: emit('n1-note-search-index.json', currentNotes()),
           audioScopes: Object.fromEntries(Object.entries(currentAudio().byScope).map(([scope, value]) => [scope, emit(`n1-audio-${scope.replace('/', '-')}.json`, value)])),
         }
       }
@@ -61,7 +62,7 @@ export function browserDataPlugin(): Plugin {
           const name = route.slice(dataRoute.length)
           const match = /^lesson\/(\d{4}-\d{2}-\d{2})\.json$/.exec(name)
           const audioMatch = /^audio\/((?:lesson|live|compound)\/[a-zA-Z0-9-]+|archive)\.json$/.exec(name)
-          const value = name === 'search-index.json' ? currentIndex() : match ? current().byDate[match[1]]
+          const value = name === 'search-index.json' ? currentIndex() : name === 'note-search-index.json' ? currentNotes() : match ? current().byDate[match[1]]
             : audioMatch ? currentAudio().byScope[audioMatch[1]] : undefined
           if (!value) { response.statusCode = 404; response.end('Unknown verified learning data'); return }
           response.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -77,15 +78,14 @@ export function browserDataPlugin(): Plugin {
       if (name === `${prefix}catalog`) return script(current().catalog)
       if (name === `${prefix}audio-client`) return script(currentAudio().availability)
       if (name === `${prefix}compound-catalog`) return script(createCompoundCatalog())
-      if (name === `${prefix}note-search`) return script(currentNotes())
       if (name === `${prefix}data-assets`) {
         if (!building) return script({ lessons: Object.fromEntries(archivedDates().map(({ date }) => [date, `${base}${dataRoute.slice(1)}lesson/${date}.json`])),
-          searchIndex: `${base}${dataRoute.slice(1)}search-index.json`,
+          searchIndex: `${base}${dataRoute.slice(1)}search-index.json`, noteSearchIndex: `${base}${dataRoute.slice(1)}note-search-index.json`,
           audioScopes: Object.fromEntries(Object.keys(currentAudio().byScope).map(scope => [scope, `${base}${dataRoute.slice(1)}audio/${scope}.json`])) })
         if (!assets) throw new Error('Verified learning data assets have not been generated')
         const fileUrl = (reference: string) => `import.meta.ROLLUP_FILE_URL_${reference}`
         const fileMap = (entries: Record<string, string>) => `{${Object.entries(entries).map(([key, reference]) => `${JSON.stringify(key)}:${fileUrl(reference)}`).join(',')}}`
-        return `export default {lessons:${fileMap(assets.lessons)},searchIndex:${fileUrl(assets.searchIndex)},audioScopes:${fileMap(assets.audioScopes)}};`
+        return `export default {lessons:${fileMap(assets.lessons)},searchIndex:${fileUrl(assets.searchIndex)},noteSearchIndex:${fileUrl(assets.noteSearchIndex)},audioScopes:${fileMap(assets.audioScopes)}};`
       }
       throw new Error(`Unknown browser data module: ${name}`)
     },
@@ -93,14 +93,15 @@ export function browserDataPlugin(): Plugin {
       order: 'post',
       handler(_options, bundle) {
         if (!assets) throw new Error('Verified learning data assets have not been generated')
-        assertBrowserDataBudget(bundle, this.getFileName(assets.searchIndex))
+        const sizes = assertBrowserDataBudget(bundle, this.getFileName(assets.searchIndex), this.getFileName(assets.noteSearchIndex))
+        console.log('N1 browser data budget: ' + JSON.stringify(sizes))
         const lessons = Object.fromEntries(Object.entries(assets.lessons).map(([date, reference]) => [date, {
           path: this.getFileName(reference), day: current().byDate[date].lesson.day, title: current().byDate[date].lesson.title,
         }]))
         const files = Object.values(bundle).filter(file => file.fileName === 'index.html' || /\.(?:js|css|json|jpe?g|png|webp|svg|avif)$/.test(file.fileName))
         const snapshot = JSON.parse(readFileSync(join(browserDataRoot, 'src/data/it-study-snapshot.json'), 'utf8'))
         const manifest = createReleaseManifest({ lessons, latestDate: current().catalog.latest.lesson.date,
-          searchIndex: this.getFileName(assets.searchIndex), studySnapshotCommit: snapshot.sourceCommit,
+          searchIndex: this.getFileName(assets.searchIndex), noteSearchIndex: this.getFileName(assets.noteSearchIndex), studySnapshotCommit: snapshot.sourceCommit,
           audioScopes: Object.fromEntries(Object.entries(assets.audioScopes).map(([scope, reference]) => [scope, this.getFileName(reference)])),
           entryPoints: files.filter(file => file.type === 'chunk' && file.isEntry).map(file => file.fileName),
           files: files.map(file => ({ path: file.fileName, content: file.type === 'chunk' ? file.code : file.source })),

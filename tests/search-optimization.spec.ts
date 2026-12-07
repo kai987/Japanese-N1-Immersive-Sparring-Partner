@@ -47,15 +47,19 @@ test('all matching notes are accessible with keyboard navigation on a narrow dar
   await expect(page.locator('input')).toHaveCount(1)
 })
 
-test('a failed lazy load preserves the query and can recover after connectivity returns', async ({ page, context }) => {
+test('a failed lesson index leaves loaded note candidates available offline and can recover after connectivity returns', async ({ page, context }) => {
+  let denyLesson = true
+  await page.route('**/assets/n1-search-index-*.json', route => denyLesson ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.continue())
   await page.goto('/')
   await expect(page.locator('.hero h1')).toBeVisible()
-  await context.setOffline(true)
   await search(page).fill('いけない')
+  await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
+  await context.setOffline(true)
   await expect(results(page).getByText('每日教材的搜索索引暂时无法加载，已输入的关键词会保留。')).toBeVisible()
   await expect(search(page)).toHaveValue('いけない')
   await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
   await context.setOffline(false)
+  denyLesson = false
   await results(page).getByRole('button', { name: '重试加载搜索', exact: true }).click()
   await expect(results(page).getByRole('status')).toHaveCount(0)
   await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
@@ -113,5 +117,42 @@ test('a removed index leaves live candidates usable and refresh resumes the same
   await expect(input).toHaveValue('恨み')
   await expect(page).toHaveURL(/\?live-unit=2026-11-09#live-reactions$/)
   await expect(candidate).toBeVisible()
+  await expect(results(page).getByRole('status')).toHaveCount(0)
+})
+
+test('deferred note index failure does not hide lesson results and only the failed resource retries', async ({ page }) => {
+  let denyNotes = true, noteRequests = 0, lessonRequests = 0
+  await page.route('**/assets/n1-note-search-index-*.json', route => {
+    noteRequests++
+    return denyNotes ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.continue()
+  })
+  page.on('request', request => { if (/n1-search-index-.*\.json/.test(request.url())) lessonRequests++ })
+  await page.goto('/')
+  await expect(page.locator('.hero h1')).toBeVisible()
+  expect(noteRequests).toBe(0)
+  await search(page).fill('間に合う')
+  await expect(results(page).getByRole('button', { name: '重试加载笔记搜索' })).toBeVisible()
+  await expect(results(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(search(page)).toHaveValue('間に合う')
+  denyNotes = false
+  await results(page).getByRole('button', { name: '重试加载笔记搜索' }).click()
+  await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  await expect(results(page).getByRole('status')).toHaveCount(0)
+  expect(noteRequests).toBe(2)
+  expect(lessonRequests).toBe(1)
+})
+
+test('cold offline search preserves the query and reports both unavailable indexes until a retry', async ({ page, context }) => {
+  await page.goto('/')
+  await expect(page.locator('.hero h1')).toBeVisible()
+  await context.setOffline(true)
+  await search(page).fill('いけない')
+  await expect(results(page).getByRole('button', { name: '重试加载搜索', exact: true })).toBeVisible()
+  await expect(results(page).getByRole('button', { name: '重试加载笔记搜索', exact: true })).toBeVisible()
+  await expect(search(page)).toHaveValue('いけない')
+  await context.setOffline(false)
+  await results(page).getByRole('button', { name: '重试加载笔记搜索', exact: true }).click()
+  await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
+  await results(page).getByRole('button', { name: '重试加载搜索', exact: true }).click()
   await expect(results(page).getByRole('status')).toHaveCount(0)
 })

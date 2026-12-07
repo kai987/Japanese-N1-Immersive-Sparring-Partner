@@ -68,7 +68,7 @@ type CompoundRow = [id: string, title: number, subtitle: number, entries: [numbe
 type LiveRow = [unit: string, date: string, unitTitle: number, group: string, title: number, order: number, fields: number[], words: number[], heading: number[]]
 export interface PackedProjectNotesIndex { version: 1; strings: string[]; compounds: CompoundRow[]; live: LiveRow[] }
 
-/** Small search-only projection keeps offline note candidates without shipping complete lessons. */
+/** Compact search-only projection; cached independently of the lesson index after first use. */
 export function packProjectNotesIndex(notes: ProjectNotesIndex): PackedProjectNotesIndex {
   const { strings, add } = stringTable()
   const refs = (items: PreparedField[]) => items.map(field => add(field.text))
@@ -79,8 +79,15 @@ export function packProjectNotesIndex(notes: ProjectNotesIndex): PackedProjectNo
       refs(item.fields), refs(item.words), refs(item.title)]) }
 }
 
-export function decodeProjectNotesIndex(value: PackedProjectNotesIndex): ProjectNotesIndex {
-  if (value.version !== 1) throw new Error('Invalid note search index')
+export function decodeProjectNotesIndex(input: unknown): ProjectNotesIndex {
+  if (!isRecord(input) || input.version !== 1 || !Array.isArray(input.compounds) || !Array.isArray(input.live)) throw new Error('Invalid note search index')
+  const value = input as unknown as PackedProjectNotesIndex
+  const id = (v: unknown) => typeof v === 'string' && v.length > 0
+  const list = (v: unknown) => Array.isArray(v) && v.every(Number.isSafeInteger)
+  if (value.compounds.some(row => !Array.isArray(row) || row.length !== 8 || !id(row[0]) || !Array.isArray(row[3])
+    || row[3].some(pair => !Array.isArray(pair) || pair.length !== 2 || !list(pair)) || ![row[4], row[5], row[6], row[7]].every(list))
+    || value.live.some(row => !Array.isArray(row) || row.length !== 9 || !id(row[0]) || !id(row[3]) || typeof row[1] !== 'string'
+      || !/^\d{4}-\d{2}-\d{2}$/.test(row[1]) || !Number.isSafeInteger(row[5]) || row[5] < 0 || ![row[6], row[7], row[8]].every(list))) throw new Error('Invalid note search rows')
   const text = tableReader(value.strings)
   const fields = new Map<number, PreparedField>()
   const refs = (ids: number[]) => ids.map(id => {

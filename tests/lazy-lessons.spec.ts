@@ -10,6 +10,7 @@ test('first screen skips archived lessons/search data; opening a date fetches on
   await expect(page.locator('.hero h1')).toBeVisible()
   expect(requests.filter(url => /\/assets\/n1-lesson-2026-\d{2}-\d{2}-.*\.json/.test(url))).toEqual([])
   expect(requests.some(url => /n1-search-index-.*\.json/.test(url))).toBe(false)
+  expect(requests.some(url => /n1-note-search-index-.*\.json/.test(url))).toBe(false)
   await vocabulary(page).click()
   await page.locator('.date-dropdown-trigger').click()
   await page.getByRole('option', { name: /^Day 20\b/ }).click()
@@ -21,6 +22,7 @@ test('first screen skips archived lessons/search data; opening a date fetches on
   await page.getByRole('textbox', { name: '全站搜索', exact: true }).fill('間に合う')
   await expect(page.getByRole('region', { name: '教材の検索結果', exact: true })).toBeVisible()
   await expect.poll(() => requests.some(url => url.includes('n1-search-index'))).toBe(true)
+  await expect.poll(() => requests.some(url => url.includes('n1-note-search-index'))).toBe(true)
 })
 
 test('a failed historical data request cannot expose the old date as the requested lesson and retry preserves progress', async ({ page }) => {
