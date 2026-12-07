@@ -8,6 +8,7 @@ import { availableParallelism, cpus, platform, release, arch, tmpdir } from 'nod
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { mangaBooks } from '../../src/data/manga-library.ts'
 import { storageJournalPrefix } from '../../src/lib/storageMerge.ts'
@@ -31,6 +32,15 @@ const book = mangaBooks.find(item => item.id === settings.mangaId)
 assert.ok(book && book.pages.length > 1)
 const mime = { js: 'text/javascript', css: 'text/css', json: 'application/json', html: 'text/html', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml', avif: 'image/avif' }
 const validPath = path => /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(path) && !path.split('/').some(part => !part || part === '.' || part === '..')
+// Controlled comparison uses the same encoded bytes and server-side pacing
+// for Worker and main. Do not rely on page CDP network throttling to cover
+// dedicated Worker fetches. The ordinary whole-site benchmark is unchanged.
+const threadSettings = { rounds: 3, viewport: profiles.mobile, pageCpuThrottle: 4,
+  initialDelayMs: 80, bytesPerSecondPerIndex: 625_000, chunkBytes: 32_768, encoding: 'gzip',
+  firstQuery: settings.firstQuery, warmQuery: settings.warmQuery }
+const compressedIndexes = new Map()
+let pacedSearch = false
+const searchPaths = new Set([manifest.searchIndex, manifest.noteSearchIndex].filter(Boolean))
 const server = createServer(async (request, response) => {
   try {
     const pathname = new URL(request.url, 'http://localhost').pathname
@@ -38,6 +48,28 @@ const server = createServer(async (request, response) => {
     const path = pathname.slice('/n1/'.length) || 'index.html'
     if (!validPath(path) || (!Object.hasOwn(manifest.files, path) && path !== 'n1-release.json')) { response.writeHead(404); response.end(); return }
     const body = await readFile(join(dist, path))
+    if (pacedSearch && searchPaths.has(path)) {
+      let compressed = compressedIndexes.get(path)
+      if (!compressed) {
+        assert.equal(hash(body), manifest.files[path].sha256)
+        compressed = gzipSync(body)
+        compressedIndexes.set(path, compressed)
+      }
+      await sleep(threadSettings.initialDelayMs)
+      if (response.destroyed) return
+      response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip',
+        'Content-Length': compressed.length, 'Cache-Control': 'no-cache' })
+      const start = performance.now()
+      for (let offset = 0; offset < compressed.length; offset += threadSettings.chunkBytes) {
+        const end = Math.min(compressed.length, offset + threadSettings.chunkBytes)
+        const due = start + end / threadSettings.bytesPerSecondPerIndex * 1000
+        await sleep(Math.max(0, due - performance.now()))
+        if (response.destroyed) return
+        response.write(compressed.subarray(offset, end))
+      }
+      response.end()
+      return
+    }
     response.writeHead(200, { 'Content-Type': mime[path.split('.').at(-1)] || 'application/octet-stream',
       'Content-Length': body.length, 'Cache-Control': path.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' })
     response.end(body)
@@ -184,6 +216,86 @@ async function trial(browser, viewport) {
   } finally { await context.close() }
 }
 
+async function observeSearch(page, action) {
+  // Chromium Long Tasks API observes only the document's main thread.
+  // Keep the observer alive through paint/record delivery, not a synthetic
+  // estimate of worker CPU time or field INP.
+  await page.evaluate(() => {
+    const entries = []
+    const start = performance.now()
+    const observer = new PerformanceObserver(list => entries.push(...list.getEntries()))
+    observer.observe({ type: 'longtask' })
+    window.__n1ThreadObservation = { start, entries, observer }
+  })
+  const elapsedMs = await metric(page, action)
+  const tasks = await page.evaluate(() => {
+    const { start, entries, observer } = window.__n1ThreadObservation
+    entries.push(...observer.takeRecords())
+    observer.disconnect()
+    delete window.__n1ThreadObservation
+    return entries.filter(entry => entry.startTime >= start).map(entry => entry.duration)
+  })
+  return { elapsedMs, longTaskCount: tasks.length, longTaskTotalMs: tasks.reduce((sum, ms) => sum + ms, 0),
+    longestTaskMs: Math.max(0, ...tasks), longTasksMs: tasks }
+}
+async function threadTrial(browser, mode) {
+  const context = await browser.newContext({ viewport: threadSettings.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+  try {
+    if (mode === 'main') await context.addInitScript(() => Object.defineProperty(window, 'Worker', { configurable: true, value: undefined }))
+    const page = await context.newPage()
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: threadSettings.pageCpuThrottle })
+    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.hero h1')).toBeVisible()
+    await expect(page.locator('.daily-search')).toHaveAttribute('data-search-engine', 'idle')
+    assert.ok(await page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes('longtask')), 'Long Task API unavailable')
+    const input = page.getByRole('textbox', { name: '全站搜索', exact: true })
+    const popup = page.getByRole('region', { name: '教材の検索結果', exact: true })
+    const waitComplete = async () => {
+      await expect(popup).toHaveAttribute('aria-busy', 'false', { timeout: 30_000 })
+      await expect(popup.getByRole('status')).toHaveCount(0)
+      await expect(page.locator('.daily-search')).toHaveAttribute('data-search-engine', mode)
+    }
+    const signatures = []
+    const signature = () => popup.locator('.project-search-group').evaluateAll(groups => groups.map(group => ({
+      header: group.querySelector('h2')?.textContent, rows: [...group.querySelectorAll('.daily-search-result')].map(row =>
+        [row.getAttribute('data-search-kind'), row.getAttribute('data-search-target'), row.getAttribute('data-search-anchor'), row.textContent])
+    })))
+    const first = await observeSearch(page, async () => {
+      await input.fill(threadSettings.firstQuery)
+      await expect(popup.locator('[data-search-kind="lesson"]').first()).toBeVisible()
+      await expect(popup.locator('[data-search-kind="compound"]')).toHaveCount(2)
+      await waitComplete()
+    })
+    signatures.push(await signature())
+    const warm = await observeSearch(page, async () => {
+      await input.fill(threadSettings.warmQuery)
+      await expect(popup.locator('[data-search-kind="live"]').first()).toHaveAttribute('data-search-target', 'live-2026-10-29-prohibition')
+      await waitComplete()
+    })
+    signatures.push(await signature())
+    return { first, warm, signature: hash(JSON.stringify(signatures)) }
+  } finally { await context.close() }
+}
+async function compareThreads(browser) {
+  const samples = { worker: [], main: [] }
+  pacedSearch = true
+  try {
+    for (let round = 0; round < threadSettings.rounds; round++) {
+      for (const mode of round % 2 ? ['main', 'worker'] : ['worker', 'main']) {
+        const row = await threadTrial(browser, mode)
+        samples[mode].push(row)
+        console.log('Search thread sample ' + (round + 1) + ' ' + mode + ': ' + JSON.stringify(row))
+      }
+      assert.equal(samples.worker[round].signature, samples.main[round].signature, 'Worker/fallback results differ')
+    }
+  } finally { pacedSearch = false }
+  const summarize = rows => Object.fromEntries(['first', 'warm'].map(phase => [phase,
+    Object.fromEntries(['elapsedMs', 'longTaskCount', 'longTaskTotalMs', 'longestTaskMs'].map(key =>
+      [key, summarizeSamples(rows.map(row => row[phase][key]))]))]))
+  return { settings: threadSettings, samples, summaries: { worker: summarize(samples.worker), main: summarize(samples.main) } }
+}
+
 let browser
 try {
   browser = await chromium.launch({ headless: true })
@@ -197,6 +309,7 @@ try {
   }
   const summaries = Object.fromEntries(Object.entries(samples).map(([name, rows]) => [name, Object.fromEntries(Object.keys(rows[0].metrics).map(key =>
     [key, summarizeSamples(rows.map(row => row.metrics[key]))]))]))
+  const threadComparison = await compareThreads(browser)
   const ci = process.env.N1_CI_JOBS && existsSync(process.env.N1_CI_JOBS) ? completedCiTimings(JSON.parse(readFileSync(process.env.N1_CI_JOBS, 'utf8'))) : null
   const git = args => { try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return null } }
   const report = { schema: 1, generatedAt: new Date().toISOString(), settings,
@@ -206,7 +319,7 @@ try {
       workflowRun: process.env.GITHUB_RUN_ID || null, attempt: process.env.GITHUB_RUN_ATTEMPT || null },
     environment: { node: process.version, chromium: browser.version(), platform: platform(), release: release(), arch: arch(),
       cpu: cpus()[0]?.model || 'unknown', availableParallelism: availableParallelism(), runnerImage: process.env.ImageVersion || null },
-    samples, summaries, ci }
+    samples, summaries, ci, threadComparison }
   mkdirSync(dirname(reportPath), { recursive: true })
   writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n')
   const lines = ['### Exact-release site performance (observational)', 'Release SHA-256: ' + report.source.releaseSha256,
@@ -217,7 +330,13 @@ try {
       return '| ' + key + ' | ' + format('desktop') + ' | ' + format('mobile') + ' |'
     }),
     '', ci ? 'Completed validation/deploy job span (not sum of parallel jobs): ' + ci.observedSpanSeconds + ' s.' : 'CI timing metadata unavailable or not requested.',
-    'No wall-clock threshold blocks deployment.']
+    'No wall-clock threshold blocks deployment.', '', '### Same-release Worker / main-thread comparison',
+    '390px, page CPU throttling ×4 (not a physical phone; Worker CPU may not be throttled), 80ms initial server delay plus 625,000 gzip bytes/s per search index. Three paired samples, alternating order.',
+    '| Metric | Worker median | Main median |', '| --- | ---: | ---: |',
+    ...['first', 'warm'].flatMap(phase => ['elapsedMs', 'longTaskCount', 'longTaskTotalMs', 'longestTaskMs'].map(key => {
+      const m = threadComparison.summaries
+      return '| ' + phase + ' ' + key + ' | ' + m.worker[phase][key].median.toFixed(1) + ' | ' + m.main[phase][key].median.toFixed(1) + ' |'
+    })), 'Result signatures agree for every pair. Long tasks measure document main-thread work only.']
   const markdown = lines.join('\n') + '\n'
   console.log(markdown)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)

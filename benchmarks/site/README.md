@@ -67,3 +67,21 @@ gates. Future timing limits should be calibrated on repeated same-environment
 runs rather than one sample.
 
 The search-kernel benchmark remains available under benchmarks/search.
+
+
+## Same-release search-thread comparison
+
+After the ordinary site samples, the report includes three paired Worker and
+forced main-thread fallback trials on the same built release, alternating
+order. Each uses a fresh 390×844 context, fourfold CDP CPU throttling of the
+page target, and identical server-side gzip pacing of both search-index
+responses (80 ms initial delay, 625,000 bytes/s per response). This is a
+controlled narrow-screen/main-thread stress test, not a physical phone or a
+real mobile-network trace. CDP page CPU throttling may not slow a dedicated
+Worker equally. Both modes must yield identical grouped result signatures
+and actually use the intended backend. Record first/warm action latency and
+the document Long Tasks API count, total and maximum duration. Zero means
+no observed task of at least 50 ms, not zero CPU work. The additional samples
+are reported separately as threadComparison; normal site metric definitions
+and the existing historical comparison are unchanged. Timing remains
+observational, not a release gate.

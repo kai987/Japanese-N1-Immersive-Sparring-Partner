@@ -25,3 +25,11 @@ and real Worker/fallback rendered result parity. All previous browser
 and exact-release checks remain in force. Performance must be evaluated
 with the same release and workload, including main-thread responsiveness,
 not simply the total response time on loopback.
+
+
+The exact-release CI report now includes an alternating same-build A/B test:
+three paired trials, page CPU throttling ×4, identical server-paced gzip
+responses for both backends, and first/warm search latency plus main-thread
+long task count, total and maximum. Each pair must have the same result
+signature and the intended backend. The worker itself may not be throttled
+by the page-target CPU setting; this does not simulate a physical phone.
