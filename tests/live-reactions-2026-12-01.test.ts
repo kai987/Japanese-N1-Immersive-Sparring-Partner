@@ -9,7 +9,7 @@ test('December 1 notes retain all deduplicated study cards and 15 screenshot ref
   const unit = liveUnitFromSearch('?live-unit=2026-12-01')
   assert.equal(unit.id, '2026-12-01')
   assert.equal(unit.groups, liveDecember1Groups)
-  assert.equal(liveUnits[0].id, unit.id)
+  assert.ok(liveUnits.includes(unit), 'December 1 remains registered after newer units are added')
   const [manga] = getLiveMangaGalleries(unit)
   assert.equal(manga?.id, 'mujinto-e-iede')
   assert.equal(manga?.title, '無人島へ家出')

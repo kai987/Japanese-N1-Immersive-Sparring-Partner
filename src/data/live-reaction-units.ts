@@ -12,6 +12,7 @@ import { liveNovember13Groups } from './live-reactions-2026-11-13.ts'
 import { liveNovember18Groups } from './live-reactions-2026-11-18.ts'
 import { liveNovember23Groups } from './live-reactions-2026-11-23.ts'
 import { liveDecember1Groups } from './live-reactions-2026-12-01.ts'
+import { liveDecember7Groups } from './live-reactions-2026-12-07.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -82,6 +83,11 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-07', date: '2026-12-07', title: '「限り」・「～かな」・日常口語と語彙',
+    description: '2026年12月7日「ライブ条反」：来自IMG_3555.webp、IMG_3556.webp两张连续手机笔记截图，按标题日期整理，重叠内容只收录一次。收录「限り」「に限って」「に限らず」「～かな」「ろくに～ない」、助词搭配、使役受身、自他动词与日常／新闻词汇。保留原笔记中的等号、中文速记和片段，学习卡另行说明适用范围及可能的误解；日中例句为学习补充。截图未显示漫画篇名，因此不将内容冒称为某篇漫画的原句，也不推断真实事件。',
+    countLabel: liveUnitCountLabel(liveDecember7Groups), groups: liveDecember7Groups,
+  },
   {
     id: '2026-12-01', date: '2026-12-01', title: 'ドラえもん「無人島へ家出」',
     description: '相关短篇：無人島へ家出。根据补充的日文漫画标题页和第224—229页中「遊び歩く」「ほんのちょっと」「ぼくの決心はかたいんだ」「さっぱりわからない」「つれもどされちゃ」「なかなかよさそう」「くたびれた」等内容，与本期笔记交叉确认篇名。2026年12月1日（日本时间）整理的独立直播条反。根据15张手机笔记与汉字挑战截图，覆盖跨午夜的连续内容；不推断准确直播日期。合并重叠笔记，收录5道汉字测验原句，补充日语读音、中文释义、用法辨析及原创日中例句。疑似速记、用字错误及未完句保留来源并在卡片中说明，不当作漫画原句或统一标为N1。',

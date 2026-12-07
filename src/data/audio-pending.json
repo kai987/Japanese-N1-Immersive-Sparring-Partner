@@ -10,8 +10,617 @@
     "sampleRate": 24000,
     "codec": "mp3-64k"
   },
-  "requiredClips": 11462,
-  "pendingClips": 0,
+  "requiredClips": 11538,
+  "pendingClips": 76,
   "incompleteLessonDates": [],
-  "entries": []
+  "entries": [
+    {
+      "id": "031943b580087289",
+      "text": "しつもんにこたえる",
+      "label": "質問に答える",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-collocations/entry/live-2026-12-07-entry-ni-collocations-answer"
+      ]
+    },
+    {
+      "id": "cf21c1c6d9405e2a",
+      "text": "じぶんのミスにきづく",
+      "label": "自分のミスに気づく",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-collocations/entry/live-2026-12-07-entry-ni-collocations-notice"
+      ]
+    },
+    {
+      "id": "063052352b70af09",
+      "text": "会議中に質問に答えながら、自分の説明のミスに気づいた。",
+      "label": "会議中に質問に答えながら、自分の説明のミスに気づいた。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-collocations/example/live-2026-12-07-example-ni-collocations-meeting/0"
+      ]
+    },
+    {
+      "id": "775dbc01b3006545",
+      "text": "参加者は午前九時に広場に集まる予定だ。",
+      "label": "参加者は午前九時に広場に集まる予定だ。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-collocations/example/live-2026-12-07-example-ni-collocations-square/0"
+      ]
+    },
+    {
+      "id": "216df3b326812787",
+      "text": "さびしいかぎりです",
+      "label": "寂しい限りです",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-kagiri-emotion-condition/entry/live-2026-12-07-entry-kagiri-emotion-condition-emotion"
+      ]
+    },
+    {
+      "id": "25137d89482eee45",
+      "text": "ごうかくしないかぎり",
+      "label": "合格しない限り",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-kagiri-emotion-condition/entry/live-2026-12-07-entry-kagiri-emotion-condition-unless"
+      ]
+    },
+    {
+      "id": "163423efb38e351b",
+      "text": "長く通っていた店が閉店するとは、寂しい限りです。",
+      "label": "長く通っていた店が閉店するとは、寂しい限りです。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-kagiri-emotion-condition/example/live-2026-12-07-example-kagiri-emotion-condition-regret/0"
+      ]
+    },
+    {
+      "id": "9394a7940741b8f0",
+      "text": "試験に合格しない限り、次の段階には進めない。",
+      "label": "試験に合格しない限り、次の段階には進めない。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-kagiri-emotion-condition/example/live-2026-12-07-example-kagiri-emotion-condition-unless-pass/0"
+      ]
+    },
+    {
+      "id": "4f6dc26efb01d19a",
+      "text": "もくようびにかぎって",
+      "label": "木曜日に限って",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/entry/live-2026-12-07-entry-ni-kagiri-ni-kagitte-thursday"
+      ]
+    },
+    {
+      "id": "aaadeb8371cd8eff",
+      "text": "ときにかぎって",
+      "label": "ときに限って",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/entry/live-2026-12-07-entry-ni-kagiri-ni-kagitte-timing"
+      ]
+    },
+    {
+      "id": "4343d8af6764665b",
+      "text": "にかぎり",
+      "label": "に限り",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/entry/live-2026-12-07-entry-ni-kagiri-ni-kagitte-limited-formal"
+      ]
+    },
+    {
+      "id": "b9007c76d0cb85da",
+      "text": "にかぎって",
+      "label": "に限って",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/entry/live-2026-12-07-entry-ni-kagiri-ni-kagitte-limited-emphasis"
+      ]
+    },
+    {
+      "id": "1eda65b824c9747c",
+      "text": "本日に限り、入場料が無料になります。",
+      "label": "本日に限り、入場料が無料になります。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/example/live-2026-12-07-example-ni-kagiri-ni-kagitte-offer/0"
+      ]
+    },
+    {
+      "id": "6cd5fbcbda672c27",
+      "text": "急いでいるときに限って、電車が遅れる。",
+      "label": "急いでいるときに限って、電車が遅れる。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/example/live-2026-12-07-example-ni-kagiri-ni-kagitte-timing/0"
+      ]
+    },
+    {
+      "id": "806e933d4c840fc9",
+      "text": "この店は木曜日に限って早く閉まる。",
+      "label": "この店は木曜日に限って早く閉まる。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-ni-kagiri-ni-kagitte/example/live-2026-12-07-example-ni-kagiri-ni-kagitte-thursday/0"
+      ]
+    },
+    {
+      "id": "f5a767c2b9e354ee",
+      "text": "がくせいにかぎらず",
+      "label": "学生に限らず",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-not-limited/entry/live-2026-12-07-entry-not-limited-students"
+      ]
+    },
+    {
+      "id": "3fd080687c2b487c",
+      "text": "ばかりでなく",
+      "label": "ばかりでなく、",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-not-limited/entry/live-2026-12-07-entry-not-limited-bakari"
+      ]
+    },
+    {
+      "id": "a14cb848d42df124",
+      "text": "学生に限らず、社会人もこの講座に参加できる。",
+      "label": "学生に限らず、社会人もこの講座に参加できる。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-not-limited/example/live-2026-12-07-example-not-limited-open/0"
+      ]
+    },
+    {
+      "id": "329c8ee92f378dd5",
+      "text": "この機能は使いやすいだけでなく、安全性も高い。",
+      "label": "この機能は使いやすいだけでなく、安全性も高い。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-not-limited/example/live-2026-12-07-example-not-limited-more/0"
+      ]
+    },
+    {
+      "id": "5f08dff10836c01d",
+      "text": "国内のみならず、海外からも注目を集めている。",
+      "label": "国内のみならず、海外からも注目を集めている。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-not-limited/example/live-2026-12-07-example-not-limited-formal/0"
+      ]
+    },
+    {
+      "id": "daee7479f55d0c7d",
+      "text": "おやにみつかる",
+      "label": "親に見つかる",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-found-caught-grip/entry/live-2026-12-07-entry-found-caught-grip-found"
+      ]
+    },
+    {
+      "id": "c0a76cb896b964b4",
+      "text": "けいさつにつかまる",
+      "label": "警察に捕まる",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-found-caught-grip/entry/live-2026-12-07-entry-found-caught-grip-caught"
+      ]
+    },
+    {
+      "id": "caa2d3646db9faf0",
+      "text": "つりかわにつかまる",
+      "label": "吊り革につかまる",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-found-caught-grip/entry/live-2026-12-07-entry-found-caught-grip-grip"
+      ]
+    },
+    {
+      "id": "244d77f2c64ae11e",
+      "text": "隠していたプレゼントが親に見つかった。",
+      "label": "隠していたプレゼントが親に見つかった。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-found-caught-grip/example/live-2026-12-07-example-found-caught-grip-found/0"
+      ]
+    },
+    {
+      "id": "c67478b000e8835c",
+      "text": "電車の中では、吊り革や手すりにつかまってください。",
+      "label": "電車の中では、吊り革や手すりにつかまってください。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-found-caught-grip/example/live-2026-12-07-example-found-caught-grip-grip/0"
+      ]
+    },
+    {
+      "id": "a472ab421ccba076",
+      "text": "もうこんな時間だ。",
+      "label": "もうこんな時間だ。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-obligation/example/live-2026-12-07-example-obligation-leave/0"
+      ]
+    },
+    {
+      "id": "be6050214b37adbd",
+      "text": "そろそろ帰らなくちゃ。",
+      "label": "そろそろ帰らなくちゃ。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-obligation/example/live-2026-12-07-example-obligation-leave/1"
+      ]
+    },
+    {
+      "id": "2b219e92830fdbbe",
+      "text": "明日までに資料を提出しなくてはいけない。",
+      "label": "明日までに資料を提出しなくてはいけない。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-obligation/example/live-2026-12-07-example-obligation-deadline/0"
+      ]
+    },
+    {
+      "id": "9c8b6a6956ac168d",
+      "text": "いちじかんもまたされた",
+      "label": "一時間も待たされた",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-causative-passive/entry/live-2026-12-07-entry-causative-passive-waited"
+      ]
+    },
+    {
+      "id": "62cc038e2216d04a",
+      "text": "予約していたのに、一時間も待たされた。",
+      "label": "予約していたのに、一時間も待たされた。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-causative-passive/example/live-2026-12-07-example-causative-passive-appointment/0"
+      ]
+    },
+    {
+      "id": "79cf2d89e1ba415d",
+      "text": "急な仕様変更で、何度もやり直させられた。",
+      "label": "急な仕様変更で、何度もやり直させられた。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-causative-passive/example/live-2026-12-07-example-causative-passive-work/0"
+      ]
+    },
+    {
+      "id": "2e702dda2874021e",
+      "text": "かんせいをみがく",
+      "label": "感性を磨く",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-sensitivity/entry/live-2026-12-07-entry-sensitivity-polish"
+      ]
+    },
+    {
+      "id": "1f6fbd75470fdf19",
+      "text": "さまざまな作品に触れて、感性を磨きたい。",
+      "label": "さまざまな作品に触れて、感性を磨きたい。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-sensitivity/example/live-2026-12-07-example-sensitivity-art/0"
+      ]
+    },
+    {
+      "id": "7f0b92d6f08a23d2",
+      "text": "実際のユーザーの声を聞き、デザインの感性を磨く。",
+      "label": "実際のユーザーの声を聞き、デザインの感性を磨く。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-sensitivity/example/live-2026-12-07-example-sensitivity-design/0"
+      ]
+    },
+    {
+      "id": "04bac7a458d91258",
+      "text": "せんせいにおこられる",
+      "label": "先生に怒られる",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-passive-scold/entry/live-2026-12-07-entry-passive-scold-scolded"
+      ]
+    },
+    {
+      "id": "c8bd4b358eded921",
+      "text": "宿題を忘れて、先生に怒られた。",
+      "label": "宿題を忘れて、先生に怒られた。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-passive-scold/example/live-2026-12-07-example-passive-scold-homework/0"
+      ]
+    },
+    {
+      "id": "380aec3dd6ed4581",
+      "text": "同じミスを繰り返して、上司に叱られた。",
+      "label": "同じミスを繰り返して、上司に叱られた。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-passive-scold/example/live-2026-12-07-example-passive-scold-report/0"
+      ]
+    },
+    {
+      "id": "1b85020d169f6be9",
+      "text": "みわたすかぎりのひとごみ",
+      "label": "見渡す限りの人ごみ",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-as-far-as-eye/entry/live-2026-12-07-entry-as-far-as-eye-crowd"
+      ]
+    },
+    {
+      "id": "1182ce60d90e0d9c",
+      "text": "見渡す限りの田園風景が広がっている。",
+      "label": "見渡す限りの田園風景が広がっている。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-as-far-as-eye/example/live-2026-12-07-example-as-far-as-eye-field/0"
+      ]
+    },
+    {
+      "id": "77981eb61e187ce2",
+      "text": "祭りの日は駅前が見渡す限りの人ごみだった。",
+      "label": "祭りの日は駅前が見渡す限りの人ごみだった。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-as-far-as-eye/example/live-2026-12-07-example-as-far-as-eye-station/0"
+      ]
+    },
+    {
+      "id": "810fa975cdec6511",
+      "text": "じっかでのびのびとくらす",
+      "label": "実家でのびのびと暮らす",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-relaxed/entry/live-2026-12-07-entry-relaxed-live"
+      ]
+    },
+    {
+      "id": "6e9094a45b8837d0",
+      "text": "子どもたちがのびのびと遊べる環境を作りたい。",
+      "label": "子どもたちがのびのびと遊べる環境を作りたい。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-relaxed/example/live-2026-12-07-example-relaxed-children/0"
+      ]
+    },
+    {
+      "id": "fe796bfb8407189f",
+      "text": "休暇中は実家でのびのびと過ごした。",
+      "label": "休暇中は実家でのびのびと過ごした。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-relaxed/example/live-2026-12-07-example-relaxed-home/0"
+      ]
+    },
+    {
+      "id": "14ea7bfe338ae72a",
+      "text": "なにをしようかな",
+      "label": "何をしようかな",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-volitional-kana/entry/live-2026-12-07-entry-volitional-kana-what"
+      ]
+    },
+    {
+      "id": "85f4dcadc1f29009",
+      "text": "コーヒーをのもうかな",
+      "label": "コーヒーを飲もうかな",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-volitional-kana/entry/live-2026-12-07-entry-volitional-kana-coffee"
+      ]
+    },
+    {
+      "id": "01e37b5ca6d3b840",
+      "text": "週末はどこへ行こうかな。",
+      "label": "週末はどこへ行こうかな。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-volitional-kana/example/live-2026-12-07-example-volitional-kana-weekend/0"
+      ]
+    },
+    {
+      "id": "fa65a44b11f494e7",
+      "text": "少し疲れたし、コーヒーでも飲もうかな。",
+      "label": "少し疲れたし、コーヒーでも飲もうかな。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-volitional-kana/example/live-2026-12-07-example-volitional-kana-coffee-break/0"
+      ]
+    },
+    {
+      "id": "b257890cb651f790",
+      "text": "おいしいコーヒーがないかな",
+      "label": "おいしいコーヒーがないかな",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-negative-kana/entry/live-2026-12-07-entry-negative-kana-coffee"
+      ]
+    },
+    {
+      "id": "ca7e926316ebc4ef",
+      "text": "こんかいごうかくできないかな",
+      "label": "今回合格できないかな",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-negative-kana/entry/live-2026-12-07-entry-negative-kana-pass"
+      ]
+    },
+    {
+      "id": "894eafd5784096d1",
+      "text": "イケメンがいないかな",
+      "label": "イケメンがいないかな",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-negative-kana/entry/live-2026-12-07-entry-negative-kana-handsome"
+      ]
+    },
+    {
+      "id": "5e147a5165ab7f1d",
+      "text": "近くにおいしいコーヒーが飲める店はないかな。",
+      "label": "近くにおいしいコーヒーが飲める店はないかな。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-negative-kana/example/live-2026-12-07-example-negative-kana-cafe/0"
+      ]
+    },
+    {
+      "id": "a203c959634d8fad",
+      "text": "もう少し日本語が上手に話せないかな。",
+      "label": "もう少し日本語が上手に話せないかな。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-negative-kana/example/live-2026-12-07-example-negative-kana-wish/0"
+      ]
+    },
+    {
+      "id": "8265174764096b83",
+      "text": "よそみをするな",
+      "label": "よそ見をするな",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-attention/entry/live-2026-12-07-entry-attention-look-away"
+      ]
+    },
+    {
+      "id": "5f1c6b151f07cad9",
+      "text": "うとうとする",
+      "label": "うとうとする",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-attention/entry/live-2026-12-07-entry-attention-doze"
+      ]
+    },
+    {
+      "id": "a5026683616fdba7",
+      "text": "図書館では私語を慎んでください。",
+      "label": "図書館では私語を慎んでください。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-attention/example/live-2026-12-07-example-attention-library/0"
+      ]
+    },
+    {
+      "id": "0755ee4008fa299c",
+      "text": "暖かい部屋で本を読んでいたら、うとうとしてしまった。",
+      "label": "暖かい部屋で本を読んでいたら、うとうとしてしまった。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-attention/example/live-2026-12-07-example-attention-doze/0"
+      ]
+    },
+    {
+      "id": "acd17cd78f529fab",
+      "text": "よそみうんてん",
+      "label": "よそ見運転",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-driving-words/entry/live-2026-12-07-entry-driving-words-distracted"
+      ]
+    },
+    {
+      "id": "c39218e8fdbdcacc",
+      "text": "いねむりうんてん",
+      "label": "居眠り運転",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-driving-words/entry/live-2026-12-07-entry-driving-words-drowsy"
+      ]
+    },
+    {
+      "id": "b685b93c9a93fbe0",
+      "text": "いんしゅうんてん",
+      "label": "飲酒運転",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-driving-words/entry/live-2026-12-07-entry-driving-words-drink"
+      ]
+    },
+    {
+      "id": "ff68a60770b85a83",
+      "text": "しゅきおびうんてん",
+      "label": "酒気帯び運転",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-driving-words/entry/live-2026-12-07-entry-driving-words-alcohol"
+      ]
+    },
+    {
+      "id": "a2f0b6e9a23b39fd",
+      "text": "よそ見運転や居眠り運転は事故につながるおそれがある。",
+      "label": "よそ見運転や居眠り運転は事故につながるおそれがある。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-driving-words/example/live-2026-12-07-example-driving-words-traffic/0"
+      ]
+    },
+    {
+      "id": "9d241c4895b06bc4",
+      "text": "飲酒した後は車を運転しない。",
+      "label": "飲酒した後は車を運転しない。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-driving-words/example/live-2026-12-07-example-driving-words-safe/0"
+      ]
+    },
+    {
+      "id": "b246dc51a65b0bcd",
+      "text": "ろくにしょくじもできない",
+      "label": "ろくに食事もできない",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-roku-negative/entry/live-2026-12-07-entry-roku-negative-eat"
+      ]
+    },
+    {
+      "id": "7a2b109ddbcaf1f1",
+      "text": "ろくなことはない",
+      "label": "ろくなことはない",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-roku-negative/entry/live-2026-12-07-entry-roku-negative-no-good"
+      ]
+    },
+    {
+      "id": "2f104323e1dc9f77",
+      "text": "ろくなものはひとつもないね",
+      "label": "ろくなものはひとつもないね",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-roku-negative/entry/live-2026-12-07-entry-roku-negative-nothing"
+      ]
+    },
+    {
+      "id": "56d4148fa8219e63",
+      "text": "忙しくて、ろくに休憩も取れなかった。",
+      "label": "忙しくて、ろくに休憩も取れなかった。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-roku-negative/example/live-2026-12-07-example-roku-negative-busy/0"
+      ]
+    },
+    {
+      "id": "c27557a588aa67b9",
+      "text": "寝不足のまま作業しても、ろくなことはない。",
+      "label": "寝不足のまま作業しても、ろくなことはない。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-roku-negative/example/live-2026-12-07-example-roku-negative-sleep/0"
+      ]
+    },
+    {
+      "id": "2e19d920dff50894",
+      "text": "さかながとれる",
+      "label": "魚がとれる",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-fish-catch/entry/live-2026-12-07-entry-fish-catch-fish"
+      ]
+    },
+    {
+      "id": "a4bfa0b8e7bfd7ac",
+      "text": "この海では季節によってとれる魚が違う。",
+      "label": "この海では季節によってとれる魚が違う。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-fish-catch/example/live-2026-12-07-example-fish-catch-coast/0"
+      ]
+    },
+    {
+      "id": "66d86e70608e28bc",
+      "text": "この地域では新鮮な魚がたくさんとれる。",
+      "label": "この地域では新鮮な魚がたくさんとれる。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-fish-catch/example/live-2026-12-07-example-fish-catch-harvest/0"
+      ]
+    },
+    {
+      "id": "99834fe3460db66f",
+      "text": "とびこみじさつ",
+      "label": "飛び込み自殺",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-news-terms/entry/live-2026-12-07-entry-news-terms-suicide"
+      ]
+    },
+    {
+      "id": "04663c03780201b7",
+      "text": "つきおとしじけん",
+      "label": "突き落とし事件",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-news-terms/entry/live-2026-12-07-entry-news-terms-pushing"
+      ]
+    },
+    {
+      "id": "3a37ae9a0fd24c4e",
+      "text": "ずつき",
+      "label": "頭突き",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-news-terms/entry/live-2026-12-07-entry-news-terms-headbutt"
+      ]
+    },
+    {
+      "id": "a7eddd01da331dbd",
+      "text": "うちおとす",
+      "label": "撃ち落とす",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-news-terms/entry/live-2026-12-07-entry-news-terms-shoot-down"
+      ]
+    },
+    {
+      "id": "43b9e668fdb761dc",
+      "text": "ニュースを読むときは、事件と事故の表現を区別する。",
+      "label": "ニュースを読むときは、事件と事故の表現を区別する。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-news-terms/example/live-2026-12-07-example-news-terms-news/0"
+      ]
+    },
+    {
+      "id": "ae6f8817fea9706b",
+      "text": "辞書で「落とす」を含む複合動詞の意味を調べた。",
+      "label": "辞書で「落とす」を含む複合動詞の意味を調べた。",
+      "references": [
+        "live/2026-12-07/live-2026-12-07-news-terms/example/live-2026-12-07-example-news-terms-dictionary/0"
+      ]
+    }
+  ]
 }
