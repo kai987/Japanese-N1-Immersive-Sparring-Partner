@@ -293,3 +293,18 @@ test('browser preparation is shared, cache is optional and both workflows retain
     assert.ok(source.indexOf('- name: ' + installName + '\n') < source.indexOf('- name: Browser tests\n'))
   }
 })
+
+test('every hosted N1 build prepares the actual WebP encoder without affecting verified artifact reuse', () => {
+  for (const source of [pages, workflow, sharedAudio]) {
+    const start = source.indexOf('- name: Prepare manga thumbnail encoder\n')
+    assert.ok(start >= 0)
+    const end = source.indexOf('\n      - name:', start + 1)
+    assert.match(source.slice(start, end), /timeout-minutes: 5/)
+    assert.match(source.slice(start, end), /bash scripts\/ci-prepare-manga-encoder\.sh/)
+    assert.doesNotMatch(source.slice(start, end), /continue-on-error/)
+    assert.ok(start < source.indexOf('npm run build:ci', start))
+  }
+  const start = pages.indexOf('- name: Prepare manga thumbnail encoder\n')
+  const end = pages.indexOf('\n      - name:', start + 1)
+  assert.match(pages.slice(start, end), /steps\.reuse\.outputs\.reused != 'true' && steps\.unchanged\.outputs\.unchanged != 'true'/)
+})

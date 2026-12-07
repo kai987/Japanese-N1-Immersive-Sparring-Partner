@@ -1,15 +1,41 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { allowMangaPrefetch, mangaPrefetchDelay } from '../lib/mangaPrefetch'
 import type { LiveMangaPage } from '../data/live-manga'
 import '../live-manga.css'
 
 export type ReaderPage = Pick<LiveMangaPage, 'id' | 'label' | 'alt' | 'width' | 'height'>
 
-function PageImage({ page, index, originalUrl }: { page: ReaderPage; index: number; originalUrl?: string }) {
+function PageImage({ page, index, originalUrl, nextUrl, eager }: { page: ReaderPage; index: number; originalUrl?: string; nextUrl?: string; eager?: boolean }) {
   const [retryAttempt, setRetryAttempt] = useState(0)
   const [failed, setFailed] = useState(!originalUrl)
+  const [loaded, setLoaded] = useState(false)
   const imageUrl = originalUrl && (retryAttempt ? originalUrl + (originalUrl.includes('?') ? '&' : '?') + 'manga-retry=' + retryAttempt : originalUrl)
+  // Only a successfully displayed page can warm its immediate successor.
+  // The browser owns the cache; do not retain a decoded page gallery in JS.
+  useEffect(() => {
+    if (!loaded || failed || !nextUrl || nextUrl === originalUrl) return
+    const canPrefetch = () => allowMangaPrefetch({
+      online: navigator.onLine, visible: document.visibilityState === 'visible',
+      connection: (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection,
+    })
+    if (!canPrefetch()) return
+    let prefetch: HTMLImageElement | undefined
+    const timer = window.setTimeout(() => {
+      if (!canPrefetch()) return
+      prefetch = new Image()
+      prefetch.fetchPriority = 'low'
+      prefetch.decoding = 'async'
+      prefetch.onload = prefetch.onerror = () => { prefetch = undefined }
+      prefetch.src = nextUrl
+    }, mangaPrefetchDelay)
+    return () => {
+      window.clearTimeout(timer)
+      if (prefetch) { prefetch.onload = prefetch.onerror = null; prefetch = undefined }
+    }
+  }, [loaded, failed, nextUrl, originalUrl])
   const retry = () => {
     if (!originalUrl) { window.location.reload(); return }
+    setLoaded(false)
     setFailed(false)
     setRetryAttempt(attempt => attempt + 1)
   }
@@ -19,13 +45,14 @@ function PageImage({ page, index, originalUrl }: { page: ReaderPage; index: numb
   </div> : <a className="live-manga-page-link" href={originalUrl} target="_blank" rel="noopener noreferrer"
     aria-label={`打开${page.label || `第 ${index + 1} 张`}原图（新标签页）`}>
     <img className="live-manga-image" key={imageUrl} src={imageUrl} alt={page.alt}
-      width={page.width} height={page.height} loading="lazy" decoding="async"
-      onError={() => setFailed(true)} />
+      width={page.width} height={page.height} loading={eager ? 'eager' : 'lazy'} decoding="async"
+      fetchPriority={eager ? 'high' : 'auto'} onLoad={() => setLoaded(true)}
+      onError={() => { setLoaded(false); setFailed(true) }} />
   </a>
 }
 
-export function MangaReader({ pages, index, originalUrl, onSelect, children }: {
-  pages: readonly ReaderPage[]; index: number; originalUrl?: string
+export function MangaReader({ pages, index, originalUrl, nextUrl, eager, onSelect, children }: {
+  pages: readonly ReaderPage[]; index: number; originalUrl?: string; nextUrl?: string; eager?: boolean
   onSelect: (index: number) => void; children?: ReactNode
 }) {
   const page = pages[index]
@@ -56,7 +83,7 @@ export function MangaReader({ pages, index, originalUrl, onSelect, children }: {
           <span className="live-manga-turn-label">上一页</span>
         </button>
         <figure className="live-manga-page">
-          <PageImage key={page.id} page={page} index={index} originalUrl={originalUrl} />
+          <PageImage key={originalUrl ?? page.id} page={page} index={index} originalUrl={originalUrl} nextUrl={nextUrl} eager={eager} />
         </figure>
         <button className="live-manga-next" type="button" aria-label="下一页"
           disabled={index === pages.length - 1} onClick={() => onSelect(index + 1)}>

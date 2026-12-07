@@ -18,3 +18,8 @@ declare module 'virtual:n1-note-search' {
   const index: import('./lib/searchIndexCodec.ts').PackedProjectNotesIndex
   export default index
 }
+
+declare module 'virtual:manga-shelf-covers' {
+  const thumbnails: Record<string, string>
+  export default thumbnails
+}

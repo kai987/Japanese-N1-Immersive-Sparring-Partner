@@ -193,6 +193,11 @@ jobs:
         if: steps.gate.outputs.execute == 'true'
         working-directory: n1
         run: npm test
+      - name: Prepare manga thumbnail encoder
+        if: steps.gate.outputs.execute == 'true'
+        working-directory: n1
+        timeout-minutes: 5
+        run: bash scripts/ci-prepare-manga-encoder.sh
       - name: Build
         if: steps.gate.outputs.execute == 'true'
         working-directory: n1
