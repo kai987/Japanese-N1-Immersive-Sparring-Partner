@@ -87,7 +87,7 @@ test('Dorami manga keeps every original screenshot and its verified dimensions a
   assert.equal(book.title, 'ドラえもんとドラミちゃん')
   assert.equal(book.pages.length, expected.length)
   for (const [index, item] of expected.entries()) {
-    const page = book.pages[index]
+    const page: (typeof mangaBooks)[number]['pages'][number] = book.pages[index]
     assert.equal(page.id + '.webp', item.name)
     assert.equal(page.width, item.width)
     assert.equal(page.height, item.height)
