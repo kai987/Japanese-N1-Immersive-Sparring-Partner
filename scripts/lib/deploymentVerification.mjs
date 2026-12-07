@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { decodeLessonSearchIndex } from '../../src/lib/searchIndexCodec.ts'
+import { decodeLessonSearchIndex, decodeProjectNotesIndex } from '../../src/lib/searchIndexCodec.ts'
 import { decodeAudioScope } from '../../src/lib/audioScopeData.ts'
 
 export const releaseManifestName = 'n1-release.json'
@@ -13,10 +13,11 @@ const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test
 const record = value => value && typeof value === 'object' && !Array.isArray(value)
 const comparePath = (a, b) => a < b ? -1 : a > b ? 1 : 0
 
-export function createReleaseManifest({ files, lessons, latestDate, searchIndex, audioScopes, studySnapshotCommit, entryPoints }) {
+export function createReleaseManifest({ files, lessons, latestDate, searchIndex, noteSearchIndex, audioScopes, studySnapshotCommit, entryPoints }) {
   const manifest = {
     version: 1, latestDate, studySnapshotCommit, entryPoints: [...entryPoints].sort(),
     lessons: Object.fromEntries(Object.entries(lessons).sort(([a], [b]) => comparePath(a, b))), searchIndex,
+    ...(noteSearchIndex === undefined ? {} : { noteSearchIndex }),
     ...(audioScopes ? { audioScopes: Object.fromEntries(Object.entries(audioScopes).sort(([a], [b]) => comparePath(a, b))) } : {}),
     files: Object.fromEntries(files.map(file => [file.path, { sha256: digest(bytesOf(file.content)), bytes: bytesOf(file.content).length }])
       .sort(([a], [b]) => comparePath(a, b))),
@@ -43,6 +44,8 @@ function validateManifest(manifest) {
     if (!validDate(date) || !record(lesson) || !manifest.files[lesson.path] || !lesson.path.endsWith('.json')
       || !Number.isInteger(lesson.day) || lesson.day < 1 || typeof lesson.title !== 'string' || !lesson.title.trim()) throw new Error(`Invalid release lesson: ${date}`)
   }
+  if (manifest.noteSearchIndex !== undefined && (!validPath(manifest.noteSearchIndex) || !manifest.noteSearchIndex.endsWith('.json')
+    || manifest.noteSearchIndex === manifest.searchIndex || !manifest.files[manifest.noteSearchIndex])) throw new Error('Release manifest has invalid note search index')
   if (manifest.audioScopes !== undefined && (!record(manifest.audioScopes) || Object.entries(manifest.audioScopes).some(([scope, path]) =>
     !/^(?:(?:lesson|live|compound)\/[A-Za-z0-9-]+|archive)$/.test(scope) || !validPath(path) || !path.endsWith('.json') || !manifest.files[path]))) {
     throw new Error('Release manifest has invalid audio metadata scopes')
@@ -87,7 +90,7 @@ export async function verifyPublishedRelease({ baseUrl, expectedManifest, target
         const [path, expected] = files[cursor++]
         const body = await get(path)
         if (body.length !== expected.bytes || digest(body) !== expected.sha256) throw new Error(`Published asset hash/size mismatch: ${path}`)
-        if (path === manifest.searchIndex || lessonPaths.has(path) || audioPaths.has(path)) {
+        if (path === manifest.searchIndex || path === manifest.noteSearchIndex || lessonPaths.has(path) || audioPaths.has(path)) {
           try { data.set(path, JSON.parse(body.toString('utf8'))) }
           catch { throw new Error(`Published learning data is not JSON: ${path}`) }
         }
@@ -97,6 +100,10 @@ export async function verifyPublishedRelease({ baseUrl, expectedManifest, target
     let search
     try { search = decodeLessonSearchIndex(data.get(manifest.searchIndex)) }
     catch { throw new Error('Published search index is invalid') }
+    if (manifest.noteSearchIndex !== undefined) {
+      try { decodeProjectNotesIndex(data.get(manifest.noteSearchIndex)) }
+      catch { throw new Error('Published note search index is invalid') }
+    }
     const indexed = new Map()
     for (const row of search) {
       if (!record(row) || !record(row.lesson) || !validDate(row.lesson.date) || indexed.has(row.lesson.date) || !Array.isArray(row.chunks)

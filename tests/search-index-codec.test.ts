@@ -49,3 +49,13 @@ test('the initial compound catalog retains exact editorial word links without im
   }
   assert.ok(Buffer.byteLength(JSON.stringify(catalog)) < 10_000)
 })
+
+test('fetched note projection rejects malformed tables and destinations', () => {
+  const valid = packProjectNotesIndex(notes)
+  for (const invalid of [null, {}, { ...valid, version: 2 }, { ...valid, strings: [null] },
+    { ...valid, compounds: [['', 0, 0, [], [], [], [], []]] },
+    { ...valid, live: [['unit', 'bad-date', 0, 'group', 0, 0, [], [], []]] },
+    { ...valid, live: [['unit', '2026-12-01', -1, 'group', 0, 0, [], [], []]] }]) {
+    assert.throws(() => decodeProjectNotesIndex(invalid), /Invalid (note search|search string)/)
+  }
+})
