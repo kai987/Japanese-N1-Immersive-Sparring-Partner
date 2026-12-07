@@ -16,10 +16,13 @@ test('cover generation is size bounded, leaves small covers untouched and never 
   const small = Buffer.alloc(coverThumbnailThreshold)
   assert.equal(chooseCoverThumbnail(small, () => { throw new Error('small images must not be encoded') }), undefined)
   const source = Buffer.alloc(coverThumbnailThreshold + 1, 7), before = Buffer.from(source)
-  const webp = (n: number) => { const b = Buffer.alloc(n); b.write('RIFF', 0); b.write('WEBP', 8); return b }
+  const webp = (n: number) => { const b = Buffer.alloc(n); b.write('RIFF', 0); b.writeUInt32LE(n - 8, 4); b.write('WEBP', 8); return b }
   assert.equal(chooseCoverThumbnail(source, () => webp(source.length + 1)), undefined)
   const thumb = webp(300)
   assert.equal(chooseCoverThumbnail(source, () => thumb), thumb)
   assert.throws(() => chooseCoverThumbnail(source, () => Buffer.from('invalid')), /did not return WebP/)
+  const incomplete = Buffer.from(thumb); incomplete.writeUInt32LE(0, 4)
+  assert.throws(() => chooseCoverThumbnail(source, () => incomplete), /did not return WebP/)
+  assert.throws(() => chooseCoverThumbnail(source, () => thumb.subarray(0, 24)), /did not return WebP/)
   assert.deepEqual(source, before)
 })

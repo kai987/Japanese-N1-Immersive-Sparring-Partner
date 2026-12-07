@@ -1,6 +1,8 @@
 import type { Plugin } from 'vite'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mangaBooks } from '../src/data/manga-library.ts'
 
@@ -14,7 +16,8 @@ export const coverThumbnailBox = { width: 480, height: 720 } as const
 export function chooseCoverThumbnail(original: Buffer, encode: (bytes: Buffer) => Buffer): Buffer | undefined {
   if (original.length <= coverThumbnailThreshold) return undefined
   const result = encode(original)
-  if (result.length < 12 || result.toString('ascii', 0, 4) !== 'RIFF' || result.toString('ascii', 8, 12) !== 'WEBP')
+  if (result.length < 12 || result.toString('ascii', 0, 4) !== 'RIFF' || result.toString('ascii', 8, 12) !== 'WEBP'
+    || result.readUInt32LE(4) + 8 !== result.length)
     throw new Error('Thumbnail encoder did not return WebP')
   return result.length < original.length ? result : undefined
 }
@@ -22,14 +25,20 @@ export function chooseCoverThumbnail(original: Buffer, encode: (bytes: Buffer) =
 export function encodeCoverThumbnail(original: Buffer): Buffer {
   const { width, height } = coverThumbnailBox
   const filter = "scale=w='min(" + width + ",iw)':h='min(" + height + ",ih)':force_original_aspect_ratio=decrease:flags=lanczos"
-  const result = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-threads', '1',
-    '-i', 'pipe:0', '-frames:v', '1', '-vf', filter, '-c:v', 'libwebp', '-quality', '82',
-    '-compression_level', '4', '-threads', '1', '-f', 'webp', 'pipe:1'], {
-    input: original, timeout: 20_000, maxBuffer: 8 * 1024 * 1024,
-  })
-  if (result.error) throw result.error
-  if (result.status !== 0) throw new Error('ffmpeg WebP thumbnail failed: ' + result.stderr.toString('utf8').slice(0, 500))
-  return result.stdout
+  // FFmpeg's WebP muxer can leave a zero RIFF size on a non-seekable
+  // output pipe. Use a private seekable temporary file and check the header.
+  const directory = mkdtempSync(join(tmpdir(), 'n1-manga-thumb-'))
+  const output = join(directory, 'cover.webp')
+  try {
+    const result = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-threads', '1',
+      '-i', 'pipe:0', '-frames:v', '1', '-vf', filter, '-c:v', 'libwebp', '-quality', '82',
+      '-compression_level', '4', '-threads', '1', '-f', 'webp', output], {
+      input: original, timeout: 20_000, maxBuffer: 8 * 1024 * 1024,
+    })
+    if (result.error) throw result.error
+    if (result.status !== 0) throw new Error('ffmpeg WebP thumbnail failed: ' + result.stderr.toString('utf8').slice(0, 500))
+    return readFileSync(output)
+  } finally { rmSync(directory, { recursive: true, force: true }) }
 }
 
 export function mangaThumbnailPlugin(): Plugin {
