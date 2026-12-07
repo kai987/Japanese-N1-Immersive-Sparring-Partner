@@ -6,7 +6,7 @@ import { createNoteSearchData, createCompoundCatalog } from '../scripts/lib/note
 import { compoundVerbSeries } from '../src/data/compound-verbs.ts'
 import { normalizeSearchText } from '../src/lib/searchHighlight.ts'
 import { createLessonSearchIndex, searchProject, type LessonSearchIndex } from '../src/lib/projectSearch.ts'
-import { decodeLessonSearchIndex, decodeProjectNotesIndex, packLessonSearchIndex, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
+import { decodeLessonSearchIndex, decodeProjectNotesIndex, packLessonSearchIndex, packLessonSearchIndexV2, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
 
 const data = createBrowserLessons()
 const index = createLessonSearchIndex(data.lessons, data.reviewFocusByDate)
@@ -16,6 +16,13 @@ const notes = createNoteSearchData()
 test('the compact wire format restores every original field and materially reduces the full-history payload', () => {
   const original = JSON.stringify(index), compact = JSON.stringify(packed)
   assert.deepEqual(decodeLessonSearchIndex(JSON.parse(compact)), index)
+  const legacyV2 = JSON.stringify(packLessonSearchIndexV2(index))
+  assert.deepEqual(decodeLessonSearchIndex(JSON.parse(legacyV2)), index, 'retained V2 releases remain readable')
+  const v2 = { bytes: Buffer.byteLength(legacyV2), gzipBytes: gzipSync(legacyV2).length }
+  const v3 = { bytes: Buffer.byteLength(compact), gzipBytes: gzipSync(compact).length }
+  console.log('N1 index V2/V3 comparison: ' + JSON.stringify({ lessons: index.length, chunks: index.reduce((sum, row) => sum + row.chunks.length, 0), v2, v3 }))
+  assert.ok(v3.bytes < v2.bytes * .8, 'V3 must materially reduce the existing compact index')
+  assert.ok(v3.gzipBytes < v2.gzipBytes * .92, 'V3 must also reduce compressed transfer size')
   assert.ok(Buffer.byteLength(compact) < Buffer.byteLength(original) * .65)
   assert.ok(gzipSync(compact).length < gzipSync(original).length * .8)
   assert.deepEqual(decodeLessonSearchIndex(JSON.parse(original)), index, 'retained version-1 releases remain readable')
@@ -58,4 +65,37 @@ test('fetched note projection rejects malformed tables and destinations', () => 
     { ...valid, live: [['unit', '2026-12-01', -1, 'group', 0, 0, [], [], []]] }]) {
     assert.throws(() => decodeProjectNotesIndex(invalid), /Invalid (note search|search string)/)
   }
+})
+
+test('V3 restores exact build-time UTF-16 strings without rerunning locale or Unicode normalization', () => {
+  const cases = [
+    ['ＡＰＩ　Ｎ１ ガ ﾊﾟ', 'api n1 ガ パ'],
+    ['😀𠮷野家👩‍💻　Ａ', '𠮷野家 a'],
+    ['İΣ ㍿ K ﬁ ﬃ', 'i σ 株式会社 k fi ffi'],
+    ['。 、 ！！', ''], ['', 'literal replacement'],
+    ['日本語の原文', '日本語の原文'], ['abc', 'xyz'],
+    ['ａ'.repeat(40), 'a'.repeat(40)],
+    ['a'.repeat(200) + '！b'.repeat(100), 'a'.repeat(200) + ' b'.repeat(100)],
+    ['original with repeated characters', 'intentionally not derived by NFKC'],
+    ['\ud800x\udc00', '\ud800 y \udc00'],
+  ]
+  const input: LessonSearchIndex = [{ lesson: { date: '2026-12-01', day: 1, title: 'fixture' },
+    chunks: [...cases, ...cases].map(([text, normalized], n) => ({ section: 'immersion', anchor: 'anchor-' + n,
+      label: 'label', text, priority: 25, normalized, compact: normalized.replace(/\s+/g, ''), readingMode: 'analysis' })) }]
+  const packed = packLessonSearchIndex(input)
+  assert.equal(packed.version, 3)
+  assert.equal(packed.texts.length, cases.length, 'identical pairs are deduplicated without losing separate destinations')
+  assert.deepEqual(decodeLessonSearchIndex(JSON.parse(JSON.stringify(packed))), input)
+  assert.deepEqual(decodeLessonSearchIndex(packLessonSearchIndexV2(input)), input)
+})
+
+test('V3 rejects invalid pair references and unsafe patch operations including unused rows', () => {
+  const fixture = { version: 3, strings: ['today', 'anchor', 'label', 'abcdefgh', 'title'], texts: [[3, [4, -1, 'X', 3]]],
+    lessons: [['2026-12-01', 1, 4, [[0, 1, 2, 0, 38, null]]]] }
+  assert.equal(decodeLessonSearchIndex(fixture)[0].chunks[0].normalized, 'abcdXfgh')
+  for (const texts of [null, [[-1, null]], [[3, 99]], [[3, [0]]], [[3, [-9]]], [[3, [9]]], [[3, [1.5]]],
+    [[3, [1, {}]]], [[3, ['']]], [[3, [2, -7]]], [[3, null], [3, [Number.MAX_SAFE_INTEGER]]]]) {
+    assert.throws(() => decodeLessonSearchIndex({ ...fixture, texts }), /Invalid search/)
+  }
+  assert.throws(() => decodeLessonSearchIndex({ ...fixture, lessons: [['2026-12-01', 1, 4, [[0, 1, 2, 99, 38, null]]]] }), /Invalid search/)
 })
