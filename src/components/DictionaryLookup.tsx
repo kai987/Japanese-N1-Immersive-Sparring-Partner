@@ -1,16 +1,18 @@
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react'
-import {DEFAULT_BASE} from '../vendor/jlpt-vocab/client.mjs'
+import {dictionaryLink} from '../vendor/jlpt-vocab/client.mjs'
 import type {Candidate,Entry,Pair,Snapshot} from '../vendor/jlpt-vocab/client.mjs'
 import {candidateDetail,clearDictionarySnapshot,compatibleSenses,dictionarySnapshot,noteLines,queryAllowed,selectedWord} from '../lib/sharedDictionary'
+import {reviewAddLink,reviewHomeLink} from '../vendor/jlpt-vocab/handoff.mjs'
+import type {Reference} from '../vendor/jlpt-vocab/handoff.mjs'
 import '../shared-dictionary.css'
 
 type Query={word:string;reading:string;prefix:boolean}
-type View={kind:'loading'}|{kind:'error'}|{kind:'candidates';snapshot:Snapshot;items:Candidate[];prefix:boolean}|{kind:'detail';snapshot:Snapshot;entry:Entry;pair:Pair}|{kind:'missing'}
+type View={kind:'loading'}|{kind:'error'}|{kind:'candidates';snapshot:Snapshot;items:Candidate[];prefix:boolean}|{kind:'detail';snapshot:Snapshot;entry:Entry;pair:Pair;reference:Reference}|{kind:'missing'}
 function DictionaryResults({query}:{query:Query}){
  const [view,setView]=useState<View>({kind:'loading'})
  const [attempt,setAttempt]=useState(0),token=useRef(0)
  async function select(s:Snapshot,c:Candidate,pair:Pair,n:number){
-  try{const entry=await candidateDetail(s,c,pair);if(n===token.current)setView({kind:'detail',snapshot:s,entry,pair})}
+  try{const entry=await candidateDetail(s,c,pair);const reference=await s.makeReference(c.id,pair.form,pair.reading);if(n===token.current)setView({kind:'detail',snapshot:s,entry,pair,reference})}
   catch{if(n===token.current){clearDictionarySnapshot();setView({kind:'error'})}}
  }
  useEffect(()=>{
@@ -51,7 +53,8 @@ function DictionaryResults({query}:{query:Query}){
   {senses.length>10&&<p className="dictionary-muted">显示前10个适用义项。</p>}
   {!!e.notes?.length&&<details><summary>词汇辨析与搭配（词条级补充）</summary>{e.notes.slice(0,12).map((n,i)=><section key={i}><small>{n.source_table} · 源资料未审校</small>{noteLines(n.data).slice(0,16).map((line,j)=><p key={j}>{line}</p>)}</section>)}</details>}
   <p className="dictionary-muted">JMdict / Tomoshi / Tanaka・Tatoeba · CC BY-SA / CC BY。词典信息与教材语境释义独立。</p>
-  <a href={DEFAULT_BASE} target="_blank" rel="noopener noreferrer">打开完整词汇数据库</a>
+  <a href={dictionaryLink({entryId:e.id})} target="_blank" rel="noopener noreferrer">打开完整词汇数据库</a>
+  <p><a data-review-handoff href={reviewAddLink(view.reference,'n1')} target="_blank" rel="noopener noreferrer">加入统一复习（确认）</a> · <a data-review-home href={reviewHomeLink()} target="_blank" rel="noopener noreferrer">打开统一复习</a></p>
  </div>
 }
 export function DictionaryLookup({word,reading='',prefix=false,label='共通辞書で確認'}:{word:string;reading?:string;prefix?:boolean;label?:string}){
