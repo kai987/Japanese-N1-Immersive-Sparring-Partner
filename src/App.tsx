@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ProjectSearch } from './components/ProjectSearch'
 import { SearchHighlight } from './components/SearchHighlight'
 import { AudioAvailability } from './components/AudioAvailability'
@@ -71,14 +71,14 @@ export default function App() {
   const [liveSearchTarget, setLiveSearchTarget] = useState<(LiveSearchResult & { token: number }) | null>(null)
   const locatedLessonRef = useRef<LessonSearchResult | null>(null)
   const [lessonSearchTarget, setLessonSearchTarget] = useState<(LessonSearchResult & { query: string }) | null>(null)
-  const changeSearch = (query: string, composing = false) => {
+  const changeSearch = useCallback((query: string, composing = false) => {
     setSearchQuery(query)
     setSearchComposing(composing)
     if (!composing) {
       setContentQuery(query)
-      if (lessonSearchTarget && query !== lessonSearchTarget.query) setLessonSearchTarget(null)
+      setLessonSearchTarget(previous => previous && query !== previous.query ? null : previous)
     }
-  }
+  }, [])
   const [returnVocabularyId, setReturnVocabularyId] = useState<string | null>(null)
   const [returnCardTarget, setReturnCardTarget] = useState<{ section: SectionId; id: string } | null>(null)
   const { active, setActive, selectedDate, setSelectedDate, compoundSeriesId, setCompoundSeriesId,
@@ -149,7 +149,7 @@ export default function App() {
   }, [lesson.date])
 
   const lessonHighlightQuery = lessonSearchTarget?.date === lesson.date && lessonSearchTarget.section === active && contentQuery === lessonSearchTarget.query ? contentQuery : ''
-  const highlight = (text: string) => <SearchHighlight text={text} query={lessonHighlightQuery} className="search-hit lesson-search-hit" />
+  const highlight = useCallback((text: string) => <SearchHighlight text={text} query={lessonHighlightQuery} className="search-hit lesson-search-hit" />, [lessonHighlightQuery])
   useEffect(() => {
     if (!lessonSearchTarget || searchComposing || !lessonHighlightQuery || locatedLessonRef.current === lessonSearchTarget) return
     const frame = window.requestAnimationFrame(() => {
@@ -201,7 +201,7 @@ export default function App() {
     return [...vocab, ...grammar]
   }, [lesson, progress])
 
-  const go = (section: SectionId) => {
+  const go = useCallback((section: SectionId) => {
     if (section === 'manga' && active === 'manga') window.location.hash = 'manga'
     setQuestionTarget(null)
     setQuestionLinkError(false)
@@ -210,16 +210,16 @@ export default function App() {
     setActive(section)
     setMobileNavOpen(false)
     scrollPageStart()
-  }
+  }, [active, setActive, setQuestionTarget, setQuestionLinkError])
 
-  const openCompoundSeries = (item: {id: string; word: string}) => {
+  const openCompoundSeries = useCallback((item: {id: string; word: string}) => {
     const series = getCompoundSeriesForWord(item.word)[0]
     if (!series) return
     changeSearch('')
     setCompoundSeriesId(series.id)
     setCompoundOrigin({ date: lesson.date, id: item.id, word: item.word })
     go('compound-verbs')
-  }
+  }, [changeSearch, setCompoundSeriesId, lesson.date, go])
 
   const returnToVocabulary = () => {
     if (!compoundOrigin) return
@@ -270,10 +270,10 @@ export default function App() {
     }
   }
 
-  const updateStatus = (kind: 'vocab' | 'grammar', id: string, status: LearningStatus) => {
+  const updateStatus = useCallback((kind: 'vocab' | 'grammar', id: string, status: LearningStatus) => {
     setProgress((prev) => recordStudy({ ...prev, [kind]: { ...prev[kind], [id]: status } }))
     setToday(tokyoDate())
-  }
+  }, [setProgress])
 
   const markImmersionComplete = () => {
     setCompletedLessons((prev) => ({ ...prev, [lesson.date]: !prev[lesson.date] }))

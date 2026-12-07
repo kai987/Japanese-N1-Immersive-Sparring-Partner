@@ -20,8 +20,11 @@ export function assertBrowserDataBudget(bundle: Bundle, searchPath: string) {
   }
   for (const file of Object.values(bundle)) if (file.type === 'chunk' && file.isEntry) visit(file)
   const forbidden = /\/src\/(?:data\/(?:live-reactions(?:-[^/]+)?|live-reaction-units|compound-verbs|audio-(?:index|sources)|it-study-snapshot|history-legacy)|lib\/audioSources)\.(?:ts|json)$/
+  const lexical = /\/src\/vendor\/jlpt-vocab\/(?:lexical|context-data|extension-data)\.mjs$/
   for (const file of initial.values()) for (const id of Object.keys(file.modules)) {
-    if (forbidden.test(id.replaceAll('\\', '/').split('?')[0])) throw new Error(`Full learning data entered initial JavaScript: ${id}`)
+    const path = id.replaceAll('\\', '/').split('?')[0]
+    if (forbidden.test(path)) throw new Error(`Full learning data entered initial JavaScript: ${id}`)
+    if (lexical.test(path)) throw new Error(`On-demand lexical evidence entered initial JavaScript: ${id}`)
   }
   const entry = [...initial.values()].reduce((total, file) => ({ bytes: total.bytes + Buffer.byteLength(file.code), gzipBytes: total.gzipBytes + gzipSync(file.code).length }), { bytes: 0, gzipBytes: 0 })
   const search = bundle[searchPath]

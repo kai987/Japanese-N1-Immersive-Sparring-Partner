@@ -20,3 +20,13 @@ test('splitting an oversized entry into static chunks cannot bypass the initial 
   bundle['shared.js'].code = ' '.repeat(browserDataBudget.initialJavaScript.bytes)
   assert.throws(() => assertBrowserDataBudget(bundle, 'search.json'), /Initial JavaScript exceeds/)
 })
+
+test('lexical engine and reviewed evidence must remain outside the static entry graph', () => {
+  for (const name of ['lexical', 'context-data', 'extension-data']) {
+    const bundle = fixture()
+    bundle['lazy.js'].modules = { ['/project/src/vendor/jlpt-vocab/' + name + '.mjs']: {} }
+    assert.doesNotThrow(() => assertBrowserDataBudget(bundle, 'search.json'))
+    bundle['shared.js'].imports.push('lazy.js')
+    assert.throws(() => assertBrowserDataBudget(bundle, 'search.json'), /On-demand lexical evidence/)
+  }
+})
