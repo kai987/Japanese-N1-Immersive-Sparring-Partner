@@ -29,6 +29,7 @@
     "bench:search": "npm run build && node benchmarks/search/run.mjs",
     "bench:site": "node benchmarks/site/run.mjs",
     "bench:search:memory": "node --expose-gc benchmarks/search/memory.mjs",
+    "bench:search:snippets": "node benchmarks/search/snippets.mjs",
     "bench:site:compare": "node benchmarks/site/compare.mjs"
   },
   "dependencies": {

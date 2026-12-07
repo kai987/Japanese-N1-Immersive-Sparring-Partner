@@ -57,6 +57,27 @@ function projectText(text: string): TextProjection {
   return projection
 }
 
+/** Search snippets need only the earliest original offset, not every range.
+ * A normalized projection's offsets are nondecreasing, so the earliest
+ * first occurrence of any term (or the full phrase) is exactly the start
+ * of the first merged highlight range. The caller supplies prepared terms. */
+export function firstSearchOffset(text: string, terms: readonly string[], phrase: string): number {
+  if (!terms.length) return -1
+  const { normalized, offsets } = projectText(text)
+  let first = -1
+  const consider = (term: string) => {
+    if (!term) return
+    const at = normalized.indexOf(term)
+    if (at !== -1 && (first === -1 || at < first)) first = at
+  }
+  for (const term of terms) {
+    consider(term)
+    if (first === 0) break
+  }
+  if (first !== 0 && !terms.includes(phrase)) consider(phrase)
+  return first === -1 ? -1 : offsets[first * 2]
+}
+
 // Keep original UTF-16 offsets after normalization: ｶﾞ -> ガ and an emoji
 // must still highlight whole graphemes in the unmodified learning text.
 export function getSearchRanges(text: string, query: string): SearchRange[] {

@@ -95,3 +95,22 @@ ArrayBuffer deltas are recorded after explicit GC. This is an isolated Node
 measurement, not a browser process or whole-worker memory measurement.
 The script also records live ranking-cache entries/rows/key units under a
 fixed corpus workload and checks that clear releases those references.
+
+
+## First-offset snippet benchmark
+
+Run npm run bench:search:snippets after building. This compares the old
+complete highlight-range calculation with a first-offset-only lookup using
+the exact published lesson and note corpus. Both use the same compact
+projection cache and prepared queries; the old path repeats query
+normalization and constructs/sorts all ranges. The new path computes only
+the first original UTF-16 offset. Every sampled offset must be identical.
+Five alternating samples report isolated warm lookup time, not full
+search or browser INP. The performance job runs this benchmark on the
+verified archive. Timing is observational, not a flaky release threshold.
+
+The main-thread fallback remains bundled: an offline document with both
+persisted indexes must still be able to search if the Worker script cannot
+load. The small worker asset alone is not a measurement of removable
+entry bytes. Do not replace the synchronous fallback with a network-only
+dynamic import merely to improve a bundle-size number.

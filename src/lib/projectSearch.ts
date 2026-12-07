@@ -4,7 +4,7 @@ import type { DailyLesson, ReadingMode, SectionId } from '../types.ts'
 import type { CompoundVerbSeries } from '../data/compound-verbs.ts'
 import type { LiveUnit } from '../data/live-reaction-units.ts'
 import { liveGroupSearchFields } from './liveReactions.ts'
-import { getSearchRanges, getSearchTerms, normalizeSearchText } from './searchHighlight.ts'
+import { firstSearchOffset, getSearchTerms, normalizeSearchText } from './searchHighlight.ts'
 import { practiceCategoryLabels, practiceKindLabels } from './practice.ts'
 import { questionElementId } from './questionReview.ts'
 
@@ -54,13 +54,13 @@ const prepareChunk = (chunk: SearchChunk): IndexedSearchChunk => {
   return { ...chunk, normalized, compact: normalized.replace(/\s+/g, '') }
 }
 
-const makeSnippet = (text: string, query: string) => {
+const makeSnippet = (text: string, query: PreparedQuery) => {
   const clean = text.replace(/\s+/g, ' ').trim()
   if (clean.length <= 112) return clean
-  const index = getSearchRanges(clean, query)[0]?.start ?? -1
+  const index = firstSearchOffset(clean, query.terms, query.literal)
   if (index < 0) return `${clean.slice(0, 109)}…`
   const start = Math.max(0, index - 34)
-  const end = Math.min(clean.length, index + query.length + 70)
+  const end = Math.min(clean.length, index + query.raw.length + 70)
   return `${start > 0 ? '…' : ''}${clean.slice(start, end)}${end < clean.length ? '…' : ''}`
 }
 
@@ -145,7 +145,7 @@ const fieldScore = (query: PreparedQuery, fields: PreparedField[]) => {
   return best
 }
 const bestSnippet = (fields: PreparedField[], query: PreparedQuery) => makeSnippet(
-  fields.find(field => query.terms.some(term => field.normalized.includes(term)))?.text ?? fields[0]?.text ?? '', query.raw)
+  fields.find(field => query.terms.some(term => field.normalized.includes(term)))?.text ?? fields[0]?.text ?? '', query)
 
 export interface CompoundNoteIndex {
   series: Pick<CompoundVerbSeries, 'id' | 'title' | 'subtitle'>
@@ -241,7 +241,7 @@ function searchWithCache(query: string, lessonIndex: LessonSearchIndex, notes: P
   const take = <T,>(items: T[]) => limit === null ? items : items.slice(0, limit)
   const lessonResults: LessonSearchResult[] = take(ranked.lessons).map(({ lesson, best, hits, score }) => ({
     kind: 'lesson', date: lesson.date, day: lesson.day, title: lesson.title, section: best.section, anchor: best.anchor,
-    readingMode: best.readingMode, label: best.label, snippet: makeSnippet(best.text, query), score, hits,
+    readingMode: best.readingMode, label: best.label, snippet: makeSnippet(best.text, prepared), score, hits,
   }))
   const compoundResults: CompoundSearchResult[] = take(ranked.compounds).map(({ item: { series, entries, fields } }) => {
     const entry = entries.find(item => prepared.terms.some(term => normalizeSearchText(item.word).includes(term) || normalizeSearchText(item.reading).includes(term)))
