@@ -64,7 +64,7 @@ export function DictionaryLookup({word,reading='',prefix=false,label='共通辞�
  </div>
 }
 export function DictionaryQuery({selectionRoot}:{selectionRoot?:RefObject<HTMLElement|null>}){
- const [word,setWord]=useState(''),[reading,setReading]=useState(''),[query,setQuery]=useState<Query>(),[notice,setNotice]=useState('')
+ const [word,setWord]=useState(''),[reading,setReading]=useState(''),[query,setQuery]=useState<Query>(),[notice,setNotice]=useState(''),[expanded,setExpanded]=useState(false)
  function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!queryAllowed(word)){setNotice('请输入100字以内的词汇或原形');return}
   setNotice('');setQuery({word:word.trim(),reading:reading.trim(),prefix:false})
@@ -72,13 +72,13 @@ export function DictionaryQuery({selectionRoot}:{selectionRoot?:RefObject<HTMLEl
  function fromSelection(){
   const selected=selectedWord(window.getSelection(),selectionRoot?.current??null)
   if(!selected){setNotice('请先选中正文中的一个词汇（最多100字）');return}
-  setWord(selected);setReading('');setNotice('');setQuery({word:selected,reading:'',prefix:false})
+  setExpanded(true);setWord(selected);setReading('');setNotice('');setQuery({word:selected,reading:'',prefix:false})
  }
  return <div className="shared-dictionary dictionary-query" data-dictionary-query>
-  <div className="dictionary-query-head"><strong>共通辞書 · 词汇查找</strong>{selectionRoot&&<button type="button" onMouseDown={e=>e.preventDefault()} onClick={fromSelection}>查找选中的正文词汇</button>}</div>
-  <form onSubmit={submit}><label>词汇原形<input value={word} maxLength={100} onChange={e=>setWord(e.target.value)} placeholder="例：踏ん張る"/></label><label>读音（可选）<input value={reading} maxLength={100} onChange={e=>setReading(e.target.value)} placeholder="ふんばる"/></label><button type="submit">查词</button></form>
-  <p className="dictionary-muted">只在主动查词时读取公开词库分片；不会上传正文、记事本或学习记录。</p>
+  <div className="dictionary-query-head"><strong>共通辞書 · 词汇查找</strong><button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'收起手动查词':'展开手动查词'}</button>{selectionRoot&&<button type="button" onMouseDown={e=>e.preventDefault()} onClick={fromSelection}>查找选中的正文词汇</button>}</div>
   {notice&&<p role="status">{notice}</p>}
-  {query&&<DictionaryResults key={JSON.stringify(query)} query={query}/>}
+  {expanded&&<><form onSubmit={submit}><label>词汇原形<input value={word} maxLength={100} onChange={e=>setWord(e.target.value)} placeholder="例：踏ん張る"/></label><label>词库读音（可选）<input value={reading} maxLength={100} onChange={e=>setReading(e.target.value)} placeholder="ふんばる"/></label><button type="submit">查词</button></form>
+  <p className="dictionary-muted">只在主动查词时读取公开词库分片；不会上传正文、记事本或学习记录。</p>
+  {query&&<DictionaryResults key={JSON.stringify(query)} query={query}/>}</>}
  </div>
 }
