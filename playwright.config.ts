@@ -11,7 +11,7 @@ export default defineConfig({
   testDir: './tests', testMatch: '**/*.spec.ts', fullyParallel: true,
   // The unattended audio worker shares the Mac with other daily tasks. Avoid
   // CPU-count-based fan-out starving short recordings and cumulative UI flows.
-  // Hosted daily CI may use up to four CPUs; six Pages shards explicitly use two each.
+  // Hosted daily CI may use up to four CPUs; six Pages shards explicitly use three each.
   // The local Mac worker remains capped at two regardless of local CI flags.
   workers: hosted ? Math.max(1, Math.min(4, availableParallelism())) : 2,
   // Background macOS scheduling can delay loading an archived lesson and

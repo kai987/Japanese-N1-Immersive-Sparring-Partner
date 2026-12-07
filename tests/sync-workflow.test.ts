@@ -124,7 +124,7 @@ test('Pages reuses only a verified candidate and otherwise retains every full va
   assert.match(browserJob, /permissions:\s+contents: read\s+actions: read/)
   assert.match(browserJob, /needs: build\s+if: needs\.build\.outputs\.browser_validated != 'true'/)
   assert.match(pages, /shard: \[1, 2, 3, 4, 5, 6\]/)
-  assert.match(browserJob, /--shard=\$\{\{ matrix\.shard \}\}\/6 --workers=2/)
+  assert.match(browserJob, /--shard=\$\{\{ matrix\.shard \}\}\/6 --workers=3/)
   assert.match(browserJob, /fail-fast: false/)
   assert.match(pages, /needs: \[build, browser\]/)
   assert.match(pages, /needs\.browser\.result == 'success'/)
