@@ -31,4 +31,18 @@ export const mangaBooks = [
       })),
     ],
   },
+  {
+    id: 'pokonyan-gyaku-modoshi',
+    title: 'ポコニャン「逆もどし」',
+    edition: '提供された日本語版（本文165〜176ページ）',
+    pages: [
+      { id: 'cover', label: '篇名页・正文第165页', alt: 'ポコニャン「逆もどし」第 1 张漫画图', width: 1308, height: 1860 },
+      { id: 'spread-01', label: '正文第166–167页', alt: 'ポコニャン「逆もどし」第 2 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-02', label: '正文第168–169页', alt: 'ポコニャン「逆もどし」第 3 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-03', label: '正文第170–171页', alt: 'ポコニャン「逆もどし」第 4 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-04', label: '正文第172–173页', alt: 'ポコニャン「逆もどし」第 5 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-05', label: '正文第174–175页', alt: 'ポコニャン「逆もどし」第 6 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-06', label: '正文第176页（附展览宣传页）', alt: 'ポコニャン「逆もどし」第 7 张漫画图', width: 2048, height: 1456 },
+    ],
+  },
 ]
