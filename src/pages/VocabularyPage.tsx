@@ -37,7 +37,7 @@ export function VocabularyPage({ lesson, highlight, go, practiceNavigation, prac
                 </>} /></div>
               </div>
               <p className="meaning">{highlight(item.meaning)}</p>
-              <DictionaryLookup word={item.word} reading={item.reading} />
+              <DictionaryLookup word={item.word} reading={item.reading} context={{readingRole:'lemma',occurrence:{project:'n1',date:lesson.date,scope:item.studyKind??'lesson',id:item.id,example:item.example}}} />
               <ReviewEvidence item={item} />
               <div className="example-box"><p><SentenceAudio text={item.example} renderText={highlight} /></p><span>{highlight(item.translation)}</span></div>
               <div className="detail-grid">

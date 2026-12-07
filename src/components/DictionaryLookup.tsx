@@ -4,43 +4,69 @@ import type {Candidate,Entry,Pair,Snapshot} from '../vendor/jlpt-vocab/client.mj
 import {candidateDetail,clearDictionarySnapshot,compatibleSenses,dictionarySnapshot,noteLines,queryAllowed,selectedWord} from '../lib/sharedDictionary'
 import {reviewAddLink,reviewHomeLink} from '../vendor/jlpt-vocab/handoff.mjs'
 import type {Reference} from '../vendor/jlpt-vocab/handoff.mjs'
+import {resolveLexical} from '../vendor/jlpt-vocab/lexical.mjs'
+import type {LookupContext,LexicalCandidate,ContextReview,Extension} from '../vendor/jlpt-vocab/lexical.mjs'
 import '../shared-dictionary.css'
 
-type Query={word:string;reading:string;prefix:boolean}
-type View={kind:'loading'}|{kind:'error'}|{kind:'candidates';snapshot:Snapshot;items:Candidate[];prefix:boolean}|{kind:'detail';snapshot:Snapshot;entry:Entry;pair:Pair;reference:Reference}|{kind:'missing'}
+type Query={word:string;reading:string;prefix:boolean;context?:LookupContext}
+type View={kind:'loading'}|{kind:'error'}|{kind:'candidates';snapshot:Snapshot;items:Candidate[];prefix:boolean;reviewed?:ContextReview}|{kind:'related';snapshot:Snapshot;items:LexicalCandidate[]}|{kind:'extension';extension:Extension}|{kind:'detail';snapshot:Snapshot;entry:Entry;pair:Pair;reference:Reference;association?:LexicalCandidate;reviewed?:ContextReview}|{kind:'missing'}
+function ExtensionDetail({value}:{value:Extension}){
+ return <div className="dictionary-entry" data-lexical-extension={value.id}>
+  <div className="dictionary-entry-head"><strong>{value.word}（{value.reading}）</strong><small>{value.id}</small></div>
+  <p>{value.verified?'独立扩展表达（不是 JMdict 整词匹配）':'组件证据有变化，待复核'}</p>
+  <p>{value.note}</p>{value.lemmaReading!==value.reading&&<p>完整原形读音候选：{value.lemmaReading}</p>}
+  {value.components.map(c=><p key={JSON.stringify([c.form,c.reading])}>{c.form}（{c.reading}） · {c.verified?'JMdict':'待复核'} {c.candidates.map(x=><a key={x.id+':'+x.form+':'+x.reading} href={dictionaryLink({entryId:x.id})} target="_blank" rel="noopener noreferrer">#{x.id} </a>)}</p>)}
+  {value.excludedIds.length>0&&<p>同音异义，不得合并：{value.excludedIds.map(id=>'#'+id).join(' / ')}</p>}
+  <p className="dictionary-muted">保留原教材释义与记录，不将整个表达自动添加为组成词汇的复习卡片。</p>
+ </div>
+}
 function DictionaryResults({query}:{query:Query}){
  const [view,setView]=useState<View>({kind:'loading'})
- const [attempt,setAttempt]=useState(0),token=useRef(0)
- async function select(s:Snapshot,c:Candidate,pair:Pair,n:number){
-  try{const entry=await candidateDetail(s,c,pair);const reference=await s.makeReference(c.id,pair.form,pair.reading);if(n===token.current)setView({kind:'detail',snapshot:s,entry,pair,reference})}
+ const [attempt,setAttempt]=useState(0),token=useRef(0),contextKey=JSON.stringify(query.context??{})
+ async function select(s:Snapshot,c:Pick<Candidate,'id'>,pair:Pair,n:number,association?:LexicalCandidate,reviewed?:ContextReview){
+  try{const entry=await candidateDetail(s,c,pair);const reference=await s.makeReference(c.id,pair.form,pair.reading);if(n===token.current)setView({kind:'detail',snapshot:s,entry,pair,reference,association,reviewed})}
   catch{if(n===token.current){clearDictionarySnapshot();setView({kind:'error'})}}
  }
  useEffect(()=>{
   const n=++token.current;setView({kind:'loading'})
   void dictionarySnapshot().then(async s=>{
-   const items=query.prefix?await s.search(query,20):(await s.lookup(query)).candidates
+   if(query.prefix){const items=await s.search(query,20);if(n!==token.current)return;setView(items.length?{kind:'candidates',snapshot:s,items,prefix:true}:{kind:'missing'});return}
+   const resolved=await resolveLexical(s,query,query.context)
    if(n!==token.current)return
+   if(resolved.extension){setView({kind:'extension',extension:resolved.extension});return}
+   if(resolved.candidates.length){
+    if(resolved.candidates.length===1){const c=resolved.candidates[0];await select(s,c,c,n,c)}
+    else setView({kind:'related',snapshot:s,items:resolved.candidates})
+    return
+   }
+   const items=resolved.exact.candidates
    if(!items.length){setView({kind:'missing'});return}
-   if(!query.prefix&&items.length===1&&items[0].pairs.length===1)await select(s,items[0],items[0].pairs[0],n)
-   else setView({kind:'candidates',snapshot:s,items,prefix:query.prefix})
+   if(resolved.status==='exact'&&items.length===1&&items[0].pairs.length===1)await select(s,items[0],items[0].pairs[0],n)
+   else setView({kind:'candidates',snapshot:s,items,prefix:false,reviewed:resolved.reviewed})
   }).catch(()=>{if(n===token.current){clearDictionarySnapshot();setView({kind:'error'})}})
   return()=>{++token.current}
- },[query.word,query.reading,query.prefix,attempt])
+ },[query.word,query.reading,query.prefix,contextKey,attempt])
  const retry=()=>{clearDictionarySnapshot();setAttempt(v=>v+1)}
  if(view.kind==='loading')return <p role="status">正在查询共通词库…</p>
  if(view.kind==='error')return <div role="status"><p>词库暂时不可用，教材与学习记录不受影响。</p><button type="button" onClick={retry}>重试</button></div>
- if(view.kind==='missing')return <p role="status">没有找到{query.prefix?'匹配':'完全一致'}的词条。请尝试词汇原形或核对读音；不自动改写教材。</p>
+ if(view.kind==='missing')return <p role="status">没有找到{query.prefix?'匹配':'精确词条或有证据的关联候选'}。请尝试词汇原形或核对读音；不自动改写教材。</p>
+ if(view.kind==='extension')return <ExtensionDetail value={view.extension}/>
+ if(view.kind==='related')return <div><p>存在多个原形关联候选，请结合语境选择。</p>{view.items.slice(0,30).map(c=><button type="button" className="dictionary-candidate" key={JSON.stringify([c.id,c.form,c.reading])} onClick={()=>{const n=++token.current;setView({kind:'loading'});void select(view.snapshot,c,c,n,c)}}>{c.form}（{c.reading}） #{c.id} · {c.relation}</button>)}</div>
  if(view.kind==='candidates'){
-  const all=view.items.flatMap(c=>c.pairs.map(pair=>({c,pair})))
+  const reviewed=view.reviewed,all=view.items.flatMap(c=>c.pairs.map(pair=>({c,pair}))).sort((a,b)=>Number(b.c.id===reviewed?.selectedId)-Number(a.c.id===reviewed?.selectedId))
   return <div><p>{view.prefix?'词典搜索候选（最多20个词条）':'存在多个候选，请根据语境选择。'}</p>
-   {all.slice(0,30).map(({c,pair})=><button type="button" className="dictionary-candidate" key={JSON.stringify([c.id,pair.form,pair.reading])} onClick={()=>{const n=++token.current;setView({kind:'loading'});void select(view.snapshot,c,pair,n)}}>{pair.form}（{pair.reading}） <small>#{c.id}{c.level?' · '+c.level:''}</small></button>)}
+   {reviewed&&<p data-context-review={reviewed.selectedId}>已审核教材语境候选：#{reviewed.selectedId} · {reviewed.reason}</p>}
+   {all.slice(0,30).map(({c,pair})=>{const rec=c.id===reviewed?.selectedId&&reviewed.supportedPairs.some(x=>x.form===pair.form&&x.reading===pair.reading)?reviewed:undefined;return <button type="button" className="dictionary-candidate" key={JSON.stringify([c.id,pair.form,pair.reading])} onClick={()=>{const n=++token.current;setView({kind:'loading'});void select(view.snapshot,c,pair,n,undefined,rec)}}>{pair.form}（{pair.reading}） <small>#{c.id}{c.level?' · '+c.level:''}{rec?' · 语境候选':''}</small></button>})}
    {all.length>30&&<p className="dictionary-muted">仅显示前30组表记读音，更多请在完整词库查询。</p>}
   </div>
  }
  const {entry:e,pair,snapshot:s}=view
- const senses=compatibleSenses(e,pair)
+ const association=view.association,reviewed=view.reviewed,supported=association?.supportSenseIds??reviewed?.supportedPairs.find(p=>p.form===pair.form&&p.reading===pair.reading)?.supportSenseIds
+ const senses=compatibleSenses(e,pair).filter(sense=>!supported||supported.includes(sense.id))
  return <div className="dictionary-entry" data-dictionary-entry={e.id}>
   <div className="dictionary-entry-head"><strong lang="ja">{pair.form}（{pair.reading}）</strong><small>JMdict #{e.id} · {s.metadata.created}</small></div>
+  {association&&<><p data-lexical-association={association.relation}>原形关联候选（不是精确匹配）</p>{association.readingEvidence&&<p>原教材读音：{association.readingEvidence.originalReading} · 原形读音：{association.readingEvidence.lemmaReading} · JMdict：{association.readingEvidence.dictionaryReading}</p>}</>}
+  {reviewed&&<p data-context-review={reviewed.selectedId}>已审核教材语境候选：{reviewed.reason}</p>}
   {!!e.levels?.length&&<p className="dictionary-muted">社区参考等级（非官方）：{e.levels.map(l=>l.level).join(' / ')}</p>}
   {!senses.length&&<p>该表记与读音的义项限制需要人工核对。</p>}
   {senses.slice(0,10).map(sense=><section className="dictionary-sense" key={sense.id}>
@@ -54,16 +80,16 @@ function DictionaryResults({query}:{query:Query}){
   {!!e.notes?.length&&<details><summary>词汇辨析与搭配（词条级补充）</summary>{e.notes.slice(0,12).map((n,i)=><section key={i}><small>{n.source_table} · 源资料未审校</small>{noteLines(n.data).slice(0,16).map((line,j)=><p key={j}>{line}</p>)}</section>)}</details>}
   <p className="dictionary-muted">JMdict / Tomoshi / Tanaka・Tatoeba · CC BY-SA / CC BY。词典信息与教材语境释义独立。</p>
   <a href={dictionaryLink({entryId:e.id})} target="_blank" rel="noopener noreferrer">打开完整词汇数据库</a>
-  <p><a data-review-handoff href={reviewAddLink(view.reference,'n1')} target="_blank" rel="noopener noreferrer">加入统一复习（确认）</a> · <a data-review-home href={reviewHomeLink()} target="_blank" rel="noopener noreferrer">打开统一复习</a></p>
+  <p><a data-review-handoff href={reviewAddLink(view.reference,'n1')} target="_blank" rel="noopener noreferrer">{association?'加入原形统一复习（确认）':'加入统一复习（确认）'}</a> · <a data-review-home href={reviewHomeLink()} target="_blank" rel="noopener noreferrer">打开统一复习</a></p>
  </div>
 }
-export function DictionaryLookup({word,reading='',prefix=false,label='共通辞書で確認'}:{word:string;reading?:string;prefix?:boolean;label?:string}){
- const [open,setOpen]=useState(false)
- useEffect(()=>{setOpen(false)},[word,reading,prefix])
+export function DictionaryLookup({word,reading='',prefix=false,label='共通辞書で確認',context}:{word:string;reading?:string;prefix?:boolean;label?:string;context?:LookupContext}){
+ const [open,setOpen]=useState(false),contextKey=JSON.stringify(context??{})
+ useEffect(()=>{setOpen(false)},[word,reading,prefix,contextKey])
  if(!queryAllowed(word))return null
  return <div className="shared-dictionary" data-shared-dictionary data-word={word} data-reading={reading}>
   <button className="dictionary-toggle" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?'关闭词库补充':label}</button>
-  {open&&<DictionaryResults key={JSON.stringify([word,reading,prefix])} query={{word,reading,prefix}}/>}
+  {open&&<DictionaryResults key={JSON.stringify([word,reading,prefix,contextKey])} query={{word,reading,prefix,context}}/>}
  </div>
 }
 export function DictionaryQuery({selectionRoot}:{selectionRoot?:RefObject<HTMLElement|null>}){
