@@ -11,6 +11,7 @@ test('first screen skips archived lessons/search data; opening a date fetches on
   expect(requests.filter(url => /\/assets\/n1-lesson-2026-\d{2}-\d{2}-.*\.json/.test(url))).toEqual([])
   expect(requests.some(url => /n1-search-index-.*\.json/.test(url))).toBe(false)
   expect(requests.some(url => /n1-note-search-index-.*\.json/.test(url))).toBe(false)
+  expect(requests.some(url => /projectSearch\.worker-.*\.js/.test(url))).toBe(false)
   await vocabulary(page).click()
   await page.locator('.date-dropdown-trigger').click()
   await page.getByRole('option', { name: /^Day 20\b/ }).click()

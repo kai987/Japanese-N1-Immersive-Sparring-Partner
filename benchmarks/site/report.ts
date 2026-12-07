@@ -34,3 +34,12 @@ export function relativeChange(before: number, after: number) {
   if (![before, after].every(value => Number.isFinite(value) && value >= 0)) throw new Error('Invalid metric comparison')
   return { before, after, delta: after - before, percent: before === 0 ? null : (after - before) / before * 100 }
 }
+
+
+/** Four-mode balanced Latin square: each mode occupies each position once,
+ * and each ordered neighboring pair occurs once over the four rounds. */
+export function balancedSearchOrder<T>(items: readonly T[], round: number): T[] {
+  if (items.length !== 4 || new Set(items).size !== 4 || !Number.isSafeInteger(round) || round < 0) throw Error('Invalid four-mode benchmark order')
+  const order = [0, 1, 3, 2]
+  return order.map(offset => items[(offset + round) % 4])
+}

@@ -1,55 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { searchProject, type LessonSearchIndex, type ProjectNotesIndex, type ProjectSearchResult } from '../lib/projectSearch'
-import assets from 'virtual:n1-data-assets'
-import { decodeLessonSearchIndex } from '../lib/searchIndexCodec'
-import { loadVerifiedNoteSearch } from '../lib/noteSearchCache'
-import { isExpiredResource, reloadWithSearch, ResourceRequestError } from '../lib/resourceRecovery'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ProjectSearchResult } from '../lib/projectSearch'
+import { useProjectSearchEngine } from '../hooks/useProjectSearchEngine'
+import { reloadWithSearch } from '../lib/resourceRecovery'
 import { SearchHighlight } from './SearchHighlight'
 import { DictionaryLookup } from './DictionaryLookup'
 
-const emptyLessonIndex: LessonSearchIndex = []
 const resultKey = (result: ProjectSearchResult) => {
   if (result.kind === 'lesson') return `lesson/${result.date}`
   if (result.kind === 'compound') return `compound/${result.seriesId}`
   return `live/${result.groupId}`
-}
-
-// Each index has its own deduplicated request and recovery state. A missing
-// large lesson index must not hide already available note results, or vice versa.
-function searchLoader<T>(url: string, label: string, decode: (input: unknown) => T) {
-  let request: Promise<T> | undefined
-  return () => request ??= fetch(url, { cache: 'no-cache' }).then(response => {
-    if (!response.ok) throw new ResourceRequestError(label, response.status)
-    return response.json() as Promise<unknown>
-  }).then(decode).catch(error => { request = undefined; throw error })
-}
-const loadLessonSearchIndex = searchLoader(assets.searchIndex, 'Lesson search index', decodeLessonSearchIndex)
-let noteRequest: Promise<ProjectNotesIndex> | undefined
-function loadNoteSearchIndex() {
-  return noteRequest ??= loadVerifiedNoteSearch(assets.noteSearchIndex, assets.noteSearchSha256, import.meta.env.PROD)
-    .catch(error => { noteRequest = undefined; throw error })
-}
-
-function useSearchResource<T>(load: () => Promise<T>) {
-  const [value, setValue] = useState<T | null>(null)
-  const [error, setError] = useState<'missing' | 'unavailable' | null>(null)
-  const mounted = useRef(true)
-  const pending = useRef(false)
-  const ready = useRef(false)
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
-  const ensure = useCallback(() => {
-    if (ready.current || pending.current) return
-    pending.current = true
-    setError(null)
-    void load().then(data => {
-      if (!mounted.current) return
-      ready.current = true
-      setValue(data)
-    }).catch(reason => {
-      if (mounted.current) setError(isExpiredResource(reason) ? 'missing' : 'unavailable')
-    }).finally(() => { pending.current = false })
-  }, [load])
-  return { value, error, ensure }
 }
 
 export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, onNavigateMatches }: {
@@ -62,8 +21,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
-  const { value: lessonIndex, error: loadError, ensure: ensureLessons } = useSearchResource<LessonSearchIndex>(loadLessonSearchIndex)
-  const { value: noteIndex, error: noteError, ensure: ensureNotes } = useSearchResource<ProjectNotesIndex>(loadNoteSearchIndex)
+  const { groups, lessonIndex, noteIndex, loadError, noteError, computing, searchFailed, ensureLessons, ensureNotes, retrySearch, backend } = useProjectSearchEngine(contentQuery, expanded ? null : 4)
   const inputRef = useRef<HTMLInputElement>(null)
   const composingRef = useRef(false)
   useEffect(() => {
@@ -75,10 +33,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
     setOpen(true)
   }, [onChange])
   const ensureLoaded = useCallback(() => { ensureLessons(); ensureNotes() }, [ensureLessons, ensureNotes])
-  useEffect(() => { if (contentQuery.trim()) ensureLoaded() }, [contentQuery, ensureLoaded])
   useEffect(() => { setExpanded(false); setSelected(null) }, [contentQuery])
-  const groups = useMemo(() => contentQuery.trim() ? searchProject(contentQuery, lessonIndex ?? emptyLessonIndex,
-    { limit: expanded ? null : 4, notes: noteIndex ?? undefined }) : [], [contentQuery, lessonIndex, noteIndex, expanded])
   const results = groups.flatMap(group => group.results)
   const selectedIndex = results.findIndex(result => resultKey(result) === selected)
   const total = groups.reduce((count, group) => count + group.total, 0)
@@ -110,7 +65,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
     inputRef.current?.focus({ preventScroll: true })
   }
   let resultIndex = -1
-  return <div className="daily-search" onBlur={event => {
+  return <div className="daily-search" data-search-engine={backend} onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
   }}>
     <div className="daily-search-input-wrap">
@@ -144,8 +99,8 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
       {query ? <button className="daily-search-clear" onClick={clear} aria-label="検索をクリア">×</button> : <span className="daily-search-hint">⌘ K</span>}
     </div>
     <span id="project-search-help" className="sr-only">搜索日语、读音或中文。方向键选择结果，Enter 打开，Escape 关闭结果；关闭结果后可用 Enter／Shift+Enter 跳转复合动词中的匹配。</span>
-    {showResults ? <div id="project-search-results" className="daily-search-results" role="region" aria-label="教材の検索結果" aria-busy={(!lessonIndex && !loadError) || (!noteIndex && !noteError)}>
-      <div className="daily-search-results-head"><span>{total ? `${total} 条结果` : lessonIndex && noteIndex ? '没有找到匹配内容' : '全站搜索'}</span><small>↑ ↓ 选择 · Enter 打开 · Esc 关闭</small></div>
+    {showResults ? <div id="project-search-results" className="daily-search-results" role="region" aria-label="教材の検索結果" aria-busy={computing || (!lessonIndex && !loadError) || (!noteIndex && !noteError)}>
+      <div className="daily-search-results-head"><span>{total ? `${total} 条结果` : lessonIndex && noteIndex && !computing && !searchFailed ? '没有找到匹配内容' : '全站搜索'}</span><small>↑ ↓ 选择 · Enter 打开 · Esc 关闭</small></div>
       {groups.map(group => <section key={group.kind} className="project-search-group" aria-label={group.label}>
         <h2>{group.label}<small>显示 {group.results.length} / {group.total} 条</small></h2>
         {group.results.map(result => {
@@ -163,8 +118,10 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
       {hasMore || expanded ? <div className="project-search-more"><button onMouseDown={event => event.preventDefault()} onClick={() => { setExpanded(value => !value); setSelected(null) }} aria-expanded={expanded}>
         {expanded ? '收起结果' : `查看全部结果（共 ${total} 条）`}
       </button></div> : null}
-      {lessonIndex && noteIndex && !results.length ? <div className="daily-search-empty">试试日语、读音或中文，例如「間に合う」「はなしあう」「期限」。</div> : null}
+      {lessonIndex && noteIndex && !computing && !searchFailed && !results.length ? <div className="daily-search-empty">试试日语、读音或中文，例如「間に合う」「はなしあう」「期限」。</div> : null}
       {contentQuery.trim()&&<DictionaryLookup key={contentQuery} word={contentQuery} prefix label="搜索共通词汇数据库" />}
+      {computing && (lessonIndex || loadError) && (noteIndex || noteError) ? <div className="daily-search-empty" role="status">正在计算搜索结果…</div> : null}
+      {searchFailed ? <div className="daily-search-empty" role="alert">搜索计算暂时失败，关键词会保留。<button className="text-btn" onMouseDown={event => event.preventDefault()} onClick={retrySearch}>重试搜索计算</button></div> : null}
       {!lessonIndex ? <div className="daily-search-empty" role="status">
         {loadError === 'missing' ? <>
           <p>每日教材的搜索索引已失效。刷新页面后可用原关键词继续搜索。</p>

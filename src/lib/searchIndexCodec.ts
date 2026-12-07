@@ -3,11 +3,24 @@ import type { LessonSearchIndex, PreparedField, ProjectNotesIndex } from './proj
 import { normalizeSearchText } from './searchHighlight.ts'
 
 type ChunkRow = [section: number, anchor: number, label: number, text: number, priority: number, normalized: number, mode: number | null]
-export interface PackedLessonSearchIndex {
+export interface PackedLessonSearchIndexV2 {
   version: 2
   strings: string[]
   lessons: [date: string, day: number, title: number, chunks: ChunkRow[]][]
 }
+
+type NormalizedPatch = (number | string)[]
+// null = original unchanged; number = full normalized string reference;
+// array = lossless copy/skip/literal patch against the original UTF-16 text.
+type TextPair = [original: number, normalized: number | null | NormalizedPatch]
+type ChunkRowV3 = [section: number, anchor: number, label: number, textPair: number, priority: number, mode: number | null]
+export interface PackedLessonSearchIndexV3 {
+  version: 3
+  strings: string[]
+  texts: TextPair[]
+  lessons: [date: string, day: number, title: number, chunks: ChunkRowV3[]][]
+}
+export type PackedLessonSearchIndex = PackedLessonSearchIndexV2 | PackedLessonSearchIndexV3
 
 function stringTable() {
   const strings: string[] = [], ids = new Map<string, number>()
@@ -19,11 +32,90 @@ function stringTable() {
 }
 
 /** Identical review text is stored once; normalized fields stay build-prepared. */
-export function packLessonSearchIndex(index: LessonSearchIndex): PackedLessonSearchIndex {
+export function packLessonSearchIndexV2(index: LessonSearchIndex): PackedLessonSearchIndexV2 {
   const { strings, add } = stringTable()
   return { version: 2, strings, lessons: index.map(({ lesson, chunks }) => [lesson.date, lesson.day, add(lesson.title),
     chunks.map(chunk => [add(chunk.section), add(chunk.anchor), add(chunk.label), add(chunk.text), chunk.priority,
       add(chunk.normalized), chunk.readingMode ? add(chunk.readingMode) : null])]) }
+}
+
+
+// Build-only greedy alignment. No normalization or locale-dependent operation
+// is needed to reconstruct this patch on a different browser/Unicode version.
+function encodeNormalizedPatch(original: string, normalized: string): NormalizedPatch {
+  let i = 0, j = 0, copied = 0
+  const patch: NormalizedPatch = []
+  const flush = () => { if (copied) { patch.push(copied); copied = 0 } }
+  const lookahead = 24
+  while (i < original.length && j < normalized.length) {
+    if (original[i] === normalized[j]) { copied++; i++; j++; continue }
+    flush()
+    let match: [number, number] | undefined
+    for (let distance = 1; distance <= lookahead && !match; distance++) {
+      for (let x = 0; x <= distance; x++) {
+        const y = distance - x
+        if (i + x >= original.length || j + y >= normalized.length) continue
+        let count = 0
+        while (count < 4 && original[i + x + count] !== undefined && original[i + x + count] === normalized[j + y + count]) count++
+        if (count === 4 || (count > 0 && (i + x + count === original.length || j + y + count === normalized.length))) {
+          match = [x, y]; break
+        }
+      }
+    }
+    const [skip, insert] = match ?? [Math.min(original.length - i, lookahead), Math.min(normalized.length - j, lookahead)]
+    if (skip) patch.push(-skip)
+    if (insert) patch.push(normalized.slice(j, j + insert))
+    i += skip; j += insert
+  }
+  flush()
+  if (j < normalized.length) patch.push(normalized.slice(j))
+  return patch
+}
+
+function applyNormalizedPatch(original: string, patch: unknown[]): string {
+  let cursor = 0
+  const parts: string[] = []
+  for (const op of patch) {
+    if (typeof op === 'string' && op.length) { parts.push(op); continue }
+    if (typeof op !== 'number' || !Number.isSafeInteger(op) || op === 0 || Math.abs(op) > original.length - cursor) throw Error('Invalid search normalization patch')
+    if (op > 0) parts.push(original.slice(cursor, cursor + op))
+    cursor += Math.abs(op)
+  }
+  // An unconsumed suffix is deliberately omitted. The encoded normalization
+  // can end earlier than its source, e.g. after trimming trailing punctuation.
+  return parts.join('')
+}
+
+/** V3 preserves both original and build-normalized strings exactly. Pair
+ * deduplication also shares compact fields among identical search fragments. */
+export function packLessonSearchIndex(index: LessonSearchIndex): PackedLessonSearchIndexV3 {
+  const { strings, add } = stringTable()
+  const texts: TextPair[] = []
+  const pairs = new Map<string, Map<string, number>>()
+  const utf8 = new TextEncoder()
+  const bytes = (value: unknown) => utf8.encode(JSON.stringify(value)).byteLength
+  function addPair(original: string, normalized: string) {
+    let ids = pairs.get(original)
+    if (!ids) { ids = new Map(); pairs.set(original, ids) }
+    const existing = ids.get(normalized)
+    if (existing !== undefined) return existing
+    let encoded: TextPair[1] = null
+    if (original !== normalized) {
+      const patch = encodeNormalizedPatch(original, normalized)
+      if (applyNormalizedPatch(original, patch) !== normalized) throw Error('Search normalization patch failed round trip')
+      // Use a complete string reference for unusual text where a patch is
+      // not smaller. JSON UTF-8 size, not UTF-16 length, determines the choice.
+      encoded = bytes(patch) < bytes(normalized) ? patch : add(normalized)
+    }
+    const id = texts.length
+    texts.push([add(original), encoded])
+    ids.set(normalized, id)
+    return id
+  }
+  const lessons: PackedLessonSearchIndexV3['lessons'] = index.map(({ lesson, chunks }) => [lesson.date, lesson.day, add(lesson.title),
+    chunks.map(chunk => [add(chunk.section), add(chunk.anchor), add(chunk.label), addPair(chunk.text, chunk.normalized), chunk.priority,
+      chunk.readingMode ? add(chunk.readingMode) : null])])
+  return { version: 3, strings, texts, lessons }
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
@@ -47,19 +139,41 @@ export function decodeLessonSearchIndex(value: unknown): LessonSearchIndex {
     }
     return value as LessonSearchIndex
   }
-  if (!isRecord(value) || value.version !== 2 || !Array.isArray(value.lessons)) throw new Error('Invalid search index')
+  if (!isRecord(value) || (value.version !== 2 && value.version !== 3) || !Array.isArray(value.lessons)) throw new Error('Invalid search index')
   const text = tableReader(value.strings)
+  const version = value.version
+  // Decode every pair once and validate even unused rows before returning a
+  // search index. Unlike runtime normalization, this restores exact code units.
+  let pairs: { text: string; normalized: string; compact: string }[] | undefined
+  if (version === 3) {
+    if (!Array.isArray(value.texts)) throw Error('Invalid search text pair table')
+    pairs = value.texts.map(row => {
+      if (!Array.isArray(row) || row.length !== 2) throw Error('Invalid search text pair')
+      const original = text(row[0])
+      const normalized = row[1] === null ? original : Array.isArray(row[1]) ? applyNormalizedPatch(original, row[1]) : text(row[1])
+      return { text: original, normalized, compact: normalized.replace(/\s+/g, '') }
+    })
+  }
+  const pair = (id: unknown) => {
+    if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 0 || !pairs || id >= pairs.length) throw Error('Invalid search text pair reference')
+    return pairs[id]
+  }
   return value.lessons.map(row => {
     if (!Array.isArray(row) || row.length !== 4 || typeof row[0] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row[0])
       || !Number.isSafeInteger(row[1]) || row[1] < 1 || !Array.isArray(row[3])) throw new Error('Invalid search lesson')
     return { lesson: { date: row[0], day: row[1], title: text(row[2]) }, chunks: row[3].map((chunk: unknown) => {
-      if (!Array.isArray(chunk) || chunk.length !== 7 || !Number.isFinite(chunk[4])) throw new Error('Invalid search chunk')
-      const section = text(chunk[0]), mode = chunk[6] === null ? undefined : text(chunk[6])
+      if (!Array.isArray(chunk) || chunk.length !== (version === 3 ? 6 : 7) || !Number.isFinite(chunk[4])) throw new Error('Invalid search chunk')
+      const section = text(chunk[0]), modeId = chunk[version === 3 ? 5 : 6], mode = modeId === null ? undefined : text(modeId)
       if (!['today', 'vocabulary', 'grammar', 'immersion', 'reading'].includes(section)
         || (mode !== undefined && !['japanese', 'bilingual', 'analysis'].includes(mode))) throw new Error('Invalid search destination')
-      const normalized = text(chunk[5])
-      return { section: section as SectionId, anchor: text(chunk[1]), label: text(chunk[2]), text: text(chunk[3]), priority: chunk[4],
-        normalized, compact: normalized.replace(/\s+/g, ''), ...(mode ? { readingMode: mode as ReadingMode } : {}) }
+      let fields: { text: string; normalized: string; compact: string }
+      if (version === 3) fields = pair(chunk[3])
+      else {
+        const normalized = text(chunk[5])
+        fields = { text: text(chunk[3]), normalized, compact: normalized.replace(/\s+/g, '') }
+      }
+      return { section: section as SectionId, anchor: text(chunk[1]), label: text(chunk[2]), text: fields.text, priority: chunk[4],
+        normalized: fields.normalized, compact: fields.compact, ...(mode ? { readingMode: mode as ReadingMode } : {}) }
     }) }
   })
 }

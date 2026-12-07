@@ -8,7 +8,9 @@ type Bundle = Record<string, Chunk | Asset>
 // to shipping every audio mapping or the uncompressed three-copy search index.
 export const browserDataBudget = {
   initialJavaScript: { bytes: 1_100_000, gzipBytes: 360_000 },
-  searchIndex: { bytes: 8_000_000, gzipBytes: 1_900_000 },
+  // V3 shares original/normalized text losslessly; retain growth headroom
+  // without allowing a regression to the larger V2 payload.
+  searchIndex: { bytes: 6_000_000, gzipBytes: 1_650_000 },
   noteSearchIndex: { bytes: 2_000_000, gzipBytes: 800_000 },
 } as const
 

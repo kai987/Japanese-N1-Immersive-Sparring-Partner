@@ -67,3 +67,32 @@ gates. Future timing limits should be calibrated on repeated same-environment
 runs rather than one sample.
 
 The search-kernel benchmark remains available under benchmarks/search.
+
+
+## Four-way search matrix
+
+After the unchanged ordinary exact-release measurements, compare V2-main,
+V2-Worker, V3-main and V3-Worker using the **same** production application.
+The benchmark verifies the released lesson index and reconstructs the other
+encoding from the decoded corpus. Both encodings must restore every field
+exactly. Only the loopback server's matrix response substitutes that
+alternative index, in memory; the deployment archive and its manifest
+are never modified. The note index stays byte-identical.
+
+Each combination runs four fresh 390×844 Chromium contexts per network:
+fast gzip loopback and paced gzip (80ms initial delay, 625,000 bytes/s per
+response). Balanced Latin-square ordering gives each mode each position
+once and alternates network order. The page target has ×4 CPU throttling;
+a dedicated Worker may not receive equal CPU throttling. Each sample checks
+the actual backend, exactly one fetch per index, no premature fetch on
+startup, verified result signatures and first/warm action latency. It
+records document long-task count, total and maximum duration. Zero means
+no observed task lasting 50ms or more, not zero CPU work.
+
+The JSON report retains all 32 raw samples, medians, nearest-rank P95,
+the common decoded corpus counts, both actual encoded asset hashes and
+sizes, and signatures. The ordinary exact-release measurements continue
+to use only the actual release files. The older threadComparison field
+contains the V3 paced subset; searchMatrix contains the full comparison.
+These are lab measurements, not field INP, real phone or mobile carrier
+measurements. Do not choose an encoding solely by raw byte savings.
