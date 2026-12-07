@@ -18,8 +18,8 @@ async function readRows(page: Page, query: string) {
     })),
   })))
 }
-test('a lazy real Worker and unavailable-Worker fallback return identical grouped results', async ({ browser }) => {
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()])
+test('a lazy real Worker and unavailable-Worker fallback return identical grouped results', async ({ browser, baseURL }) => {
+  const contexts = await Promise.all([browser.newContext({ baseURL }), browser.newContext({ baseURL })])
   try {
     await contexts[1].addInitScript(() => Object.defineProperty(window, 'Worker', { configurable: true, value: undefined }))
     const [a, b] = await Promise.all(contexts.map(context => context.newPage()))

@@ -279,6 +279,12 @@ async function threadTrial(browser, mode) {
 }
 async function compareThreads(browser) {
   const samples = { worker: [], main: [] }
+  // Compress both indexes outside the timed region for both backends.
+  for (const path of searchPaths) {
+    const bytes = readFileSync(join(dist, path))
+    assert.equal(hash(bytes), manifest.files[path].sha256)
+    compressedIndexes.set(path, gzipSync(bytes))
+  }
   pacedSearch = true
   try {
     for (let round = 0; round < threadSettings.rounds; round++) {
