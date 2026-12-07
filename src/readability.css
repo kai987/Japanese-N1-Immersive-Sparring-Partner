@@ -16,7 +16,6 @@
 
 .day-label,
 .section-index { font-size: 12px; }
-.hero h1 { font-size: clamp(36px, 4.5vw, 58px); }
 .hero p { font-size: 17px; }
 .primary-btn,
 .text-btn { font-size: 14px; }
@@ -92,7 +91,6 @@
 .history-note p { font-size: 13px; }
 
 @media (max-width: 680px) {
-  .hero h1 { font-size: 34px; }
   .hero p { font-size: 15px; }
   .section-header h2 { font-size: 27px; }
   .jp-body { font-size: 19px; line-height: 2.05; }
