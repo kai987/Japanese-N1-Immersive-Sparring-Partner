@@ -123,8 +123,8 @@ test('Pages reuses only a verified candidate and otherwise retains every full va
   const browserJob = pages.slice(pages.indexOf('\n  browser:'), pages.indexOf('\n  deploy:'))
   assert.match(browserJob, /permissions:\s+contents: read\s+actions: read/)
   assert.match(browserJob, /needs: build\s+if: needs\.build\.outputs\.browser_validated != 'true'/)
-  assert.match(pages, /shard: \[1, 2, 3, 4\]/)
-  assert.match(browserJob, /--shard=\$\{\{ matrix\.shard \}\}\/4 --workers=2/)
+  assert.match(pages, /shard: \[1, 2, 3, 4, 5, 6\]/)
+  assert.match(browserJob, /--shard=\$\{\{ matrix\.shard \}\}\/6 --workers=2/)
   assert.match(browserJob, /fail-fast: false/)
   assert.match(pages, /needs: \[build, browser\]/)
   assert.match(pages, /needs\.browser\.result == 'success'/)
@@ -242,6 +242,19 @@ test('CI uses a pinned runner, early type checks, conditional tools and exact ar
   assert.ok(sharedAudio.indexOf('- name: Capture candidate audio tree') < sharedAudio.indexOf('- name: Typecheck'))
   assert.ok(sharedAudio.indexOf('- name: Typecheck') < sharedAudio.indexOf('- name: Validate audio snapshot, content and unit contracts'))
   assert.match(audioStep('Deploy changed audio metadata'), /validated_run_id=\$GITHUB_RUN_ID/)
+})
+
+test('PR checks run the full gates but cannot deploy, cancel main Pages, or trigger audio writes', () => {
+  const header = pages.slice(0, pages.indexOf('\njobs:'))
+  const deploy = pages.slice(pages.indexOf('\n  deploy:'))
+  assert.match(header, /pull_request:\s+branches: \[main\]/)
+  assert.match(header, /pages: read/)
+  assert.doesNotMatch(header, /pages: write|id-token: write/)
+  assert.match(header, /github\.event_name == 'pull_request' && format\('pages-pr-\{0\}', github\.event\.pull_request\.number\)/)
+  assert.match(deploy, /permissions:\s+contents: read\s+actions: read\s+pages: write\s+id-token: write/)
+  assert.match(deploy, /if: \$\{\{ !cancelled\(\) && github\.ref == 'refs\/heads\/main' && github\.event_name != 'pull_request' && needs\.build\.result == 'success'/)
+  assert.match(sharedAudio, /github\.event\.workflow_run\.event != 'pull_request'/)
+  assert.match(workflow, /runs-on: ubuntu-24\.04\s+timeout-minutes: 25/)
 })
 
 test('an unchanged release is an opt-in verified equivalent, not a blind path-ignore or audio trigger', () => {
