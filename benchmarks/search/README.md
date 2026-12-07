@@ -81,3 +81,17 @@ a second resident representation of the search data. A slower target device
 or a larger future corpus warrants rerunning the same comparison.
 
 [Machine-readable benchmark results](results/2026-11-22-m1-pro.json)
+
+
+## Search memory regression
+
+After building, run npm run bench:search:memory against the exact dist release
+(or pass another verified dist directory). The script verifies both index
+hashes, fills the real projection cache budget from distinct lesson text,
+checks every original offset, and compares legacy per-code-unit JS objects
+with packed interleaved Uint32Array offsets. Five alternating trials retain
+16 copies to amplify the small cache's memory signal; both JS heap and
+ArrayBuffer deltas are recorded after explicit GC. This is an isolated Node
+measurement, not a browser process or whole-worker memory measurement.
+The script also records live ranking-cache entries/rows/key units under a
+fixed corpus workload and checks that clear releases those references.

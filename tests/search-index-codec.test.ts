@@ -5,7 +5,7 @@ import { createBrowserLessons } from '../scripts/lib/browserData.ts'
 import { createNoteSearchData, createCompoundCatalog } from '../scripts/lib/noteSearchData.ts'
 import { compoundVerbSeries } from '../src/data/compound-verbs.ts'
 import { normalizeSearchText } from '../src/lib/searchHighlight.ts'
-import { createLessonSearchIndex, searchProject, type LessonSearchIndex } from '../src/lib/projectSearch.ts'
+import { createLessonSearchIndex, createProjectSearcher, searchProject, type LessonSearchIndex } from '../src/lib/projectSearch.ts'
 import { decodeLessonSearchIndex, decodeProjectNotesIndex, packLessonSearchIndex, packLessonSearchIndexV2, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
 
 const data = createBrowserLessons()
@@ -98,4 +98,23 @@ test('V3 rejects invalid pair references and unsafe patch operations including u
     assert.throws(() => decodeLessonSearchIndex({ ...fixture, texts }), /Invalid search/)
   }
   assert.throws(() => decodeLessonSearchIndex({ ...fixture, lessons: [['2026-12-01', 1, 4, [[0, 1, 2, 99, 38, null]]]] }), /Invalid search/)
+})
+
+
+test('session cache bounds survive broad and repeated full-corpus searches without changing results', () => {
+  const searcher = createProjectSearcher()
+  const empty: LessonSearchIndex = []
+  searcher.search('ない', empty, { notes })
+  assert.equal(searcher.stats().entries, 1)
+  const queries = ['ない', 'の', 'に', 'を', 'する', 'ある', 'いけない', '期限', '間に合う', '日', '本', '学', 'こと', 'いう', 'おりかえす', 'ＡＰＩ', 'はぐくむ', '期待外れ']
+  for (const query of queries) {
+    for (const limit of [4, null]) assert.deepEqual(searcher.search(query, index, { notes, limit }), searchProject(query, index, { notes, limit }))
+    const stats = searcher.stats()
+    assert.ok(stats.entries <= 12 && stats.rows <= 2048 && stats.textUnits <= 4096)
+  }
+  searcher.clear()
+  assert.deepEqual(searcher.stats(), { entries: 0, rows: 0, textUnits: 0 })
+  searcher.search('ない', empty, { notes })
+  searcher.search('間に合う', index, { notes })
+  assert.equal(searcher.stats().entries, 1, 'old partial-resource ranking cache is released')
 })

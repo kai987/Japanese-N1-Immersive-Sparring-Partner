@@ -36,7 +36,7 @@ export class SearchController {
   constructor(config: SearchConfig, workerFactory?: WorkerTransportFactory,
     localFactory: () => SearchTransport = () => {
       const engine = createProjectSearchEngine(config)
-      return { request: command => engine.execute(command), close() {} }
+      return { request: command => engine.execute(command), close: () => engine.close() }
     }) {
     this.workerFactory = workerFactory
     this.localFactory = localFactory
@@ -83,7 +83,7 @@ export class SearchController {
     void transport.request({ type: 'load', resource }).then(reply => {
       if (epoch !== this.epoch) return
       if (reply.type === 'loaded') {
-        this.publish({ [resource]: 'ready', revision: this.snapshot.revision + 1, errorKey: '' })
+        this.publish({ [resource]: 'ready', revision: this.snapshot.revision + 1, groups: [], resultKey: '', errorKey: '' })
         this.schedule()
       } else this.publish({ [resource]: reply.type === 'error' ? reply.reason : 'unavailable' })
     }).catch(() => {
@@ -95,7 +95,9 @@ export class SearchController {
   setQuery = (query: string, limit: 4 | null) => {
     if (query === this.desired.query && limit === this.desired.limit) return
     this.desired = { query, limit }
-    if (!query.trim()) this.publish({ groups: [], resultKey: '', errorKey: '' })
+    // The view already hides obsolete keys; release those result objects too.
+    if (this.snapshot.groups.length || this.snapshot.resultKey || this.snapshot.errorKey)
+      this.publish({ groups: [], resultKey: '', errorKey: '' })
     this.schedule()
   }
   retrySearch = () => { this.publish({ errorKey: '' }); this.schedule() }

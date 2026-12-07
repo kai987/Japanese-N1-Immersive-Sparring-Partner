@@ -1,4 +1,5 @@
 import { rankLessons, type RankedLesson } from './lessonRanking.ts'
+import { RankingCache } from './rankingCache.ts'
 import type { DailyLesson, ReadingMode, SectionId } from '../types.ts'
 import type { CompoundVerbSeries } from '../data/compound-verbs.ts'
 import type { LiveUnit } from '../data/live-reaction-units.ts'
@@ -184,8 +185,8 @@ export function createProjectNotesIndex(compoundVerbSeries: CompoundVerbSeries[]
   return { compounds, live }
 }
 interface RankedNotes<T> { item: T; score: number }
-interface RankedResults { query: PreparedQuery; lessons: RankedLesson[]; compounds: RankedNotes<CompoundNoteIndex>[]; live: RankedNotes<LiveNoteIndex>[] }
-const queryCache = new WeakMap<LessonSearchIndex, WeakMap<ProjectNotesIndex, Map<string, RankedResults>>>()
+interface RankedResults { lessons: RankedLesson[]; compounds: RankedNotes<CompoundNoteIndex>[]; live: RankedNotes<LiveNoteIndex>[] }
+const queryCache = new WeakMap<LessonSearchIndex, WeakMap<ProjectNotesIndex, RankingCache<RankedResults>>>()
 
 function rankProject(query: PreparedQuery, index: LessonSearchIndex, notes: ProjectNotesIndex): RankedResults {
   const lessons = rankLessons(query, index)
@@ -195,23 +196,47 @@ function rankProject(query: PreparedQuery, index: LessonSearchIndex, notes: Proj
   const live = notes.live.filter(item => matchesFields(query, item.fields)).map(item => ({ item,
     score: fieldScore(query, item.words) * 4 || fieldScore(query, item.title) }))
     .sort((a, b) => b.score - a.score || b.item.unit.date.localeCompare(a.item.unit.date) || a.item.order - b.item.order)
-  return { query, lessons, compounds, live }
+  return { lessons, compounds, live }
 }
 
-/** Search each category independently; previews cannot hide the existence of older matches. */
+/** Search each category independently; previews cannot hide older matches.
+ * Keep the existing weakly keyed API for callers outside the search engine. */
 export function searchProject(query: string, lessonIndex: LessonSearchIndex, { limit = 4, notes = emptyNotes }: ProjectSearchOptions = {}): SearchResultGroup[] {
-  const prepared = prepareQuery(query)
-  if (!prepared.terms.length) return []
-  if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error('Invalid search result limit')
   let byNotes = queryCache.get(lessonIndex)
   if (!byNotes) { byNotes = new WeakMap(); queryCache.set(lessonIndex, byNotes) }
   let cache = byNotes.get(notes)
-  if (!cache) { cache = new Map(); byNotes.set(notes, cache) }
+  if (!cache) { cache = new RankingCache(); byNotes.set(notes, cache) }
+  return searchWithCache(query, lessonIndex, notes, limit, cache)
+}
+
+/** A live engine owns just one active dataset-pair cache. Loading the second
+ * resource drops obsolete partial rankings, and closing the engine releases
+ * its strong references. No global cache keeps old sessions alive. */
+export function createProjectSearcher() {
+  const cache = new RankingCache<RankedResults>()
+  let previousLessons: LessonSearchIndex | undefined, previousNotes: ProjectNotesIndex | undefined
+  return {
+    search(query: string, lessonIndex: LessonSearchIndex, { limit = 4, notes = emptyNotes }: ProjectSearchOptions = {}) {
+      if (previousLessons !== lessonIndex || previousNotes !== notes) {
+        cache.clear()
+        previousLessons = lessonIndex; previousNotes = notes
+      }
+      return searchWithCache(query, lessonIndex, notes, limit, cache)
+    },
+    clear() { cache.clear(); previousLessons = undefined; previousNotes = undefined },
+    stats: () => cache.stats(),
+  }
+}
+
+function searchWithCache(query: string, lessonIndex: LessonSearchIndex, notes: ProjectNotesIndex, limit: number | null,
+  cache: RankingCache<RankedResults>): SearchResultGroup[] {
+  const prepared = prepareQuery(query)
+  if (!prepared.terms.length) return []
+  if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error('Invalid search result limit')
   let ranked = cache.get(query)
   if (!ranked) {
     ranked = rankProject(prepared, lessonIndex, notes)
-    cache.set(query, ranked)
-    if (cache.size > 12) cache.delete(cache.keys().next().value!)
+    cache.set(query, ranked, ranked.lessons.length + ranked.compounds.length + ranked.live.length)
   }
   const take = <T,>(items: T[]) => limit === null ? items : items.slice(0, limit)
   const lessonResults: LessonSearchResult[] = take(ranked.lessons).map(({ lesson, best, hits, score }) => ({
@@ -221,11 +246,11 @@ export function searchProject(query: string, lessonIndex: LessonSearchIndex, { l
   const compoundResults: CompoundSearchResult[] = take(ranked.compounds).map(({ item: { series, entries, fields } }) => {
     const entry = entries.find(item => prepared.terms.some(term => normalizeSearchText(item.word).includes(term) || normalizeSearchText(item.reading).includes(term)))
     return { kind: 'compound', seriesId: series.id, title: series.title,
-      label: entry ? `${entry.word} · ${entry.reading}` : series.subtitle, snippet: bestSnippet(fields, ranked!.query) }
+      label: entry ? `${entry.word} · ${entry.reading}` : series.subtitle, snippet: bestSnippet(fields, prepared) }
   })
   const liveResults: LiveSearchResult[] = take(ranked.live).map(({ item: { unit, group, fields } }) => ({
     kind: 'live', unitId: unit.id, groupId: group.id, date: unit.date, title: group.title, label: unit.title,
-    snippet: bestSnippet(fields, ranked!.query),
+    snippet: bestSnippet(fields, prepared),
   }))
   return [
     { kind: 'lesson', label: '每日教材', results: lessonResults, total: ranked.lessons.length },
