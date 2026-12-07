@@ -61,4 +61,21 @@ export const mangaBooks = [
       { id: 'spread-09', label: '正文第82页（附展览宣传页）', alt: '「山おく村の怪事件」第 9 张双页图', width: 2048, height: 1614 },
     ],
   },
+  {
+    id: 'chu-poko-toujou',
+    title: '宙ポコ登場!!',
+    edition: '宙ポコ（提供された日本語版・本文156〜173ページ）',
+    pages: [
+      { id: 'cover', label: '篇名页', alt: '宙ポコ登場!!第 1 张漫画图', width: 1308, height: 1860 },
+      { id: 'spread-01', label: '正文第156–157页', alt: '宙ポコ登場!!第 2 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-02', label: '正文第158–159页', alt: '宙ポコ登場!!第 3 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-03', label: '正文第160–161页', alt: '宙ポコ登場!!第 4 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-04', label: '正文第162–163页', alt: '宙ポコ登場!!第 5 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-05', label: '正文第164–165页', alt: '宙ポコ登場!!第 6 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-06', label: '正文第166–167页', alt: '宙ポコ登場!!第 7 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-07', label: '正文第168–169页', alt: '宙ポコ登場!!第 8 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-08', label: '正文第170–171页', alt: '宙ポコ登場!!第 9 张漫画图', width: 2048, height: 1456 },
+      { id: 'spread-09', label: '正文第172–173页', alt: '宙ポコ登場!!第 10 张漫画图', width: 2048, height: 1456 },
+    ],
+  },
 ]
