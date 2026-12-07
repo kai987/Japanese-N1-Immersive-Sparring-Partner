@@ -7,7 +7,32 @@ type JournalRead = { text: string; mutation: StorageMutation | null }
 type ReadCache<T> = {
   projection?: { text: string | null; parsed: Decoded<T> }
   journals: Map<string, JournalRead>
-  encodings: Map<StorageMutation, string>
+}
+// Retain only a bounded subset of parsed journal rows. Storage is still the
+// authority: enumerate keys and read the actual bytes on EVERY replay.
+export const journalDecodeBudget = { entries: 256, textUnits: 256 * 1024 } as const
+class JournalDecodeCache {
+  private entries = new Map<string, JournalRead>()
+  private units = 0
+  get(name: string, text: string) {
+    const entry = this.entries.get(name)
+    return entry?.text === text ? entry : undefined
+  }
+  remove(name: string) {
+    const entry = this.entries.get(name)
+    if (entry) { this.units -= entry.text.length; this.entries.delete(name) }
+  }
+  remember(name: string, entry: JournalRead) {
+    this.remove(name)
+    // Prefer the already resident rows over churn in very large histories.
+    // Oversized or excess rows still participate fully in the current replay.
+    if (this.entries.size >= journalDecodeBudget.entries || this.units + entry.text.length > journalDecodeBudget.textUnits) return
+    this.entries.set(name, entry)
+    this.units += entry.text.length
+  }
+  prune(keys: Set<string>) {
+    for (const name of this.entries.keys()) if (!keys.has(name)) this.remove(name)
+  }
 }
 const actor = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)
 let clock = 0
@@ -16,20 +41,23 @@ export function readStorageMutations(storage: StorageLike, key: string): Storage
   return readJournal(storage, key)
 }
 
-function readJournal(storage: StorageLike, key: string, cache?: Map<string, JournalRead>): StorageMutation[] {
+function readJournal(storage: StorageLike, key: string, cache?: Map<string, JournalRead>, retained?: JournalDecodeCache): StorageMutation[] {
   const prefix = storageJournalPrefix(key), result: StorageMutation[] = []
   // Snapshot key names first: another tab may append while this tab is reading.
   const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((name): name is string => !!name?.startsWith(prefix))
+  retained?.prune(new Set(keys))
   for (const name of keys) {
     const text = storage.getItem(name)
-    if (!text) continue
+    if (!text) { retained?.remove(name); continue }
     let entry = cache?.get(name)
-    if (entry?.text !== text) {
+    if (entry?.text !== text) entry = retained?.get(name, text)
+    if (!entry) {
       let mutation: StorageMutation | null = null
       try { mutation = decodeStorageMutation(JSON.parse(text)) } catch { /* An interrupted/foreign journal entry is not a replacement for valid records. */ }
       entry = { text, mutation }
-      cache?.set(name, entry)
+      retained?.remember(name, entry)
     }
+    cache?.set(name, entry)
     if (entry.mutation) result.push(entry.mutation)
   }
   return result
@@ -44,6 +72,8 @@ export class SharedStorage<T> {
   private disconnectEvents: (() => void) | undefined
   private rejectedMutations = new Set<string>()
   private checkedMutations = new Map<string, { encoded: string; valid: boolean }>()
+  private journalCache = new JournalDecodeCache()
+  private encodings = new WeakMap<StorageMutation, string>()
   readonly key: string
   private initial: T
   private decode: (input: unknown) => Decoded<T>
@@ -56,7 +86,9 @@ export class SharedStorage<T> {
   getSnapshot = () => this.snapshot
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
   private publish(next: Snapshot<T>) {
-    if (stableValue(next) === stableValue(this.snapshot)) return
+    const previous = this.snapshot
+    if (next.failed === previous.failed && next.recovered === previous.recovered &&
+      (Object.is(next.value, previous.value) || stableValue(next.value) === stableValue(previous.value))) return
     this.snapshot = next
     this.listeners.forEach(listener => listener())
   }
@@ -70,7 +102,7 @@ export class SharedStorage<T> {
       catch { recovered = true }
     }
     if (cache) cache.projection = { text, parsed: { value, recovered } }
-    const mutations = [...new Map([...readJournal(storage, this.key, cache?.journals), ...this.pending].map(item => [item.id, item])).values()]
+    const mutations = [...new Map([...readJournal(storage, this.key, cache?.journals, this.journalCache), ...this.pending].map(item => [item.id, item])).values()]
       .sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
     let accepted: StorageMutation[] = []
     const reject = (mutation: StorageMutation) => {
@@ -81,8 +113,8 @@ export class SharedStorage<T> {
       try { return !this.decode(applyStorageMutations(base, [mutation])).recovered } catch { return false }
     }
     for (const mutation of mutations) {
-      const encoded = cache?.encodings.get(mutation) ?? JSON.stringify(mutation)
-      cache?.encodings.set(mutation, encoded)
+      const encoded = this.encodings.get(mutation) ?? JSON.stringify(mutation)
+      this.encodings.set(mutation, encoded)
       let checked = this.checkedMutations.get(mutation.id)
       if (checked?.encoded !== encoded) {
         // Most edits affect one item. Validate that small edit against the empty
@@ -127,8 +159,10 @@ export class SharedStorage<T> {
         }
       }
       const result = this.read(storage, cache)
-      const serialized = JSON.stringify(result.value)
-      if (write && (forceProbe || storage.getItem(this.key) !== serialized)) storage.setItem(this.key, serialized)
+      if (write) {
+        const serialized = JSON.stringify(result.value)
+        if (forceProbe || storage.getItem(this.key) !== serialized) storage.setItem(this.key, serialized)
+      }
       this.publish({ value: result.value, failed: write ? false : this.snapshot.failed, recovered: this.snapshot.recovered || result.recovered })
     } catch {
       this.publish({ ...this.snapshot, failed: true })
@@ -142,10 +176,10 @@ export class SharedStorage<T> {
     if (!changes.length) return
     // Observe durable clocks without changing the visible-state diff. This also
     // orders a later action correctly after a background tab or clock rollback.
-    // Reuse decoding only for identical bytes within this synchronous update.
-    // Re-read keys and values after writing: another tab can append or replace
-    // data meanwhile. Discard the cache afterwards instead of retaining history.
-    const cache: ReadCache<T> = { journals: new Map(), encodings: new Map() }
+    // Re-read keys and bytes after writing; another tab can append or replace
+    // data meanwhile. The transaction cache still guarantees one parse of each
+    // unchanged row, even if it exceeds the bounded cross-refresh cache.
+    const cache: ReadCache<T> = { journals: new Map() }
     try {
       const observed = this.read(this.storage(), cache)
       if (observed.recovered) this.publish({ ...this.snapshot, recovered: true })

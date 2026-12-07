@@ -156,3 +156,56 @@ test('cold offline search preserves the query and reports both unavailable index
   await results(page).getByRole('button', { name: '重试加载搜索', exact: true }).click()
   await expect(results(page).getByRole('status')).toHaveCount(0)
 })
+
+
+test('a verified note index survives a new page load and supports offline search without fetching stale releases', async ({ page, context }) => {
+  let noteRequests = 0
+  page.on('request', request => { if (/n1-note-search-index-.*\.json/.test(request.url())) noteRequests++ })
+  await page.goto('/')
+  await search(page).fill('いけない')
+  await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
+  await expect(results(page).getByRole('status')).toHaveCount(0)
+  expect(noteRequests).toBe(1)
+  const savedUrls = await page.evaluate(async () => (await (await caches.open('n1-note-index-v1')).keys()).map(request => request.url))
+  expect(savedUrls.filter(url => /n1-note-search-index-.*\.json/.test(url))).toHaveLength(1)
+  // A fresh document has no in-memory note index. The exact-version cache
+  // must work even though the daily lesson index is unavailable.
+  await page.goto('/')
+  await expect(page.locator('.hero h1')).toBeVisible()
+  await context.setOffline(true)
+  await search(page).fill('いけない')
+  await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
+  await expect(results(page).getByRole('button', { name: '重试加载搜索', exact: true })).toBeVisible()
+  await expect(results(page).getByRole('button', { name: '重试加载笔记搜索', exact: true })).toHaveCount(0)
+  expect(noteRequests).toBe(1)
+  await context.setOffline(false)
+})
+
+test('tampered cached JSON and a valid-looking wrong network payload cannot become note results', async ({ page }) => {
+  let requests = 0, wrong = false
+  await page.route('**/assets/n1-note-search-index-*.json', route => {
+    requests++
+    return wrong ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"version":1,"strings":[],"compounds":[],"live":[]}' }) : route.continue()
+  })
+  await page.goto('/')
+  await search(page).fill('いけない')
+  await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
+  await expect(results(page).getByRole('status')).toHaveCount(0)
+  await page.evaluate(async () => {
+    const cache = await caches.open('n1-note-index-v1')
+    const entry = (await cache.keys()).find(request => /n1-note-search-index-.*\.json/.test(request.url))
+    if (!entry) throw Error('Missing saved note index')
+    await cache.put(entry, new Response('{"version":1,"strings":[],"compounds":[],"live":[]}'))
+  })
+  wrong = true
+  await page.goto('/')
+  await search(page).fill('間に合う')
+  await expect(results(page).getByRole('button', { name: '重试加载笔记搜索', exact: true })).toBeVisible()
+  await expect(results(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(0)
+  wrong = false
+  await results(page).getByRole('button', { name: '重试加载笔记搜索', exact: true }).click()
+  await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  await expect(results(page).getByRole('status')).toHaveCount(0)
+  expect(requests).toBe(3)
+})

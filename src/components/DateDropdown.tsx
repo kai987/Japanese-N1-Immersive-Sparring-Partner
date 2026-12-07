@@ -1,29 +1,22 @@
-import { useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { historyItems } from '../data/history'
 import type { SectionId } from '../types'
 
-const formatCurrentDate = (date: string) => {
-  const parsed = new Date(`${date}T12:00:00+09:00`)
-  return new Intl.DateTimeFormat('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    weekday: 'short',
-  }).format(parsed)
+const currentDateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
+})
+const optionDateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short',
+})
+const tokyoNoon = (date: string) => new Date(`${date}T12:00:00+09:00`)
+// History is immutable for the lifetime of a published page. Prepare its
+// display labels only when the archive menu is opened for the first time.
+let archiveLabels: readonly string[] | undefined
+function getArchiveLabels() {
+  return archiveLabels ??= historyItems.map(item => optionDateFormatter.format(tokyoNoon(item.date)))
 }
 
-const formatOptionDate = (date: string) => {
-  const parsed = new Date(`${date}T12:00:00+09:00`)
-  return new Intl.DateTimeFormat('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    month: 'numeric',
-    day: 'numeric',
-    weekday: 'short',
-  }).format(parsed)
-}
-
-export function DateDropdown({
+export const DateDropdown = memo(function DateDropdown({
   date,
   day,
   activeSection,
@@ -35,6 +28,8 @@ export function DateDropdown({
   onOpen: (date: string, section: SectionId) => void
 }) {
   const [open, setOpen] = useState(false)
+  const currentLabel = useMemo(() => currentDateFormatter.format(tokyoNoon(date)), [date])
+  const optionLabels = open ? getArchiveLabels() : undefined
 
   const choose = (nextDate: string) => {
     onOpen(nextDate, activeSection)
@@ -59,7 +54,7 @@ export function DateDropdown({
         }}
       >
         <span className="date-dropdown-copy">
-          <strong>{formatCurrentDate(date)}</strong>
+          <strong>{currentLabel}</strong>
           <small>Day {day} · 99日N1計画</small>
         </span>
         <svg className={open ? 'open' : ''} viewBox="0 0 24 24" aria-hidden="true">
@@ -74,7 +69,7 @@ export function DateDropdown({
             <span>{historyItems.length} 日</span>
           </div>
           <div className="date-dropdown-list">
-            {historyItems.map((item) => {
+            {historyItems.map((item, index) => {
               const selected = item.date === date
               return (
                 <button
@@ -88,7 +83,7 @@ export function DateDropdown({
                 >
                   <span className="date-dropdown-day">Day {item.day}</span>
                   <span className="date-dropdown-option-main">
-                    <strong>{formatOptionDate(item.date)}</strong>
+                    <strong>{optionLabels?.[index]}</strong>
                     <small>{item.title}</small>
                   </span>
                   {selected ? <span className="date-dropdown-check">✓</span> : null}
@@ -100,4 +95,4 @@ export function DateDropdown({
       ) : null}
     </div>
   )
-}
+})

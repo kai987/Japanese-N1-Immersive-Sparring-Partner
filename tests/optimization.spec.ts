@@ -181,3 +181,55 @@ for (const width of [1440, 390]) {
     await page.screenshot({ path: testInfo.outputPath(`optimized-archive-${width}.png`) })
   })
 }
+
+
+// Protect the winning typography and responsive rules after removing earlier
+// declarations that were always overridden in the main CSS import order.
+for (const theme of ['light', 'dark'] as const) {
+  test(`typography and header layout remain unchanged in ${theme} mode`, async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem('n1-theme', JSON.stringify(value)), theme)
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.goto('/')
+    await expect(page.locator('.app')).toHaveAttribute('data-theme', theme)
+    for (const [width, titleSize] of [[1440, 48], [681, 32], [680, 29], [320, 29]]) {
+      await page.setViewportSize({ width, height: 1000 })
+      const mobile = width <= 680
+      await expect(page.locator('.hero h1')).toHaveCSS('font-size', `${titleSize}px`)
+      await expect(page.locator('.hero p')).toHaveCSS('font-size', mobile ? '15px' : '17px')
+      await expect(page.locator('.progress-ring-label strong')).toHaveCSS('font-size', '26px')
+      await expect(page.locator('.daily-search input')).toHaveCSS('font-size', mobile ? '16px' : '13px')
+      await expect(page.locator('.daily-search-input-wrap')).toHaveCSS('height', '38px')
+      await expect(page.locator('.topbar')).toHaveCSS('display', mobile ? 'grid' : 'flex')
+      await expect(page.locator('.today-plan .section-header h2')).toHaveCSS('font-size', mobile ? '27px' : '29px')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+    }
+    await page.goto('/?section=immersion')
+    await expect(page.locator('.jp-body').first()).toHaveCSS('font-size', '19px')
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await expect(page.locator('.jp-body').first()).toHaveCSS('font-size', '20px')
+  })
+}
+
+test('reopening the archive retains Japanese dates and the currently selected learning section', async ({ page }) => {
+  await page.goto(`/?date=${archived.date}&section=vocabulary`)
+  const target = lessons[0]
+  const trigger = page.locator('.date-dropdown-trigger')
+  const format = (date: string, current: boolean) => new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo', ...(current ? { year: 'numeric', month: 'long' } : { month: 'numeric' }),
+    day: 'numeric', weekday: 'short',
+  }).format(new Date(`${date}T12:00:00+09:00`))
+  await expect(trigger.locator('.date-dropdown-copy strong')).toHaveText(format(archived.date, true))
+  await trigger.click()
+  const options = page.getByRole('listbox')
+  const choice = options.getByRole('option').filter({ has: page.getByText(`Day ${target.day}`, { exact: true }) })
+  await expect(choice.locator('.date-dropdown-option-main strong')).toHaveText(format(target.date, false))
+  await trigger.press('Escape')
+  await expect(options).toHaveCount(0)
+  await trigger.click()
+  await choice.click()
+  await expect(trigger.locator('.date-dropdown-copy strong')).toHaveText(format(target.date, true))
+  await expect(nav(page).getByRole('button', { name: 'N1 語彙', exact: true })).toHaveAttribute('aria-current', 'page')
+  expect(new URL(page.url()).searchParams.get('section')).toBe('vocabulary')
+  await trigger.click()
+  await expect(choice).toHaveAttribute('aria-selected', 'true')
+})

@@ -142,7 +142,7 @@ export default function App() {
   useEffect(() => { stopAudio() }, [active, selectedDate, lesson.date, compoundSeriesId])
   const isLatest = lesson.date === latestLesson.date
   const historyEntry = historyItems.find((item) => item.date === lesson.date)
-  const streakDisplay = streakFor(progress.studyDates, today)
+  const streakDisplay = useMemo(() => streakFor(progress.studyDates, today), [progress.studyDates, today])
 
   useEffect(() => {
     setReadingMode(lessonSearchTarget?.date === lesson.date ? lessonSearchTarget.readingMode ?? 'japanese' : 'japanese')
@@ -229,7 +229,7 @@ export default function App() {
     setMobileNavOpen(false)
   }
 
-  const openLesson = (date: string, section: SectionId = 'today') => {
+  const openLesson = useCallback((date: string, section: SectionId = 'today') => {
     setQuestionTarget(null)
     setQuestionLinkError(false)
     setLegacyReadingOpen(false)
@@ -239,7 +239,7 @@ export default function App() {
     setActive(section)
     setMobileNavOpen(false)
     scrollPageStart()
-  }
+  }, [setQuestionTarget, setQuestionLinkError, setSelectedDate, setActive])
 
   const openSearchResult = (result: ProjectSearchResult) => {
     setQuestionTarget(null)

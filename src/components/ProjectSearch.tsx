@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { searchProject, type LessonSearchIndex, type ProjectNotesIndex, type ProjectSearchResult } from '../lib/projectSearch'
 import assets from 'virtual:n1-data-assets'
-import { decodeLessonSearchIndex, decodeProjectNotesIndex } from '../lib/searchIndexCodec'
+import { decodeLessonSearchIndex } from '../lib/searchIndexCodec'
+import { loadVerifiedNoteSearch } from '../lib/noteSearchCache'
 import { isExpiredResource, reloadWithSearch, ResourceRequestError } from '../lib/resourceRecovery'
 import { SearchHighlight } from './SearchHighlight'
 import { DictionaryLookup } from './DictionaryLookup'
@@ -23,7 +24,11 @@ function searchLoader<T>(url: string, label: string, decode: (input: unknown) =>
   }).then(decode).catch(error => { request = undefined; throw error })
 }
 const loadLessonSearchIndex = searchLoader(assets.searchIndex, 'Lesson search index', decodeLessonSearchIndex)
-const loadNoteSearchIndex = searchLoader(assets.noteSearchIndex, 'Note search index', decodeProjectNotesIndex)
+let noteRequest: Promise<ProjectNotesIndex> | undefined
+function loadNoteSearchIndex() {
+  return noteRequest ??= loadVerifiedNoteSearch(assets.noteSearchIndex, assets.noteSearchSha256, import.meta.env.PROD)
+    .catch(error => { noteRequest = undefined; throw error })
+}
 
 function useSearchResource<T>(load: () => Promise<T>) {
   const [value, setValue] = useState<T | null>(null)
@@ -174,7 +179,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
           <p>直播笔记与复合动词搜索索引已失效。刷新页面后可继续当前查询。</p>
           <button className="text-btn" onMouseDown={event => event.preventDefault()} onClick={refreshSearch}>刷新页面并继续笔记搜索</button>
         </> : noteError ? <>
-          <p>直播笔记与复合动词搜索索引暂时无法加载，关键词和已加载的每日教材搜索结果会保留。</p>
+          <p>直播笔记与复合动词搜索索引暂时无法加载，关键词和已加载的每日教材搜索结果会保留。首次使用需联网加载，同版本的已缓存索引可离线使用。</p>
           <button className="text-btn" onMouseDown={event => event.preventDefault()} onClick={ensureNotes}>重试加载笔记搜索</button>
         </> : '正在加载笔记搜索索引…'}
       </div> : null}

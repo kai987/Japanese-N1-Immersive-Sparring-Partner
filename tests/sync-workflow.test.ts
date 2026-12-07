@@ -293,3 +293,34 @@ test('browser preparation is shared, cache is optional and both workflows retain
     assert.ok(source.indexOf('- name: ' + installName + '\n') < source.indexOf('- name: Browser tests\n'))
   }
 })
+
+test('every hosted N1 build prepares the actual WebP encoder without affecting verified artifact reuse', () => {
+  for (const source of [pages, workflow, sharedAudio]) {
+    const start = source.indexOf('- name: Prepare manga thumbnail encoder\n')
+    assert.ok(start >= 0)
+    const end = source.indexOf('\n      - name:', start + 1)
+    assert.match(source.slice(start, end), /timeout-minutes: 5/)
+    assert.match(source.slice(start, end), /bash scripts\/ci-prepare-manga-encoder\.sh/)
+    assert.doesNotMatch(source.slice(start, end), /continue-on-error/)
+    assert.ok(start < source.indexOf('npm run build:ci', start))
+  }
+  const start = pages.indexOf('- name: Prepare manga thumbnail encoder\n')
+  const end = pages.indexOf('\n      - name:', start + 1)
+  assert.match(pages.slice(start, end), /steps\.reuse\.outputs\.reused != 'true' && steps\.unchanged\.outputs\.unchanged != 'true'/)
+})
+
+test('performance report reuses the exact archive and never becomes a deployment prerequisite', () => {
+  const start = pages.indexOf('\n  performance:')
+  assert.ok(start > pages.indexOf('\n  deploy:'))
+  const deployOnly = pages.slice(pages.indexOf('\n  deploy:'), start)
+  const benchmark = pages.slice(start)
+  assert.match(deployOnly, /needs: \[build, browser\]/)
+  assert.doesNotMatch(deployOnly, /needs\.performance/)
+  assert.match(benchmark, /needs: \[build, browser, deploy\]/)
+  assert.match(benchmark, /needs\.browser\.result == 'success'/)
+  assert.match(benchmark, /github\.event_name == 'pull_request' \|\| \(inputs\.performance_report == true/)
+  assert.match(benchmark, /EXPECTED_SHA256: \$\{\{ needs\.build\.outputs\.artifact_sha256 \}\}/)
+  assert.match(benchmark, /sha256sum --check --strict/)
+  assert.match(benchmark, /run: npm run bench:site/)
+  assert.doesNotMatch(benchmark, /npm run build|deploy-pages@|pages: write|id-token: write/)
+})

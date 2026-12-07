@@ -14,7 +14,7 @@ const record = (value: unknown): value is Record<string, unknown> => !!value && 
 const own = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key)
 export const stableValue = (value: unknown): string => JSON.stringify(value, (_key, item) => record(item)
   ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item)
-const same = (a: unknown, b: unknown) => stableValue(a) === stableValue(b)
+const same = (a: unknown, b: unknown) => Object.is(a, b) || stableValue(a) === stableValue(b)
 const counts = (values: unknown[]) => {
   const result = new Map<string, { value: unknown; count: number }>()
   for (const value of values) { const key = stableValue(value), prior = result.get(key); result.set(key, { value, count: (prior?.count ?? 0) + 1 }) }
