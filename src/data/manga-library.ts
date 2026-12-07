@@ -45,4 +45,20 @@ export const mangaBooks = [
       { id: 'spread-06', label: '正文第176页（附展览宣传页）', alt: 'ポコニャン「逆もどし」第 7 张漫画图', width: 2048, height: 1456 },
     ],
   },
+  {
+    id: 'dorami-yamaoku-mura',
+    title: '山おく村の怪事件',
+    edition: 'ドラミちゃん（提供された日本語版・本文67〜82ページ）',
+    pages: [
+      { id: 'spread-01', label: '篇名页・正文第67页', alt: '「山おく村の怪事件」第 1 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-02', label: '正文第68–69页', alt: '「山おく村の怪事件」第 2 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-03', label: '正文第70–71页', alt: '「山おく村の怪事件」第 3 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-04', label: '正文第72–73页', alt: '「山おく村の怪事件」第 4 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-05', label: '正文第74–75页', alt: '「山おく村の怪事件」第 5 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-06', label: '正文第76–77页', alt: '「山おく村の怪事件」第 6 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-07', label: '正文第78–79页', alt: '「山おく村の怪事件」第 7 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-08', label: '正文第80–81页', alt: '「山おく村の怪事件」第 8 张双页图', width: 2048, height: 1614 },
+      { id: 'spread-09', label: '正文第82页（附展览宣传页）', alt: '「山おく村の怪事件」第 9 张双页图', width: 2048, height: 1614 },
+    ],
+  },
 ]
