@@ -347,3 +347,10 @@ test('manga cache is optional, keyed by original and recipe, and validated befor
   const prepareScript = readFileSync(new URL('../scripts/ci-prepare-manga-encoder.sh', import.meta.url), 'utf8')
   assert.ok(prepareScript.indexOf('node scripts/check-manga-thumbnail-cache.ts') < prepareScript.indexOf('sudo apt-get'))
 })
+
+
+test('snippet benchmark measures the verified performance archive without a rebuild', () => {
+  const benchmark = pages.slice(pages.indexOf('\n  performance:'))
+  assert.ok(benchmark.indexOf('- name: Verify benchmark archive') < benchmark.indexOf('- name: Measure isolated snippet hot path'))
+  assert.match(benchmark, /run: npm run bench:search:snippets/)
+})

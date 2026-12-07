@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { rankLessons } from '../src/lib/lessonRanking.ts'
 import { createLessonSearchIndex, type IndexedSearchChunk, type LessonSearchIndex, type PreparedQuery } from '../src/lib/projectSearch.ts'
-import { getSearchRanges, getSearchTerms, normalizeSearchText, type SearchRange } from '../src/lib/searchHighlight.ts'
+import { firstSearchOffset, getSearchRanges, getSearchTerms, normalizeSearchText, type SearchRange } from '../src/lib/searchHighlight.ts'
 import { validateContent } from '../scripts/validate-content.ts'
 
 // Independent pre-optimization greedy UTF-16 reference; compare full
@@ -104,6 +104,7 @@ test('cached Unicode projections preserve original grapheme offsets and never ex
     for (const text of texts) for (const query of queries) {
       const expected = oldRanges(text, query), actual = getSearchRanges(text, query)
       assert.deepEqual(actual, expected)
+      assert.equal(firstSearchOffset(text, getSearchTerms(query), normalizeSearchText(query)), expected[0]?.start ?? -1)
       if (actual[0]) actual[0].end = 0
       assert.deepEqual(getSearchRanges(text, query), expected)
     }
@@ -117,4 +118,19 @@ test('cached Unicode projections preserve original grapheme offsets and never ex
   const large = '日本語'.repeat(3000)
   assert.deepEqual(getSearchRanges(large, '語'), oldRanges(large, '語'))
   verify()
+})
+
+
+test('first snippet offset agrees with independent full-range reference across real lesson text and repeated matches', () => {
+  const corpus = createLessonSearchIndex(validateContent().lessons, {})
+  const texts = [...new Set(corpus.flatMap(row => row.chunks.map(chunk => chunk.text.replace(/\s+/g, ' ').trim())))].filter(text => text.length > 112)
+  // Deterministically cover every twentieth long text and all common
+  // Unicode/phrase edge cases without running a second full site suite.
+  const queries = ['ない', 'の', 'に', 'こと', 'する', '間に 合う', 'ＡＰＩ', '𠮷', 'ｶﾞ', '期限', '不存在', '～', '']
+  for (const text of texts.filter((_, i) => i % 20 === 0).concat('学習'.repeat(2000), '𠮷 ｶﾞ ㍿ 👩‍💻'.repeat(80))) {
+    for (const query of queries) {
+      const expected = oldRanges(text, query)[0]?.start ?? -1
+      assert.equal(firstSearchOffset(text, getSearchTerms(query), normalizeSearchText(query)), expected, query)
+    }
+  }
 })

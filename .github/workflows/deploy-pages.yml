@@ -366,6 +366,8 @@ jobs:
           N1_CI_JOBS: ${{ runner.temp }}/n1-perf-jobs.json
           N1_SITE_REPORT: ${{ runner.temp }}/n1-site-performance.json
         run: npm run bench:site
+      - name: Measure isolated snippet hot path
+        run: npm run bench:search:snippets
       - name: Retain site performance report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
