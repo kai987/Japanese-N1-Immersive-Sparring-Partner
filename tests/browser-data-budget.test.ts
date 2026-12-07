@@ -24,7 +24,7 @@ test('splitting an oversized entry into static chunks cannot bypass the initial 
 test('lexical engine and reviewed evidence must remain outside the static entry graph', () => {
   for (const name of ['lexical', 'context-data', 'extension-data']) {
     const bundle = fixture()
-    Object.assign(bundle['lazy.js'].modules, { ['/project/src/vendor/jlpt-vocab/' + name + '.mjs']: {} })
+    bundle['lazy.js'].modules = { ['/project/src/vendor/jlpt-vocab/' + name + '.mjs']: {} }
     assert.doesNotThrow(() => assertBrowserDataBudget(bundle, 'search.json'))
     bundle['shared.js'].imports.push('lazy.js')
     assert.throws(() => assertBrowserDataBudget(bundle, 'search.json'), /On-demand lexical evidence/)
