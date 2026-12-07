@@ -1,6 +1,7 @@
 import { Icon, SectionHeader } from '../components/StudyUI'
 import { Fragment } from 'react'
 import { DictionaryLookup, DictionaryQuery } from '../components/DictionaryLookup'
+import { reviewHomeLink } from '../vendor/jlpt-vocab/handoff.mjs'
 import { DEFAULT_BASE } from '../vendor/jlpt-vocab/client.mjs'
 import { StatusButton } from '../components/StudyUI'
 import { AudioButton, SentenceAudio } from '../components/AudioButton'
@@ -12,7 +13,7 @@ export function VocabularyPage({ lesson, highlight, go, practiceNavigation, prac
   return (
   <div className="page-enter">
     <SectionHeader eyebrow="02" title="N1 語彙" description="意味だけでなく、よく使う組み合わせ・使用場面・例文を覚えましょう。" />
-    <details className="shared-dictionary"><summary>五十音・詞性別学習 / 共通词库</summary><p><a href={DEFAULT_BASE} target="_blank" rel="noopener noreferrer">按 JLPT 等级、词性与五十音浏览完整词库</a></p><DictionaryQuery /></details>
+    <details className="shared-dictionary"><summary>五十音・詞性別学習 / 共通词库</summary><p><a href={DEFAULT_BASE} target="_blank" rel="noopener noreferrer">按 JLPT 等级、词性与五十音浏览完整词库</a> · <a href={reviewHomeLink()} target="_blank" rel="noopener noreferrer">打开统一复习</a></p><DictionaryQuery /></details>
     {practiceNavigation}
     {practiceContent}
     {lesson.practice && <h2>語彙学習カード</h2>}

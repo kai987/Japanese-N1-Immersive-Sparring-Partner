@@ -1,3 +1,4 @@
+import { reviewHomeLink } from '../vendor/jlpt-vocab/handoff.mjs'
 import { Icon, SectionHeader } from '../components/StudyUI'
 import type { DailyLesson, SectionId, PracticeCategory } from '../types'
 import type { LessonReviewItem } from '../lib/lessonReview'
@@ -9,6 +10,7 @@ export function ReviewPage({ lesson, reviewItems, manualReviewItems, go, openQue
   return (
   <div className="page-enter">
     <SectionHeader eyebrow="REVIEW" title="この日の実際の誤答" description="提出した回答で一度でも間違えた問題だけを表示します。未回答・初回から正解の問題は入りません。" />
+    <p>词库统一复习与本教材错题记录独立保存。<a href={reviewHomeLink()} target="_blank" rel="noopener noreferrer">打开统一复习</a></p>
     <p className="review-counts">Day {lesson.day} · {lesson.date} · 誤答した問題 {reviewItems.length}問 · 本日までの復習対象 {reviewItems.filter(item => item.state.due).length}問</p>
     {reviewItems.length === 0 ? (
       <div className="empty-state"><div className="empty-icon"><Icon name="check" size={26} /></div><h3>この日の誤答記録はありません</h3><p>語彙・文法・読解で回答を提出し、間違えた問題だけが追加されます。まだ解いていない問題を習得済みとは判定しません。</p><button className="text-btn" onClick={() => go(lesson.practice ? 'vocabulary' : 'reading')}>問題を解く</button></div>
