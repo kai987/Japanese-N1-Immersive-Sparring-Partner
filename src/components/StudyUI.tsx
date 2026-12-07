@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import type { LearningStatus } from '../types'
 
-export function Icon({ name, size = 20 }: { name: string; size?: number }) {
-  const paths: Record<string, ReactNode> = {
+// SVG geometry is immutable; create it once instead of constructing all 15 icons per render.
+const iconPaths: Readonly<Record<string, ReactNode>> = {
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5z"/></>,
     live: <><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 3-5 3V8ZM8 21h8M12 17v4"/></>,
     sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></>,
@@ -18,13 +18,15 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     layers: <><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></>,
     pen: <><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></>,
     menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
-  }
+}
+
+export const Icon = memo(function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name] ?? paths.book}
+      {iconPaths[name] ?? iconPaths.book}
     </svg>
   )
-}
+})
 
 export function StatusButton({ status, onChange }: { status: LearningStatus; onChange: (status: LearningStatus) => void }) {
   return (
@@ -37,7 +39,7 @@ export function StatusButton({ status, onChange }: { status: LearningStatus; onC
   )
 }
 
-export function ProgressRing({ value }: { value: number }) {
+export const ProgressRing = memo(function ProgressRing({ value }: { value: number }) {
   const radius = 42
   const circumference = 2 * Math.PI * radius
   const dash = (value / 100) * circumference
@@ -50,9 +52,9 @@ export function ProgressRing({ value }: { value: number }) {
       <div className="progress-ring-label"><strong>{value}%</strong><span>この日</span></div>
     </div>
   )
-}
+})
 
-export function SectionHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+export const SectionHeader = memo(function SectionHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
   return (
     <header className="section-header">
       <div className="section-index">{eyebrow}</div>
@@ -62,5 +64,5 @@ export function SectionHeader({ eyebrow, title, description }: { eyebrow: string
       </div>
     </header>
   )
-}
+})
 

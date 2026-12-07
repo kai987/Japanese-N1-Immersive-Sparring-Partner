@@ -229,7 +229,7 @@ export default function App() {
     setMobileNavOpen(false)
   }
 
-  const openLesson = (date: string, section: SectionId = 'today') => {
+  const openLesson = useCallback((date: string, section: SectionId = 'today') => {
     setQuestionTarget(null)
     setQuestionLinkError(false)
     setLegacyReadingOpen(false)
@@ -239,7 +239,7 @@ export default function App() {
     setActive(section)
     setMobileNavOpen(false)
     scrollPageStart()
-  }
+  }, [setQuestionTarget, setQuestionLinkError, setSelectedDate, setActive])
 
   const openSearchResult = (result: ProjectSearchResult) => {
     setQuestionTarget(null)

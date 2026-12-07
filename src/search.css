@@ -162,14 +162,11 @@
     max-width: none;
     margin: 0;
   }
-  .daily-search-input-wrap { height: 38px; }
-  .daily-search input { font-size: 12px; }
   .daily-search-results { left: 0; right: 0; max-height: min(480px, calc(100vh - 125px)); }
   .daily-search-results-head small { display: none; }
   .daily-search-result { grid-template-columns: 44px minmax(0, 1fr); }
   .daily-search-count { display: none; }
   .daily-search-body strong { font-size: 11px; }
-  .daily-search-body small { font-size: 10px; }
 }
 
 .project-search-group > h2 { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; padding: 10px; font-size: 12px; color: var(--accent); background: var(--surface-2); border-radius: 5px; }
