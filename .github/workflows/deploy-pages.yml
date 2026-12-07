@@ -99,14 +99,40 @@ jobs:
         if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
         run: npm test
 
+      - name: Restore manga thumbnails
+        if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
+        id: manga_thumbnail_cache
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/n1-manga-thumbnails
+          key: n1-manga-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/manga-thumbnail-plugin.ts', 'scripts/lib/mangaThumbnailCache.ts') }}-${{ hashFiles('src/data/manga-library.ts', 'src/assets/manga-library/*/cover.webp') }}
+          restore-keys: |
+            n1-manga-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/manga-thumbnail-plugin.ts', 'scripts/lib/mangaThumbnailCache.ts') }}-
+
       - name: Prepare manga thumbnail encoder
         if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
         timeout-minutes: 5
+        env:
+          N1_MANGA_CACHE_DIR: ${{ runner.temp }}/n1-manga-thumbnails
         run: bash scripts/ci-prepare-manga-encoder.sh
 
       - name: Build
         if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
+        env:
+          N1_MANGA_CACHE_DIR: ${{ runner.temp }}/n1-manga-thumbnails
         run: npm run build:ci
+
+
+      - name: Save manga thumbnails
+        if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true' && steps.manga_thumbnail_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/n1-manga-thumbnails
+          key: ${{ steps.manga_thumbnail_cache.outputs.cache-primary-key }}
 
       - name: Retain exact build verification manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
