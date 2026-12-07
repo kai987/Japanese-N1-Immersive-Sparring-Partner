@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mangaBooks } from '../src/data/manga-library.ts'
+import { coverThumbnailThreshold, coverThumbnailBox, thumbnailRecipe, loadCachedThumbnail, storeCachedThumbnail, validCachedThumbnail } from './lib/mangaThumbnailCache.ts'
+export { coverThumbnailThreshold, coverThumbnailBox } from './lib/mangaThumbnailCache.ts'
 
 const originalRoot = new URL('../src/assets/manga-library/', import.meta.url)
 const virtualId = 'virtual:manga-shelf-covers'
-export const coverThumbnailThreshold = 64 * 1024
-export const coverThumbnailBox = { width: 480, height: 720 } as const
 
 /** Smaller shelf-only derivatives; never rewrite an original page or cover.
  * Small existing covers remain untouched. */
@@ -31,8 +31,8 @@ export function encodeCoverThumbnail(original: Buffer): Buffer {
   const output = join(directory, 'cover.webp')
   try {
     const result = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-threads', '1',
-      '-i', 'pipe:0', '-frames:v', '1', '-vf', filter, '-c:v', 'libwebp', '-quality', '82',
-      '-compression_level', '4', '-threads', '1', '-f', 'webp', output], {
+      '-i', 'pipe:0', '-frames:v', '1', '-vf', filter, '-c:v', 'libwebp', '-quality', String(thumbnailRecipe.quality),
+      '-compression_level', String(thumbnailRecipe.compression), '-threads', '1', '-f', 'webp', output], {
       input: original, timeout: 20_000, maxBuffer: 8 * 1024 * 1024,
     })
     if (result.error) throw result.error
@@ -50,14 +50,26 @@ export function mangaThumbnailPlugin(): Plugin {
     buildStart() {
       references = {}
       if (!building) return
-      let originalBytes = 0, shelfBytes = 0
+      let originalBytes = 0, shelfBytes = 0, cacheHits = 0, encoded = 0
+      const cacheDirectory = process.env.N1_MANGA_CACHE_DIR
       for (const book of mangaBooks) {
         const source = new URL(book.id + '/cover.webp', originalRoot)
         this.addWatchFile(fileURLToPath(source))
         const original = readFileSync(source)
         originalBytes += original.length
         try {
-          const thumbnail = chooseCoverThumbnail(original, encodeCoverThumbnail)
+          let thumbnail = loadCachedThumbnail(cacheDirectory, original)
+          if (thumbnail) cacheHits++
+          else {
+            thumbnail = chooseCoverThumbnail(original, bytes => { encoded++; return encodeCoverThumbnail(bytes) })
+            if (thumbnail) {
+              if (!validCachedThumbnail(original, thumbnail)) throw Error('Invalid static WebP dimensions')
+              if (cacheDirectory) {
+                try { storeCachedThumbnail(cacheDirectory, original, thumbnail) }
+                catch (error) { this.warn('Thumbnail cache write failed: ' + String(error)) }
+              }
+            }
+          }
           if (thumbnail) {
             references[book.id] = this.emitFile({ type: 'asset', name: 'manga-thumb-' + book.id + '.webp', source: thumbnail })
             shelfBytes += thumbnail.length
@@ -71,7 +83,7 @@ export function mangaThumbnailPlugin(): Plugin {
         }
       }
       console.log('N1 manga shelf budget: ' + JSON.stringify({ books: mangaBooks.length, thumbnails: Object.keys(references).length,
-        originalBytes, shelfBytes, savedBytes: originalBytes - shelfBytes }))
+        originalBytes, shelfBytes, savedBytes: originalBytes - shelfBytes, cacheHits, encoded }))
     },
     resolveId(id) { if (id === virtualId) return '\0' + virtualId },
     load(id) {

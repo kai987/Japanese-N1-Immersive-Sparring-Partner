@@ -184,20 +184,46 @@ jobs:
         working-directory: n1
         run: npm run validate:content
 
+      - name: Restore manga thumbnails
+        if: steps.metadata.outputs.changed == 'true'
+        id: manga_thumbnail_cache
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/n1-manga-thumbnails
+          key: n1-manga-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('n1/scripts/manga-thumbnail-plugin.ts', 'n1/scripts/lib/mangaThumbnailCache.ts') }}-${{ hashFiles('n1/src/data/manga-library.ts', 'n1/src/assets/manga-library/*/cover.webp') }}
+          restore-keys: |
+            n1-manga-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('n1/scripts/manga-thumbnail-plugin.ts', 'n1/scripts/lib/mangaThumbnailCache.ts') }}-
+
       - name: Prepare manga thumbnail encoder
         if: steps.metadata.outputs.changed == 'true'
         working-directory: n1
         timeout-minutes: 5
+        env:
+          N1_MANGA_CACHE_DIR: ${{ runner.temp }}/n1-manga-thumbnails
         run: bash scripts/ci-prepare-manga-encoder.sh
 
       - name: Validate audio snapshot, content and unit contracts
         if: steps.metadata.outputs.changed == 'true'
         working-directory: n1
+        env:
+          N1_MANGA_CACHE_DIR: ${{ runner.temp }}/n1-manga-thumbnails
         run: |
           npm run audio:validate -- --snapshot
           npm test
           npm run build:ci
           git diff --check
+
+
+      - name: Save manga thumbnails
+        if: steps.metadata.outputs.changed == 'true' && steps.manga_thumbnail_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/n1-manga-thumbnails
+          key: ${{ steps.manga_thumbnail_cache.outputs.cache-primary-key }}
 
       - name: Commit audio metadata with fast-forward protection
         if: steps.metadata.outputs.changed == 'true'

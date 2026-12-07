@@ -324,3 +324,26 @@ test('performance report reuses the exact archive and never becomes a deployment
   assert.match(benchmark, /run: npm run bench:site/)
   assert.doesNotMatch(benchmark, /npm run build|deploy-pages@|pages: write|id-token: write/)
 })
+
+test('manga cache is optional, keyed by original and recipe, and validated before skipping encoder installation', () => {
+  for (const source of [pages, workflow, sharedAudio]) {
+    const step = (name: string) => {
+      const start = source.indexOf('      - name: ' + name + '\n')
+      assert.ok(start >= 0, name)
+      const end = source.indexOf('\n      - name:', start + 1)
+      return source.slice(start, end < 0 ? undefined : end)
+    }
+    const restore = step('Restore manga thumbnails'), prepare = step('Prepare manga thumbnail encoder'), save = step('Save manga thumbnails')
+    assert.match(restore, /actions\/cache\/restore@v4/)
+    assert.match(restore, /continue-on-error: true/)
+    assert.match(restore, /hashFiles\([^)]*manga-thumbnail-plugin\.ts[^)]*mangaThumbnailCache\.ts/)
+    assert.match(restore, /hashFiles\([^)]*manga-library\.ts[^)]*cover\.webp/)
+    assert.match(prepare, /N1_MANGA_CACHE_DIR:/)
+    assert.match(save, /actions\/cache\/save@v4/)
+    assert.match(save, /continue-on-error: true/)
+    assert.ok(source.indexOf('- name: Restore manga thumbnails') < source.indexOf('- name: Prepare manga thumbnail encoder'))
+    assert.ok(source.indexOf('npm run build:ci') < source.indexOf('- name: Save manga thumbnails'))
+  }
+  const prepareScript = readFileSync(new URL('../scripts/ci-prepare-manga-encoder.sh', import.meta.url), 'utf8')
+  assert.ok(prepareScript.indexOf('node scripts/check-manga-thumbnail-cache.ts') < prepareScript.indexOf('sudo apt-get'))
+})
