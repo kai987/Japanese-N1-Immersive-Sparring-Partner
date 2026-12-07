@@ -9,3 +9,7 @@
 ## V1.8.9
 
 固定解析器版本 e82945a3d024bbb3c2dd1632885ed9cfee442a79。原精确查询优先，额外显示词性验证的形态关联、原形/正文读音证据、39 个独立表达，以及有明确原教材ID/date/scope/example的语境候选。原教材、朗读、个人记事本、ID、错题、原学习标记均不修改；独立表达只链接组件，不把组件当成整词复习卡。手动输入/记事本不推断读音角色或历史语境；前缀搜索仍只查原词典。真实教材浏览器回归验证形态和独立项。
+
+## V1.8.9 performance maintenance
+
+SDK 1.0.1 pinned to 813b342f11f5ac206bfa7ead5c9a2ecbdcdade06. Same public lookup contract and lexical 1.8.9 rules; indexed validated search shards, grouped batch requests, bounded completed cache and independent pending loads. No data migration, audio or lesson changes. The shared historical benchmark validated exact outputs and semantic fingerprints across 4,125 source occurrences, 1,515 queries and 294 lexical cases. Existing learner history is retained.
