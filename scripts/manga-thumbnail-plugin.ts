@@ -1,0 +1,74 @@
+import type { Plugin } from 'vite'
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { mangaBooks } from '../src/data/manga-library.ts'
+
+const originalRoot = new URL('../src/assets/manga-library/', import.meta.url)
+const virtualId = 'virtual:manga-shelf-covers'
+export const coverThumbnailThreshold = 64 * 1024
+export const coverThumbnailBox = { width: 480, height: 720 } as const
+
+/** Smaller shelf-only derivatives; never rewrite an original page or cover.
+ * Small existing covers remain untouched. */
+export function chooseCoverThumbnail(original: Buffer, encode: (bytes: Buffer) => Buffer): Buffer | undefined {
+  if (original.length <= coverThumbnailThreshold) return undefined
+  const result = encode(original)
+  if (result.length < 12 || result.toString('ascii', 0, 4) !== 'RIFF' || result.toString('ascii', 8, 12) !== 'WEBP')
+    throw new Error('Thumbnail encoder did not return WebP')
+  return result.length < original.length ? result : undefined
+}
+
+export function encodeCoverThumbnail(original: Buffer): Buffer {
+  const { width, height } = coverThumbnailBox
+  const filter = "scale=w='min(" + width + ",iw)':h='min(" + height + ",ih)':force_original_aspect_ratio=decrease:flags=lanczos"
+  const result = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-threads', '1',
+    '-i', 'pipe:0', '-frames:v', '1', '-vf', filter, '-c:v', 'libwebp', '-quality', '82',
+    '-compression_level', '4', '-threads', '1', '-f', 'webp', 'pipe:1'], {
+    input: original, timeout: 20_000, maxBuffer: 8 * 1024 * 1024,
+  })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error('ffmpeg WebP thumbnail failed: ' + result.stderr.toString('utf8').slice(0, 500))
+  return result.stdout
+}
+
+export function mangaThumbnailPlugin(): Plugin {
+  let building = false
+  let references: Record<string, string> = {}
+  return {
+    name: 'manga-shelf-thumbnails',
+    configResolved(config) { building = config.command === 'build' },
+    buildStart() {
+      references = {}
+      if (!building) return
+      let originalBytes = 0, shelfBytes = 0
+      for (const book of mangaBooks) {
+        const source = new URL(book.id + '/cover.webp', originalRoot)
+        this.addWatchFile(fileURLToPath(source))
+        const original = readFileSync(source)
+        originalBytes += original.length
+        try {
+          const thumbnail = chooseCoverThumbnail(original, encodeCoverThumbnail)
+          if (thumbnail) {
+            references[book.id] = this.emitFile({ type: 'asset', name: 'manga-thumb-' + book.id + '.webp', source: thumbnail })
+            shelfBytes += thumbnail.length
+          } else shelfBytes += original.length
+        } catch (error) {
+          // The local preview remains usable without a system image encoder.
+          // Hosted releases must not silently skip their intended optimization.
+          if (process.env.GITHUB_ACTIONS === 'true') this.error('Cannot prepare manga cover ' + book.id + ': ' + String(error))
+          this.warn('Using original shelf cover for ' + book.id + ': ' + String(error))
+          shelfBytes += original.length
+        }
+      }
+      console.log('N1 manga shelf budget: ' + JSON.stringify({ books: mangaBooks.length, thumbnails: Object.keys(references).length,
+        originalBytes, shelfBytes, savedBytes: originalBytes - shelfBytes }))
+    },
+    resolveId(id) { if (id === virtualId) return '\0' + virtualId },
+    load(id) {
+      if (id !== '\0' + virtualId) return
+      return 'export default {' + Object.entries(references).map(([book, reference]) =>
+        JSON.stringify(book) + ':import.meta.ROLLUP_FILE_URL_' + reference).join(',') + '};'
+    },
+  }
+}

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import thumbnails from 'virtual:manga-shelf-covers'
 import { mangaBooks } from '../data/manga-library'
 import { MangaReader } from './MangaReader'
 import '../manga-library.css'
@@ -12,6 +13,14 @@ const readHash = () => window.location.hash
 function subscribe(notify: () => void) {
   window.addEventListener('hashchange', notify)
   return () => window.removeEventListener('hashchange', notify)
+}
+
+function ShelfCover({ original, thumbnail, index }: { original?: string; thumbnail?: string; index: number }) {
+  const [fallback, setFallback] = useState(false)
+  const source = !fallback && thumbnail ? thumbnail : original
+  return <img src={source} alt="" decoding="async" loading={index < 2 ? 'eager' : 'lazy'}
+    fetchPriority={index === 0 ? 'high' : index >= 2 ? 'low' : 'auto'}
+    onError={() => { if (thumbnail && source === thumbnail) setFallback(true) }} />
 }
 
 export default function MangaLibrary() {
@@ -34,7 +43,8 @@ export default function MangaLibrary() {
       <h1 ref={heading} tabIndex={-1} lang="ja">{book.title}</h1>
       <p lang="ja">{book.edition}</p>
     </header>
-    <MangaReader pages={book.pages} index={index} originalUrl={imageUrl(book.id, page.id)}
+    <MangaReader pages={book.pages} index={index} originalUrl={imageUrl(book.id, page.id)} eager
+      nextUrl={book.pages[index + 1] ? imageUrl(book.id, book.pages[index + 1].id) : undefined}
       onSelect={next => window.location.replace(bookLink(book.id, next + 1))} />
   </section>
 
@@ -44,9 +54,9 @@ export default function MangaLibrary() {
       <p>{mangaBooks.length} 篇日文短篇 · 双页从右向左阅读</p>
     </header>
     {hash.startsWith('#manga/') && <p role="status">这条链接对应的作品或页码不存在，请从目录选择。</p>}
-    <ul className="manga-shelf">{mangaBooks.map(item => <li key={item.id}>
+    <ul className="manga-shelf">{mangaBooks.map((item, index) => <li key={item.id}>
       <a className="manga-book" href={bookLink(item.id)} aria-labelledby={'title-' + item.id}>
-        <div className="manga-cover"><img src={imageUrl(item.id, 'cover')} alt="" decoding="async" /></div>
+        <div className="manga-cover"><ShelfCover original={imageUrl(item.id, 'cover')} thumbnail={thumbnails[item.id]} index={index} /></div>
         <div className="manga-book-info">
           <h2 id={'title-' + item.id} lang="ja">{item.title}</h2>
           <p lang="ja">{item.edition}</p>

@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mangaPrefetchDelay } from '../src/lib/mangaPrefetch.ts'
+import { coverThumbnailThreshold } from '../scripts/manga-thumbnail-plugin.ts'
 import { mangaBooks } from '../src/data/manga-library.ts'
 
 test('the library follows live notes and serves every registered story in order', async ({ page }) => {
@@ -11,6 +15,7 @@ test('the library follows live notes and serves every registered story in order'
   await expect(page.getByRole('heading', { name: '漫画专栏' })).toBeVisible()
   const covers = page.locator('.manga-cover img')
   await expect(covers).toHaveCount(mangaBooks.length)
+  for (const cover of await covers.all()) await cover.scrollIntoViewIfNeeded()
   await expect.poll(() => covers.evaluateAll(imgs => imgs.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true)
   expect(requests).toHaveLength(mangaBooks.length)
 
@@ -114,4 +119,69 @@ test('Dorami story keeps its portrait cover, all nine supplied spreads and direc
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   await page.getByRole('button', { name: '上一页' }).click()
   await expect(select).toHaveValue('spread-08')
+})
+
+test('shelf transfers only covers or smaller derivatives, and every original remains in the verified release', async ({ page }) => {
+  const release = await page.request.get('/n1-release.json')
+  expect(release.ok()).toBe(true)
+  const manifest = await release.json() as { files: Record<string, { sha256: string; bytes: number }> }
+  const requests: string[] = []
+  page.on('request', request => { if (/\.webp$/.test(new URL(request.url()).pathname)) requests.push(request.url()) })
+  await page.goto('/#manga')
+  const covers = page.locator('.manga-cover img')
+  await expect(covers).toHaveCount(mangaBooks.length)
+  let originals = 0, transferred = 0
+  for (const [index, book] of mangaBooks.entries()) {
+    const original = readFileSync(new URL('../src/assets/manga-library/' + book.id + '/cover.webp', import.meta.url))
+    const sha = createHash('sha256').update(original).digest('hex')
+    const originalAsset = Object.entries(manifest.files).find(([, file]) => file.sha256 === sha && file.bytes === original.length)
+    expect(originalAsset, book.id + ' original bytes').toBeDefined()
+    originals += original.length
+    const cover = covers.nth(index)
+    await cover.scrollIntoViewIfNeeded()
+    await expect.poll(() => cover.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    const url = new URL((await cover.getAttribute('src'))!, page.url())
+    const path = 'assets/' + url.pathname.split('/').at(-1)
+    expect(manifest.files[path]).toBeDefined()
+    transferred += manifest.files[path].bytes
+    if (path.includes('manga-thumb-')) {
+      expect(path).toContain('manga-thumb-' + book.id + '-')
+      expect(manifest.files[path].bytes).toBeLessThan(original.length)
+      expect(await cover.evaluate(img => Math.max((img as HTMLImageElement).naturalWidth / 480, (img as HTMLImageElement).naturalHeight / 720))).toBeLessThanOrEqual(1)
+    } else if (process.env.GITHUB_ACTIONS === 'true') {
+      expect(original.length).toBeLessThanOrEqual(coverThumbnailThreshold)
+    }
+    if (index >= 2) await expect(cover).toHaveAttribute('loading', 'lazy')
+  }
+  expect(new Set(requests).size).toBe(mangaBooks.length)
+  if (process.env.GITHUB_ACTIONS === 'true') expect(transferred).toBeLessThan(originals * .6)
+})
+
+test('only the immediate next original is prefetched after the selected page loads', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: false, effectiveType: '4g' } }))
+  const requested: string[] = []
+  page.on('request', request => { if (/\/spread-\d+-[^/]+\.webp$/.test(new URL(request.url()).pathname)) requested.push(request.url()) })
+  await page.goto('/#manga/payan-unso/1')
+  const image = page.locator('.live-manga-image')
+  await expect(image).toHaveJSProperty('naturalWidth', 2080)
+  await expect(image).toHaveAttribute('loading', 'eager')
+  await expect.poll(() => requested.some(url => /\/spread-02-/.test(url))).toBe(true)
+  expect(new Set(requested).size).toBe(2)
+  await page.getByRole('button', { name: '下一页' }).click()
+  await expect(page.getByLabel('选择漫画页')).toHaveValue('spread-02')
+  await expect(image).toHaveJSProperty('naturalWidth', 2080)
+  await expect(page.getByRole('link', { name: '打开原图', exact: true })).toHaveAttribute('href', (await image.getAttribute('src'))!)
+  await expect.poll(() => requested.some(url => /\/spread-03-/.test(url))).toBe(true)
+  expect(new Set(requested).size).toBe(3)
+})
+
+test('data saver leaves only the selected manga page on the network', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true, effectiveType: '4g' } }))
+  const requested: string[] = []
+  page.on('request', request => { if (/\/spread-\d+-[^/]+\.webp$/.test(new URL(request.url()).pathname)) requested.push(request.url()) })
+  await page.goto('/#manga/payan-unso/1')
+  await expect(page.locator('.live-manga-image')).toHaveJSProperty('naturalWidth', 2080)
+  // Observe longer than the deliberate prefetch delay to prove no extra request.
+  await page.waitForTimeout(mangaPrefetchDelay + 350)
+  expect(new Set(requested).size).toBe(1)
 })
