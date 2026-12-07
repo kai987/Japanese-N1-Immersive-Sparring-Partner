@@ -5,6 +5,7 @@ import noteData from 'virtual:n1-note-search'
 import { decodeLessonSearchIndex, decodeProjectNotesIndex } from '../lib/searchIndexCodec'
 import { isExpiredResource, reloadWithSearch, ResourceRequestError } from '../lib/resourceRecovery'
 import { SearchHighlight } from './SearchHighlight'
+import { DictionaryLookup } from './DictionaryLookup'
 
 const emptyLessonIndex: LessonSearchIndex = []
 let notes: ProjectNotesIndex | undefined
@@ -152,6 +153,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
         {expanded ? '收起结果' : `查看全部结果（共 ${total} 条）`}
       </button></div> : null}
       {lessonIndex && !results.length ? <div className="daily-search-empty">试试日语、读音或中文，例如「間に合う」「はなしあう」「期限」。</div> : null}
+      {contentQuery.trim()&&<DictionaryLookup key={contentQuery} word={contentQuery} prefix label="搜索共通词汇数据库" />}
       {!lessonIndex ? <div className="daily-search-empty" role="status">
         {loadError === 'missing' ? <>
           <p>每日教材的搜索索引已失效。刷新页面后可用原关键词继续搜索。</p>
