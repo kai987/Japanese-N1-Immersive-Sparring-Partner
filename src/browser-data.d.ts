@@ -3,7 +3,7 @@ declare module 'virtual:n1-catalog' {
   export default catalog
 }
 declare module 'virtual:n1-data-assets' {
-  const assets: { lessons: Record<string, string>; searchIndex: string; noteSearchIndex: string; noteSearchSha256: string; audioScopes: Record<string, string> }
+  const assets: { lessons: Record<string, string>; searchIndex: string; searchIndexSha256: string; noteSearchIndex: string; noteSearchSha256: string; audioScopes: Record<string, string> }
   export default assets
 }
 declare module 'virtual:n1-audio-client' {

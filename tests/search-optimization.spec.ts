@@ -168,6 +168,8 @@ test('a verified note index survives a new page load and supports offline search
   expect(noteRequests).toBe(1)
   const savedUrls = await page.evaluate(async () => (await (await caches.open('n1-note-index-v1')).keys()).map(request => request.url))
   expect(savedUrls.filter(url => /n1-note-search-index-.*\.json/.test(url))).toHaveLength(1)
+  // Remove only the lesson cache to exercise independent partial recovery.
+  await page.evaluate(() => caches.delete('n1-lesson-index-v1'))
   // A fresh document has no in-memory note index. The exact-version cache
   // must work even though the daily lesson index is unavailable.
   await page.goto('/')
@@ -207,5 +209,70 @@ test('tampered cached JSON and a valid-looking wrong network payload cannot beco
   await results(page).getByRole('button', { name: '重试加载笔记搜索', exact: true }).click()
   await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
   await expect(results(page).getByRole('status')).toHaveCount(0)
+  expect(requests).toBe(3)
+})
+
+
+test('same-release lesson and note indexes survive a new document and full offline search without new downloads', async ({ page, context }) => {
+  let lessons = 0, notes = 0
+  page.on('request', request => {
+    if (/n1-search-index-.*\.json/.test(request.url())) lessons++
+    if (/n1-note-search-index-.*\.json/.test(request.url())) notes++
+  })
+  await page.goto('/')
+  await search(page).fill('間に合う')
+  await expect(results(page).toHaveAttribute('aria-busy', 'false'))
+  await expect(results(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  const before = await results(page).locator('.project-search-group').allTextContents()
+  expect(lessons).toBe(1)
+  expect(notes).toBe(1)
+  const lessonKeys = await page.evaluate(async () => (await (await caches.open('n1-lesson-index-v1')).keys()).map(request => request.url))
+  expect(lessonKeys.filter(url => /n1-search-index-.*\.json/.test(url))).toHaveLength(1)
+  await page.reload()
+  await expect(page.locator('.hero h1')).toBeVisible()
+  await context.setOffline(true)
+  try {
+    await search(page).fill('間に合う')
+    await expect(results(page).toHaveAttribute('aria-busy', 'false'))
+    await expect(results(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+    await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+    expect(await results(page).locator('.project-search-group').allTextContents()).toEqual(before)
+    await search(page).fill('いけない')
+    await expect(results(page).locator('[data-search-target="live-2026-10-29-prohibition"]')).toBeVisible()
+    await expect(results(page).toHaveAttribute('aria-busy', 'false'))
+    await expect(results(page).getByRole('status')).toHaveCount(0)
+    expect(lessons).toBe(1)
+    expect(notes).toBe(1)
+  } finally { await context.setOffline(false) }
+})
+
+test('tampered lesson cache and wrong network bytes cannot become a complete index', async ({ page }) => {
+  let requests = 0, wrong = false
+  await page.route('**/assets/n1-search-index-*.json', route => {
+    requests++
+    return wrong ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"version":3,"strings":[],"texts":[],"lessons":[]}' }) : route.continue()
+  })
+  await page.goto('/')
+  await search(page).fill('間に合う')
+  await expect(results(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(results(page).toHaveAttribute('aria-busy', 'false'))
+  await page.evaluate(async () => {
+    const cache = await caches.open('n1-lesson-index-v1')
+    const entry = (await cache.keys()).find(request => /n1-search-index-.*\.json/.test(request.url))
+    if (!entry) throw Error('Missing lesson cache')
+    await cache.put(entry, new Response('{"version":3,"strings":[],"texts":[],"lessons":[]}'))
+  })
+  wrong = true
+  await page.reload()
+  await search(page).fill('間に合う')
+  await expect(results(page).getByRole('button', { name: '重试加载搜索', exact: true })).toBeVisible()
+  await expect(results(page).locator('[data-search-kind="compound"]')).toHaveCount(2)
+  await expect(results(page).locator('[data-search-kind="lesson"]')).toHaveCount(0)
+  expect(await page.evaluate(async () => (await (await caches.open('n1-lesson-index-v1')).keys()).length)).toBe(0)
+  wrong = false
+  await results(page).getByRole('button', { name: '重试加载搜索', exact: true }).click()
+  await expect(results(page).locator('[data-search-kind="lesson"]').first()).toBeVisible()
+  await expect(results(page).toHaveAttribute('aria-busy', 'false'))
   expect(requests).toBe(3)
 })

@@ -68,7 +68,7 @@ export class SearchController {
     this.transport = this.localFactory()
     this.running = false
     // A destroyed worker no longer owns usable indexes. Restart only the
-    // requested resources, retaining the exact-version note-cache recovery.
+    // requested resources, retaining exact-version lesson and note cache recovery.
     this.publish({ ...initial(), backend: 'main', revision: this.snapshot.revision + 1 })
     for (const resource of this.requested) this.ensure(resource)
     this.schedule()

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { SearchController, searchResultKey, type SearchTransport } from '../src/lib/searchController.ts'
 import type { SearchCommand, SearchReply } from '../src/lib/projectSearchEngine.ts'
 
-const config = { lessonUrl: 'https://example.invalid/lessons', noteUrl: 'https://example.invalid/notes', noteSha256: 'a'.repeat(64), persistentNotes: true }
+const config = { lessonUrl: 'https://example.invalid/lessons', noteUrl: 'https://example.invalid/notes', lessonSha256: 'b'.repeat(64), noteSha256: 'a'.repeat(64), persistentIndexes: true }
 function fake() {
   const requests: { command: SearchCommand; resolve: (reply: SearchReply) => void }[] = []
   let closed = 0

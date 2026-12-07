@@ -75,9 +75,10 @@ After the unchanged ordinary exact-release measurements, compare V2-main,
 V2-Worker, V3-main and V3-Worker using the **same** production application.
 The benchmark verifies the released lesson index and reconstructs the other
 encoding from the decoded corpus. Both encodings must restore every field
-exactly. Only the loopback server's matrix response substitutes that
-alternative index, in memory; the deployment archive and its manifest
-are never modified. The note index stays byte-identical.
+exactly. Only the loopback matrix substitutes that alternative index and
+its pinned digest literal in verified in-memory JS copies. The deployment
+archive and its manifest are never modified; verification remains enabled
+in both modes. The note index stays byte-identical.
 
 Each combination runs four fresh 390×844 Chromium contexts per network:
 fast gzip loopback and paced gzip (80ms initial delay, 625,000 bytes/s per
@@ -96,3 +97,14 @@ to use only the actual release files. The older threadComparison field
 contains the V3 paced subset; searchMatrix contains the full comparison.
 These are lab measurements, not field INP, real phone or mobile carrier
 measurements. Do not choose an encoding solely by raw byte savings.
+
+
+## Persistent search cache comparison
+
+Three fresh contexts each perform a first complete search, then reload the
+document and search the same release with its verified Cache Storage entries.
+Both use the actual V3 release, Worker backend, narrow viewport and paced
+network. The report records first-use and cached-document latency, document
+long tasks and avoided raw/gzip bytes. Cached queries must produce identical
+results and zero additional index requests. These are index-transfer savings,
+not total site download savings or real mobile carrier measurements.
