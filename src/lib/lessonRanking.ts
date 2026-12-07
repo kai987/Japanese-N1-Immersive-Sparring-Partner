@@ -4,17 +4,15 @@ export interface RankedLesson { lesson: LessonSearchRecord['lesson']; best: Inde
 
 const fuzzySubsequenceScore = (query: string, target: string) => {
   if (query.length < 3 || target.length < query.length) return 0
-  let q = 0
-  let start = -1
-  let end = -1
-  for (let i = 0; i < target.length && q < query.length; i += 1) {
-    if (target[i] === query[q]) {
-      if (start === -1) start = i
-      end = i
-      q += 1
-    }
+  // indexOf finds the same first successive UTF-16 code units as the
+  // original greedy scan, while skipping long non-matching runs natively.
+  const start = target.indexOf(query[0])
+  if (start === -1) return 0
+  let end = start
+  for (let i = 1; i < query.length; i += 1) {
+    end = target.indexOf(query[i], end + 1)
+    if (end === -1) return 0
   }
-  if (q !== query.length || start === -1) return 0
   const spread = end - start + 1
   const density = query.length / spread
   return density >= 0.45 ? 18 * density : 0
