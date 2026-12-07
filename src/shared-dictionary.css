@@ -1,0 +1,14 @@
+.shared-dictionary{min-width:0;margin:12px 0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);overflow-wrap:anywhere;font-size:13px;text-align:left;line-height:1.65}
+.shared-dictionary button{cursor:pointer;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-2);color:var(--accent);padding:6px 9px;font-size:12px;text-align:left}
+.shared-dictionary .dictionary-toggle{font-weight:650;width:100%;text-align:left}
+.shared-dictionary p{margin:6px 0}.shared-dictionary small,.dictionary-muted{color:var(--muted);font-size:11px}
+.dictionary-entry-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;padding:10px 0}.dictionary-entry-head strong{font-size:17px}
+.dictionary-sense{padding:9px 0;border-top:1px solid var(--border)}
+.dictionary-example{background:var(--surface-2);border-left:2px solid var(--accent-2);padding:6px 10px;margin:8px 0}
+.shared-dictionary a{color:var(--accent);text-underline-offset:3px}
+.dictionary-candidate{display:block;width:100%;margin:6px 0}
+.dictionary-query-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dictionary-query form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:8px}
+.dictionary-query label{display:grid;gap:3px;min-width:0;flex:1 1 150px;color:var(--muted);font-size:11px}
+.dictionary-query input{min-width:0;width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text);font:inherit}
+.daily-search-results .shared-dictionary{margin:8px;max-width:100%}.daily-search-results .dictionary-entry{max-height:300px;overflow:auto}.notebook-card .shared-dictionary{margin-block:8px}

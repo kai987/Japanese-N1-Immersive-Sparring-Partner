@@ -1,9 +1,12 @@
 import { Icon, SectionHeader } from '../components/StudyUI'
+import {useRef} from 'react'
+import {DictionaryQuery} from '../components/DictionaryLookup'
 import { AudioButton, SentenceAudio } from '../components/AudioButton'
 import type { LessonPageProps } from './types'
 import type { ReadingMode } from '../types'
 
 export function ImmersionPage({ lesson, highlight, go, readingMode, setReadingMode, completed, markImmersionComplete }: LessonPageProps & { readingMode: ReadingMode; setReadingMode: (mode: ReadingMode) => void; completed: boolean; markImmersionComplete: () => void }) {
+  const articleRef=useRef<HTMLElement>(null)
   return (
   <div className="page-enter reading-page">
     <SectionHeader eyebrow="01" title="没入読解" description="まずは日本語だけで読み、分からない部分は前後の文脈から推測しましょう。" />
@@ -13,7 +16,8 @@ export function ImmersionPage({ lesson, highlight, go, readingMode, setReadingMo
       ))}
     </div>
 
-    <article className="reading-paper">
+    <DictionaryQuery selectionRoot={articleRef}/>
+    <article className="reading-paper" ref={articleRef}>
       <div className="article-head" id="immersion-title" tabIndex={-1}><span>N1 IMMERSION · DAY {lesson.day}</span><div className="audio-heading"><h1>{highlight(lesson.immersion.title)}</h1><AudioButton text={lesson.immersion.title} /></div></div>
       {lesson.immersion.paragraphs.map((p, index) => (
         <div className="paragraph-block" id={`immersion-paragraph-${index}`} tabIndex={-1} key={`${lesson.date}-${index}`}>

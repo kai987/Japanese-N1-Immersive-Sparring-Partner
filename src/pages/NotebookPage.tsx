@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Icon, SectionHeader } from '../components/StudyUI'
 import { NotebookSentenceAnalysis } from '../components/NotebookSentenceAnalysis'
 import { NotebookWordUsage } from '../components/NotebookWordUsage'
+import { DictionaryLookup,DictionaryQuery } from '../components/DictionaryLookup'
 import { getNotebookSentenceAnalysis, getNotebookVisibleNotes } from '../lib/notebookSentenceAnalysis'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { tokyoDate } from '../lib/progress'
@@ -76,6 +77,7 @@ export default function NotebookPage() {
       <input type="search" placeholder="日语、读音、中文释义或备注" value={query} onChange={event => setQuery(event.target.value)} />
     </label>
     <p className="notebook-local-note">个人编辑保存在此浏览器；不上传到服务器，不计入每日学习进度，也不包含在现有「学習履歴」备份中。</p>
+    <details className="shared-dictionary"><summary>查词工具（独立于个人笔记）</summary><DictionaryQuery /></details>
     {storage.failed ? <div className="storage-notice" role="alert"><p>本机保存失败。关闭或刷新页面前，请先重试保存，以免丢失本次修改。</p><button className="text-btn" onClick={storage.retry}>重试保存</button></div>
       : storage.recovered ? <div className="storage-notice" role="status"><p>部分本地笔记数据无法读取，其他有效记录已保留。</p><button className="text-btn" onClick={storage.dismiss}>关闭提示</button></div> : null}
     {formOpen ? <form className="notebook-editor" id="notebook-editor" onSubmit={save} aria-label={editing ? '编辑笔记' : '新增笔记'}>
@@ -126,6 +128,7 @@ export default function NotebookPage() {
         {analysis ? <NotebookSentenceAnalysis entry={entry} analysis={analysis} /> :
           entry.meaning ? <div className="notebook-meaning"><span className="detail-label">中文释义</span><p>{entry.meaning}</p></div> : null}
         {visibleNotes ? <div className="notebook-usage"><span className="detail-label">{analysis ? '个人备注' : '用法与例句'}</span>{entry.kind === 'word' ? <NotebookWordUsage entry={entry} notes={visibleNotes} /> : <p>{visibleNotes}</p>}</div> : null}
+        {entry.kind === 'word' && <DictionaryLookup word={entry.text} reading={entry.reading} />}
         <div className="notebook-actions">
           {deleting === entry.id ? <><span className="notebook-delete-question">确认删除这条笔记？</span>
             <button type="button" className="notebook-secondary notebook-danger" onClick={() => remove(entry)}>确认删除</button>
