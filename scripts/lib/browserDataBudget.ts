@@ -9,9 +9,10 @@ type Bundle = Record<string, Chunk | Asset>
 export const browserDataBudget = {
   initialJavaScript: { bytes: 1_100_000, gzipBytes: 360_000 },
   searchIndex: { bytes: 8_000_000, gzipBytes: 1_900_000 },
+  noteSearchIndex: { bytes: 2_000_000, gzipBytes: 800_000 },
 } as const
 
-export function assertBrowserDataBudget(bundle: Bundle, searchPath: string) {
+export function assertBrowserDataBudget(bundle: Bundle, searchPath: string, notePath?: string) {
   const initial = new Map<string, Chunk>()
   const visit = (file: Chunk) => {
     if (initial.has(file.fileName)) return
@@ -24,6 +25,7 @@ export function assertBrowserDataBudget(bundle: Bundle, searchPath: string) {
   for (const file of initial.values()) for (const id of Object.keys(file.modules)) {
     const path = id.replaceAll('\\', '/').split('?')[0]
     if (forbidden.test(path)) throw new Error(`Full learning data entered initial JavaScript: ${id}`)
+    if (path === '\0virtual:n1-note-search' || path === 'virtual:n1-note-search') throw new Error('Note search projection entered initial JavaScript')
     if (lexical.test(path)) throw new Error(`On-demand lexical evidence entered initial JavaScript: ${id}`)
   }
   const entry = [...initial.values()].reduce((total, file) => ({ bytes: total.bytes + Buffer.byteLength(file.code), gzipBytes: total.gzipBytes + gzipSync(file.code).length }), { bytes: 0, gzipBytes: 0 })
@@ -35,6 +37,14 @@ export function assertBrowserDataBudget(bundle: Bundle, searchPath: string) {
     if (actual.bytes > limit.bytes || actual.gzipBytes > limit.gzipBytes) {
       throw new Error(`${label} exceeds browser data budget: ${actual.bytes} bytes / ${actual.gzipBytes} gzip; limit ${limit.bytes} / ${limit.gzipBytes}`)
     }
+  }
+  if (notePath !== undefined) {
+    const note = bundle[notePath]
+    if (notePath === searchPath || note?.type !== 'asset') throw new Error('Note search payload missing from bundle budget')
+    const bytes = Buffer.from(note.source), noteSize = { bytes: bytes.length, gzipBytes: gzipSync(bytes).length }
+    const limit = browserDataBudget.noteSearchIndex
+    if (noteSize.bytes > limit.bytes || noteSize.gzipBytes > limit.gzipBytes) throw new Error(`Note search index exceeds browser data budget: ${noteSize.bytes} bytes / ${noteSize.gzipBytes} gzip`)
+    return { initialJavaScript: entry, searchIndex: searchSize, noteSearchIndex: noteSize }
   }
   return { initialJavaScript: entry, searchIndex: searchSize }
 }

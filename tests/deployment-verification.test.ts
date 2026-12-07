@@ -140,3 +140,18 @@ test('audio scope identity and search string references cannot be accepted merel
   })
   await assert.rejects(verifyPublishedRelease({ baseUrl, expectedManifest: wrongSearch.expectedManifest, ...scriptedFetch(wrongSearch) }), /search index is invalid/)
 })
+
+test('a new release explicitly verifies the deferred note search asset, while old manifests remain readable', async () => {
+  const notePath = 'assets/n1-note-search-index-fixture.json'
+  for (const [valid, content] of [[true, '{"version":1,"strings":[],"compounds":[],"live":[]}'], [false, '{"version":9}']] as const) {
+    const fixture = deploymentFixture()
+    fixture.files[notePath] = content
+    fixture.manifest = createReleaseManifest({ ...fixture.manifest, noteSearchIndex: notePath,
+      files: Object.entries(fixture.files).filter(([path]) => path !== releaseManifestName).map(([path, content]) => ({ path, content })) })
+    fixture.expectedManifest = JSON.stringify(fixture.manifest, null, 2) + '\n'
+    fixture.files[releaseManifestName] = fixture.expectedManifest
+    const check = verifyPublishedRelease({ baseUrl, expectedManifest: fixture.expectedManifest, target, ...scriptedFetch(fixture) })
+    if (valid) assert.equal((await check).verifiedFiles, 7)
+    else await assert.rejects(check, /Published note search index is invalid/)
+  }
+})
