@@ -6,7 +6,7 @@ export function clearDictionarySnapshot(){active=undefined}
 export function dictionarySnapshot(){
  return active??=client.openSnapshot().catch(e=>{active=undefined;throw e})
 }
-export async function candidateDetail(s:Snapshot,c:Candidate,p:Pair):Promise<Entry>{
+export async function candidateDetail(s:Snapshot,c:Pick<Candidate,'id'>,p:Pair):Promise<Entry>{
  const entry=await s.getEntry(c.id)
  if(!entry||!entry.pairs.some(x=>referenceKey(c.id,x.form,x.reading)===referenceKey(c.id,p.form,p.reading)))throw Error('辞書の語彙IDと表記・読みが一致しません')
  return entry
