@@ -25,6 +25,7 @@ export function browserDataPlugin(): Plugin {
   const currentIndex = () => searchIndex ??= packLessonSearchIndex(createLessonSearchIndex(current().lessons, current().reviewFocusByDate))
   const currentAudio = () => audio ??= createBrowserAudioScopes()
   const currentNotes = () => notes ??= packProjectNotesIndex(createNoteSearchData())
+  const lessonDigest = () => createHash('sha256').update(JSON.stringify(currentIndex())).digest('hex')
   const noteDigest = () => createHash('sha256').update(JSON.stringify(currentNotes())).digest('hex')
   const archivedDates = () => current().catalog.historyItems.filter(item => item.date !== current().catalog.latest.lesson.date)
   return {
@@ -82,12 +83,12 @@ export function browserDataPlugin(): Plugin {
       if (name === `${prefix}compound-catalog`) return script(createCompoundCatalog())
       if (name === `${prefix}data-assets`) {
         if (!building) return script({ lessons: Object.fromEntries(archivedDates().map(({ date }) => [date, `${base}${dataRoute.slice(1)}lesson/${date}.json`])),
-          searchIndex: `${base}${dataRoute.slice(1)}search-index.json`, noteSearchIndex: `${base}${dataRoute.slice(1)}note-search-index.json`, noteSearchSha256: noteDigest(),
+          searchIndex: `${base}${dataRoute.slice(1)}search-index.json`, searchIndexSha256: lessonDigest(), noteSearchIndex: `${base}${dataRoute.slice(1)}note-search-index.json`, noteSearchSha256: noteDigest(),
           audioScopes: Object.fromEntries(Object.keys(currentAudio().byScope).map(scope => [scope, `${base}${dataRoute.slice(1)}audio/${scope}.json`])) })
         if (!assets) throw new Error('Verified learning data assets have not been generated')
         const fileUrl = (reference: string) => `import.meta.ROLLUP_FILE_URL_${reference}`
         const fileMap = (entries: Record<string, string>) => `{${Object.entries(entries).map(([key, reference]) => `${JSON.stringify(key)}:${fileUrl(reference)}`).join(',')}}`
-        return `export default {lessons:${fileMap(assets.lessons)},searchIndex:${fileUrl(assets.searchIndex)},noteSearchIndex:${fileUrl(assets.noteSearchIndex)},noteSearchSha256:${JSON.stringify(noteDigest())},audioScopes:${fileMap(assets.audioScopes)}};`
+        return `export default {lessons:${fileMap(assets.lessons)},searchIndex:${fileUrl(assets.searchIndex)},searchIndexSha256:${JSON.stringify(lessonDigest())},noteSearchIndex:${fileUrl(assets.noteSearchIndex)},noteSearchSha256:${JSON.stringify(noteDigest())},audioScopes:${fileMap(assets.audioScopes)}};`
       }
       throw new Error(`Unknown browser data module: ${name}`)
     },

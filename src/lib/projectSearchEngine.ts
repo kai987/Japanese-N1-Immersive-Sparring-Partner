@@ -1,11 +1,10 @@
 import { createProjectSearcher, type LessonSearchIndex, type ProjectNotesIndex, type SearchResultGroup } from './projectSearch.ts'
-import { decodeLessonSearchIndex } from './searchIndexCodec.ts'
-import { loadVerifiedNoteSearch } from './noteSearchCache.ts'
-import { isExpiredResource, ResourceRequestError } from './resourceRecovery.ts'
+import { loadVerifiedLessonSearch, loadVerifiedNoteSearch } from './noteSearchCache.ts'
+import { isExpiredResource } from './resourceRecovery.ts'
 
 export type SearchResource = 'lessons' | 'notes'
 export type SearchResourceError = 'missing' | 'unavailable'
-export type SearchConfig = { lessonUrl: string; noteUrl: string; noteSha256: string; persistentNotes: boolean }
+export type SearchConfig = { lessonUrl: string; lessonSha256: string; noteUrl: string; noteSha256: string; persistentIndexes: boolean }
 export type SearchCommand = { type: 'load'; resource: SearchResource } |
   { type: 'search'; query: string; limit: 4 | null; lessons: boolean; notes: boolean }
 export type SearchReply = { type: 'loaded' } | { type: 'results'; groups: SearchResultGroup[] } |
@@ -24,11 +23,9 @@ export function createProjectSearchEngine(config: SearchConfig) {
   let lessonRequest: Promise<void> | undefined
   let noteRequest: Promise<void> | undefined
 
-  const loadLessons = () => lessonRequest ??= fetch(config.lessonUrl, { cache: 'no-cache' }).then(response => {
-    if (!response.ok) throw new ResourceRequestError('Lesson search index', response.status)
-    return response.json() as Promise<unknown>
-  }).then(input => { if (!closed) { lessons = decodeLessonSearchIndex(input); searcher.clear() } }).catch(error => { lessonRequest = undefined; throw error })
-  const loadNotes = () => noteRequest ??= loadVerifiedNoteSearch(config.noteUrl, config.noteSha256, config.persistentNotes)
+  const loadLessons = () => lessonRequest ??= loadVerifiedLessonSearch(config.lessonUrl, config.lessonSha256, config.persistentIndexes)
+    .then(value => { if (!closed) { lessons = value; searcher.clear() } }).catch(error => { lessonRequest = undefined; throw error })
+  const loadNotes = () => noteRequest ??= loadVerifiedNoteSearch(config.noteUrl, config.noteSha256, config.persistentIndexes)
     .then(value => { if (!closed) { notes = value; searcher.clear() } }).catch(error => { noteRequest = undefined; throw error })
 
   async function execute(command: SearchCommand): Promise<SearchReply> {
