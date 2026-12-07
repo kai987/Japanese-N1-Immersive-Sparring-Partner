@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SharedStorage, type StorageLike } from '../src/lib/sharedStorage.ts'
+import { SharedStorage, journalDecodeBudget, type StorageLike } from '../src/lib/sharedStorage.ts'
 import { applyStorageMutations, decodeStorageMutation, storageChanges, storageJournalPrefix, type StorageMutation } from '../src/lib/storageMerge.ts'
 import { decodeCompleted, decodeProgress, initialProgress } from '../src/lib/progress.ts'
 import type { ReadingAttempt, StoredProgress } from '../src/types.ts'
@@ -220,7 +220,7 @@ test('attempt replay work grows with stored history entries rather than repeated
   assert.deepEqual(result.readingAttempts.q.map(attempt => attempt.answer), Array.from({ length: count }, (_, index) => index % 4))
 })
 
-test('one update decodes unchanged journal bytes once while retaining the second storage read', () => {
+test('warm journal rows are not parsed again during update but their bytes are read twice', () => {
   const storage = new MemoryStorage(), count = 100
   for (let index = 0; index < count; index++) {
     const mutation: StorageMutation = { version: 1, id: `cached-${index}`, clock: index + 1,
@@ -228,6 +228,9 @@ test('one update decodes unchanged journal bytes once while retaining the second
     storage.setItem(storageJournalPrefix('cache') + mutation.id, JSON.stringify(mutation))
   }
   const state = new SharedStorage('cache', initialProgress, decodeProgress, () => storage)
+  const getItem = storage.getItem.bind(storage)
+  let existingReads = 0
+  storage.getItem = key => { if (key.startsWith(storageJournalPrefix('cache') + 'cached-')) existingReads++; return getItem(key) }
   const parse = JSON.parse
   let parsedJournals = 0
   try {
@@ -237,7 +240,8 @@ test('one update decodes unchanged journal bytes once while retaining the second
     }
     mark(state, 'new-word', 'review')
   } finally { JSON.parse = parse }
-  assert.equal(parsedJournals, count + 1, 'one parse per old journal entry plus the newly written operation')
+  assert.equal(parsedJournals, 1, 'only the new row needs parsing in a warm small journal')
+  assert.equal(existingReads, count * 2, 'the concurrent-writer protection still reads every prior journal twice')
   assert.equal(Object.keys(state.getSnapshot().value.vocab).length, count + 1)
   assert.equal(state.getSnapshot().value.vocab['new-word'], 'review')
 })
@@ -271,4 +275,64 @@ test('an update cache observes appended journals and replaced bytes from a concu
   assert.deepEqual(state.getSnapshot().value.vocab, { legacy: 'mastered', foreign: 'mastered', local: 'review' })
   assert.deepEqual(state.getSnapshot().value.grammar, { remote: 'review' })
   assert.deepEqual(JSON.parse(storage.getItem('race')!), state.getSnapshot().value)
+})
+
+test('retained decode cache is bounded; all excess rows still replay and unchanged storage does not notify subscribers', () => {
+  const storage = new MemoryStorage(), prefix = storageJournalPrefix('bounded')
+  const count = journalDecodeBudget.entries + 64
+  for (let i = 0; i < count; i++) {
+    const mutation: StorageMutation = { version: 1, id: 'bounded-' + i, clock: i + 1, changes: [{ path: ['vocab', 'word-' + i], kind: 'set', value: 'review' }] }
+    storage.setItem(prefix + mutation.id, JSON.stringify(mutation))
+  }
+  const state = new SharedStorage('bounded', initialProgress, decodeProgress, () => storage)
+  state.retry()
+  const before = state.getSnapshot()
+  let notifications = 0
+  const unsubscribe = state.subscribe(() => { notifications++ })
+  const parse = JSON.parse
+  let parsedRows = 0
+  try {
+    JSON.parse = (text, reviver) => { if (text.startsWith('{"version":1,"id":')) parsedRows++; return parse(text, reviver) }
+    state.refresh()
+  } finally { JSON.parse = parse; unsubscribe() }
+  assert.equal(parsedRows, count - journalDecodeBudget.entries)
+  assert.equal(Object.keys(state.getSnapshot().value.vocab).length, count)
+  assert.equal(state.getSnapshot(), before)
+  assert.equal(notifications, 0)
+})
+
+test('a replaced, deleted or reintroduced journal is read from storage rather than resurrected from memory', () => {
+  const storage = new MemoryStorage(), key = 'replace-retained', prefix = storageJournalPrefix(key)
+  const make = (value: 'mastered' | 'review' | 'new'): StorageMutation => ({ version: 1, id: 'foreign', clock: 1, changes: [{ path: ['vocab', 'word'], kind: 'set', value }] })
+  storage.setItem(prefix + 'foreign', JSON.stringify(make('review')))
+  const state = new SharedStorage(key, initialProgress, decodeProgress, () => storage)
+  assert.equal(state.getSnapshot().value.vocab.word, 'review')
+  storage.setItem(prefix + 'foreign', JSON.stringify(make('mastered')))
+  state.refresh(false)
+  assert.equal(state.getSnapshot().value.vocab.word, 'mastered')
+  storage.values.delete(prefix + 'foreign')
+  storage.setItem(key, JSON.stringify(initialProgress))
+  state.refresh(false)
+  assert.deepEqual(state.getSnapshot().value, initialProgress)
+  storage.setItem(prefix + 'foreign', JSON.stringify(make('new')))
+  state.refresh(false)
+  assert.equal(state.getSnapshot().value.vocab.word, 'new')
+})
+
+test('large uncached rows still use transaction-local reuse and are not silently truncated', () => {
+  const storage = new MemoryStorage(), key = 'oversized', prefix = storageJournalPrefix(key)
+  const word = 'x'.repeat(journalDecodeBudget.textUnits + 1)
+  const mutation: StorageMutation = { version: 1, id: 'large', clock: 1, changes: [{ path: ['vocab', word], kind: 'set', value: 'mastered' }] }
+  storage.setItem(prefix + mutation.id, JSON.stringify(mutation))
+  const state = new SharedStorage(key, initialProgress, decodeProgress, () => storage)
+  const parse = JSON.parse
+  let parsed = 0
+  try {
+    JSON.parse = (text, reviver) => { if (text.startsWith('{"version":1,"id":"large"')) parsed++; return parse(text, reviver) }
+    state.refresh(false)
+    mark(state, 'normal', 'review')
+  } finally { JSON.parse = parse }
+  assert.equal(parsed, 2, 'oversized row is parsed once per independent operation, not twice per update')
+  assert.equal(state.getSnapshot().value.vocab[word], 'mastered')
+  assert.equal(state.getSnapshot().value.vocab.normal, 'review')
 })

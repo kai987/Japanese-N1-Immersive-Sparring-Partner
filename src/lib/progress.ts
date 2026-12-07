@@ -8,9 +8,10 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const isDate = (value: unknown): value is string => typeof value === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().slice(0, 10) === value
-export const tokyoDate = (now = new Date()) => new Intl.DateTimeFormat('sv-SE', {
+const tokyoDateFormatter = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(now)
+})
+export const tokyoDate = (now = new Date()) => tokyoDateFormatter.format(now)
 const previousDate = (date: string) => new Date(Date.parse(date) - 86400000).toISOString().slice(0, 10)
 export function streakFor(dates: string[], today = tokyoDate()) {
   const studied = new Set(dates)
