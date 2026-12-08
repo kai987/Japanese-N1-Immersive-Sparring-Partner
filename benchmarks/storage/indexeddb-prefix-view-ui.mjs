@@ -3,6 +3,8 @@
 import { createPrefixSession } from './indexeddb-prefix-view-session.mjs'
 const status=document.querySelector('#prefix-status'),cards=document.querySelector('#questions')
 const retry=document.querySelector('#retry'),refresh=document.querySelector('#refresh'),error=document.querySelector('#error')
+const recover=document.querySelector('#recover')
+let recoveryId=null
 const questions=['q1','q2']
 let session,busy=false,sequence=0
 window.prefixAction=null
@@ -10,11 +12,15 @@ function disabled(){
   for(const button of cards.querySelectorAll('button'))button.disabled=busy||status.dataset.phase!=='ready'
   retry.disabled=busy||status.dataset.pending!=='1'
   refresh.disabled=busy
+  if(recover)recover.disabled=busy||!recoveryId||status.dataset.phase!=='ready'||status.dataset.pending==='1'
 }
 function render(state){
-  for(const key of ['phase','revision','count','nodeCount','pending','mode'])status.dataset[key]=String(state[key])
+  for(const key of ['phase','revision','count','nodeCount','pending','mode','durability'])status.dataset[key]=String(state[key])
   status.textContent=state.phase+' · revision '+state.revision+' · '+state.count+' answers'
   error.textContent=state.error
+  status.dataset.recoverable=String(state.recoverable.length)
+  recoveryId=state.recoverable[0]?.id??null
+  if(recover){recover.hidden=!recoveryId;recover.textContent='Recover saved answer ('+state.recoverable.length+')'}
   if(state.phase==='ready'){
     cards.replaceChildren()
     for(const question of questions){
@@ -68,8 +74,10 @@ async function act(kind,operation){
 }
 retry.addEventListener('click',()=>void act('retry',()=>session.retry()))
 refresh.addEventListener('click',()=>void act('refresh',()=>session.refresh()))
+recover?.addEventListener('click',()=>{const id=recoveryId;if(id)void act('recover',()=>session.recover(id))})
 try{
-  session=await createPrefixSession('lab-prefix-ui',{onState:render,autoRefresh:new URLSearchParams(location.search).get('auto')!=='0'})
+  const params=new URLSearchParams(location.search)
+  session=await createPrefixSession('lab-prefix-ui',{onState:render,autoRefresh:params.get('auto')!=='0',durable:params.get('durable')==='1'})
   window.prefixSession=session
   await session.refresh()
   // A persisted pagehide freezes a BFCache page; it is not teardown.
