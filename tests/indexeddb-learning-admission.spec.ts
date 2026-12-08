@@ -1,0 +1,174 @@
+import { test,expect,type BrowserContext,type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { stripTypeScriptTypes } from 'node:module'
+import assert from 'node:assert/strict'
+import type { LearningSource } from '../benchmarks/storage/learning-cutover-admission.ts'
+import type { LearningRecords } from '../src/lib/progressBackup.ts'
+import { validateLearningSource } from '../benchmarks/storage/learning-cutover-admission.ts'
+const root='/__n1_idb_lab__/',route=root+'admission.html'
+const admission=root+'benchmarks/storage/learning-cutover-admission.ts'
+const adapter=root+'benchmarks/storage/indexeddb-learning-admission.ts'
+const files=[
+  'benchmarks/storage/learning-cutover-admission.ts','benchmarks/storage/indexeddb-learning-admission.ts',
+  'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
+  'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
+]
+async function install(context:BrowserContext){
+  const modules=new Map(await Promise.all(files.map(async file=>[
+    root+file,stripTypeScriptTypes(await readFile(new URL('../'+file,import.meta.url),'utf8'),{mode:'strip'}),
+  ] as const)))
+  await context.route('**/__n1_idb_lab__/**',request=>{
+    const path=new URL(request.request().url()).pathname
+    if(path===route)return request.fulfill({contentType:'text/html',body:'<!doctype html><title>Disposable four-store admission lab</title>'})
+    const body=modules.get(path)
+    return body===undefined?request.fulfill({status:404,body:'Not found'}):request.fulfill({contentType:'text/javascript',body})
+  })
+}
+const capture=(page:Page):Promise<LearningSource>=>page.evaluate(async admission=>{
+  const lab=await import(new URL(admission,location.href).href)
+  return lab.captureLearningSource(localStorage)
+},admission)
+const stage=(page:Page,scope:string,source:LearningSource,abortBeforeCommit=false)=>page.evaluate(async({adapter,scope,source,abortBeforeCommit})=>{
+  const lab=await import(new URL(adapter,location.href).href),db=await lab.openLearningAdmissionLab()
+  try{return await db.stage(scope,source,{abortBeforeCommit})}finally{db.close()}
+},{adapter,scope,source,abortBeforeCommit})
+type Inspection={source:LearningSource;report:{records:LearningRecords;activationAllowed:false;authority:'legacy';backupImportable:boolean}}
+const inspect=(page:Page,scope:string):Promise<Inspection|null>=>page.evaluate(async({adapter,scope})=>{
+  const lab=await import(new URL(adapter,location.href).href),db=await lab.openLearningAdmissionLab()
+  try{return await db.inspect(scope)}finally{db.close()}
+},{adapter,scope})
+const audit=(page:Page,scope:string)=>page.evaluate(async({adapter,scope})=>{
+  const lab=await import(new URL(adapter,location.href).href),db=await lab.openLearningAdmissionLab()
+  try{return await db.audit(scope)}finally{db.close()}
+},{adapter,scope})
+async function seed(page:Page){
+  await page.evaluate(async root=>{
+    const {SharedStorage}=await import(root+'src/lib/sharedStorage.ts')
+    const {initialProgress,decodeProgress,decodeCompleted,decodeTheme}=await import(root+'src/lib/progress.ts')
+    const {initialLiveProgress,decodeLiveProgress,liveProgressKey}=await import(root+'src/lib/liveReactions.ts')
+    const progress=new SharedStorage('n1-progress',initialProgress,decodeProgress)
+    const completed=new SharedStorage('n1-completed-lessons',{},decodeCompleted)
+    const theme=new SharedStorage('n1-theme','light',decodeTheme)
+    const live=new SharedStorage(liveProgressKey,initialLiveProgress,decodeLiveProgress)
+    progress.update({...initialProgress,vocab:{'old-card':'mastered'},grammar:{'old-grammar':'review'},studyDates:['2026-12-08']})
+    const attempt={answer:1,at:'2026-12-08T00:00:00Z'}
+    for(let i=0;i<2;i++)progress.update((prev:any)=>({...prev,readingAnswers:{q:1},
+      readingAttempts:{q:[...(prev.readingAttempts.q??[]),attempt]}}))
+    completed.update({'2026-12-08':true});theme.update('dark')
+    live.update({version:1,groups:{'old-group':'review'}})
+    localStorage.setItem('unrelated-admission-lab','preserve')
+  },root)
+}
+test('IndexedDB learning admission: four-store atomic snapshot, abort, stale legacy writer and portable restore',async({page,context,browser})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const source=await capture(page),expected=validateLearningSource(source)
+  expect(expected.records['n1-progress'].readingAttempts.q).toHaveLength(2)
+  expect(expected.records['n1-theme']).toBe('dark')
+  await assert.rejects(stage(page,'lab-four',source,true),/Injected learning admission abort/)
+  expect(await inspect(page,'lab-four')).toBeNull()
+  expect(await capture(page)).toEqual(source)
+  await stage(page,'lab-four',source)
+  const saved=await inspect(page,'lab-four')
+  expect(saved?.source).toEqual(source)
+  expect(saved?.report.records).toEqual(expected.records)
+  expect(saved?.report.activationAllowed).toBe(false)
+  expect(saved?.report.backupImportable).toBe(true)
+  expect(await audit(page,'lab-four')).toEqual({status:'matching-snapshot',activationAllowed:false,authority:'legacy'})
+  await assert.rejects(stage(page,'lab-four',source),/destination is not empty/)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route)
+    const raced=await Promise.allSettled([stage(page,'lab-race',source),stage(peer,'lab-race',source)])
+    expect(raced.filter(r=>r.status==='fulfilled')).toHaveLength(1)
+    expect(raced.filter(r=>r.status==='rejected')).toHaveLength(1)
+    // An old writer can change a different store without knowing the lab.
+    await peer.evaluate(()=>localStorage.setItem('n1-theme',JSON.stringify('dark')))
+    await peer.evaluate(()=>{
+      const id='old-writer-after-stage'
+      localStorage.setItem('n1-record-journal-v1:n1-theme:'+id,JSON.stringify({version:1,id,
+        clock:Date.now()*1000+100000,changes:[{path:[],kind:'set',value:'light'}]}))
+      localStorage.setItem('n1-theme',JSON.stringify('light'))
+    })
+    expect(await audit(page,'lab-four')).toMatchObject({status:'source-advanced',activationAllowed:false})
+    expect((await inspect(page,'lab-four'))?.source).toEqual(source)
+    const latest=await capture(page)
+    expect(validateLearningSource(latest).records['n1-theme']).toBe('light')
+    await stage(page,'lab-latest',latest)
+    expect((await inspect(page,'lab-latest'))?.report.records['n1-theme']).toBe('light')
+    // Malformed row evidence blocks staging and leaves the prior snapshot.
+    await peer.evaluate(()=>localStorage.setItem('n1-record-journal-v1:n1-progress:broken','{broken'))
+    const damaged=await capture(page)
+    await assert.rejects(stage(page,'lab-damaged',damaged),/Malformed learning journal/)
+    expect(await inspect(page,'lab-damaged')).toBeNull()
+    expect((await inspect(page,'lab-four'))?.source).toEqual(source)
+    expect(await page.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
+  }finally{await peer.close()}
+  // A new context can inspect the original four-store raw archive
+  // without touching localStorage or depending on any derived cache.
+  const fresh=await browser.newContext()
+  try{
+    await install(fresh);const restored=await fresh.newPage()
+    await restored.goto(page.url())
+    await stage(restored,'lab-portable',source)
+    expect((await inspect(restored,'lab-portable'))?.report.records).toEqual(expected.records)
+    expect(await restored.evaluate(()=>localStorage.length)).toBe(0)
+  }finally{await fresh.close()}
+  console.log('N1 four-store admission: '+JSON.stringify({browser:context.browser()?.browserType().name(),stores:4,
+    count:expected.count,rollback:true,concurrentCAS:true,oldWriterDetected:true,portable:true,activationAllowed:false}))
+})
+
+test('production learning UI generates mixed journals admitted without changing current authority',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context)
+  const lesson='2026-09-18'
+  await page.goto('/?date='+lesson+'&section=vocabulary')
+  const vocab=page.locator('[data-vocabulary-id]').first()
+  await expect(vocab).toBeVisible()
+  const vocabId=await vocab.getAttribute('data-vocabulary-id')
+  await vocab.getByRole('button',{name:'習得済み',exact:true}).click()
+  await expect(vocab.getByRole('button',{name:'習得済み',exact:true})).toHaveClass(/active/)
+  await page.getByRole('button',{name:'表示テーマを切り替える'}).click()
+  await expect(page.locator('.app')).toHaveAttribute('data-theme','dark')
+  await page.goto('/?date='+lesson+'&section=grammar')
+  const grammar=page.locator('[data-grammar-id]').first()
+  await expect(grammar).toBeVisible()
+  const grammarId=await grammar.getAttribute('data-grammar-id')
+  await grammar.getByRole('button',{name:'習得済み',exact:true}).click()
+  await page.goto('/?date='+lesson+'&section=reading')
+  const question=page.locator('.question-block:visible').first()
+  await expect(question).toBeVisible()
+  await question.locator('.answer-option').first().click()
+  await question.getByRole('button',{name:'回答する',exact:true}).click()
+  await question.getByRole('button',{name:'もう一度挑戦する',exact:true}).click()
+  await question.locator('.answer-option').first().click()
+  await question.getByRole('button',{name:'回答する',exact:true}).click()
+  await expect(question.locator('.attempt-history summary')).toHaveText('回答履歴（2回）')
+  await page.goto('/?date='+lesson+'&section=immersion')
+  await page.getByRole('button',{name:'読了にする',exact:true}).click()
+  await expect(page.getByRole('button',{name:'読了済み',exact:true})).toBeVisible()
+  await page.goto('/#live-reactions')
+  const group=page.locator('[data-live-group]').first()
+  await expect(group).toBeVisible()
+  const groupId=await group.getAttribute('data-live-group')
+  await group.getByRole('button',{name:'習得済み',exact:true}).click()
+  await expect(group.getByRole('button',{name:'習得済み',exact:true})).toHaveAttribute('aria-pressed','true')
+  assert.ok(vocabId&&grammarId&&groupId)
+  await page.goto(route)
+  const source=await capture(page),result=validateLearningSource(source)
+  expect(result.records['n1-progress'].vocab[vocabId]).toBe('mastered')
+  expect(result.records['n1-progress'].grammar[grammarId]).toBe('mastered')
+  expect(Object.values(result.records['n1-progress'].readingAttempts).some(history=>history.length===2)).toBe(true)
+  expect(result.records['n1-progress'].studyDates.length).toBeGreaterThan(0)
+  expect(result.records['n1-completed-lessons'][lesson]).toBe(true)
+  expect(result.records['n1-theme']).toBe('dark')
+  expect(result.records['n1-live-reactions-progress-v1'].groups[groupId]).toBe('mastered')
+  await stage(page,'lab-production-ui',source)
+  expect((await inspect(page,'lab-production-ui'))?.report.records).toEqual(result.records)
+  expect(await capture(page)).toEqual(source)
+  // Returning to the original production UI must still read legacy.
+  await page.goto('/?date='+lesson+'&section=vocabulary')
+  await expect(page.locator('[data-vocabulary-id]').first().getByRole('button',{name:'習得済み',exact:true})).toHaveClass(/active/)
+  await expect(page.locator('.app')).toHaveAttribute('data-theme','dark')
+  console.log('N1 production UI admission: '+JSON.stringify({stores:4,rows:result.count,legacyAuthority:true,activationAllowed:false}))
+})
