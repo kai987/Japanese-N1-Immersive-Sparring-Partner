@@ -25,23 +25,23 @@ const same = (left,right) => left.projection===right.projection && left.rows.len
 /** localStorage key enumeration can change after reopening a document.
  * Exact source order remains evidence in the frozen snapshot. Accept a
  * reordered observation ONLY if all names/raw bytes match and every row
- * has a unique matching ID and a distinct safe integer clock. In that
- * restricted domain canonical replay order is independent of enumeration.
- * Equal clocks, aliases, duplicate IDs and malformed envelopes retain
- * strict observed-order matching. This is not a migration cutover lock. */
+ * has a unique matching ID, safe integer clock, and a strict canonical
+ * (clock, localeCompare ID) order. Equal clocks with distinguishable IDs
+ * are fine; collation-equal ties, aliases, duplicates and malformed
+ * envelopes retain exact observed-order matching. Not a cutover lock. */
 export function sameLegacySource(left,right) {
   if(same(left,right))return true
   if(left.projection!==right.projection||left.rows.length!==right.rows.length)return false
   const current=new Map(right.rows.map(row=>[row.name,row.raw]))
   if(current.size!==right.rows.length)return false
-  const names=new Set(),ids=new Set(),clocks=new Set()
+  const names=new Set(),ids=new Set(),ordered=[]
   for(const row of left.rows){
     if(names.has(row.name)||!current.has(row.name)||current.get(row.name)!==row.raw)return false
     let mutation
     try{mutation=JSON.parse(row.raw)}catch{return false}
     if(!mutation||mutation.version!==1||typeof mutation.id!=='string'||!mutation.id||
       row.name!==prefix+mutation.id||!Number.isSafeInteger(mutation.clock)||
-      !Array.isArray(mutation.changes)||ids.has(mutation.id)||clocks.has(mutation.clock))return false
+      !Array.isArray(mutation.changes)||ids.has(mutation.id))return false
     // Invalid change shapes are evidence-only; do not infer order independence.
     for(const change of mutation.changes){
       if(!change||!Array.isArray(change.path)||!change.path.every(key=>typeof key==='string')||
@@ -57,9 +57,10 @@ export function sameLegacySource(left,right) {
           !(item.at===null||typeof item.at==='string'&&Number.isFinite(Date.parse(item.at))))return false
       }
     }
-    names.add(row.name);ids.add(mutation.id);clocks.add(mutation.clock)
+    names.add(row.name);ids.add(mutation.id);ordered.push({id:mutation.id,clock:mutation.clock})
   }
-  return true
+  ordered.sort((a,b)=>a.clock-b.clock||a.id.localeCompare(b.id))
+  return ordered.every((row,i)=>i===0||(ordered[i-1].clock-row.clock||ordered[i-1].id.localeCompare(row.id))<0)
 }
 export function captureStableLegacy() {
   const first=captureLegacy(), second=captureLegacy()

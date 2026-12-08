@@ -32,6 +32,7 @@
     "bench:storage": "node benchmarks/storage/run.mjs",
     "bench:storage:checkpoint": "node benchmarks/storage/checkpoint-bench.mjs",
     "bench:storage:attempts": "node benchmarks/storage/attempt-prefix-bench.mjs",
+    "bench:storage:prefix-replay": "node benchmarks/storage/prefix-direct-bench.mjs",
     "bench:storage:compare": "node benchmarks/storage/compare-hot-path.mjs",
     "bench:search:memory": "node --expose-gc benchmarks/search/memory.mjs",
     "bench:search:snippets": "node benchmarks/search/snippets.mjs",

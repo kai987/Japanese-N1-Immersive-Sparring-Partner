@@ -1,7 +1,7 @@
 // EXPERIMENT ONLY. A one-way, append-only shadow of the legacy source.
 // localStorage remains authoritative. There is deliberately NO activation,
 // writer routing, dual-write acknowledgement or legacy deletion API here.
-import { captureStableLegacy } from './migration.mjs'
+import { captureStableLegacy, sameLegacySource } from './migration.mjs'
 
 const name='n1-indexeddb-shadow-lab-v1'
 const prefix='n1-record-journal-v1:n1-progress:'
@@ -143,8 +143,8 @@ async function commit(db,plan,{abortBeforeCommit=false}={}){
     (previous.head?.digest??null)!==frozen.expectedDigest)throw Error('Stale shadow plan')
   const digest=await fingerprint(source)
   const added=additions(previous.source,source)
-  if(!same(captureStableLegacy(),source))throw Error('Legacy source changed before shadow commit')
-  const changed=!previous.head||!same(previous.source,source)
+  if(!sameLegacySource(captureStableLegacy(),source))throw Error('Legacy source changed before shadow commit')
+  const changed=!previous.head||!sameLegacySource(previous.source,source)
   const revision=(previous.head?.revision??0)+(changed?1:0)
   if(!integer(revision))throw Error('Shadow revision exhausted')
   const head={scope,state:'shadow',revision,count:source.rows.length,digest,projection:source.projection,order:source.rows.map(row=>row.name)}
@@ -171,13 +171,13 @@ async function commit(db,plan,{abortBeforeCommit=false}={}){
   // A legacy writer can ignore our lock. Even the post-commit comparison
   // is only a sampled observation, NEVER a cutover authorization.
   let matches=false
-  try{matches=same(captureStableLegacy(),source)}catch{}
+  try{matches=sameLegacySource(captureStableLegacy(),source)}catch{}
   return {...result,status:matches?'mirrored-snapshot':'source-advanced',authority:'legacy'}
 }
 async function audit(db,scope){
   const previous=await inspect(db,scope)
   let matches=false
-  try{matches=!!previous.head&&same(captureStableLegacy(),previous.source)}catch{}
+  try{matches=!!previous.head&&sameLegacySource(captureStableLegacy(),previous.source)}catch{}
   return {revision:previous.head?.revision??0,count:previous.head?.count??0,
     status:matches?'mirrored-snapshot':'source-advanced',authority:'legacy'}
 }

@@ -149,7 +149,7 @@ test('IndexedDB migration staging: malformed and duplicate legacy bytes retained
 })
 
 
-test('IndexedDB migration staging: harmless unique-clock reordering is distinct from byte changes and ambiguous evidence',async({page,context})=>{
+test('IndexedDB migration staging: harmless canonical reordering is distinct from byte changes and ambiguous evidence',async({page,context})=>{
   await install(context)
   await page.goto(route)
   const result=await page.evaluate(async prefix=>{
@@ -160,16 +160,18 @@ test('IndexedDB migration staging: harmless unique-clock reordering is distinct 
     const good=snapshot([a,b])
     const reverse=(source:ReturnType<typeof snapshot>)=>({...source,rows:[...source.rows].reverse()})
     const tied=snapshot([a,row('c',1)])
+    const ambiguous=snapshot([row('é',1),row('e\u0301',1)])
     const duplicate=snapshot([a,{...a,name:prefix+'alias'}])
     const malformed=snapshot([a,{name:prefix+'broken',raw:'{broken'}])
     const invalidChange=snapshot([a,{name:prefix+'bad',raw:JSON.stringify({version:1,id:'bad',clock:3,changes:[{kind:'attempts',path:['vocab','x'],before:[],add:[]}]})}])
     return {uniqueReorder:lab.sameLegacySource(good,reverse(good)),
       changed:lab.sameLegacySource(good,snapshot([row('b',2,'mastered'),a])),
       tiedReorder:lab.sameLegacySource(tied,reverse(tied)),
+      ambiguousReorder:lab.sameLegacySource(ambiguous,reverse(ambiguous)),
       duplicateReorder:lab.sameLegacySource(duplicate,reverse(duplicate)),
       malformedReorder:lab.sameLegacySource(malformed,reverse(malformed)),
       invalidChangeReorder:lab.sameLegacySource(invalidChange,reverse(invalidChange)),
       exactEvidence:lab.sameLegacySource(malformed,malformed)}
   },prefix)
-  expect(result).toEqual({uniqueReorder:true,changed:false,tiedReorder:false,duplicateReorder:false,malformedReorder:false,invalidChangeReorder:false,exactEvidence:true})
+  expect(result).toEqual({uniqueReorder:true,changed:false,tiedReorder:true,ambiguousReorder:false,duplicateReorder:false,malformedReorder:false,invalidChangeReorder:false,exactEvidence:true})
 })

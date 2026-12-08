@@ -380,6 +380,18 @@ jobs:
         env:
           N1_ATTEMPT_REPORT: ${{ runner.temp }}/n1-attempt-performance.json
         run: npm run bench:storage:attempts
+      - name: Measure direct compact answer replay
+        env:
+          N1_PREFIX_REPLAY_REPORT: ${{ runner.temp }}/n1-prefix-replay-performance.json
+        run: npm run bench:storage:prefix-replay
+      - name: Retain direct compact replay report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-prefix-replay-performance-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/n1-prefix-replay-performance.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
       - name: Retain concentrated answer report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
