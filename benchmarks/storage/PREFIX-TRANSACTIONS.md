@@ -150,3 +150,60 @@ visit one new before node and zero minimum-count nodes; this is an
 algorithmic counter, not a latency result. Snapshot cloning, complete
 output rendering, sealing and cold validation still scale with history.
 No actual UI or real-device performance claim; full CI is required.
+
+
+## Rendered-view session and disposable learning UI
+
+PR #44's five paired Node runs exposed a real trade-off: for 1k, 10k
+and 50k sequential answer rows, full direct replay median was 1.69,
+15.90 and 105.99 ms, while cloned incremental checkpoint plus complete
+render was 2.68, 24.46 and 148.34 ms. The 50k cache also exceeded the
+4 MiB seal budget. Do not default the interactive experiment to a
+slower path solely because its node-visit counters are smaller.
+
+This answer-only session defaults to validated direct compact replay
+on a changed committed head; a genuinely unchanged accepted head
+retains the last projection. Transport still uses revision deltas.
+Cold reopen reads and validates all compact rows. No cache deletion,
+source mutation, production React import or localStorage migration.
+This is a test-only DOM integration of the real progress decoder and
+persistent prefix adapter, not activation of the production learning UI.
+
+A rendered question card receives a frozen, opaque session-owned
+view identity with scope, question, revision/count/nodeCount, displayed
+answer and attempt count. The private associated ordered history is
+the exact history used for that committed projection. An answer button
+closes over that identity. Submit captures its original private view
+synchronously, before the async queue; an already queued refresh may
+advance the UI, but may not silently rewrite the captured before list.
+A stale tab can intentionally submit the view it still displays; a
+detached handler whose view was superseded locally cannot authorize
+another edit. Forged identities and cross-question substitutions are
+not accepted. Only a verified receipt token whose expanded sequence
+exactly equals the merged projection can replace an explicit history.
+A shared extension after concurrent identical answers is NOT the
+merged view; recapture it explicitly. Verification still scans the
+history, so do not claim constant-time UI work.
+
+Writes keep the exact captured history/token, operation ID, clock
+and answer through abort/ambiguous acknowledgement retries. A durable
+acknowledged answer followed by a read failure clears pending retry
+state and requires refresh, not a new answer. Peer messages carry only
+scope hints; the receiving tab verifies actual committed data. Missed
+messages are recoverable via explicit refresh or reload. Pending
+uncommitted input remains in memory with a best-effort unload guard;
+this is not a crash-proof outbox or cross-reload pending recovery.
+
+Browser gates: actual buttons, two tabs with missed hints and a refresh
+queued before click, same-timestamp duplicates, shared token rejection,
+exact merged-view recapture, detached event rejection, independent
+question histories, reopen, offline transaction abort, intervening
+peer write, exact retry, lost-ack deduplication, and post-commit read
+failure. Compare bounded histories to independent v1 canonical replay.
+The Chromium-only 5k concentrated fixture reports cold reopen and
+actual click-to-paint samples for one explicit capture and five token
+writes. Different sequential writes are not a paired speedup benchmark;
+measurements include lab DOM and Playwright/browser effects, not the
+production React application. No timing-based release gate. Production
+integration still requires mixed operations, storage-version cutover,
+backup/restore and old-writer coordination validation.
