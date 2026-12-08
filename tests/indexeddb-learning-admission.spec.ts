@@ -12,7 +12,7 @@ const files=[
   'benchmarks/storage/learning-cutover-admission.ts','benchmarks/storage/indexeddb-learning-admission.ts',
   'benchmarks/storage/learning-writer-coordination.ts','benchmarks/storage/indexeddb-mixed-learning.ts',
   'src/lib/learningArchive.ts','src/lib/learningArchiveMigration.ts',
-  'src/lib/compactMixedJournal.ts','src/lib/compactMixedEngine.ts','src/lib/legacyReconciliation.ts',
+  'src/lib/compactMixedJournal.ts','src/lib/compactMixedEngine.ts','src/lib/legacyReconciliation.ts','src/lib/learningAuthority.ts',
   'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
   'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
 ]
@@ -521,4 +521,69 @@ test('IndexedDB learning admission: anchored event journal reconciles unaware le
     await peer.evaluate(()=>(window as any).anchorSession?.close())
     await peer.close()
   }
+})
+
+
+test('IndexedDB learning admission: production archive preserves anchored events and pending evidence across empty restore',async({page,context,browser})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const source=await capture(page),engine=root+'src/lib/compactMixedEngine.ts',authority=root+'src/lib/learningAuthority.ts'
+  const generation='c71a3d50-98a9-41b2-a53a-000000000001'
+  const initial=await page.evaluate(async({engine,authority,source,generation})=>{
+    const e=await import(engine),a=await import(authority)
+    if(await a.probeProductionHead())throw Error('Unexpected production head')
+    const db=await e.openProductionCompactSession()
+    try{
+      const seeded=await db.seedLegacy(source,generation)
+      a.writeAuthorityMarker({version:1,generation,state:'active'})
+      const op={store:'n1-progress',mutation:{version:1,id:'new-answer',clock:seeded.maxClock+1,changes:[
+        {kind:'set',path:['readingAnswers','q'],value:1},
+        {kind:'attempts',path:['readingAttempts','q'],before:[],add:[{answer:1,at:'2026-12-08T00:00:00Z'}]},
+      ]}}
+      await db.stage('committed-batch',[op])
+      const saved=await db.deliver('committed-batch',0)
+      const pending={store:'n1-theme',mutation:{version:1,id:'pending-theme',clock:op.mutation.clock+1,changes:[{kind:'set',path:[],value:'light'}]}}
+      await db.stage('pending-batch',[pending])
+      const memory={store:'n1-progress',mutation:{version:1,id:'memory-word',clock:op.mutation.clock+2,
+        changes:[{kind:'set',path:['vocab','memory'],value:'mastered'}]}}
+      const text=await db.exportArchive([{id:'memory-batch',intents:[memory]}])
+      return {saved,text,mode:await a.resolveStartupAuthority(false)}
+    }finally{db.close()}
+  },{engine,authority,source,generation})
+  expect(initial.mode).toEqual({mode:'production',generation})
+  expect(initial.saved.records['n1-progress'].readingAttempts.q).toHaveLength(3)
+  const peer=await browser.newContext()
+  try{
+    await install(peer)
+    const restored=await peer.newPage();await restored.goto(page.url())
+    const result=await restored.evaluate(async({engine,authority,text,generation})=>{
+      const e=await import(engine),a=await import(authority),db=await e.openProductionCompactSession()
+      const rejects=async(action:()=>Promise<unknown>,pattern:RegExp)=>{
+        try{await action()}catch(error){if(pattern.test(String(error)))return true;throw error}
+        return false
+      }
+      try{
+        const bad=JSON.parse(text);bad.digest='0'.repeat(64)
+        const badChecksum=await rejects(()=>db.restoreArchive(JSON.stringify(bad),false,generation),/checksum mismatch/)
+        const wrongGeneration=await rejects(()=>db.restoreArchive(text,false,'different'),/generation mismatch/)
+        const aborted=await rejects(()=>db.restoreArchive(text,true,generation),/Injected compact restore abort/)
+        if(await db.refresh())throw Error('Aborted restore installed head')
+        const imported=await db.restoreArchive(text,false,generation)
+        const occupied=await rejects(()=>db.restoreArchive(text,false,generation),/not empty/)
+        const mode=await a.resolveStartupAuthority(false)
+        const pending=await db.pending()
+        let current=await db.refresh()
+        for(const row of pending)current=await db.deliver(row.id,current.head.revision)
+        return {badChecksum,wrongGeneration,aborted,occupied,mode,imported,current,pending:await db.pending()}
+      }finally{db.close()}
+    },{engine,authority,text:initial.text,generation})
+    expect(result.badChecksum&&result.wrongGeneration&&result.aborted&&result.occupied).toBe(true)
+    expect(result.mode).toEqual({mode:'production',generation})
+    expect(result.imported.records).toEqual(initial.saved.records)
+    expect(result.imported.pending).toBe(2)
+    expect(result.current.records['n1-progress'].vocab.memory).toBe('mastered')
+    expect(result.current.records['n1-theme']).toBe('light')
+    expect(result.current.records['n1-progress'].readingAttempts.q).toHaveLength(3)
+    expect(result.pending).toEqual([])
+  }finally{await peer.close()}
 })
