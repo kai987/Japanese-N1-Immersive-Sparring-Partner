@@ -60,7 +60,7 @@ function scrollPageStart() {
   window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
 
-export default function App() {
+export default function App({storageNotice}: {storageNotice?: import('react').ReactNode} = {}) {
   const [legacyReadingOpen, setLegacyReadingOpen] = useState(false)
   const [compoundOrigin, setCompoundOrigin] = useState<CompoundVocabularyOrigin | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -357,6 +357,7 @@ export default function App() {
         </header>
 
         <div className="content-shell">
+          {storageNotice}
           <AudioScope scope={lessonPage && !lessonUnavailable ? `lesson/${lesson.date}` : undefined} searchQuery={searchQuery}>
           {questionLinkError ? <p className="storage-notice" role="alert">指定された問題はこの教材に見つかりませんでした。分類から問題を選び直してください。学習記録は変更していません。</p> : null}
           {active !== 'live-reactions' && active !== 'manga' && active !== 'notebook' ? <AudioAvailability /> : null}
