@@ -313,7 +313,7 @@ export class CompactMixedJournal{
       const all=this.ordered[key],prior=last[key]
       const rebuild=this.ordinaryLate.has(key)||!prior
       const start=rebuild?0:lowerBound(all,prior)+1
-      const rows:StorageMutation[]=all.slice(start).map(row=>({version:1,id:row.id,clock:row.clock,
+      const rows:StorageMutation[]=all.slice(start).map<StorageMutation>(row=>({version:1,id:row.id,clock:row.clock,
         changes:row.changes.filter((c):c is StorageChange=>c.kind!=='attempt-ref')})).filter(row=>row.changes.length)
       if(rows.length||rebuild)Object.defineProperty(ordinary,key,{value:applyOrderedStorageMutations(
         rebuild?this.base[key]:ordinary[key],rows),enumerable:true,configurable:true,writable:true})
