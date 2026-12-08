@@ -52,7 +52,8 @@ async function main(){
       try{
         const page=await browser.newPage()
         await page.goto(url,{timeout:10000})
-        const ready=await page.evaluate(async()=>{
+        let timer
+        const evaluation=page.evaluate(async()=>{
           if(document.querySelector('p')?.textContent!=='Browser readiness')return false
           await WebAssembly.compile(new Uint8Array([0,97,115,109,1,0,0,0]))
           const db=await new Promise((resolve,reject)=>{
@@ -71,7 +72,12 @@ async function main(){
             return true
           }finally{db.close()}
         })
-        if(!ready)throw Error('DOM / IndexedDB / WASM readiness probe failed')
+        try{
+          const ready=await Promise.race([evaluation,new Promise((_,reject)=>{
+            timer=setTimeout(()=>reject(Error('Lab browser readiness probe timed out')),15000)
+          })])
+          if(!ready)throw Error('DOM / IndexedDB / WASM readiness probe failed')
+        }finally{clearTimeout(timer)}
       }finally{await browser.close()}
     }
     })
