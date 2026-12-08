@@ -1,0 +1,63 @@
+name: Rust WASM prefix replay lab
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/storage/rust-prefix-replay/**'
+      - 'benchmarks/storage/prefix-reader.ts'
+      - 'benchmarks/storage/prefix-fixture.ts'
+      - 'benchmarks/storage/prefix-direct-replay.ts'
+      - 'benchmarks/storage/compact-prefix-checkpoint.ts'
+      - 'benchmarks/storage/incremental-checkpoint.ts'
+      - 'src/lib/progress.ts'
+      - 'src/lib/storageMerge.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/prefix-rust-wasm.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prefix-rust-wasm-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked JS dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install pinned dependency-free Rust compiler and WASM target
+        run: rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
+      - name: Native kernel unit tests
+        run: |
+          rustc +1.85.1 --edition=2021 --test benchmarks/storage/rust-prefix-replay/kernel.rs -o "$RUNNER_TEMP/prefix-kernel-test"
+          "$RUNNER_TEMP/prefix-kernel-test"
+      - name: Compile isolated WASM kernel
+        run: |
+          rustc +1.85.1 --version
+          rustc +1.85.1 --edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=3 -C panic=abort -C lto=fat -C codegen-units=1 -C strip=symbols benchmarks/storage/rust-prefix-replay/kernel.rs -o "$RUNNER_TEMP/prefix-kernel.wasm"
+          wc -c "$RUNNER_TEMP/prefix-kernel.wasm"
+      - name: Compare original TypeScript, packed JS and Rust WASM up to 100k
+        run: node benchmarks/storage/rust-prefix-replay/run-node.mjs "$RUNNER_TEMP/prefix-kernel.wasm" "$RUNNER_TEMP/prefix-rust-node.json"
+      - name: Install hosted browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Verify numeric parity and complete replay in three engines
+        run: node benchmarks/storage/rust-prefix-replay/run-browser.mjs "$RUNNER_TEMP/prefix-kernel.wasm" "$RUNNER_TEMP/prefix-rust-browser.json"
+      - name: Retain raw isolated experiment reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prefix-rust-wasm-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/prefix-rust-node.json
+            ${{ runner.temp }}/prefix-rust-browser.json
+            ${{ runner.temp }}/prefix-kernel.wasm
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
