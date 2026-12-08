@@ -24,3 +24,20 @@ test('mixed legacy attempt metadata and reordered fields retain exact multiplici
   const rows=[op('a',1,[a,c],[d]),op('b',2,[b,c],[d])]
   assert.deepEqual(applyStorageMutations(base,rows).readingAttempts.q,[a,c,d,d])
 })
+
+test('attempt signature falls back for getters and preserves generic read order and count',()=>{
+  function accessor(){
+    const reads:string[]=[]
+    const value={
+      get at(){reads.push('at');return null},
+      get answer(){reads.push('answer');return 2},
+    }
+    return {value,reads}
+  }
+  const generic=accessor(),specialized=accessor()
+  assert.equal(stableAttemptValue(specialized.value),stableValue(generic.value))
+  assert.deepEqual(specialized.reads,generic.reads)
+  assert.deepEqual(specialized.reads,['answer','at'])
+  const hidden=Object.defineProperty({answer:1,extra:true},'at',{value:null,enumerable:false})
+  assert.equal(stableAttemptValue(hidden),stableValue(hidden))
+})
