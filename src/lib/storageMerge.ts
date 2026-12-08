@@ -22,7 +22,8 @@ const same = (a: unknown, b: unknown) => Object.is(a, b) || stableValue(a) === s
 // values retain the generic canonical serializer.
 export function stableAttemptValue(value: unknown): string {
   if (record(value) && Object.getPrototypeOf(value) === Object.prototype &&
-      Object.keys(value).length === 2 && own(value, 'answer') && own(value, 'at') &&
+      Object.keys(value).length === 2 && Object.prototype.propertyIsEnumerable.call(value, 'answer') &&
+      Object.prototype.propertyIsEnumerable.call(value, 'at') &&
       typeof value.answer === 'number' && Number.isInteger(value.answer) && value.answer >= 0 && value.answer < 4 &&
       (value.at === null || typeof value.at === 'string') && !('toJSON' in value)) {
     return '{"answer":' + JSON.stringify(value.answer) + ',"at":' + JSON.stringify(value.at) + '}'
