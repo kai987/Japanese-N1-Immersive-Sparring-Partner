@@ -19,8 +19,10 @@ export class PrefixReader{
   private committed=new Map<string,PrefixRow>()
   private revision=0
   private count=0
-  constructor(readonly scope:string){
+  readonly scope:string
+  constructor(scope:string){
     if(!/^lab-[a-z0-9-]{1,64}$/.test(scope))throw Error('Invalid reader scope')
+    this.scope=scope
   }
   stats(){return {revision:this.revision,count:this.count,nodeCount:this.nodes.length}}
   accept(delta:PrefixDelta){
