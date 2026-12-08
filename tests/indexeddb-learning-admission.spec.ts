@@ -11,6 +11,8 @@ const adapter=root+'benchmarks/storage/indexeddb-learning-admission.ts'
 const files=[
   'benchmarks/storage/learning-cutover-admission.ts','benchmarks/storage/indexeddb-learning-admission.ts',
   'benchmarks/storage/learning-writer-coordination.ts','benchmarks/storage/indexeddb-mixed-learning.ts',
+  'src/lib/learningArchive.ts','src/lib/learningArchiveMigration.ts',
+  'src/lib/compactMixedJournal.ts','src/lib/compactMixedEngine.ts',
   'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
   'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
 ]
@@ -348,5 +350,114 @@ test('IndexedDB learning admission: atomic mixed engine batches, exact retries, 
     expect((await readMixed(page)).head.count).toBe(initial.count+10)
     expect(await capture(page)).toEqual(source)
     expect(await page.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
+  }finally{await peer.close()}
+})
+
+
+test('IndexedDB learning admission: full portable archive seeds immutable candidate with original evidence',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const original=await capture(page)
+  const archivePath=root+'src/lib/learningArchive.ts',migrationPath=root+'src/lib/learningArchiveMigration.ts',
+    mixedPath=root+'benchmarks/storage/indexeddb-mixed-learning.ts'
+  const archive=await page.evaluate(async({archivePath})=>{
+    const module=await import(archivePath)
+    const source=module.captureBrowserFullLearningArchive()
+    return module.encodeFullLearningArchive(source)
+  },{archivePath})
+  // Inject a transaction abort in the dedicated candidate (not legacy).
+  await assert.rejects(page.evaluate(async({archivePath,mixedPath,archive})=>{
+    const codec=await import(archivePath),engine=await import(mixedPath)
+    const source=codec.admitFullLearningArchive(await codec.decodeFullLearningArchive(archive)).source
+    const db=await engine.openMixedLearningMigration()
+    try{return await db.seed(source,archive,true)}finally{db.close()}
+  },{archivePath,mixedPath,archive}),/Injected mixed seed abort/)
+  const inspectCandidate=(target:Page)=>target.evaluate(async migrationPath=>{
+    const module=await import(migrationPath)
+    return module.inspectLearningArchiveCandidate()
+  },migrationPath)
+  const stageCandidate=(target:Page)=>target.evaluate(async({migrationPath,archive})=>{
+    const module=await import(migrationPath)
+    return module.stageLearningArchive(archive)
+  },{migrationPath,archive})
+  expect(await inspectCandidate(page)).toBeNull()
+  const accepted=await stageCandidate(page)
+  expect(accepted.activationAllowed).toBe(false)
+  expect(accepted.authority).toBe('legacy')
+  await assert.rejects(stageCandidate(page),/scope already exists/)
+  await page.reload()
+  const inspected=await inspectCandidate(page)
+  expect(inspected.archive).toBe(archive)
+  expect(inspected.generation).toBe(accepted.generation)
+  expect(await capture(page)).toEqual(original)
+  await page.evaluate(async migrationPath=>{
+    const module=await import(migrationPath)
+    await module.clearLearningArchiveCandidate()
+  },migrationPath)
+  expect(await inspectCandidate(page)).toBeNull()
+  expect(await capture(page)).toEqual(original)
+  expect(await page.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
+})
+
+
+test('IndexedDB learning admission: compact mixed engine persists atomic deltas and catches up incrementally',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const source=await capture(page),scope='lab-compact-mixed',enginePath=root+'src/lib/compactMixedEngine.ts',codecPath=root+'src/lib/compactMixedJournal.ts'
+  const seedCompact=(target:Page,abort=false)=>target.evaluate(async({source,scope,enginePath,codecPath,abort})=>{
+    const engine=await import(enginePath),codec=await import(codecPath)
+    const reader=codec.compactAdmittedSource(source,'generation-one')
+    const db=await engine.openCompactMixedSession(scope)
+    try{return await db.seed(reader.snapshotBase(),reader.snapshot(),abort)}finally{db.close()}
+  },{source,scope,enginePath,codecPath,abort})
+  const readCompact=(target:Page)=>target.evaluate(async({enginePath,scope})=>{
+    const engine=await import(enginePath),db=await engine.openCompactMixedSession(scope)
+    try{return await db.refresh()}finally{db.close()}
+  },{enginePath,scope})
+  await assert.rejects(seedCompact(page,true),/Injected compact seed abort/)
+  expect(await readCompact(page)).toBeNull()
+  const seeded=await seedCompact(page)
+  expect(seeded.records).toEqual(validateLearningSource(source).records)
+  await assert.rejects(seedCompact(page),/destination is not empty/)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route)
+    await page.evaluate(async({enginePath,scope})=>{
+      const engine=await import(enginePath)
+      ;(window as any).compactSession=await engine.openCompactMixedSession(scope)
+    },{enginePath,scope})
+    const refresh=()=>page.evaluate(()=> (window as any).compactSession.refresh())
+    const first=await refresh()
+    const clock=Date.now()*1000+10000000
+    const intent={store:'n1-progress',mutation:{version:1,id:'compact-answer',clock,changes:[
+      {kind:'set',path:['readingAnswers','q'],value:3},
+      {kind:'attempts',path:['readingAttempts','q'],before:first.records['n1-progress'].readingAttempts.q,add:[{answer:3,at:'2026-12-09T01:00:00Z'}]},
+      {kind:'members',path:['studyDates'],add:['2026-12-09'],remove:[]},
+    ]}}
+    const append=(revision:number,intents:unknown[],abort=false)=>page.evaluate(async({revision,intents,abort})=>
+      (window as any).compactSession.append(revision,intents,abort),{revision,intents,abort})
+    await assert.rejects(append(first.head.revision,[intent],true),/Injected compact append abort/)
+    expect((await refresh()).records).toEqual(first.records)
+    const result=await append(first.head.revision,[intent])
+    expect(result.added).toBe(1)
+    expect(result.head.revision).toBe(first.head.revision+1)
+    expect(result.records['n1-progress'].readingAttempts.q).toHaveLength(3)
+    expect((await append(first.head.revision,[intent])).added).toBe(0)
+    const theme={store:'n1-theme',mutation:{version:1,id:'compact-theme',clock:clock+1,
+      changes:[{kind:'set',path:[],value:'light'}]}}
+    const advanced=await peer.evaluate(async({enginePath,scope,revision,theme})=>{
+      const module=await import(enginePath),db=await module.openCompactMixedSession(scope)
+      try{return await db.append(revision,[theme])}finally{db.close()}
+    },{enginePath,scope,revision:result.head.revision,theme})
+    const caught=await refresh()
+    expect(caught.head).toEqual(advanced.head)
+    expect(caught.records['n1-theme']).toBe('light')
+    expect(caught.mode).toBe('incremental')
+    expect(caught.pages).toBe(1)
+    expect(caught.stores).toBe(1);expect(caught.questions).toBe(0)
+    expect((await refresh()).mode).toBe('unchanged')
+    expect((await readCompact(peer)).records).toEqual(caught.records)
+    expect(await capture(page)).toEqual(source)
+    await page.evaluate(()=> (window as any).compactSession.close())
   }finally{await peer.close()}
 })

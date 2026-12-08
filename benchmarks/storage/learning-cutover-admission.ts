@@ -50,7 +50,7 @@ export function captureLearningSource(storage:Pick<StorageLike,'length'|'key'|'g
   return second
 }
 
-function supported(key:StoreKey,c:StorageChange){
+export function supportsLearningChange(key:StoreKey,c:StorageChange){
   const p=c.path
   if(!p.every(safe))return false
   if(key==='n1-theme')return p.length===0&&c.kind==='set'&&(c.value==='light'||c.value==='dark')
@@ -77,7 +77,7 @@ function decodeStore<T>(store:RawStore,initial:T,decode:(value:unknown)=>Decoded
     try{mutation=decodeStorageMutation(JSON.parse(row.raw))}catch{throw Error('Malformed learning journal')}
     if(!mutation||!mutation.id||row.name!==prefix+mutation.id||ids.has(mutation.id))
       throw Error('Malformed or aliased learning journal')
-    if(!mutation.changes.every(c=>supported(store.key,c)))throw Error('Unsupported mixed learning operation: '+store.key)
+    if(!mutation.changes.every(c=>supportsLearningChange(store.key,c)))throw Error('Unsupported mixed learning operation: '+store.key)
     // Check each clean operation independently so a later operation cannot
     // hide an invalid one. Context-dependent operations are not admitted.
     if(decode(applyStorageMutations(initial,[mutation])).recovered)
@@ -93,7 +93,7 @@ function decodeStore<T>(store:RawStore,initial:T,decode:(value:unknown)=>Decoded
   const keys=[...values.keys()]
   const readOnly:StorageLike={get length(){return keys.length},key:i=>keys[i]??null,
     getItem:key=>values.get(key)??null,setItem(){throw Error('Read-only admission adapter')}}
-  const reference=new SharedStorage(store.key,initial,decode,()=>readOnly).getSnapshot()
+  const reference=new SharedStorage(store.key,initial,decode,()=>readOnly,true,false).getSnapshot()
   if(reference.failed||reference.recovered||stableValue(reference.value)!==stableValue(candidate.value))
     throw Error('Production SharedStorage parity failed: '+store.key)
   return candidate.value
