@@ -282,7 +282,8 @@ export class CompactMixedJournal{
     }
     if(result.length>limit)throw Error('Compact replay output budget exceeded')
     if(!tail)result.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
-    return {history:freeze(result),boundary:{count:groups.length,last}}
+    Object.freeze(result) // every retained attempt is already detached and frozen
+    return {history:result,boundary:{count:groups.length,last}}
   }
   private history(q:string,limit:number){
     const groups=[...this.groups.get(q)!].sort(compareGroup)
