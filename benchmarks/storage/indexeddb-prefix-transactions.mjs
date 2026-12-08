@@ -107,7 +107,9 @@ function appendSequence(db,scope,question,before,answers,{abortBeforeCommit=fals
   return transact(tx,(request,done,fail)=>{
     request(heads.get(scope),stored=>{
       const head=headCheck(stored??emptyHead(scope),scope)
-      if(head.revision>=maxRows)throw Error('Prefix revision budget exceeded')
+      // A full journal can still acknowledge an exact existing ID.
+      // New rows remain bounded by the row-count gate before insertion;
+      // a nonempty new revision necessarily increments that count.
       const revision=head.revision+1
       let nodeCount=head.nodeCount,added=0,view=null
       const receipts=[]
