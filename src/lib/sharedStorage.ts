@@ -98,15 +98,17 @@ export class SharedStorage<T> {
   private encodings = new WeakMap<StorageMutation, string>()
   private exactReplay: ExactReplay<T> | undefined
   private exactReplayEnabled: boolean
+  private observeClock: boolean
   readonly key: string
   private initial: T
   private decode: (input: unknown) => Decoded<T>
   private storage: () => StorageLike
   constructor(key: string, initial: T, decode: (input: unknown) => Decoded<T>, storage: () => StorageLike = () => window.localStorage,
-    exactReplayEnabled = true) {
+    exactReplayEnabled = true, observeClock = true) {
     this.key = key; this.initial = initial; this.decode = decode; this.storage = storage
     // False is used only for the paired reference benchmark and tests.
     this.exactReplayEnabled = exactReplayEnabled
+    this.observeClock = observeClock
     this.snapshot = { value: initial, failed: false, recovered: false }
     this.refresh(false)
   }
@@ -126,6 +128,8 @@ export class SharedStorage<T> {
     else window.removeEventListener('beforeunload', this.protectPending)
   }
   getSnapshot = () => this.snapshot
+  /** Detached exact journal payloads for local full-archive export only. */
+  pendingJournalPayloads = (): string[] => this.pending.map(row => JSON.stringify(row))
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
   private publish(next: Snapshot<T>) {
     const previous = this.snapshot
@@ -200,7 +204,7 @@ export class SharedStorage<T> {
       parsed = this.decode(applyOrderedStorageMutations(value, accepted))
     }
     // A corrupt, later-masked operation must not advance the durable clock.
-    for (const mutation of accepted) clock = Math.max(clock, mutation.clock)
+    if (this.observeClock) for (const mutation of accepted) clock = Math.max(clock, mutation.clock)
     const result: ReplayResult<T> = { value: parsed.value, recovered: recovered || parsed.recovered }
     // Never bypass recovery for rejected/context-invalid operations.
     if (this.exactReplayEnabled && !this.pending.length && !result.recovered &&
@@ -287,4 +291,9 @@ export function sharedStorage<T>(key: string, initial: T, decode: (input: unknow
   let store = stores.get(key)
   if (!store) { store = new SharedStorage(key, initial, decode) as SharedStorage<unknown>; stores.set(key, store) }
   return store as SharedStorage<T>
+}
+
+/** Observe this tab's pending operations without creating or refreshing stores. */
+export function pendingStoragePayloads(key: string): string[] {
+  return stores.get(key)?.pendingJournalPayloads() ?? []
 }
