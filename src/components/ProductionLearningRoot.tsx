@@ -1,15 +1,21 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react'
 import {AsyncLearningBackend} from '../lib/asyncLearningBackend'
 import {LearningBackendContext} from '../hooks/learningBackend'
-import {activateProductionPilot,createPilotBackup,restoreProductionPilot,downloadArchiveFile,exportProductionPilotEvidence} from '../lib/productionMigration'
+import {activateProductionPilot,createPilotBackup,restoreProductionPilot,downloadArchiveFile,exportProductionPilotEvidence,cancelUnseededMigration} from '../lib/productionMigration'
 import {compactArchiveBudget} from '../lib/compactMixedEngine'
 import {resolveStartupAuthority,type StartupAuthority} from '../lib/learningAuthority'
 import {tokyoDate} from '../lib/progress'
+import {rememberLegacyPreference} from '../lib/defaultLearningAuthority'
 import '../progress-backup.css'
 
 function reload(){
   const url=new URL(location.href)
   url.searchParams.delete('storage-upgrade');url.searchParams.delete('storage-lab')
+  location.assign(url.href)
+}
+function selectConservativeMode(conservative:boolean){
+  const url=new URL(location.href)
+  if(conservative)url.searchParams.set('storage-safe','1');else url.searchParams.delete('storage-safe')
   location.assign(url.href)
 }
 function PilotNotice({backend,children}:{backend:AsyncLearningBackend;children:(notice:ReactNode)=>ReactNode}){
@@ -26,14 +32,16 @@ function PilotNotice({backend,children}:{backend:AsyncLearningBackend;children:(
     finally{setBusy(false)}
   }
   return <LearningBackendContext.Provider value={backend}>
-    {children(<div className="storage-notice" data-production-storage="active" data-compact-ui-phase={state.phase}
+    {children(<div className="storage-notice" data-production-storage="active" data-event-replay={backend.isConservative?'reference':'incremental'} data-compact-ui-phase={state.phase}
       data-compact-ui-pending={state.pending} data-compact-ui-memory={state.memoryOnly}>
-      <strong>IndexedDB 保存方式（実記録の試用）</strong>
+      <strong>IndexedDB 保存方式{backend.isConservative?'（互換再生）':''}</strong>
       <p>この端末の学習記録をIndexedDBに保存しています。以前の記録は削除していません。旧方式への自動切り替えは行いません。</p>
       <p role="status">{state.phase==='ready'?'保存済み':state.phase==='saving'?'保存中…':'保存を再試行してください。'}（保存待ち {state.pending} 件・未永続化 {state.memoryOnly} 件）</p>
       {state.error&&<p role="alert">{state.error} 元の操作を保持しています。別の旧タブが開いている場合は保存を確認してください。</p>}
       {state.phase==='failed'&&<button type="button" className="text-btn" onClick={backend.retry}>IndexedDBの保存を再試行</button>}
       <button type="button" className="secondary-btn" disabled={busy} onClick={()=>void exportAll()}>IndexedDB完全バックアップ</button>
+      <button type="button" className="text-btn" disabled={busy||state.memoryOnly>0||state.phase==='saving'} onClick={()=>selectConservativeMode(!backend.isConservative)}>{backend.isConservative?'高速再生に戻す':'互換再生に切り替える'}</button>
+      <p>互換再生は同じIndexedDBの全操作を再検証します。記録を古い保存領域へ戻す操作ではありません。未永続化の操作がある場合は先に保存してください。</p>
       {error?<p role="alert">{error}</p>:message?<p role="status">{message}</p>:null}
     </div>)}
   </LearningBackendContext.Provider>
@@ -44,7 +52,7 @@ function Active({generation,children}:{generation:string;children:(notice:ReactN
   useEffect(()=>{
     let cancelled=false,opened:AsyncLearningBackend|undefined
     setError('')
-    void AsyncLearningBackend.openProduction(generation).then(value=>{
+    void AsyncLearningBackend.openProduction(generation,new URLSearchParams(location.search).get('storage-safe')==='1'?'reference':'incremental').then(value=>{
       if(cancelled){value.close();return}
       opened=value;setBackend(value)
     }).catch(e=>{if(!cancelled)setError(e instanceof Error?e.message:String(e))})
@@ -82,7 +90,10 @@ function Migration({marker}:{marker:Extract<StartupAuthority,{mode:'migration'}>
       <button type="button" className="secondary-btn" disabled={busy} onClick={()=>void backup()}>移行前の完全バックアップを作成</button>
       <label><input type="checkbox" checked={confirmed} disabled={!archive||busy} onChange={e=>setConfirmed(e.target.checked)}/> バックアップを確認し、他の学習タブを閉じました</label>
       <button type="button" className="primary-btn" disabled={!confirmed||!archive||busy} onClick={()=>void activate()}>IndexedDBの実記録試用を開始</button>
-      {!marker&&<button type="button" className="text-btn" disabled={busy} onClick={reload}>試用せず通常の学習に戻る</button>}
+      <button type="button" className="text-btn" disabled={busy} onClick={()=>void run(async()=>{
+        await cancelUnseededMigration(marker?.generation??null)
+        rememberLegacyPreference();reload()
+      })}>試用せず通常の学習に戻る</button>
     </div>
     {busy&&<p role="status">保存方式を確認しています…</p>}
     {error?<p role="alert">{error} 元の記録を削除していません。再読み込みして現在の保存方式をご確認ください。</p>:message?<p role="status">{message}</p>:null}
@@ -112,6 +123,7 @@ function Recovery({generation,reason,onRetry}:{generation:string|null;reason:str
     <p role="alert">{reason}</p>
     <p>古いlocalStorageに自動で戻すことはありません。保存済みデータは削除していません。再試行してください。</p>
     <button type="button" disabled={busy} onClick={onRetry}>保存方式を再確認</button>
+    <button type="button" disabled={busy} onClick={()=>selectConservativeMode(true)}>互換再生で再確認</button>
     <button type="button" disabled={busy} onClick={()=>void exportSaved()}>保存済みIndexedDBをバックアップ</button>
     {generation&&<div className="progress-backup-preview">
       <p>IndexedDBが消失した場合に限り、同じ世代の完全バックアップを空の保存領域に復元できます。バックアップ作成後の操作が含まれない可能性があります。既存領域は上書きしません。</p>
