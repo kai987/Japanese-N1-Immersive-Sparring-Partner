@@ -8,7 +8,7 @@ import { learningRecordKeys } from '../../src/lib/progressBackup.ts'
 export type MixedIntent={store:StoreKey;mutation:StorageMutation}
 type Head={scope:string;version:1;generation:string;revision:number;count:number;digest:string;projections:(string|null)[]}
 type Row={scope:string;store:StoreKey;name:string;raw:string}
-type PendingBatch={scope:string;id:string;generation:string;raw:string}
+type PendingBatch={scope:string;id:string;generation:string;raw:string;digest:string}
 const dbName='n1-mixed-learning-engine-lab-v2'
 const pendingBudget={count:8,textUnits:8*1024*1024}
 const batchId=(id:unknown):id is string=>typeof id==='string'&&id.length>0&&id.length<=512
@@ -149,7 +149,7 @@ async function append(db:IDBDatabase,scope:string,expectedRevision:number,input:
 function batchPayload(input:unknown):string{
   if(!Array.isArray(input)||!input.length||input.length>128)throw Error('Invalid pending mixed batch')
   const raw=JSON.stringify(input)
-  if(raw.length>pendingBudget.textUnits)throw Error('Mixed pending batch exceeds budget')
+  if(typeof raw!=='string'||raw.length>pendingBudget.textUnits)throw Error('Mixed pending batch exceeds budget')
   const parsed:unknown=JSON.parse(raw)
   if(!Array.isArray(parsed)||parsed.some(intent=>!intent||!learningRecordKeys.includes(intent.store)||
       !decodeStorageMutation(intent.mutation)||!batchId(intent.mutation.id)))
@@ -158,9 +158,14 @@ function batchPayload(input:unknown):string{
 }
 function pendingCheck(row:PendingBatch,scope:string,generation:string){
   if(!row||row.scope!==scope||row.generation!==generation||!batchId(row.id)||
-    typeof row.raw!=='string'||row.raw.length>pendingBudget.textUnits||batchPayload(JSON.parse(row.raw))!==row.raw)
+    typeof row.raw!=='string'||row.raw.length>pendingBudget.textUnits||typeof row.digest!=='string'||
+    !/^[a-f0-9]{64}$/.test(row.digest)||batchPayload(JSON.parse(row.raw))!==row.raw)
     throw Error('Invalid pending mixed batch')
   return row
+}
+async function pendingDigest(row:Omit<PendingBatch,'digest'>){
+  const bytes=new TextEncoder().encode(JSON.stringify([row.scope,row.id,row.generation,row.raw]))
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function stage(db:IDBDatabase,scope:string,id:string,input:MixedIntent[],abort=false){
   scopeCheck(scope)
@@ -180,7 +185,8 @@ async function stage(db:IDBDatabase,scope:string,id:string,input:MixedIntent[],a
   }
   for(const store of source.stores)store.rows.sort((a,b)=>order(a.name,b.name))
   validateLearningSource(source)
-  const row:PendingBatch={scope,id,generation:previous.head.generation,raw}
+  const body={scope,id,generation:previous.head.generation,raw}
+  const row:PendingBatch={...body,digest:await pendingDigest(body)}
   const tx=rw(db),heads=tx.objectStore('heads'),pending=tx.objectStore('pending')
   return transact<{alreadyStaged:boolean}>(tx,(done,fail)=>{
     const h=heads.get(scope),items=pending.getAll(range(scope),pendingBudget.count+1)
@@ -193,7 +199,7 @@ async function stage(db:IDBDatabase,scope:string,id:string,input:MixedIntent[],a
         all.forEach(item=>pendingCheck(item,scope,row.generation))
         const old=all.find(item=>item.id===id)
         if(old){
-          if(old.raw!==raw)throw Error('Conflicting pending batch ID')
+          if(old.raw!==raw||old.digest!==row.digest)throw Error('Conflicting pending batch ID')
           done({alreadyStaged:true});return
         }
         if(all.length>=pendingBudget.count||all.reduce((n,item)=>n+item.raw.length,raw.length)>pendingBudget.textUnits)
@@ -209,7 +215,7 @@ async function stage(db:IDBDatabase,scope:string,id:string,input:MixedIntent[],a
 async function listPending(db:IDBDatabase,scope:string){
   scopeCheck(scope)
   const tx=db.transaction(['heads','pending'],'readonly')
-  return transact<PendingBatch[]>(tx,(done,fail)=>{
+  const batches=await transact<PendingBatch[]>(tx,(done,fail)=>{
     const head=tx.objectStore('heads').get(scope),items=tx.objectStore('pending').getAll(range(scope),pendingBudget.count+1)
     let checks=0
     const finish=()=>{
@@ -224,6 +230,8 @@ async function listPending(db:IDBDatabase,scope:string){
     }
     head.onsuccess=finish;items.onsuccess=finish
   })
+  for(const batch of batches)if(await pendingDigest(batch)!==batch.digest)throw Error('Mixed pending checksum mismatch')
+  return batches
 }
 async function deliver(db:IDBDatabase,scope:string,id:string,revision:number,abort=false){
   if(!batchId(id))throw Error('Invalid pending batch ID')
