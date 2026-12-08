@@ -126,6 +126,8 @@ export class SharedStorage<T> {
     else window.removeEventListener('beforeunload', this.protectPending)
   }
   getSnapshot = () => this.snapshot
+  /** Detached exact journal payloads for local full-archive export only. */
+  pendingJournalPayloads = (): string[] => this.pending.map(row => JSON.stringify(row))
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
   private publish(next: Snapshot<T>) {
     const previous = this.snapshot
@@ -287,4 +289,9 @@ export function sharedStorage<T>(key: string, initial: T, decode: (input: unknow
   let store = stores.get(key)
   if (!store) { store = new SharedStorage(key, initial, decode) as SharedStorage<unknown>; stores.set(key, store) }
   return store as SharedStorage<T>
+}
+
+/** Observe this tab's pending operations without creating or refreshing stores. */
+export function pendingStoragePayloads(key: string): string[] {
+  return stores.get(key)?.pendingJournalPayloads() ?? []
 }
