@@ -116,8 +116,10 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     let before=history,beforeMode='explicit'
     // Reuse a committed receipt after reload when its exact ancestry
     // matches the merged view. Never assume a receipt is authoritative.
-    const local=candidates.get(question)
-    const recent=reader.recentToken(question)
+    // Durable mode stores the explicit observed sequence, so avoid a
+    // redundant token scan and report the actual submission path.
+    const local=outbox?undefined:candidates.get(question)
+    const recent=outbox?undefined:reader.recentToken(question)
     for(const candidate of [local,local?.ref===recent?.ref?undefined:recent]){
       if(!candidate)continue
       try{
