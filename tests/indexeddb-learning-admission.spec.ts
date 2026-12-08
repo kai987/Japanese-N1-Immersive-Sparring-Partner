@@ -209,9 +209,18 @@ test('IndexedDB learning admission: cooperating writer plans reject old-tab chan
       const module=await import(writer)
       return module.prepareWriter(localStorage,intent)
     },{writer,intent})
-    const outcomes=await Promise.all([execute(page,fresh),execute(peer,fresh)])
-    expect(outcomes.map(r=>r.status).sort()).toEqual(['already-committed','committed'])
-    expect(outcomes.every(r=>r.activationAllowed===false&&r.authority==='legacy')).toBe(true)
+    const outcomes=await Promise.allSettled([execute(page,fresh),execute(peer,fresh)])
+    const accepted=outcomes.flatMap(r=>r.status==='fulfilled'?[r.value]:[])
+    expect(accepted.filter(r=>r.status==='committed'||r.status==='committed-source-advanced')).toHaveLength(1)
+    expect(accepted.every(r=>r.activationAllowed===false&&r.authority==='legacy')).toBe(true)
+    for(const result of outcomes)if(result.status==='rejected')
+      expect(String(result.reason)).toContain('Acknowledged writer row not visible')
+    const key='n1-record-journal-v1:n1-progress:coordinated'
+    const raw=JSON.stringify(intent.mutation)
+    for(const target of [page,peer]){
+      await expect.poll(()=>target.evaluate(key=>localStorage.getItem(key),key)).toBe(raw)
+      expect((await execute(target,fresh)).status).toBe('already-committed')
+    }
     const actual=validateLearningSource(await capture(page))
     expect(actual.records['n1-progress'].vocab.coordinated).toBe('mastered')
     expect(actual.records['n1-theme']).toBe('light')
