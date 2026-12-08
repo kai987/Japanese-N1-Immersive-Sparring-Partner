@@ -313,3 +313,19 @@ Report direct-reference construction, serialization, validation/open
 and sampled row expansion separately. No actual browser save or full
 replay performance claim. The existing optional performance job keeps
 the JSON report; no new production dependency, migration or release gate.
+
+
+### Migration enumeration regression
+
+PR #42 exposed a WebKit migration verification failure after reload:
+the old comparison reported a changed legacy source before the
+incomplete-staging check. The new diagnostic asserts exact key/value
+sets after reload separately from order. The frozen staged rows and
+fingerprint still preserve the original observed order. A reordered
+live observation is equivalent only if projection and every key/raw
+byte match, all row IDs match their keys, all clocks are distinct safe
+integers, and row/change envelopes are valid. This restricted domain
+has an unambiguous canonical replay order. Equal-clock, alias/duplicate,
+malformed or changed-byte histories still require exact evidence order
+or recovery review. Added an explicit cross-engine reorder regression;
+no release gate is skipped and no actual legacy data is modified.
