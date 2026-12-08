@@ -14,6 +14,6 @@ const storageLab=new URLSearchParams(window.location.search).get('storage-lab')=
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ResourceBoundary>{storageLab?<Suspense fallback={<p role="status">試験用保存方式を読み込んでいます…</p>}><AsyncLearningRoot><App /></AsyncLearningRoot></Suspense>:<App />}</ResourceBoundary>
+    <ResourceBoundary>{storageLab?<Suspense fallback={<p role="status">試験用保存方式を読み込んでいます…</p>}><AsyncLearningRoot>{notice=><App storageNotice={notice} />}</AsyncLearningRoot></Suspense>:<App />}</ResourceBoundary>
   </StrictMode>,
 )
