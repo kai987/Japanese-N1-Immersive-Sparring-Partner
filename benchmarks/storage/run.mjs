@@ -5,7 +5,7 @@ import { SharedStorage, exactReplayBudget } from '../../src/lib/sharedStorage.ts
 import { decodeProgress, initialProgress } from '../../src/lib/progress.ts'
 import { applyOrderedStorageMutations, applyStorageMutations } from '../../src/lib/storageMerge.ts'
 import { journalValidationBudget } from '../../src/lib/journalValidationCache.ts'
-import { historySizes, learningHistory } from './fixture.ts'
+import { historySizes, ultraHistorySizes, learningHistory } from './fixture.ts'
 
 const key = 'n1-progress', prefix = 'n1-record-journal-v1:n1-progress:'
 class IndexedStorage {
@@ -78,7 +78,20 @@ for (const count of historySizes) {
   console.log('N1 ordered replay comparison: ' + JSON.stringify(orderedResult))
   console.log('N1 long history medians: ' + JSON.stringify({ count, attempts: fixture.attemptCount, journalTextUnits: fixture.journalTextUnits, medians }))
 }
-const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay,
+// Above the exact-replay and validation cache budgets, test full recovery
+// rather than expanding the caches. The adapter intentionally has no quota.
+const ultra = []
+for (const count of ultraHistorySizes) {
+  const fixture = learningHistory(count)
+  const samples = []
+  for (let round = 0; round < 3; round++) samples.push(run(fixture, true))
+  const medians = Object.fromEntries(Object.keys(samples[0]).map(phase => [phase,
+    Object.fromEntries(Object.keys(samples[0][phase]).map(metric=>[metric,median(samples.map(row=>row[phase][metric]))]))]))
+  const item = { count, attempts: fixture.attemptCount, journalTextUnits: fixture.journalTextUnits, samples, medians }
+  ultra.push(item)
+  console.log('N1 ultra history medians: '+JSON.stringify({ count, attempts:item.attempts, journalTextUnits:item.journalTextUnits, medians }))
+}
+const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra,
   scope: 'Paired Node measurements, same implementation with exact-replay reuse disabled/enabled, constant-time in-memory storage. Not real browser disk/event latency.' }
 if (process.env.N1_STORAGE_REPORT) {
   mkdirSync(dirname(process.env.N1_STORAGE_REPORT), { recursive: true })

@@ -88,6 +88,7 @@ function readJournal(rows: RawJournalRow[], cache?: Map<string, JournalRead>, re
 export class SharedStorage<T> {
   private snapshot: Snapshot<T>
   private pending: StorageMutation[] = []
+  private unloadGuardAttached = false
   private listeners = new Set<() => void>()
   private connections = 0
   private disconnectEvents: (() => void) | undefined
@@ -108,6 +109,21 @@ export class SharedStorage<T> {
     this.exactReplayEnabled = exactReplayEnabled
     this.snapshot = { value: initial, failed: false, recovered: false }
     this.refresh(false)
+  }
+  // Only operations not yet written to the durable journal require this
+  // guard. A failed projection write alone is recoverable from the journal.
+  private protectPending = (event: BeforeUnloadEvent) => {
+    if (!this.pending.length) return
+    event.preventDefault()
+    event.returnValue = true
+  }
+  private updateUnloadGuard() {
+    if (typeof window === 'undefined') return
+    const needed = this.pending.length > 0
+    if (needed === this.unloadGuardAttached) return
+    this.unloadGuardAttached = needed
+    if (needed) window.addEventListener('beforeunload', this.protectPending)
+    else window.removeEventListener('beforeunload', this.protectPending)
   }
   getSnapshot = () => this.snapshot
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
@@ -208,6 +224,7 @@ export class SharedStorage<T> {
           storage.setItem(storageJournalPrefix(this.key) + next.id, JSON.stringify(next))
           this.pending.shift()
         }
+        this.updateUnloadGuard()
       }
       const result = this.read(storage, cache)
       if (write) {
@@ -238,6 +255,7 @@ export class SharedStorage<T> {
     } catch { this.exactReplay = undefined; /* Retain the action in memory if storage is unavailable. */ }
     clock = Math.max(Date.now() * 1000, clock + 1)
     this.pending.push({ version: 1, id: `${clock.toString(36)}-${actor}`, clock, changes })
+    this.updateUnloadGuard()
     this.publish({ ...this.snapshot, value: desired })
     this.synchronize(true, false, cache)
   }

@@ -3,6 +3,7 @@ import { storageJournalPrefix, type StorageMutation } from '../../src/lib/storag
 import type { ReadingAttempt, StoredProgress, LearningStatus } from '../../src/types.ts'
 
 export const historySizes = [1000, 5000, 10000] as const
+export const ultraHistorySizes = [20000, 50000] as const
 /** Repeated learner actions on existing words and questions. Expected
  * state is updated independently of the production replay algorithm. */
 export function learningHistory(count: number, key = 'n1-progress') {

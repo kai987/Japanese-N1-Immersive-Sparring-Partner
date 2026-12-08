@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { backupSummary, createProgressBackup, MAX_BACKUP_BYTES, mergeLearningRecords, parseProgressBackup, type LearningRecords } from '../src/lib/progressBackup.ts'
+import { backupSummary, createProgressBackup, MAX_BACKUP_BYTES, mergeLearningRecords, parseProgressBackup, serializeProgressBackup, type LearningRecords } from '../src/lib/progressBackup.ts'
 import { decodeProgress, initialProgress } from '../src/lib/progress.ts'
 
 const records = (): LearningRecords => ({ 'n1-progress': structuredClone(initialProgress), 'n1-completed-lessons': {},
@@ -48,4 +48,24 @@ test('foreign, malformed, oversized and partially invalid backups are rejected b
     JSON.stringify({ ...good, records: { ...good.records, 'n1-completed-lessons': { 'not-a-date': true } } }),
     ' '.repeat(MAX_BACKUP_BYTES + 1)]) assert.throws(() => parseProgressBackup(input))
   assert.deepEqual(records(), records(), 'validation has no persistence side effects')
+})
+
+
+test('large backups switch to compact JSON without losing records; oversized exports are explicitly flagged', () => {
+  const value = records()
+  for (let i = 0; i < 8000; i++) value['n1-progress'].vocab['word-' + i + '-'.repeat(236)] = 'review'
+  const chosen = createProgressBackup(value)
+  const encoder = new TextEncoder()
+  // 8,000 compact records fit just below 2 MiB; indentation exceeds it.
+  assert.ok(encoder.encode(JSON.stringify(chosen)).byteLength <= MAX_BACKUP_BYTES)
+  assert.ok(encoder.encode(JSON.stringify(chosen, null, 2)).byteLength > MAX_BACKUP_BYTES)
+  const saved = serializeProgressBackup(chosen)
+  assert.equal(saved.importable, true)
+  assert.equal(saved.text, JSON.stringify(chosen))
+  assert.deepEqual(parseProgressBackup(saved.text), chosen)
+  chosen.records['n1-progress'].vocab['x'.repeat(MAX_BACKUP_BYTES + 1)] = 'mastered'
+  const oversized = serializeProgressBackup(chosen)
+  assert.equal(oversized.importable, false)
+  assert.deepEqual(JSON.parse(oversized.text), chosen)
+  assert.throws(() => parseProgressBackup(oversized.text), /2 MB/)
 })

@@ -66,3 +66,31 @@ storage benchmark reports seven alternating paired measurements of
 canonicalization-plus-replay versus preordered replay on the exact same
 mixed histories. These isolated measurements do not claim browser save
 latency improvement. Full state checks and all existing CI gates remain.
+
+
+## Ultra histories and quota recovery
+
+The 20,000/50,000 mixed-operation cases run against the unbounded indexed
+Node adapter; three repeated samples retain the existing cold/save/sync/
+reopen/reconstruction assertions. This tests algorithmic growth, not a
+claim that every browser can store 50,000 journal rows. A deterministic
+2.5 Mi UTF-16-unit adapter tests the failure boundary. Chromium separately
+attempts 50,000 rows in an isolated origin, checks the exact accepted
+prefix, and reports the actual quota result. Browser quota accounting is
+implementation-dependent; do not infer it solely from UTF-16 size.
+
+The real browser quota-full test fills only a disposable fixture key,
+performs a real learning-card action, downloads the current records
+offline and verifies the pending edit in the file. Only that fixture key
+is removed before retry; original journals remain unchanged. A
+beforeunload listener exists only while unpersisted journal operations
+are pending; it is removed after durable appends succeed, even if the
+derived projection subsequently fails. Browser unload prompts are best
+effort, especially on mobile. They do not create durable backups.
+
+The failure notice provides an offline-capable direct backup button,
+including pending edits when the readable projection can be reconstructed.
+Exports retain the established version-1 backup format, use compact JSON
+when necessary, and explicitly flag exports above the existing 2 MiB
+import limit without truncation. Import remains non-destructive. No
+automatic eviction, compaction, migration, deletion, or IndexedDB switch.

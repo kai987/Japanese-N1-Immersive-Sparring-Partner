@@ -10,6 +10,7 @@ import { AudioAvailability } from './AudioAvailability'
 import { stopAudio } from '../lib/audioPlayer'
 import { SearchHighlight } from './SearchHighlight'
 import { LiveMangaGallery } from './LiveMangaGallery'
+import { EmergencyBackupButton } from './EmergencyBackupButton'
 import '../live-reactions.css'
 import '../live-units.css'
 
@@ -108,7 +109,7 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
     <AudioAvailability liveUnitId={unit.id} />
     <p className="live-progress-note">本页按组保存学习状态，仅保存在当前浏览器；不同单元独立标记，与每日 N1 教材的学习记录分开。例句与辨析为学习补充，不将全部表达标为N1或新学。</p>
 
-    {storage.failed ? <div className="storage-notice" role="alert"><p>无法保存直播笔记的学习状态；关闭页面后，本次更改可能丢失。</p><button className="text-btn" onClick={storage.retry}>重试保存</button></div>
+    {storage.failed ? <div className="storage-notice" role="alert"><p>无法保存直播笔记的学习状态；关闭页面后，本次更改可能丢失。</p><button className="text-btn" onClick={storage.retry}>重试保存</button><EmergencyBackupButton language="zh" /></div>
       : storage.recovered ? <div className="storage-notice" role="status"><p>部分直播学习记录无法读取；可读取的记录已保留，每日教材记录不受影响。</p><button className="text-btn" onClick={storage.dismiss}>关闭提示</button></div> : null}
 
     <div className="live-categories" role="group" aria-label="内容分类">
