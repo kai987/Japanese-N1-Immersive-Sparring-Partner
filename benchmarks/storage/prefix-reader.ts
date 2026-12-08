@@ -2,6 +2,7 @@
 // v1 operations lazily. The reader retains nodes and row IDs, not expanded
 // historic before lists. Direct full replay works on accepted compact rows.
 import type { ReadingAttempt, StoredProgress } from '../../src/types.ts'
+import { initialProgress } from '../../src/lib/progress.ts'
 import { replayValidatedPrefixes } from './prefix-direct-replay.ts'
 import { advanceValidatedCompact, type CompactCheckpoint } from './compact-prefix-checkpoint.ts'
 import { decodeStorageMutation, type StorageMutation } from '../../src/lib/storageMerge.ts'
@@ -15,7 +16,19 @@ const question=(x:unknown):x is string=>typeof x==='string'&&!!x&&x.length<=512&
 const attempt=(x:ReadingAttempt)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===2&&Object.hasOwn(x,'answer')&&Object.hasOwn(x,'at')&&
   Number.isInteger(x.answer)&&x.answer>=0&&x.answer<4&&(x.at===null||typeof x.at==='string'&&Number.isFinite(Date.parse(x.at)))
 const sig=(a:ReadingAttempt)=>JSON.stringify([a.answer,a.at])
+type AdaptiveCache={count:number;revision:number;nodeCount:number;progress:StoredProgress;
+  zeroMinimum:Set<string>;last:PrefixRow|undefined;attemptCount:number}
+const compareRows=(a:PrefixRow,b:PrefixRow)=>a.clock-b.clock||a.id.localeCompare(b.id)
+function freezeProjection(progress:StoredProgress){
+  for(const history of Object.values(progress.readingAttempts)){
+    for(const attempt of history)Object.freeze(attempt)
+    Object.freeze(history)
+  }
+  for(const value of [progress.vocab,progress.grammar,progress.readingAnswers,progress.readingAttempts,progress.studyDates])Object.freeze(value)
+  return Object.freeze(progress)
+}
 export class PrefixReader{
+  private adaptive:AdaptiveCache|undefined
   private nodes:PrefixNode[]=[]
   private committed=new Map<string,PrefixRow>()
   // Append-only revision order, separate from canonical replay order.
@@ -81,6 +94,61 @@ export class PrefixReader{
       items[i]=structuredClone(n.attempt);ref=n.parent
     }
     return items
+  }
+  /** Exact token comparison without allocating an expanded history or
+   * cloning every attempt. Walk backwards through the validated ancestry. */
+  matchesHistory(token:PrefixToken,history:readonly ReadingAttempt[]):boolean{
+    if(token.scope!==this.scope||!question(token.question)||!integer(token.ref)||!integer(token.depth)||
+      token.depth!==history.length)return false
+    const node=token.ref?this.nodes[token.ref-1]:undefined
+    if(token.ref?(!node||node.question!==token.question||node.depth!==token.depth):token.depth!==0)return false
+    let ref=token.ref
+    for(let i=history.length-1;i>=0;i--){
+      const n=this.nodes[ref-1],a=history[i]
+      if(!n||!a||n.attempt.answer!==a.answer||n.attempt.at!==a.at)return false
+      ref=n.parent
+    }
+    return ref===0
+  }
+  /** Warm answer-only projection for the lab's fixed empty base.
+   * Once a question has an empty before-list witness, its canonical
+   * multiset minimum is zero forever. With a single canonically newer
+   * row and a strictly later time (or the same exact final signature),
+   * only one sorted output attempt and latest answer change. Share
+   * frozen old entries, never clone the full checkpoint. All other
+   * cases use the original full direct replay. No persisted cache. */
+  replayAdaptive():{progress:StoredProgress;mode:'direct'|'tail'|'unchanged'}{
+    const cached=this.adaptive,head=this.stats()
+    if(cached&&cached.count===head.count&&cached.revision===head.revision&&cached.nodeCount===head.nodeCount)
+      return {progress:cached.progress,mode:'unchanged'}
+    if(cached&&head.count===cached.count+1){
+      const row=this.committedOrder[cached.count]
+      const old=cached.progress.readingAttempts[row.question],last=old?.at(-1)
+      const timeOrder=last?(last.at??'').localeCompare(row.at??''):-1
+      const orderedTime=timeOrder<0||timeOrder===0&&last?.answer===row.answer&&last.at===row.at
+      const zero=cached.zeroMinimum.has(row.question)||(!old&&row.beforeRef===0)
+      if(zero&&orderedTime&&cached.attemptCount<100000&&(!cached.last||compareRows(cached.last,row)<0)){
+        const attempt=Object.freeze({answer:row.answer,at:row.at})
+        const history=[...(old??[]),attempt];Object.freeze(history)
+        const readingAttempts={...cached.progress.readingAttempts,[row.question]:history}
+        const readingAnswers={...cached.progress.readingAnswers,[row.question]:row.answer}
+        Object.freeze(readingAttempts);Object.freeze(readingAnswers)
+        const progress=Object.freeze({...cached.progress,readingAttempts,readingAnswers})
+        // The witness set is private, not part of any returned projection.
+        if(row.beforeRef===0)cached.zeroMinimum.add(row.question)
+        this.adaptive={...head,progress,zeroMinimum:cached.zeroMinimum,last:row,attemptCount:cached.attemptCount+1}
+        return {progress,mode:'tail'}
+      }
+    }
+    const full=this.replayDirect(initialProgress),zeroMinimum=new Set<string>()
+    let last:PrefixRow|undefined
+    for(const row of this.committed.values()){
+      if(row.beforeRef===0)zeroMinimum.add(row.question)
+      if(!last||compareRows(last,row)<0)last=row
+    }
+    const progress=freezeProjection(full.progress)
+    this.adaptive={...head,progress,zeroMinimum,last,attemptCount:full.stats.outputAttempts}
+    return {progress,mode:'direct'}
   }
   /** Full direct replay uses only the reader's validated immutable rows,
    * never caller-supplied mutable delta objects. */

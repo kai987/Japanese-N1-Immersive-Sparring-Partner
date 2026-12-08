@@ -260,8 +260,11 @@ async function restoreBackup(db,archive,scope,{abortBeforeCommit=false}={}){
   // BEFORE opening any write transaction.
   const source=await decodePrefixBackup(archive)
   const head={scope,revision:source.revision,count:source.count,nodeCount:source.nodeCount}
-  const nodes=source.nodes.map(node=>({...node,scope}))
-  const rows=source.rows.map(row=>({...row,scope}))
+  // decodePrefixBackup returns a privately owned parsed snapshot. Re-scope
+  // in place instead of allocating a second complete set of records.
+  const {nodes,rows}=source
+  for(const node of nodes)node.scope=scope
+  for(const row of rows)row.scope=scope
   const tx=rw(db,['heads','nodes','rows','checkpoints']),range=scopeRange(scope)
   return transact(tx,(request,done,fail)=>{
     const heads=tx.objectStore('heads'),nodeStore=tx.objectStore('nodes'),rowStore=tx.objectStore('rows')

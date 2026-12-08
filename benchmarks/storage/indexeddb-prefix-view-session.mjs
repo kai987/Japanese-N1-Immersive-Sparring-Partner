@@ -8,7 +8,6 @@ const validQuestion=q=>typeof q==='string'&&!!q&&q.length<=512&&!Object.hasOwn(O
 const validAnswer=a=>Number.isInteger(a)&&a>=0&&a<4
 const validTime=t=>t===null||typeof t==='string'&&Number.isFinite(Date.parse(t))
 const message=error=>error instanceof Error?error.message:String(error)
-const exactHistory=(a,b)=>a.length===b.length&&a.every((value,i)=>value.answer===b[i].answer&&value.at===b[i].at)
 
 export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true}={}){
   const reader=new PrefixReader(scope),db=await openPrefixLab()
@@ -45,14 +44,11 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     for(const row of delta.rows)maximum=Math.max(maximum,row.clock)
     const accepted=performance.now()
     const head=reader.stats()
-    // Full direct replay is the default after the measured checkpoint
-    // clone+render regression. A warm unchanged view avoids any replay.
-    // A previously failed projection must be reconstructed even with
-    // an empty transport delta.
-    const changed=state.mode==='loading'||head.revision!==state.revision||
-      head.count!==state.count||head.nodeCount!==state.nodeCount
-    const progress=changed?reader.replayDirect(initialProgress).progress:state.progress
-    return {...head,progress,mode:changed?'direct':'unchanged',
+    // The reader owns a frozen projection. Only a proven safe
+    // single-row append uses the warm tail path; everything else
+    // reconstructs via the authoritative direct replay.
+    const {progress,mode}=reader.replayAdaptive()
+    return {...head,progress,mode,
       metrics:{readRows:delta.rows.length,readNodes:delta.nodes.length,
         transportAndAcceptMs:accepted-start,replayMs:performance.now()-accepted}}
   }
@@ -79,7 +75,7 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     const candidate=candidates.get(question)
     if(candidate){
       try{
-        if(exactHistory(reader.history(candidate),history)){before=candidate;beforeMode='verified-token'}
+        if(reader.matchesHistory(candidate,history)){before=candidate;beforeMode='verified-token'}
         else candidates.delete(question)
       }catch{candidates.delete(question)}
     }
