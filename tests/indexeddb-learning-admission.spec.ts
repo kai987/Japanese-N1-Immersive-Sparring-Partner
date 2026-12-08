@@ -303,6 +303,49 @@ test('IndexedDB learning admission: atomic mixed engine batches, exact retries, 
     expect(final.head.count).toBe(initial.count+7)
     await page.reload()
     expect(await readMixed(page)).toEqual(final)
+
+    const staged=[intent('n1-theme','durable-theme',[{path:[],kind:'set',value:'dark'}],20),
+      intent('n1-progress','durable-date',[{path:['studyDates'],kind:'members',add:['2026-12-10'],remove:[]}],21)]
+    const stageBatch=(target:Page,id:string,intents:Intent[],abort=false)=>target.evaluate(async({modulePath,scope,id,intents,abort})=>{
+      const module=await import(modulePath),db=await module.openMixedLearningEngine()
+      try{return await db.stage(scope,id,intents,abort)}finally{db.close()}
+    },{modulePath,scope,id,intents,abort})
+    const list=(target:Page)=>target.evaluate(async({modulePath,scope})=>{
+      const module=await import(modulePath),db=await module.openMixedLearningEngine()
+      try{return await db.pending(scope)}finally{db.close()}
+    },{modulePath,scope})
+    const deliver=(target:Page,id:string,revision:number,abort=false)=>target.evaluate(async({modulePath,scope,id,revision,abort})=>{
+      const module=await import(modulePath),db=await module.openMixedLearningEngine()
+      try{return await db.deliver(scope,id,revision,abort)}finally{db.close()}
+    },{modulePath,scope,id,revision,abort})
+    await assert.rejects(stageBatch(page,'durable',staged,true),/Injected mixed stage abort/)
+    expect(await list(page)).toEqual([])
+    expect(await stageBatch(page,'durable',staged)).toEqual({alreadyStaged:false})
+    expect(await stageBatch(page,'durable',staged)).toEqual({alreadyStaged:true})
+    const evidence=await list(page)
+    expect(evidence).toHaveLength(1)
+    expect(evidence[0].raw).toBe(JSON.stringify(staged))
+    expect(evidence[0].generation).toBe(final.head.generation)
+    await assert.rejects(stageBatch(page,'durable',[...staged,a[0]]),/Conflicting pending batch ID/)
+    await assert.rejects(deliver(page,'durable',3,true),/Injected mixed append abort/)
+    expect(await readMixed(page)).toEqual(final)
+    expect(await list(page)).toEqual(evidence)
+    await page.reload()
+    expect(await list(page)).toEqual(evidence)
+    const advance=[intent('n1-live-reactions-progress-v1','advance',[{path:['groups','peer'],kind:'set',value:'review'}],22)]
+    expect((await append(peer,3,advance)).head.revision).toBe(4)
+    await assert.rejects(deliver(page,'durable',3),/Stale mixed engine revision/)
+    expect(await list(page)).toEqual(evidence)
+    const recovered=await deliver(page,'durable',4)
+    expect(recovered.added).toBe(2)
+    expect(recovered.head.revision).toBe(5)
+    expect(recovered.records['n1-theme']).toBe('dark')
+    expect(recovered.records['n1-progress'].studyDates).toContain('2026-12-10')
+    expect(recovered.records['n1-live-reactions-progress-v1'].groups.peer).toBe('review')
+    expect(await list(page)).toEqual([])
+    expect(await deliver(peer,'durable',5)).toBeNull()
+    expect((await append(peer,3,staged)).added).toBe(0)
+    expect((await readMixed(page)).head.count).toBe(initial.count+10)
     expect(await capture(page)).toEqual(source)
     expect(await page.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
   }finally{await peer.close()}
