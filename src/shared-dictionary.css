@@ -14,5 +14,7 @@
 .daily-search-results .shared-dictionary{margin:8px;max-width:100%}.daily-search-results .dictionary-entry{max-height:300px;overflow:auto}.notebook-card .shared-dictionary{margin-block:8px}
 .dictionary-language{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dictionary-language button[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2);font-weight:700}
 .dictionary-japanese{margin:6px 0}.dictionary-source-example{padding-left:8px;border-left:2px solid var(--border)}
-.dictionary-source-references{border-top:1px solid var(--border);padding-top:8px;margin-top:10px}.dictionary-source-references h4{margin:4px 0;font-size:13px}
+.dictionary-source-references,.dictionary-empty-senses{border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+.dictionary-source-references summary,.dictionary-empty-senses summary{cursor:pointer;font-weight:600}
+.dictionary-source-references[open] summary,.dictionary-empty-senses[open] summary{margin-bottom:8px}
 .dictionary-source-credits{margin-top:10px}.dictionary-source-credits section{padding:6px 0}.dictionary-license{white-space:pre-wrap}
