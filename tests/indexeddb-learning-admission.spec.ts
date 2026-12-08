@@ -10,7 +10,7 @@ const admission=root+'benchmarks/storage/learning-cutover-admission.ts'
 const adapter=root+'benchmarks/storage/indexeddb-learning-admission.ts'
 const files=[
   'benchmarks/storage/learning-cutover-admission.ts','benchmarks/storage/indexeddb-learning-admission.ts',
-  'benchmarks/storage/learning-writer-coordination.ts',
+  'benchmarks/storage/learning-writer-coordination.ts','benchmarks/storage/indexeddb-mixed-learning.ts',
   'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
   'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
 ]
@@ -221,5 +221,81 @@ test('IndexedDB learning admission: cooperating writer plans reject old-tab chan
       const module=await import(writer)
       return module.prepareWriter(localStorage,conflict)
     },{writer,conflict}),/Conflicting legacy operation ID/)
+  }finally{await peer.close()}
+})
+
+
+test('IndexedDB learning admission: atomic mixed engine batches, exact retries, peer CAS and reload',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const source=await capture(page),scope='lab-mixed',modulePath=root+'benchmarks/storage/indexeddb-mixed-learning.ts'
+  const seedMixed=(target:Page,abort=false)=>target.evaluate(async({modulePath,scope,source,abort})=>{
+    const module=await import(modulePath),db=await module.openMixedLearningEngine()
+    try{return await db.seed(scope,source,abort)}finally{db.close()}
+  },{modulePath,scope,source,abort})
+  const readMixed=(target:Page)=>target.evaluate(async({modulePath,scope})=>{
+    const module=await import(modulePath),db=await module.openMixedLearningEngine()
+    try{return await db.read(scope)}finally{db.close()}
+  },{modulePath,scope})
+  type Intent={store:string;mutation:{version:number;id:string;clock:number;changes:object[]}}
+  const append=(target:Page,revision:number,intents:Intent[],abort=false)=>target.evaluate(async({modulePath,scope,revision,intents,abort})=>{
+    const module=await import(modulePath),db=await module.openMixedLearningEngine()
+    try{return await db.append(scope,revision,intents,abort)}finally{db.close()}
+  },{modulePath,scope,revision,intents,abort})
+  const initial=validateLearningSource(source),clock=Date.now()*1000+10000000
+  const intent=(store:string,id:string,changes:object[],offset=0):Intent=>({store,mutation:{version:1,id,clock:clock+offset,changes}})
+  const before=initial.records['n1-progress'].readingAttempts.q
+  const batch=[
+    intent('n1-progress','mixed-answer',[
+      {path:['readingAnswers','q'],kind:'set',value:3},
+      {path:['readingAttempts','q'],kind:'attempts',before,add:[{answer:3,at:'2026-12-09T01:00:00Z'}]},
+      {path:['studyDates'],kind:'members',add:['2026-12-09'],remove:[]},
+    ]),
+    intent('n1-progress','mixed-marks',[{path:['vocab','old-card'],kind:'set',value:'review'},
+      {path:['grammar','old-grammar'],kind:'set',value:'mastered'}],1),
+    intent('n1-completed-lessons','mixed-done',[{path:['2026-12-09'],kind:'set',value:true}],2),
+    intent('n1-theme','mixed-theme',[{path:[],kind:'set',value:'light'}],3),
+    intent('n1-live-reactions-progress-v1','mixed-live',[{path:['groups','old-group'],kind:'set',value:'mastered'}],4),
+  ]
+  await assert.rejects(seedMixed(page,true),/Injected mixed seed abort/)
+  expect(await readMixed(page)).toBeNull()
+  expect((await seedMixed(page)).revision).toBe(0)
+  const prior=await readMixed(page)
+  expect(prior.report.records).toEqual(initial.records)
+  await assert.rejects(seedMixed(page),/scope already exists/)
+  await assert.rejects(append(page,0,batch,true),/Injected mixed append abort/)
+  expect(await readMixed(page)).toEqual(prior)
+  const result=await append(page,0,batch)
+  expect(result.added).toBe(5)
+  expect(result.head.revision).toBe(1)
+  expect(result.records['n1-progress'].readingAttempts.q).toHaveLength(3)
+  expect(result.records['n1-progress'].readingAnswers.q).toBe(3)
+  expect(result.records['n1-progress'].studyDates).toContain('2026-12-09')
+  expect(result.records['n1-progress'].vocab['old-card']).toBe('review')
+  expect(result.records['n1-progress'].grammar['old-grammar']).toBe('mastered')
+  expect(result.records['n1-completed-lessons']['2026-12-09']).toBe(true)
+  expect(result.records['n1-theme']).toBe('light')
+  expect(result.records['n1-live-reactions-progress-v1'].groups['old-group']).toBe('mastered')
+  expect((await append(page,0,batch)).added).toBe(0)
+  await assert.rejects(append(page,1,[intent('n1-theme','mixed-theme',[{path:[],kind:'set',value:'dark'}],3)]),/Conflicting mixed operation ID/)
+  await assert.rejects(append(page,1,[intent('n1-progress','bad',[{path:['readingAttempts','q'],kind:'set',value:[]}])]),/Unsupported mixed learning operation/)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route)
+    const a=[intent('n1-progress','peer-a',[{path:['vocab','a'],kind:'set',value:'review'}],10)]
+    const b=[intent('n1-progress','peer-b',[{path:['grammar','b'],kind:'set',value:'mastered'}],11)]
+    const raced=await Promise.allSettled([append(page,1,a),append(peer,1,b)])
+    expect(raced.filter(r=>r.status==='fulfilled')).toHaveLength(1)
+    expect(raced.filter(r=>r.status==='rejected')).toHaveLength(1)
+    const missing=raced[0].status==='rejected'?a:b
+    expect((await append(peer,2,missing)).head.revision).toBe(3)
+    const final=await readMixed(peer)
+    expect(final.report.records['n1-progress'].vocab.a).toBe('review')
+    expect(final.report.records['n1-progress'].grammar.b).toBe('mastered')
+    expect(final.head.count).toBe(initial.count+7)
+    await page.reload()
+    expect(await readMixed(page)).toEqual(final)
+    expect(await capture(page)).toEqual(source)
+    expect(await page.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
   }finally{await peer.close()}
 })
