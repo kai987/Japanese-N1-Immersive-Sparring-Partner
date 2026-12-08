@@ -3,6 +3,7 @@
 // historic before lists. Direct full replay works on accepted compact rows.
 import type { ReadingAttempt, StoredProgress } from '../../src/types.ts'
 import { replayValidatedPrefixes } from './prefix-direct-replay.ts'
+import { advanceValidatedCompact, type CompactCheckpoint } from './compact-prefix-checkpoint.ts'
 import { decodeStorageMutation, type StorageMutation } from '../../src/lib/storageMerge.ts'
 import type { JournalSnapshot } from './incremental-checkpoint.ts'
 export type PrefixToken={scope:string;question:string;ref:number;depth:number}
@@ -17,6 +18,8 @@ const sig=(a:ReadingAttempt)=>JSON.stringify([a.answer,a.at])
 export class PrefixReader{
   private nodes:PrefixNode[]=[]
   private committed=new Map<string,PrefixRow>()
+  // Append-only revision order, separate from canonical replay order.
+  private committedOrder:PrefixRow[]=[]
   private revision=0
   private count=0
   readonly scope:string
@@ -37,7 +40,7 @@ export class PrefixReader{
     for(const node of ordered){
       const expected=this.nodes.length+incoming.length+1
       if(!node||node.scope!==this.scope||node.ref!==expected||!integer(node.parent)||node.parent>=node.ref||
-        !question(node.question)||!rev(node.revision)||!integer(node.depth)||node.depth<1||node.depth>100000||
+        !question(node.question)||!rev(node.revision)||node.revision<(get(expected-1)?.revision??0)||!integer(node.depth)||node.depth<1||node.depth>100000||
         !attempt(node.attempt)||node.signature!==sig(node.attempt))throw Error('Invalid prefix node')
       const parent=node.parent?get(node.parent):undefined
       if(node.parent&&(!parent||parent.question!==node.question||parent.revision>node.revision)||
@@ -63,6 +66,7 @@ export class PrefixReader{
     // All checks precede installation. Failed delta leaves old state intact.
     for(const node of incoming)this.nodes.push(node)
     for(const row of acceptedRows)this.committed.set(row.id,row)
+    for(const row of acceptedRows.sort((a,b)=>a.revision-b.revision))this.committedOrder.push(row)
     this.revision=delta.revision;this.count=delta.count
   }
   history(token:PrefixToken):ReadingAttempt[]{
@@ -82,6 +86,27 @@ export class PrefixReader{
    * never caller-supplied mutable delta objects. */
   replayDirect(base:StoredProgress){
     return replayValidatedPrefixes(base,this.nodes,[...this.committed.values()])
+  }
+  /** A reopened reader still validates the complete compact journal before
+   * accepting a saved cache. Never treat the cache as durable authority.
+   * Count/revision/node-count boundaries must identify a complete revision
+   * of this same immutable lab database, not an arbitrary partial batch. */
+  compactCheckpoint(base:StoredProgress,previous?:CompactCheckpoint){
+    if(previous){
+      const {revision,count,nodeCount,last}=previous
+      const boundary=last?this.committed.get(last.id):undefined
+      if(previous.version!==1||previous.scope!==this.scope||!integer(revision)||!integer(count)||!integer(nodeCount)||
+        revision>this.revision||count>this.count||nodeCount>this.nodes.length||
+        (count===0)!==(revision===0)||(count===0)!==(last===null)||
+        (count>0&&this.committedOrder[count-1]?.revision!==revision)||
+        (this.committedOrder[count]?.revision??Infinity)<=revision||
+        (nodeCount>0&&(this.nodes[nodeCount-1]?.revision??Infinity)>revision)||
+        (this.nodes[nodeCount]?.revision??Infinity)<=revision||
+        (last&&(!boundary||boundary.clock!==last.clock||boundary.revision>revision)))
+        throw Error('Compact checkpoint does not match a committed head')
+    }
+    return advanceValidatedCompact(this.scope,base,this.nodes,
+      this.committedOrder.slice(previous?.count??0),this.stats(),previous)
   }
   expand(row:PrefixRow):StorageMutation{
     const accepted=this.committed.get(row.id)
