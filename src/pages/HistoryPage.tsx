@@ -1,5 +1,6 @@
 import { Icon, SectionHeader } from '../components/StudyUI'
 import { lazy, Suspense, useState } from 'react'
+import { useLearningBackend } from '../hooks/learningBackend'
 import { ResourceBoundary } from '../components/ResourceBoundary'
 import { historyItems, lesson as latestLesson } from '../data/history'
 import type { DailyLesson } from '../types'
@@ -9,6 +10,7 @@ const LearningArchivePanel = lazy(() => import('../components/LearningArchivePan
 const StoragePreview = lazy(() => import('../components/StoragePreview'))
 
 export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesson: DailyLesson; today: string; openLesson: (date: string) => void; searchQuery: string }) {
+  const backend=useLearningBackend()
   const [showPreview, setShowPreview] = useState(() => new URLSearchParams(window.location.search).get('storage-preview') === '1')
   const disablePreview = () => {
     const url = new URL(window.location.href)
@@ -25,8 +27,8 @@ export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesso
       <div><span>復習を統合した教材</span><strong>{historyItems.filter((item) => item.merged).length}<small> 日</small></strong></div>
     </section>
     <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">学習記録を読み込んでいます…</p>}><ProgressBackup /></Suspense></ResourceBoundary>
-    <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">完全バックアップ機能を読み込んでいます…</p>}><LearningArchivePanel /></Suspense></ResourceBoundary>
-    {showPreview && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">試用機能を読み込んでいます…</p>}><StoragePreview onDisable={disablePreview} /></Suspense></ResourceBoundary>}
+    {!backend && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">完全バックアップ機能を読み込んでいます…</p>}><LearningArchivePanel /></Suspense></ResourceBoundary>}
+    {!backend && showPreview && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">試用機能を読み込んでいます…</p>}><StoragePreview onDisable={disablePreview} /></Suspense></ResourceBoundary>}
     <div className="history-table-wrap">
       <div className="history-head"><span>日付</span><span>テーマ</span><span>目安時間</span><span>状態</span></div>
       {historyItems.map((item) => {
