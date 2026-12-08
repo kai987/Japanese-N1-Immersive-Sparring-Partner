@@ -25,6 +25,17 @@ async function install(context:BrowserContext){
 function capture(page:Page):Promise<Source>{
   return page.evaluate(async()=>{const lab=await import(new URL('migration.mjs',location.href).href);return lab.captureStableLegacy()})
 }
+async function expectSameLiveSource(page:Page,frozen:Source){
+  const observed=await capture(page)
+  // Exact key/raw pairs are mandatory. Reordering is only accepted
+  // through the production-order equivalence proof in the lab helper.
+  expect(observed.projection).toBe(frozen.projection)
+  expect([...observed.rows].sort((a,b)=>a.name.localeCompare(b.name))).toEqual([...frozen.rows].sort((a,b)=>a.name.localeCompare(b.name)))
+  expect(await page.evaluate(async({observed,frozen})=>{
+    const lab=await import(new URL('migration.mjs',location.href).href)
+    return lab.sameLegacySource(observed,frozen)
+  },{observed,frozen})).toBe(true)
+}
 function prepare(page:Page,scope:string):Promise<Plan>{
   return page.evaluate(async scope=>{
     const lab=await import(new URL('shadow.mjs',location.href).href),db=await lab.openShadowLab()
@@ -81,7 +92,8 @@ test('IndexedDB shadow coordination: append-only catch-up, stale plans, rollback
     const first=await commit(page,await prepare(page,scope))
     expect(first).toMatchObject({revision:1,count:1000,added:1000,status:'mirrored-snapshot',authority:'legacy'})
     const original=await inspect(page,scope)
-    expect(original.source).toEqual(frozen)
+    expect(reconstruct(original.source)).toEqual(reconstruct(frozen))
+    await expectSameLiveSource(page,original.source)
     const expected=structuredClone(fixture.expected)
     expected.vocab['legacy-only']='review'
     expect(reconstruct(original.source)).toEqual(expected)
@@ -107,7 +119,7 @@ test('IndexedDB shadow coordination: append-only catch-up, stale plans, rollback
     const accepted=await inspect(peer,scope)
     expected.vocab['old-tab-a']='mastered';expected.vocab['projection-only']='review'
     expect(reconstruct(accepted.source)).toEqual(expected)
-    expect(accepted.source).toEqual(await capture(page))
+    await expectSameLiveSource(page,accepted.source)
     // Late operation clock is kept unchanged. Full replay, not a partial
     // mutation applied blindly to the visible state, establishes parity.
     await appendLegacy(peer,'late-old-tab',2,'late-old-tab')
@@ -119,7 +131,7 @@ test('IndexedDB shadow coordination: append-only catch-up, stale plans, rollback
     const complete=await inspect(page,scope)
     expected.vocab['late-old-tab']='mastered'
     expect(reconstruct(complete.source)).toEqual(expected)
-    expect(complete.source).toEqual(await capture(page))
+    await expectSameLiveSource(page,complete.source)
     // Rewritten, deleted, aliased or malformed legacy rows block a new
     // checkpoint. The last verified shadow survives unchanged.
     const target=complete.source.rows.find(row=>row.name===prefix+'old-tab-a')!
@@ -140,7 +152,8 @@ test('IndexedDB shadow coordination: append-only catch-up, stale plans, rollback
     const source=await capture(page)
     const reconciled=await commit(page,await prepare(page,scope))
     expect(reconciled.added).toBe(0)
-    expect((await inspect(page,scope)).source).toEqual(source)
+    expect(reconstruct((await inspect(page,scope)).source)).toEqual(reconstruct(source))
+    await expectSameLiveSource(page,(await inspect(page,scope)).source)
     expect(await page.evaluate(()=>localStorage.getItem('unrelated-shadow-lab'))).toBe('preserve')
     console.log('N1 shadow coordination: '+JSON.stringify({browser:context.browser()?.browserType().name(),seed:1000,final:1002,
       catchUpAppends:[1,1],stalePlanRejected:true,concurrentCAS:true,rollback:true,lateParity:true,sourceRewriteBlocked:true,

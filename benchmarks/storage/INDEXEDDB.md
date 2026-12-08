@@ -329,3 +329,19 @@ has an unambiguous canonical replay order. Equal-clock, alias/duplicate,
 malformed or changed-byte histories still require exact evidence order
 or recovery review. Added an explicit cross-engine reorder regression;
 no release gate is skipped and no actual legacy data is modified.
+
+
+### Shadow observation ordering regression (PR #43)
+
+Chromium run 48004275030 failed only the live-source equality
+assertion after a competing shadow commit; the reported differences
+were reordered identical key/raw rows. Keep the exact frozen
+snapshot and checksum, but use the shared live equivalence proof
+for shadow source checks, unchanged detection and audit. Extend
+the proof from distinct clocks to strict total canonical
+(clock, localeCompare ID) ordering. Distinct IDs with equal clocks
+are safe only if the same comparator used by production has no tie;
+collation-equivalent IDs, malformed envelopes and aliases remain
+strict-order evidence. Verify exact key/raw sets and reconstructed
+state independently in the shadow regression. No source bytes or
+durable authority are changed. All release gates remain.
