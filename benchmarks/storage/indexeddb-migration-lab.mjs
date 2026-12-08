@@ -22,9 +22,48 @@ export function captureLegacy() {
 }
 const same = (left,right) => left.projection===right.projection && left.rows.length===right.rows.length &&
   left.rows.every((row,i)=>row.name===right.rows[i].name && row.raw===right.rows[i].raw)
+/** localStorage key enumeration can change after reopening a document.
+ * Exact source order remains evidence in the frozen snapshot. Accept a
+ * reordered observation ONLY if all names/raw bytes match and every row
+ * has a unique matching ID and a distinct safe integer clock. In that
+ * restricted domain canonical replay order is independent of enumeration.
+ * Equal clocks, aliases, duplicate IDs and malformed envelopes retain
+ * strict observed-order matching. This is not a migration cutover lock. */
+export function sameLegacySource(left,right) {
+  if(same(left,right))return true
+  if(left.projection!==right.projection||left.rows.length!==right.rows.length)return false
+  const current=new Map(right.rows.map(row=>[row.name,row.raw]))
+  if(current.size!==right.rows.length)return false
+  const names=new Set(),ids=new Set(),clocks=new Set()
+  for(const row of left.rows){
+    if(names.has(row.name)||!current.has(row.name)||current.get(row.name)!==row.raw)return false
+    let mutation
+    try{mutation=JSON.parse(row.raw)}catch{return false}
+    if(!mutation||mutation.version!==1||typeof mutation.id!=='string'||!mutation.id||
+      row.name!==prefix+mutation.id||!Number.isSafeInteger(mutation.clock)||
+      !Array.isArray(mutation.changes)||ids.has(mutation.id)||clocks.has(mutation.clock))return false
+    // Invalid change shapes are evidence-only; do not infer order independence.
+    for(const change of mutation.changes){
+      if(!change||!Array.isArray(change.path)||!change.path.every(key=>typeof key==='string')||
+        !['set','remove','members','attempts'].includes(change.kind))return false
+      if(change.kind==='set'&&!Object.hasOwn(change,'value'))return false
+      if(change.kind==='remove'&&!change.path.length)return false
+      if(change.kind==='members'&&(!Array.isArray(change.add)||!Array.isArray(change.remove)))return false
+      if(change.kind==='attempts'){
+        if(change.path[0]!=='readingAttempts'||change.path.length!==2||
+          !Array.isArray(change.before)||!Array.isArray(change.add))return false
+        for(const item of [...change.before,...change.add])if(!item||typeof item!=='object'||Array.isArray(item)||
+          !Number.isInteger(item.answer)||item.answer<0||item.answer>3||
+          !(item.at===null||typeof item.at==='string'&&Number.isFinite(Date.parse(item.at))))return false
+      }
+    }
+    names.add(row.name);ids.add(mutation.id);clocks.add(mutation.clock)
+  }
+  return true
+}
 export function captureStableLegacy() {
   const first=captureLegacy(), second=captureLegacy()
-  if(!same(first,second)) throw Error('Legacy source changed while capturing')
+  if(!sameLegacySource(first,second)) throw Error('Legacy source changed while capturing')
   return second
 }
 async function describe(snapshot) {
@@ -137,7 +176,7 @@ async function copyNext(db,scope,snapshot,limit=250,{abortBeforeCommit=false}={}
 async function verify(db,scope,snapshot) {
   scopeCheck(scope)
   const frozen=structuredClone(snapshot), descriptor=await describe(frozen)
-  if(!same(captureStableLegacy(),frozen))throw Error('Legacy source changed before verification')
+  if(!sameLegacySource(captureStableLegacy(),frozen))throw Error('Legacy source changed before verification')
   const tx=writeTransaction(db), manifests=tx.objectStore('manifests'), rows=tx.objectStore('rows')
   return transact(tx,(done,fail)=>{
     const get=manifests.get(scope)
@@ -152,7 +191,7 @@ async function verify(db,scope,snapshot) {
             const staged=fetched.result
             if(staged.length!==manifest.count || staged.some((row,i)=>row.scope!==scope||row.index!==i||
               row.name!==frozen.rows[i].name||row.raw!==frozen.rows[i].raw))throw Error('Staged bytes differ from frozen snapshot')
-            if(!same(captureStableLegacy(),frozen))throw Error('Legacy source changed during verification')
+            if(!sameLegacySource(captureStableLegacy(),frozen))throw Error('Legacy source changed during verification')
             const verified={...manifest,state:'verified'}
             manifests.put(verified);done(verified)
           }catch(error){fail(error)}
