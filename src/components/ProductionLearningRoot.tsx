@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react'
 import {AsyncLearningBackend} from '../lib/asyncLearningBackend'
 import {LearningBackendContext} from '../hooks/learningBackend'
-import {activateProductionPilot,createPilotBackup,restoreProductionPilot,downloadArchiveFile} from '../lib/productionMigration'
+import {activateProductionPilot,createPilotBackup,restoreProductionPilot,downloadArchiveFile,exportProductionPilotEvidence} from '../lib/productionMigration'
 import {compactArchiveBudget} from '../lib/compactMixedEngine'
 import {resolveStartupAuthority,type StartupAuthority} from '../lib/learningAuthority'
 import {tokyoDate} from '../lib/progress'
@@ -100,11 +100,19 @@ function Recovery({generation,reason,onRetry}:{generation:string|null;reason:str
     }catch(e){setError(e instanceof Error?e.message:String(e))}
     finally{locked.current=false;setBusy(false)}
   }
+  const exportSaved=async()=>{
+    if(locked.current)return
+    locked.current=true;setBusy(true);setError('')
+    try{downloadArchiveFile(await exportProductionPilotEvidence(generation),'n1-indexeddb-recovery-'+tokyoDate()+'.json')}
+    catch(e){setError(e instanceof Error?e.message:String(e))}
+    finally{locked.current=false;setBusy(false)}
+  }
   return <main className="progress-backup" data-production-storage="recovery">
     <h1>学習記録の復旧確認</h1>
     <p role="alert">{reason}</p>
     <p>古いlocalStorageに自動で戻すことはありません。保存済みデータは削除していません。再試行してください。</p>
     <button type="button" disabled={busy} onClick={onRetry}>保存方式を再確認</button>
+    <button type="button" disabled={busy} onClick={()=>void exportSaved()}>保存済みIndexedDBをバックアップ</button>
     {generation&&<div className="progress-backup-preview">
       <p>IndexedDBが消失した場合に限り、同じ世代の完全バックアップを空の保存領域に復元できます。バックアップ作成後の操作が含まれない可能性があります。既存領域は上書きしません。</p>
       <label className="progress-backup-file">IndexedDB完全バックアップを選択<input type="file" accept=".json,application/json" disabled={busy} aria-label="IndexedDB完全バックアップを選択" onChange={e=>{setFile(e.target.files?.[0]??null);setConfirmed(false)}}/></label>
@@ -116,10 +124,10 @@ function Recovery({generation,reason,onRetry}:{generation:string|null;reason:str
 }
 export default function ProductionLearningRoot({initial,children}:{initial:Exclude<StartupAuthority,{mode:'legacy'}>;children:(notice:ReactNode)=>ReactNode}){
   const [state,setState]=useState(initial)
-  const retry=()=>void resolveStartupAuthority(true).then(next=>{
+  const retry=()=>void resolveStartupAuthority(false).then(next=>{
     // An unverified recovery screen never routes directly to the legacy
     // writer, even if both persistent indicators have disappeared.
-    if(next.mode!=='legacy')setState(next)
+    if(next.mode==='production'||next.mode==='recovery')setState(next)
   })
   if(state.mode==='migration')return <Migration marker={state.marker}/>
   if(state.mode==='recovery')return <Recovery generation={state.generation} reason={state.reason} onRetry={retry}/>
