@@ -112,7 +112,36 @@ for(const count of [10000,100000]){
   attemptSignatures.push(item)
   console.log('N1 canonical attempt signature comparison: '+JSON.stringify(item))
 }
-const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra, attemptSignatures,
+// Paired complete replay on identical expanded legacy journal entries.
+const numericReplay=[]
+for(const count of [32,128,512,1000]){
+  for(const repeated of [false,true]){
+    const history=[],rows=[]
+    for(let i=0;i<count;i++){
+      const attempt={answer:i%4,at:repeated?null:new Date(Date.UTC(2026,11,8)+i*1000).toISOString()}
+      rows.push({version:1,id:'numeric-'+i,clock:i+1,changes:[
+        {kind:'set',path:['readingAnswers','q'],value:attempt.answer},
+        {kind:'attempts',path:['readingAttempts','q'],before:history.slice(),add:[attempt]},
+        ...(i%16===0?[{kind:'set',path:['vocab','word-'+i],value:'mastered'}]:[]),
+      ]})
+      history.push(attempt)
+    }
+    const reference=applyOrderedStorageMutations(initialProgress,rows,'reference')
+    const samples={reference:[],numeric:[]}
+    const run=mode=>{
+      const t=performance.now(),value=applyOrderedStorageMutations(initialProgress,rows,mode),elapsed=performance.now()-t
+      assert.deepEqual(value,reference)
+      return elapsed
+    }
+    run('reference');run('numeric')
+    for(let i=0;i<5;i++)for(const mode of i%2?['numeric','reference']:['reference','numeric'])samples[mode].push(run(mode))
+    const item={count,repeated,storedAttemptEntries:count*(count+1)/2,samples,
+      medianMs:{reference:median(samples.reference),numeric:median(samples.numeric)}}
+    numericReplay.push(item)
+    console.log('N1 numeric mixed replay: '+JSON.stringify(item))
+  }
+}
+const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra, attemptSignatures, numericReplay,
   scope: 'Paired Node measurements, same implementation with exact-replay reuse disabled/enabled, constant-time in-memory storage. Not real browser disk/event latency.' }
 if (process.env.N1_STORAGE_REPORT) {
   mkdirSync(dirname(process.env.N1_STORAGE_REPORT), { recursive: true })
