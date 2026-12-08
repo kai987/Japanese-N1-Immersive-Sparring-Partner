@@ -9,24 +9,31 @@ const validAnswer=a=>Number.isInteger(a)&&a>=0&&a<4
 const validTime=t=>t===null||typeof t==='string'&&Number.isFinite(Date.parse(t))
 const message=error=>error instanceof Error?error.message:String(error)
 
-export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true,coldBudget=2048}={}){
+export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true,coldBudget=2048,durable=false}={}){
   let reader=new PrefixReader(scope),coldLoaded=false
   const db=await openPrefixLab()
+  let outbox=null
+  try{
+    if(durable){const module=await import('./indexeddb-prefix-outbox.mjs');outbox=await module.openPrefixOutbox()}
+  }catch(error){db.close();throw error}
+  let staged=false,recoverable=[],abortStage=false,abortCleanup=false
   let queue=Promise.resolve(),closed=false,reserved=false,pending=null,maximum=0,refreshQueued=false
   let abortAppend=false,loseAck=false,failRead=false,channel=null
   const active=new Map(),candidates=new Map()
   let state={phase:'loading',revision:0,count:0,nodeCount:0,pending:0,error:'',
-    mode:'loading',progress:structuredClone(initialProgress),metrics:null}
+    mode:'loading',progress:structuredClone(initialProgress),metrics:null,recoverable:[],durability:'none'}
   const summary=()=>{const {progress,...rest}=state;return structuredClone(rest)}
   const publish=patch=>{
     if(closed)return
     active.clear()
-    state={...state,...patch,pending:pending?1:0}
+    state={...state,...patch,pending:pending?1:0,recoverable:recoverable.filter(item=>item.id!==pending?.answer.id),
+      durability:pending?(staged?'staged':'memory'):'none'}
     onState(summary())
   }
   const protect=event=>{if(pending){event.preventDefault();event.returnValue=true}}
   const setPending=next=>{
     const old=!!pending;pending=next
+    staged=false
     if(old!==!!next){
       if(next)window.addEventListener('beforeunload',protect)
       else window.removeEventListener('beforeunload',protect)
@@ -85,9 +92,11 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
       metrics:{readRows,readNodes,readPages,largestPageRecords,oversizedPages,maxValidationMs,
         transportAndAcceptMs:accepted-start,replayMs:performance.now()-accepted}}
   }
+  async function refreshRecovery(){if(outbox)recoverable=await outbox.list(scope)}
   async function refreshNow(){
     try{
       const next=await reconcile()
+      await refreshRecovery()
       publish({...next,phase:pending?'write-failed':'ready',error:pending?state.error:''})
     }catch(error){publish({phase:pending?'write-failed':'read-failed',error:message(error)})}
     return summary()
@@ -120,20 +129,33 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     if(beforeMode==='explicit')candidates.delete(question)
     const view=Object.freeze({scope,question,revision:state.revision,count:state.count,nodeCount:state.nodeCount,
       attemptCount:history.length,answer:state.progress.readingAnswers[question]??null,beforeMode})
-    active.set(question,{view,before})
+    active.set(question,{view,before,history})
     return view
   }
   async function flush(){
     if(!pending)return refreshNow()
     const input=pending,started=performance.now()
     publish({phase:'saving',error:''})
-    let commit,appendMs
+    let commit,appendMs,cleanupPending=false
     try{
-      const t=performance.now(),abort=abortAppend;abortAppend=false
-      commit=await db.appendSequence(scope,input.question,input.before,[input.answer],{abortBeforeCommit:abort})
+      const t=performance.now()
+      if(outbox){
+        const abort=abortStage;abortStage=false
+        await outbox.stage(scope,input,{abortBeforeCommit:abort})
+        staged=true
+        publish({phase:'saving'})
+        const options={abortAppend,loseAck,abortCleanup}
+        abortAppend=false;loseAck=false;abortCleanup=false
+        const result=await outbox.deliver(scope,input.answer.id,options)
+        if(result.status!=='committed')throw Error('Durable intent not found; retry original ID')
+        commit=result.commit;cleanupPending=result.cleanupPending
+      }else{
+        const abort=abortAppend;abortAppend=false
+        commit=await db.appendSequence(scope,input.question,input.before,[input.answer],{abortBeforeCommit:abort})
+        if(loseAck){loseAck=false;emit();throw Error('Injected acknowledgement loss after commit')}
+      }
       appendMs=performance.now()-t
       emit()
-      if(loseAck){loseAck=false;throw Error('Injected acknowledgement loss after commit')}
     }catch(error){
       // Retry retains the exact original question, before view, ID,
       // clock and answer. Never recapture a newer displayed history.
@@ -144,9 +166,10 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     candidates.set(input.question,commit.view)
     try{
       const next=await reconcile()
+      await refreshRecovery()
       if(next.revision<commit.revision||next.count<commit.count||next.nodeCount<commit.nodeCount)
         throw Error('Committed answer not visible yet')
-      publish({...next,phase:'ready',error:'',metrics:{...next.metrics,appendMs,
+      publish({...next,phase:'ready',error:cleanupPending?'Answer committed; durable cleanup pending':'',metrics:{...next.metrics,appendMs,cleanupPending,
         elapsedMs:performance.now()-started,added:commit.added,beforeMode:input.beforeMode,
         observedRevision:input.observedRevision}})
     }catch(error){
@@ -164,8 +187,8 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     // Capture synchronously at the user event, BEFORE entering the async
     // queue. A refresh already queued may update the UI before the write;
     // that must not rewrite this answer's observed before history.
-    const captured={question:view.question,before:structuredClone(registered.before),
-      beforeMode:view.beforeMode,observedRevision:view.revision,answer,at}
+    const captured={question:view.question,before:structuredClone(outbox?registered.history:registered.before),
+      beforeMode:outbox?'explicit':view.beforeMode,observedRevision:view.revision,answer,at}
     reserved=true
     return serial(async()=>{
       if(state.phase!=='ready'||pending)throw Error('Refresh or retry before editing')
@@ -183,6 +206,18 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     reserved=true
     return serial(flush).finally(()=>{reserved=false})
   }
+  function recover(id){
+    if(!outbox||closed||reserved||pending||state.phase!=='ready'||!recoverable.some(item=>item.id===id))
+      return Promise.reject(Error('No selected durable answer to recover'))
+    reserved=true
+    return serial(async()=>{
+      if(pending||state.phase!=='ready')throw Error('Refresh before recovering')
+      const input=await outbox.read(scope,id)
+      if(!input)return refreshNow() // another tab completed it; verify journal
+      setPending(input);staged=true
+      return flush()
+    }).finally(()=>{reserved=false})
+  }
   try{
     channel=new BroadcastChannel('n1-prefix-view-lab-v1')
     if(autoRefresh)channel.onmessage=event=>{if(event.data?.scope===scope)hint()}
@@ -192,15 +227,16 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     window.addEventListener('focus',hint)
     document.addEventListener('visibilitychange',visibleHint)
   }
-  return {summary,getState:()=>structuredClone(state),viewFor,submit,refresh,retry,
+  return {summary,getState:()=>structuredClone(state),viewFor,submit,refresh,retry,recover,
     // Only available in the isolated test module.
     failNextAppend:()=>{abortAppend=true},loseNextAcknowledgement:()=>{loseAck=true},
     failNextRead:()=>{failRead=true},
+    failNextStage:()=>{abortStage=true},failNextCleanup:()=>{abortCleanup=true},
     pendingReceipt:()=>pending?structuredClone(pending):null,
     close(){
       if(closed)return
       closed=true;active.clear();candidates.clear();channel?.close()
       window.removeEventListener('focus',hint);document.removeEventListener('visibilitychange',visibleHint)
-      window.removeEventListener('beforeunload',protect);db.close()
+      window.removeEventListener('beforeunload',protect);outbox?.close();db.close()
     }}
 }
