@@ -47,9 +47,12 @@ jobs:
       - name: Verify image version matches locked dependency
         run: node -e 'if(require("./package-lock.json").packages["node_modules/playwright"].version!==process.env.N1_PLAYWRIGHT_IMAGE_VERSION)throw Error("Update the pinned Playwright CI image together with the lockfile")'
       - name: Install selected browser
+        env:
+          HOME: /root
         timeout-minutes: 10
         run: node scripts/ci-install-lab-browsers.mjs ${{ matrix.browser }}
       - name: Verify experimental transactions and migration staging
         env:
           N1_IDB_BROWSER: ${{ matrix.browser }}
+          HOME: /root
         run: npm run test:idb:lab
