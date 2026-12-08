@@ -12,3 +12,7 @@
 .dictionary-query label{display:grid;gap:3px;min-width:0;flex:1 1 150px;color:var(--muted);font-size:11px}
 .dictionary-query input{min-width:0;width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text);font:inherit}
 .daily-search-results .shared-dictionary{margin:8px;max-width:100%}.daily-search-results .dictionary-entry{max-height:300px;overflow:auto}.notebook-card .shared-dictionary{margin-block:8px}
+.dictionary-language{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dictionary-language button[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2);font-weight:700}
+.dictionary-japanese{margin:6px 0}.dictionary-source-example{padding-left:8px;border-left:2px solid var(--border)}
+.dictionary-source-references{border-top:1px solid var(--border);padding-top:8px;margin-top:10px}.dictionary-source-references h4{margin:4px 0;font-size:13px}
+.dictionary-source-credits{margin-top:10px}.dictionary-source-credits section{padding:6px 0}.dictionary-license{white-space:pre-wrap}

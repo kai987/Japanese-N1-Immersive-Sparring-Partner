@@ -13,3 +13,11 @@
 ## V1.8.9 performance maintenance
 
 SDK 1.0.1 pinned to 813b342f11f5ac206bfa7ead5c9a2ecbdcdade06. Same public lookup contract and lexical 1.8.9 rules; indexed validated search shards, grouped batch requests, bounded completed cache and independent pending loads. No data migration, audio or lesson changes. The shared historical benchmark validated exact outputs and semantic fingerprints across 4,125 source occurrences, 1,515 queries and 294 lexical cases. Existing learner history is retained.
+
+## SDK 1.1.0 Japanese explanations
+
+The current SDK source revision and exact Git blobs are recorded in `src/vendor/jlpt-vocab/upstream.json`. Only an explicitly opened dictionary detail requests `getEntry(id, {japanese: true})`. Lexical resolution and reference fingerprints retain the core-only path. Legacy catalogs make no additional requests. Verified Japanese sidecars are capability gated and cached; a failed sidecar never hides the core dictionary data.
+
+Definition language defaults to Japanese, then falls back to Chinese and the original English glosses with explicit labels. The Japanese, Chinese and English controls save only `jlpt-dictionary-language-v1`, independently of learning records. Sense-bound project explanations identify AI assistance and human-review status. Dictionary source references and candidate associations are separate groups, capped at 12 records each; they never appear as confirmed JMdict senses. Both aligned explanations and references require the selected actual form/reading pair. Unaligned references are hidden when the lesson limits the supported senses. Source attribution, modification notices and full license text are available in the dictionary disclosure.
+
+Missing Japanese data and failed sidecar reads leave Chinese/English, authored lessons and review links usable. Failed reads offer an explicit retry. `dictionary-presentation.test.ts` checks fallback and scope; `shared-japanese.spec.ts` checks language persistence, source grouping, pair exclusion, failure recovery, unchanged lesson text and handoff identity. The original legacy browser fixture still asserts zero startup requests and four requests after opening a dictionary detail.
