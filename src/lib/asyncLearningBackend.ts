@@ -7,6 +7,7 @@ import {initialProgress} from './progress.ts'
 import {initialLiveProgress} from './liveReactions.ts'
 import {learningRecordKeys,mergeLearningRecords,validateLearningRecords,type LearningRecords,type ProgressBackup} from './progressBackup.ts'
 import {applyStorageMutations,storageChanges,type StorageMutation} from './storageMerge.ts'
+import {eventStorageChanges} from './eventLearningChanges.ts'
 import type {LearningBackend,LearningKey,LearningSnapshot,LearningStoreAdapter,LearningUpdate} from '../hooks/learningBackend'
 import {captureLearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
 import {learningAuthorityKey,readAuthorityMarker,writeAuthorityMarker,withAuthorityLock} from './learningAuthority.ts'
@@ -157,7 +158,7 @@ export class AsyncLearningBackend implements LearningBackend{
     this.visible=validateLearningRecords(projected)
   }
   private operation<K extends LearningKey>(key:K,observed:LearningRecords[K],desired:LearningRecords[K]):MixedOperation|null{
-    const changes=storageChanges(observed,desired)
+    const changes=this.isProduction?eventStorageChanges(key,observed,desired):storageChanges(observed,desired)
     if(!changes.length)return null
     const clock=Math.max(Date.now()*1000,this.clock+1)
     if(!Number.isSafeInteger(clock))throw Error('Learning operation clock exhausted')
