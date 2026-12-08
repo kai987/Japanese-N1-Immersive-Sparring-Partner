@@ -23,7 +23,13 @@ jobs:
   compatibility:
     name: IndexedDB lab (${{ matrix.browser }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Exact locked Playwright release; includes both browser binaries and
+    # system libraries, avoiding an unreliable apt mirror on hosted runners.
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+    env:
+      N1_PLAYWRIGHT_IMAGE_VERSION: '1.62.1'
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -38,6 +44,8 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Verify image version matches locked dependency
+        run: node -e 'if(require("./package-lock.json").packages["node_modules/playwright"].version!==process.env.N1_PLAYWRIGHT_IMAGE_VERSION)throw Error("Update the pinned Playwright CI image together with the lockfile")'
       - name: Install selected browser
         timeout-minutes: 10
         run: node scripts/ci-install-lab-browsers.mjs ${{ matrix.browser }}
