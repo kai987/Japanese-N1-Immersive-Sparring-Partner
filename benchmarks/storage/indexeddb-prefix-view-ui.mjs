@@ -74,5 +74,9 @@ try{
   await session.refresh()
   // A persisted pagehide freezes a BFCache page; it is not teardown.
   window.addEventListener('pagehide',event=>{if(!event.persisted)session.close()})
-  window.addEventListener('pageshow',event=>{if(event.persisted)void act('resume',()=>session.refresh())})
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return
+    if(busy)void session.refresh().catch(()=>{})
+    else void act('resume',()=>session.refresh())
+  })
 }catch(e){status.dataset.phase='open-failed';error.textContent=String(e)}
