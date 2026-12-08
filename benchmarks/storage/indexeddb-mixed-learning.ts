@@ -72,24 +72,30 @@ async function read(db:IDBDatabase,scope:string){
   const report=validateLearningSource(source)
   return {head,source,report}
 }
-async function seed(db:IDBDatabase,scope:string,input:LearningSource,abort=false){
+async function seed(db:IDBDatabase,scope:string,input:LearningSource,abort=false,archive?:string){
   scopeCheck(scope)
   const source=structuredClone(input),{head}=await makeHead(scope,source,0,crypto.randomUUID()),rows=flatten(scope,source)
-  const tx=rw(db),heads=tx.objectStore('heads'),store=tx.objectStore('rows')
+  // The migration database alone has an evidence store; bind original
+  // portable bytes to the same transaction as the immutable seed.
+  const tx=archive===undefined?rw(db):db.transaction(['heads','rows','pending','evidence'],'readwrite'),heads=tx.objectStore('heads'),store=tx.objectStore('rows')
   return transact<Head>(tx,(done,fail)=>{
     const h=heads.get(scope),r=store.count(range(scope)),p=tx.objectStore('pending').count(range(scope))
+    const evidence=archive===undefined?undefined:tx.objectStore('evidence')
+    const e=evidence?.get(scope)
     let checks=0
     const finish=()=>{
-      if(++checks!==3)return
+      if(++checks!==(e?4:3))return
       try{
-        if(h.result!==undefined||r.result!==0||p.result!==0)throw Error('Mixed engine scope already exists')
+        if(h.result!==undefined||r.result!==0||p.result!==0||e?.result!==undefined)throw Error('Mixed engine scope already exists')
         for(const row of rows)store.add(row)
         heads.add(head)
+        if(evidence)evidence.add({scope,generation:head.generation,archive})
         if(abort){fail(Error('Injected mixed seed abort'));return}
         done(head)
       }catch(error){fail(error)}
     }
     h.onsuccess=finish;r.onsuccess=finish;p.onsuccess=finish
+    if(e)e.onsuccess=finish
   })
 }
 async function append(db:IDBDatabase,scope:string,expectedRevision:number,input:MixedIntent[],abort=false,pending?:PendingBatch){
@@ -242,13 +248,14 @@ async function deliver(db:IDBDatabase,scope:string,id:string,revision:number,abo
   return append(db,scope,revision,JSON.parse(row.raw) as MixedIntent[],abort,row)
 }
 
-async function openMixedDb(databaseName:string){
+async function openMixedDb(databaseName:string,withEvidence=false){
   return new Promise<IDBDatabase>((resolve,reject)=>{
     const r=indexedDB.open(databaseName,1);let blocked=false
     r.onupgradeneeded=()=>{
       r.result.createObjectStore('heads',{keyPath:'scope'})
       r.result.createObjectStore('rows',{keyPath:['scope','store','name']})
       r.result.createObjectStore('pending',{keyPath:['scope','id']})
+      if(withEvidence)r.result.createObjectStore('evidence',{keyPath:'scope'})
     }
     r.onblocked=()=>{blocked=true;reject(Error('Mixed engine open blocked'))}
     r.onerror=()=>reject(r.error??Error('Mixed engine open failed'))
@@ -287,6 +294,38 @@ export async function openMixedLearningPreview(){
         // Only this dedicated preview database is ever cleared. No
         // production or lab engine connection can reach this closure.
         for(const name of ['heads','rows','pending'])tx.objectStore(name).clear()
+        done(true)
+      })
+    },
+  }
+}
+
+
+// Dedicated migration candidate. This is deliberately NOT the preview DB,
+// old journal, or an active writer. Only one frozen candidate may exist.
+export const mixedMigrationDatabase='n1-learning-migration-candidate-v1'
+export async function openMixedLearningMigration(){
+  const db=await openMixedDb(mixedMigrationDatabase,true)
+  const scope='lab-migration-candidate'
+  return {
+    close:()=>db.close(),
+    seed:(source:LearningSource,archive:string,abort=false)=>seed(db,scope,source,abort,archive),
+    async inspect(){
+      const saved=await read(db,scope)
+      const tx=db.transaction('evidence','readonly')
+      const evidence=await transact<{scope:string;generation:string;archive:string}|null>(tx,done=>{
+        const request=tx.objectStore('evidence').get(scope)
+        request.onsuccess=()=>done(request.result??null)
+      })
+      if((saved===null)!==(evidence===null)||saved&&evidence&&
+          (evidence.scope!==scope||evidence.generation!==saved.head.generation||typeof evidence.archive!=='string'))
+        throw Error('Migration evidence does not match the frozen candidate')
+      return {saved,evidence}
+    },
+    clear:()=>{
+      const tx=db.transaction(['heads','rows','pending','evidence'],'readwrite')
+      return transact<boolean>(tx,done=>{
+        for(const name of ['heads','rows','pending','evidence'])tx.objectStore(name).clear()
         done(true)
       })
     },
