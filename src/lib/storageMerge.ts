@@ -12,8 +12,10 @@ export interface StorageMutation { version: 1; id: string; clock: number; change
 export const storageJournalPrefix = (key: string) => `n1-record-journal-v1:${encodeURIComponent(key)}:`
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
 const own = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key)
-export const stableValue = (value: unknown): string => JSON.stringify(value, (_key, item) => record(item)
-  ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item)
+const stableReplacer = (_key: string, item: unknown) => record(item)
+  ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item
+export const stableValue = (value: unknown): string => value === null || typeof value !== 'object' && typeof value !== 'function'
+  ? JSON.stringify(value) : JSON.stringify(value, stableReplacer)
 const same = (a: unknown, b: unknown) => Object.is(a, b) || stableValue(a) === stableValue(b)
 const counts = (values: unknown[]) => {
   const result = new Map<string, { value: unknown; count: number }>()
@@ -50,9 +52,9 @@ function at(value: unknown, path: string[]): unknown {
   for (const key of path) { if (!record(current) || !own(current, key)) return undefined; current = current[key] }
   return current
 }
-function put(value: unknown, path: string[], next: unknown, remove = false): unknown {
+function put(value: unknown, path: string[], next: unknown, remove = false, owned = false): unknown {
   const clone = (item: unknown) => item !== null && typeof item === 'object' ? structuredClone(item) : item
-  if (!path.length) return clone(next)
+  if (!path.length) return owned ? next : clone(next)
   // applyStorageMutations owns a deep clone. Mutate that private projection
   // instead of copying every vocabulary map for every historical operation.
   const result = record(value) ? value : {}
@@ -64,7 +66,7 @@ function put(value: unknown, path: string[], next: unknown, remove = false): unk
   }
   const key = path.at(-1)!
   if (remove) delete parent[key]
-  else Object.defineProperty(parent, key, { value: clone(next), enumerable: true, configurable: true, writable: true })
+  else Object.defineProperty(parent, key, { value: owned ? next : clone(next), enumerable: true, configurable: true, writable: true })
   return result
 }
 function sortAttempts(values: unknown[]): ReadingAttempt[] {
@@ -80,6 +82,14 @@ export function mergeAttemptHistory(...histories: ReadingAttempt[][]): ReadingAt
   return sortAttempts([...result.values()].flatMap(item => Array.from({ length: item.count }, () => item.value)))
 }
 
+// Only dense primitive string lists can use the native membership path.
+// JSON journals normally contain study dates here; arbitrary/structured
+// members keep the original canonical-value and cloning semantics.
+function stringsOnly(values: unknown[]): values is string[] {
+  for (const value of values) if (typeof value !== 'string') return false
+  return true
+}
+
 /** A unique append-only journal survives concurrent localStorage read/write races. */
 export function applyStorageMutations<T>(base: T, mutations: StorageMutation[]): T {
   let value: unknown = structuredClone(base)
@@ -93,10 +103,22 @@ export function applyStorageMutations<T>(base: T, mutations: StorageMutation[]):
     } else if (change.kind === 'remove') value = put(value, change.path, undefined, true)
     else if (change.kind === 'set') value = put(value, change.path, change.value)
     else {
-      const old = at(value, change.path), members = new Map((Array.isArray(old) ? old : []).map(item => [stableValue(item), item]))
-      for (const item of change.remove ?? []) members.delete(stableValue(item))
-      for (const item of change.add ?? []) members.set(stableValue(item), item)
-      value = put(value, change.path, [...members.values()])
+      const old = at(value, change.path), previous = Array.isArray(old) ? old : []
+      const remove = change.remove ?? [], add = change.add ?? []
+      if (stringsOnly(previous) && stringsOnly(remove) && stringsOnly(add)) {
+        // For strings, canonical JSON equality is exactly string equality.
+        // The Set keeps the same order, including remove-then-reinsert.
+        const members = new Set(previous)
+        for (const item of remove) members.delete(item)
+        for (const item of add) members.add(item)
+        // This fresh dense array contains no references to journal objects.
+        value = put(value, change.path, [...members], false, true)
+      } else {
+        const members = new Map(previous.map(item => [stableValue(item), item]))
+        for (const item of remove) members.delete(stableValue(item))
+        for (const item of add) members.set(stableValue(item), item)
+        value = put(value, change.path, [...members.values()])
+      }
     }
   }
   for (const [key, changes] of attemptChanges) {

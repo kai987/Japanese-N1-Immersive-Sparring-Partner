@@ -354,3 +354,11 @@ test('snippet benchmark measures the verified performance archive without a rebu
   assert.ok(benchmark.indexOf('- name: Verify benchmark archive') < benchmark.indexOf('- name: Measure isolated snippet hot path'))
   assert.match(benchmark, /run: npm run bench:search:snippets/)
 })
+
+
+test('long history report stays outside deployment gates', () => {
+  const benchmark = pages.slice(pages.indexOf('\n  performance:'))
+  assert.match(benchmark, /run: npm run bench:storage/)
+  assert.match(benchmark, /n1-storage-performance\.json/)
+  assert.doesNotMatch(pages.slice(pages.indexOf('\n  deploy:'), pages.indexOf('\n  performance:')), /bench:storage/)
+})
