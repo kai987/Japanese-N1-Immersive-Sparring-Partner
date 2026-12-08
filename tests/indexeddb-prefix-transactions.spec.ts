@@ -84,6 +84,7 @@ test('IndexedDB prefix transactions: atomic nodes and rows, exact retry, concurr
     const merged=renderCheckpoint(next)
     expect(merged.readingAttempts.q).toEqual([{answer:1,at:null},{answer:2,at:null},{answer:2,at:null}])
     expect(merged).toEqual(replay([...baseline.rows,...delta.rows].map(row=>reader.expand(row))))
+    expect(reader.replayDirect(initialProgress).progress).toEqual(merged)
     expect(await save(page,original,1)).toBe(false)
     const sealed=await sealCheckpoint(next)
     expect(await save(page,sealed,999)).toBe(false)
@@ -104,6 +105,7 @@ test('IndexedDB prefix transactions: atomic nodes and rows, exact retry, concurr
     expect(renderCheckpoint(latest).readingAttempts.q).toEqual([...merged.readingAttempts.q,{answer:3,at:null}])
     const all=await read(page),fresh=new PrefixReader(scope);fresh.accept(all)
     expect(renderCheckpoint(latest)).toEqual(replay(all.rows.map(row=>fresh.expand(row))))
+    expect(fresh.replayDirect(initialProgress).progress).toEqual(renderCheckpoint(latest))
     expect(await save(page,await sealCheckpoint(latest),all.nodeCount)).toBe(true)
     expect(await read(page,4)).toMatchObject({revision:4,count:4,nodeCount:4,nodes:[],rows:[]})
     expect(await page.evaluate(()=>localStorage.length)).toBe(0)
@@ -128,6 +130,15 @@ test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes an
   const reader=new PrefixReader(scope),acceptStarted=performance.now();reader.accept(all);const acceptMs=performance.now()-acceptStarted
   expect(reader.stats()).toEqual({revision:10,count,nodeCount:count})
   expect(reader.history(last!.view)).toEqual(answers.map(({answer,at})=>({answer,at})))
+  const directSamples:number[]=[]
+  for(let i=0;i<5;i++){
+    const start=performance.now(),restored=reader.replayDirect(initialProgress)
+    directSamples.push(performance.now()-start)
+    expect(restored.progress.readingAttempts.q).toEqual(answers.map(({answer,at})=>({answer,at})))
+    expect(restored.stats.referencedBeforeEntries).toBe(count*(count-1)/2)
+    expect(restored.stats.coverageVisits).toBeLessThanOrEqual(count)
+  }
+  const directReplayMedianMs=[...directSamples].sort((a,b)=>a-b)[2]
   const ordered=[...all.rows].sort((a,b)=>a.clock-b.clock)
   for(const i of [0,1,2499,4999]){
     const mutation=reader.expand(ordered[i])
@@ -147,6 +158,8 @@ test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes an
   reader.accept(tail)
   expect(reader.expand(tail.rows[0]).changes[1].before).toHaveLength(count)
   expect(reader.history(extra.view)).toHaveLength(count+1)
+  const fullCompact=reader.replayDirect(initialProgress)
+  expect(fullCompact.progress.readingAttempts.q).toEqual([...answers,newAnswer].map(({answer,at})=>({answer,at})))
   const bytes=Buffer.byteLength(JSON.stringify({nodes:all.nodes,rows:all.rows}))
   expect(bytes).toBeLessThan(4*1024*1024)
   let prior=0,legacy=0
@@ -159,6 +172,6 @@ test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes an
   }
   expect(await page.evaluate(()=>localStorage.length)).toBe(0)
   console.log('N1 prefix transaction scale: '+JSON.stringify({count,nodes:all.nodeCount,rows:all.count,compactTransportJsonBytes:bytes,
-    legacyRawJsonBytes:legacy,seedMs,readMs,acceptMs,appendMs,deltaMs,deltaRows:tail.rows.length,deltaNodes:tail.nodes.length,
+    legacyRawJsonBytes:legacy,seedMs,readMs,acceptMs,appendMs,deltaMs,directReplayMedianMs,directSamples,deltaRows:tail.rows.length,deltaNodes:tail.nodes.length,
     scope:'Real IDB lab, Playwright elapsed transport/transaction. JSON sizes exclude database overhead; not physical disk bytes or production save/paint latency.'}))
 })

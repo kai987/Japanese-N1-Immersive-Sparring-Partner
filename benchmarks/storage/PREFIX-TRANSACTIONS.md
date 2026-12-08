@@ -52,3 +52,48 @@ replay. No timing-based release threshold. The specialized workflow
 includes the functional test; ordinary browser CI also runs the scale
 test. Do not activate this separate format until direct replay,
 backup/restore, actual-view binding and compatibility are proven.
+
+
+## Direct compact full replay
+
+PR #43 now includes the next direct-replay experiment to avoid requiring
+a separate branch before its full acceptance. The reader retains exact
+validated immutable rows as well as nodes. Direct replay never uses
+arbitrary caller-supplied rows or materializes the repeated before lists.
+It is restricted to the answer-only lab's clean base and unique committed
+rows. Sort by the production clock/ID comparator, fail closed on an
+ambiguous tie. Preserve the initial map and original final decoder.
+
+For each question and answer/time signature, v1's target multiplicity is
+max(base count, minimum count across every before list + additions).
+Assign each beforeRef an endpoint weight. A reverse reference scan
+computes subtree weights. During iterative DFS maintain each signature's
+rank on the current ancestor path. Sum subtree weights for kth-occurrence
+nodes: their subtrees are disjoint for that signature/rank, and their sum
+equals the number of observed histories containing at least k copies.
+The largest k with coverage equal to that question's row count is its
+minimum. Empty before lists are included in the denominator. This
+preserves non-prefix multiset intersections, repeated and stale views,
+late rows, and per-question isolation. Visit each previously unseen path
+node at most once in canonical row order to preserve first encounter
+ordering for equal timestamps. Final stable sort matches v1. Work is
+O(nodes + rows + output) apart from row/output sorting; memory is
+O(nodes + rows + output). No recursion or quadratic history expansion.
+This is a full direct rebuild, not yet a compact incremental checkpoint.
+Only bounded tails use the older expansion API. Output cap is 100k
+attempts; unsupported base metadata or ambiguous canonical order fails
+closed. The lab still assumes immutable committed DB data and has no
+production migration or automatic recovery/activation.
+
+Run npm run bench:storage:prefix-replay. Five warmed paired samples at
+100/500/1k compare direct replay against expansion+original replay.
+5k/10k/50k direct-only cases compare complete independently generated
+sequential histories and report exact path work counts, not fabricated
+baseline timing for huge expansions. Validation/accept time is separate.
+Deterministic tests cover 3,600 branching operations with independent
+v1 inputs, non-common-prefix minima, base duplicates, late operations,
+collation ties, corrupted deltas and 10k concentrated duplicate and
+unique signatures. Real Chromium 5k persistence test additionally
+measures five full direct restores on the retrieved compact rows and
+checks complete state after a committed tail. Timings are Node compute
+after DB transport, not full production React UI or measured heap.

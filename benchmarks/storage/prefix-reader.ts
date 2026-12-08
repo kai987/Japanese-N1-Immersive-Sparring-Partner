@@ -1,7 +1,8 @@
 // EXPERIMENT ONLY. Validate committed compact transport and reconstruct
 // v1 operations lazily. The reader retains nodes and row IDs, not expanded
-// historic before lists. This is NOT a proof of linear-time full replay.
-import type { ReadingAttempt } from '../../src/types.ts'
+// historic before lists. Direct full replay works on accepted compact rows.
+import type { ReadingAttempt, StoredProgress } from '../../src/types.ts'
+import { replayValidatedPrefixes } from './prefix-direct-replay.ts'
 import { decodeStorageMutation, type StorageMutation } from '../../src/lib/storageMerge.ts'
 import type { JournalSnapshot } from './incremental-checkpoint.ts'
 export type PrefixToken={scope:string;question:string;ref:number;depth:number}
@@ -15,7 +16,7 @@ const attempt=(x:ReadingAttempt)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&O
 const sig=(a:ReadingAttempt)=>JSON.stringify([a.answer,a.at])
 export class PrefixReader{
   private nodes:PrefixNode[]=[]
-  private ids=new Set<string>()
+  private committed=new Map<string,PrefixRow>()
   private revision=0
   private count=0
   constructor(readonly scope:string){
@@ -41,9 +42,9 @@ export class PrefixReader{
         node.depth!==(parent?.depth??0)+1)throw Error('Broken prefix ancestry')
       incoming.push(structuredClone(node))
     }
-    const ids=new Set<string>(),revisions=new Set<number>()
+    const ids=new Set<string>(),revisions=new Set<number>(),acceptedRows:PrefixRow[]=[]
     for(const row of delta.rows){
-      if(!row||row.scope!==this.scope||typeof row.id!=='string'||!row.id||this.ids.has(row.id)||ids.has(row.id)||
+      if(!row||row.scope!==this.scope||typeof row.id!=='string'||!row.id||this.committed.has(row.id)||ids.has(row.id)||
         !Number.isSafeInteger(row.clock)||!question(row.question)||!rev(row.revision)||
         !integer(row.beforeRef)||!integer(row.afterRef)||row.afterRef<1||
         !attempt({answer:row.answer,at:row.at}))throw Error('Invalid prefix row')
@@ -52,12 +53,14 @@ export class PrefixReader{
         !after||after.question!==row.question||after.parent!==row.beforeRef||
         after.revision>row.revision||after.signature!==sig({answer:row.answer,at:row.at}))throw Error('Invalid observed history reference')
       ids.add(row.id);revisions.add(row.revision)
+      acceptedRows.push({scope:row.scope,id:row.id,clock:row.clock,question:row.question,answer:row.answer,at:row.at,
+        beforeRef:row.beforeRef,afterRef:row.afterRef,revision:row.revision})
     }
     if(revisions.size!==delta.revision-this.revision||incoming.some(node=>!revisions.has(node.revision)))
       throw Error('Missing committed prefix revision')
     // All checks precede installation. Failed delta leaves old state intact.
     for(const node of incoming)this.nodes.push(node)
-    for(const id of ids)this.ids.add(id)
+    for(const row of acceptedRows)this.committed.set(row.id,row)
     this.revision=delta.revision;this.count=delta.count
   }
   history(token:PrefixToken):ReadingAttempt[]{
@@ -73,8 +76,16 @@ export class PrefixReader{
     }
     return items
   }
+  /** Full direct replay uses only the reader's validated immutable rows,
+   * never caller-supplied mutable delta objects. */
+  replayDirect(base:StoredProgress){
+    return replayValidatedPrefixes(base,this.nodes,[...this.committed.values()])
+  }
   expand(row:PrefixRow):StorageMutation{
-    if(!this.ids.has(row.id)||row.scope!==this.scope)throw Error('Unknown committed row')
+    const accepted=this.committed.get(row.id)
+    if(!accepted||row.scope!==this.scope||Object.keys(accepted).some(key=>accepted[key as keyof PrefixRow]!==row[key as keyof PrefixRow]))
+      throw Error('Unknown or changed committed row')
+    row=accepted
     const after=this.nodes[row.afterRef-1]
     const before=row.beforeRef?this.nodes[row.beforeRef-1]:undefined
     if(!after||after.parent!==row.beforeRef||after.question!==row.question||
@@ -88,7 +99,7 @@ export class PrefixReader{
     return mutation
   }
   /** Use only bounded expansions with the existing checkpoint API. Large
-   * full histories need a direct compact replay algorithm in a later lab. */
+   * full histories should use replayDirect rather than mass expansion. */
   checkpointDelta(delta:PrefixDelta,limit=200000):JournalSnapshot{
     let total=0
     for(const row of delta.rows){
