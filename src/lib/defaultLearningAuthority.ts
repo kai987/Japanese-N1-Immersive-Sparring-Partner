@@ -20,7 +20,13 @@ export function rememberLegacyPreference(){
   document.cookie=legacyPreferenceCookie+'=1; Path='+path+'; Max-Age=31536000; SameSite=Strict'+(location.protocol==='https:'?'; Secure':'')
 }
 export async function selectLearningStartup(params:URLSearchParams):Promise<StartupAuthority>{
-  const authority=await resolveStartupAuthority(params.get('storage-upgrade')==='1')
+  const requested=params.get('storage-upgrade')==='1'
+  let authority=await resolveStartupAuthority(requested)
+  // A second newly opened tab might see the first one's migrating marker
+  // before its seed commits. Reprobe under the same lock rather than
+  // prematurely presenting a migration screen or initializing again.
+  if(authority.mode==='migration'&&authority.marker&&navigator.locks?.request)
+    authority=await withAuthorityLock(()=>resolveStartupAuthority(requested),true)
   if(authority.mode!=='legacy')return authority
   if(params.get('storage-lab')==='1')return authority
   if(params.get('storage-legacy')==='1'){
