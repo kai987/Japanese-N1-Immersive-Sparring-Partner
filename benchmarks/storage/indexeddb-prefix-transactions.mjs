@@ -69,7 +69,9 @@ export function openPrefixLab(){
       resolve({close:()=>db.close(),appendSequence:(scope,question,before,answers,options)=>appendSequence(db,scope,question,before,answers,options),
         readSince:(scope,since=0)=>readSince(db,scope,since),
         saveCheckpoint:(envelope,nodeCount,options)=>saveCheckpoint(db,envelope,nodeCount,options),
-        loadCheckpoint:scope=>loadCheckpoint(db,scope)})
+        loadCheckpoint:scope=>loadCheckpoint(db,scope),
+        exportBackup:scope=>exportBackup(db,scope),
+        restoreBackup:(archive,scope,options)=>restoreBackup(db,archive,scope,options)})
     }
   })
 }
@@ -222,5 +224,70 @@ function loadCheckpoint(db,scope){
       const head=headCheck(stored??emptyHead(scope),scope)
       request(tx.objectStore('checkpoints').get(scope),checkpoint=>done({head,checkpoint:checkpoint??null}))
     })
+  })
+}
+
+
+// Backup uses primary keys, not the revision index: malformed or orphan
+// rows hidden beyond the recorded revision must not be silently omitted.
+// One readonly transaction captures the head and both full record sets.
+const scopeRange=scope=>IDBKeyRange.bound([scope],[scope+'\0'],false,true)
+function readBackupSnapshot(db,scope){
+  scopeCheck(scope)
+  const tx=db.transaction(['heads','nodes','rows'],'readonly'),range=scopeRange(scope)
+  return transact(tx,(request,done)=>{
+    let head,nodes,rows
+    const finish=()=>{
+      if(head===undefined||nodes===undefined||rows===undefined)return
+      if(nodes.length!==head.nodeCount||rows.length!==head.count)throw Error('Incomplete prefix backup snapshot')
+      done({...head,nodes,rows})
+    }
+    request(tx.objectStore('heads').get(scope),stored=>{head=headCheck(stored??emptyHead(scope),scope);finish()})
+    request(tx.objectStore('nodes').getAll(range),value=>{nodes=value;finish()})
+    request(tx.objectStore('rows').getAll(range),value=>{rows=value;finish()})
+  })
+}
+async function exportBackup(db,scope){
+  // Load only for backup use; existing minimal lab routes do not need
+  // to serve the codec or its TypeScript dependencies.
+  const {encodePrefixBackup}=await import('./prefix-backup.ts')
+  return encodePrefixBackup(await readBackupSnapshot(db,scope))
+}
+async function restoreBackup(db,archive,scope,{abortBeforeCommit=false}={}){
+  scopeCheck(scope)
+  const {decodePrefixBackup}=await import('./prefix-backup.ts')
+  // Complete size, checksum, shape, references and replay validation
+  // BEFORE opening any write transaction.
+  const source=await decodePrefixBackup(archive)
+  const head={scope,revision:source.revision,count:source.count,nodeCount:source.nodeCount}
+  const nodes=source.nodes.map(node=>({...node,scope}))
+  const rows=source.rows.map(row=>({...row,scope}))
+  const tx=rw(db,['heads','nodes','rows','checkpoints']),range=scopeRange(scope)
+  return transact(tx,(request,done,fail)=>{
+    const heads=tx.objectStore('heads'),nodeStore=tx.objectStore('nodes'),rowStore=tx.objectStore('rows')
+    let remaining=4,occupied=false
+    const checked=value=>{
+      occupied ||= value
+      if(--remaining)return
+      // This check is inside the same exclusive transaction as all
+      // inserts. A concurrent append/restore cannot race past it.
+      if(occupied)throw Error('Prefix backup destination is not empty')
+      function writeRows(i){
+        if(i<rows.length){request(rowStore.add(rows[i]),()=>writeRows(i+1));return}
+        request(heads.add(head),()=>{
+          if(abortBeforeCommit){fail(Error('Injected prefix backup restore abort'));return}
+          done(head)
+        })
+      }
+      function writeNodes(i){
+        if(i<nodes.length){request(nodeStore.add(nodes[i]),()=>writeNodes(i+1));return}
+        writeRows(0)
+      }
+      writeNodes(0)
+    }
+    request(heads.get(scope),v=>checked(v!==undefined))
+    request(nodeStore.count(range),v=>checked(v!==0))
+    request(rowStore.count(range),v=>checked(v!==0))
+    request(tx.objectStore('checkpoints').get(scope),v=>checked(v!==undefined))
   })
 }
