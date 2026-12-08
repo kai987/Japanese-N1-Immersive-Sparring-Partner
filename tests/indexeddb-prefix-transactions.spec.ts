@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { PrefixReader,type PrefixDelta,type PrefixToken,type PrefixRow } from '../benchmarks/storage/prefix-reader.ts'
 import { buildCheckpoint,advanceCheckpoint,renderCheckpoint,sealCheckpoint,openCheckpoint,type CheckpointEnvelope } from '../benchmarks/storage/incremental-checkpoint.ts'
+import { renderCompactCheckpoint,sealCompactCheckpoint,openCompactCheckpoint } from '../benchmarks/storage/compact-prefix-checkpoint.ts'
 import { initialProgress,decodeProgress } from '../src/lib/progress.ts'
 import { applyStorageMutations,type StorageMutation } from '../src/lib/storageMerge.ts'
 import type { ReadingAttempt } from '../src/types.ts'
@@ -114,6 +115,37 @@ test('IndexedDB prefix transactions: atomic nodes and rows, exact retry, concurr
       actualMergedViewCaptured:true,staleCheckpointRejected:true,checkpointAbortPreserved:true,legacyUntouched:true}))
   }finally{await peer.close()}
 })
+test('IndexedDB prefix transactions: sealed compact checkpoint, stale CAS, abort and reopen',async({page,context})=>{
+  await install(context);await page.goto(route)
+  const first=await append(page,[{answer:0,at:null},{answer:1,at:null}],[a('first',1,2)])
+  const reader=new PrefixReader(scope);reader.accept(await read(page))
+  const prior=reader.compactCheckpoint(initialProgress).checkpoint
+  const sealed=await sealCompactCheckpoint(prior)
+  expect(await save(page,sealed,prior.nodeCount)).toBe(true)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route)
+    await append(peer,first.view,[a('next',2,3)])
+    reader.accept(await read(page,prior.revision))
+    const next=reader.compactCheckpoint(initialProgress,prior)
+    expect(next.work.rows).toBe(1)
+    expect(next.work.minimumVisits).toBeLessThanOrEqual(2)
+    const updated=await sealCompactCheckpoint(next.checkpoint)
+    expect(await save(page,sealed,prior.nodeCount)).toBe(false)
+    await assert.rejects(save(peer,updated,next.checkpoint.nodeCount,true),/Injected prefix checkpoint abort/)
+    expect((await load(page)).checkpoint).toEqual(sealed)
+    await page.reload()
+    const reopened=await load(page)
+    const saved=await openCompactCheckpoint(reopened.checkpoint!,scope,initialProgress)
+    const fresh=new PrefixReader(scope),all=await read(page);fresh.accept(all)
+    const restored=fresh.compactCheckpoint(initialProgress,saved)
+    expect(restored.work.rows).toBe(1)
+    expect(renderCompactCheckpoint(restored.checkpoint,initialProgress)).toEqual(replay(all.rows.map(row=>fresh.expand(row))))
+    expect(renderCompactCheckpoint(restored.checkpoint,initialProgress)).toEqual(fresh.replayDirect(initialProgress).progress)
+    expect(await save(page,await sealCompactCheckpoint(restored.checkpoint),all.nodeCount)).toBe(true)
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+  }finally{await peer.close()}
+})
 test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes and read one committed delta',async({page,context,browserName})=>{
   test.skip(browserName!=='chromium','Large observational test runs in Chromium only')
   test.setTimeout(180000)
@@ -150,6 +182,9 @@ test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes an
   assert.throws(()=>reader.checkpointDelta(all),/Expanded checkpoint batch/)
   expect(replay(ordered.slice(0,400).map(row=>reader.expand(row))).readingAttempts.q)
     .toEqual(answers.slice(0,400).map(({answer,at})=>({answer,at})))
+  const compactPrior=reader.compactCheckpoint(initialProgress).checkpoint
+  const compactSealed=await sealCompactCheckpoint(compactPrior)
+  expect(await save(page,compactSealed,all.nodeCount)).toBe(true)
   const newAnswer=a('extra',count+1,2,'2026-12-09T00:00:00.000Z')
   const appendStarted=performance.now(),extra=await append(page,last!.view,[newAnswer]),appendMs=performance.now()-appendStarted
   const deltaStarted=performance.now(),tail=await read(page,10),deltaMs=performance.now()-deltaStarted
@@ -158,7 +193,12 @@ test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes an
   reader.accept(tail)
   expect(reader.expand(tail.rows[0]).changes[1].before).toHaveLength(count)
   expect(reader.history(extra.view)).toHaveLength(count+1)
+  const compactStart=performance.now(),compactNext=reader.compactCheckpoint(initialProgress,compactPrior),compactAdvanceMs=performance.now()-compactStart
+  const compactRenderStart=performance.now(),compactProjection=renderCompactCheckpoint(compactNext.checkpoint,initialProgress),compactRenderMs=performance.now()-compactRenderStart
+  expect(compactNext.work).toEqual({rows:1,encounterVisits:1,minimumVisits:0})
   const fullCompact=reader.replayDirect(initialProgress)
+  expect(compactProjection).toEqual(fullCompact.progress)
+  expect(await save(page,await sealCompactCheckpoint(compactNext.checkpoint),tail.nodeCount)).toBe(true)
   expect(fullCompact.progress.readingAttempts.q).toEqual([...answers,newAnswer].map(({answer,at})=>({answer,at})))
   const bytes=Buffer.byteLength(JSON.stringify({nodes:all.nodes,rows:all.rows}))
   expect(bytes).toBeLessThan(4*1024*1024)
@@ -172,6 +212,6 @@ test('IndexedDB prefix scale: 5000 sequential answers persist in linear nodes an
   }
   expect(await page.evaluate(()=>localStorage.length)).toBe(0)
   console.log('N1 prefix transaction scale: '+JSON.stringify({count,nodes:all.nodeCount,rows:all.count,compactTransportJsonBytes:bytes,
-    legacyRawJsonBytes:legacy,seedMs,readMs,acceptMs,appendMs,deltaMs,directReplayMedianMs,directSamples,deltaRows:tail.rows.length,deltaNodes:tail.nodes.length,
+    legacyRawJsonBytes:legacy,seedMs,readMs,acceptMs,appendMs,deltaMs,directReplayMedianMs,directSamples,compactAdvanceMs,compactRenderMs,compactWork:compactNext.work,compactCheckpointBytes:Buffer.byteLength(compactSealed.payload),deltaRows:tail.rows.length,deltaNodes:tail.nodes.length,
     scope:'Real IDB lab, Playwright elapsed transport/transaction. JSON sizes exclude database overhead; not physical disk bytes or production save/paint latency.'}))
 })
