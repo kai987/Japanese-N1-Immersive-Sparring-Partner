@@ -30,7 +30,7 @@ async function install(context:BrowserContext){
   })
 }
 type Pending={question:string;before:unknown;beforeMode:string;observedRevision:number;answer:ReadingAttempt&{id:string;clock:number}}
-type Action={id:number;kind:string;phase?:string;revision?:number;count?:number;pending?:number;error?:string;
+type Action={id:number;kind:string;phase?:string;mode?:string;revision?:number;count?:number;pending?:number;error?:string;
   metrics?:{observedRevision:number;beforeMode:string;added:number;readRows:number}}
 type LabWindow=Window&{prefixAction:Action|null;prefixSession:{
   getState:()=>{progress:StoredProgress;phase:string;count:number;pending:number};
@@ -196,13 +196,13 @@ test('IndexedDB prefix view UI: offline abort, exact retry, lost acknowledgement
 // Observational only: actual disposable DOM clicks on a concentrated
 // history. The explicit capture and token reuse are not paired identical
 // runs, so report separate samples rather than a speedup claim.
-test('IndexedDB prefix view scale: 5000 answers, first explicit capture and subsequent verified tokens',async({page,context,browserName})=>{
+test('IndexedDB prefix view scale: 10000 answers, first explicit capture and subsequent verified tokens',async({page,context,browserName})=>{
   test.skip(browserName!=='chromium','Large observational test runs in Chromium only')
   test.setTimeout(180000)
   await install(context)
   // No auto-refresh while seeding; a fresh page validates all compact rows.
   await page.goto(route+'?auto=0');await ready(page)
-  const answers=Array.from({length:5000},(_,i)=>({id:'seed-'+i,clock:i+1,answer:i%4,
+  const answers=Array.from({length:10000},(_,i)=>({id:'seed-'+i,clock:i+1,answer:i%4,
     at:new Date(Date.UTC(2026,11,7)+1000*i).toISOString()}))
   await page.evaluate(async({scope,modulePath,answers})=>{
     const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
@@ -214,7 +214,7 @@ test('IndexedDB prefix view scale: 5000 answers, first explicit capture and subs
   const coldStart=performance.now()
   await page.reload();await ready(page)
   const coldMs=performance.now()-coldStart
-  await expect(historyCount(page,'q1')).toHaveText('5000')
+  await expect(historyCount(page,'q1')).toHaveText('10000')
   const samples=[]
   for(let i=0;i<6;i++){
     const answer=2 // repeated identical signature, preserving order
@@ -222,7 +222,8 @@ test('IndexedDB prefix view scale: 5000 answers, first explicit capture and subs
     expect(action.phase).toBe('ready')
     expect(action.metrics?.beforeMode).toBe(i?'verified-token':'explicit')
     expect(action.metrics?.readRows).toBe(1)
-    await expect(historyCount(page,'q1')).toHaveText(String(5001+i))
+    expect(action.mode).toBe('tail')
+    await expect(historyCount(page,'q1')).toHaveText(String(10001+i))
     samples.push(action)
   }
   const all=await read(page),reader=new PrefixReader(scope);reader.accept(all)
@@ -230,9 +231,9 @@ test('IndexedDB prefix view scale: 5000 answers, first explicit capture and subs
     ...Array.from({length:6},()=>({answer:2,at:'2026-12-08T00:00:00.000Z'}))]
   expect(reader.replayDirect(initialProgress).progress.readingAttempts.q1).toEqual(expected)
   expect((await state(page)).progress.readingAttempts.q1).toEqual(expected)
-  expect(all.count).toBe(5006)
-  expect(all.nodeCount).toBe(5006)
+  expect(all.count).toBe(10006)
+  expect(all.nodeCount).toBe(10006)
   expect(await page.evaluate(()=>localStorage.length)).toBe(0)
-  console.log('N1 prefix view scale: '+JSON.stringify({count:5000,coldMs,samples,
+  console.log('N1 prefix view scale: '+JSON.stringify({count:10000,coldMs,samples,
     scope:'Disposable DOM lab; actual IDB transaction, projection and DOM paint. One first explicit capture and five subsequent token writes, not paired controlled speedup or production UI latency.'}))
 })
