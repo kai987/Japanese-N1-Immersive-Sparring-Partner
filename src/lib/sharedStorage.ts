@@ -297,3 +297,19 @@ export function sharedStorage<T>(key: string, initial: T, decode: (input: unknow
 export function pendingStoragePayloads(key: string): string[] {
   return stores.get(key)?.pendingJournalPayloads() ?? []
 }
+
+/** Flush only already-captured work in this legacy window before a reload.
+ * Never create a new store or redirect an operation to a different engine. */
+export function retryLegacyPendingStorage(): number {
+  let remaining = 0
+  for (const store of stores.values()) {
+    if (store.pendingJournalPayloads().length) store.retry()
+    remaining += store.pendingJournalPayloads().length
+  }
+  return remaining
+}
+export function legacyPendingStorageCount(): number {
+  let count = 0
+  for (const store of stores.values()) count += store.pendingJournalPayloads().length
+  return count
+}

@@ -7,6 +7,7 @@ import { applyOrderedStorageMutations,decodeStorageMutation,stableAttemptValue,s
 import type { ReadingAttempt } from '../types.ts'
 
 export const compactLearningLimits={rows:100000,nodes:200000,attempts:100000,changes:256,history:100000} as const
+export type CompactReplayMode='legacy-v1'|'event-v2'
 export type MixedOperation={store:StoreKey;mutation:StorageMutation}
 type RefChange={kind:'attempt-ref';path:string[];beforeRef:number;add:ReadingAttempt[]}
 type PackedChange=StorageChange|RefChange
@@ -78,6 +79,7 @@ function mapStores<T>(fn:(key:StoreKey)=>T):Record<StoreKey,T>{
 export class CompactMixedJournal{
   private readonly base:LearningRecords
   readonly generation:string
+  readonly replayMode:CompactReplayMode
   private nodes:CompactNode[]=[]
   private rows:CompactRow[]=[]
   private transitions=new Map<string,number>()
@@ -94,11 +96,12 @@ export class CompactMixedJournal{
   private projection:LearningRecords|undefined
   private revision=0
   private maximumClock=0
-  constructor(base:LearningRecords,generation:string){
-    if(!idValid(generation))throw Error('Invalid compact journal generation')
+  constructor(base:LearningRecords,generation:string,replayMode:CompactReplayMode='legacy-v1'){
+    if(!idValid(generation)||!['legacy-v1','event-v2'].includes(replayMode))throw Error('Invalid compact journal generation or replay mode')
     this.base=freeze(validateLearningRecords(structuredClone(base)))
     this.ordinary=this.base
     this.generation=generation
+    this.replayMode=replayMode
   }
   stats(){return {generation:this.generation,revision:this.revision,count:this.rows.length,nodeCount:this.nodes.length}}
   maxClock(){return this.maximumClock}
@@ -246,7 +249,22 @@ export class CompactMixedJournal{
     this.revision=d.revision
   }
   private history(q:string,limit:number){
-    const groups=[...this.groups.get(q)!].sort(compareGroup),signatures=new Map<string,Summary>()
+    const groups=[...this.groups.get(q)!].sort(compareGroup)
+    // A migrated anchor already contains every accepted legacy attempt.
+    // Subsequent unique operations are events, not a re-inference of the
+    // anchor's historical multiset minima. A stale before view must never
+    // erase anchored occurrences or absorb a newly acknowledged addition.
+    if(this.replayMode==='event-v2'){
+      const result=structuredClone(this.base['n1-progress'].readingAttempts[q]??[])
+      if(result.length>limit)throw Error('Compact replay output budget exceeded')
+      for(const {change} of groups){
+        if(change.add.length>limit-result.length)throw Error('Compact replay output budget exceeded')
+        for(const a of change.add)result.push(structuredClone(a))
+      }
+      result.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
+      return result
+    }
+    const signatures=new Map<string,Summary>()
     const weights=new Map<number,number>(),children=new Map<number,number[]>(),seen=new Set<number>()
     const entry=(key:string,value:ReadingAttempt)=>{
       let e=signatures.get(key);if(!e){e={value,additions:0,coverage:[]};signatures.set(key,e)}return e
@@ -337,6 +355,10 @@ export class CompactMixedJournal{
     const keys=[...this.groups].map(([q,groups])=>({q,first:groups.reduce((a,b)=>compareGroup(a,b)<=0?a:b)}))
       .sort((a,b)=>compareGroup(a.first,b.first))
     for(const {q} of keys)Object.defineProperty(attempts,q,{value:histories.get(q)!,enumerable:true,writable:true,configurable:true})
+    // A new answer-only operation must not synthesize an undurable
+    // attempt that disappears when a later event is appended.
+    if(this.replayMode==='event-v2')for(const q of Object.keys(ordinary['n1-progress'].readingAnswers))
+      if(!Object.hasOwn(attempts,q)||!attempts[q].length)throw Error('Event replay requires explicit answer history')
     const records=freeze(validateLearningRecords({...ordinary,'n1-progress':{...ordinary['n1-progress'],readingAttempts:attempts}}))
     if(Object.values(records['n1-progress'].readingAttempts).reduce((n,h)=>n+h.length,0)>compactLearningLimits.attempts)
       throw Error('Compact replay output budget exceeded')

@@ -1,13 +1,16 @@
 // Opt-in isolated real-UI adapter. The same learning actions exercise
 // the asynchronous compact journal, with durable pending batches.
 // Production authority selection is a separate migration protocol.
-import {openCompactMixedSession,type CompactPending} from './compactMixedEngine.ts'
+import {openCompactMixedSession,openProductionCompactSession,type CompactPending} from './compactMixedEngine.ts'
 import {CompactMixedJournal,type MixedOperation} from './compactMixedJournal.ts'
 import {initialProgress} from './progress.ts'
 import {initialLiveProgress} from './liveReactions.ts'
 import {learningRecordKeys,mergeLearningRecords,validateLearningRecords,type LearningRecords,type ProgressBackup} from './progressBackup.ts'
 import {applyStorageMutations,storageChanges,type StorageMutation} from './storageMerge.ts'
 import type {LearningBackend,LearningKey,LearningSnapshot,LearningStoreAdapter,LearningUpdate} from '../hooks/learningBackend'
+import {captureLearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
+import {learningAuthorityKey,readAuthorityMarker,writeAuthorityMarker,withAuthorityLock} from './learningAuthority.ts'
+import type {ReadingAttempt} from '../types.ts'
 
 type Session=Awaited<ReturnType<typeof openCompactMixedSession>>
 type Committed=NonNullable<Awaited<ReturnType<Session['refresh']>>>
@@ -16,7 +19,7 @@ type Status={pending:number;memoryOnly:number;phase:'ready'|'saving'|'failed';er
 const labScope='lab-real-ui'
 const emptyRecords=():LearningRecords=>({'n1-progress':structuredClone(initialProgress),'n1-completed-lessons':{},
   'n1-theme':'light','n1-live-reactions-progress-v1':structuredClone(initialLiveProgress)})
-const conflict=(e:unknown)=>e instanceof Error&&/Stale compact engine revision|Compact pending record changed/.test(e.message)
+const conflict=(e:unknown)=>e instanceof Error&&/Stale compact engine revision|Compact pending record changed|Stale legacy reconciliation frontier/.test(e.message)
 const message=(e:unknown)=>e instanceof Error?e.message:String(e)
 
 export class AsyncLearningBackend implements LearningBackend{
@@ -33,6 +36,7 @@ export class AsyncLearningBackend implements LearningBackend{
   private closed=false
   private refreshRequested=false
   private channel:BroadcastChannel|null=null
+  private productionGeneration:string|null=null
   private protect=(event:BeforeUnloadEvent)=>{
     if(this.queue.some(item=>!item.staged)){event.preventDefault();event.returnValue=true}
   }
@@ -42,14 +46,19 @@ export class AsyncLearningBackend implements LearningBackend{
     if(!this.status.error)void this.flush()
   }
   private onVisible=()=>{if(document.visibilityState==='visible')this.hint()}
-  private constructor(private session:Session,initial:Committed){
+  private onLegacyStorage=(event:StorageEvent)=>{
+    if(this.productionGeneration&&(event.key===null||event.key===learningAuthorityKey||learningRecordKeys.includes(event.key as LearningKey)||event.key.startsWith('n1-record-journal-v1:')))this.hint()
+  }
+  private constructor(private session:Session,initial:Committed,productionGeneration:string|null=null){
+    this.productionGeneration=productionGeneration
     this.committed=initial.records;this.visible=initial.records;this.clock=initial.maxClock;this.revision=initial.head.revision
     for(const key of learningRecordKeys)this.snapshots.set(key,{value:this.visible[key],failed:false,recovered:false})
     try{
-      this.channel=new BroadcastChannel('n1-compact-real-ui-lab-v1')
+      this.channel=new BroadcastChannel(productionGeneration?'n1-compact-production-v1':'n1-compact-real-ui-lab-v1')
       this.channel.onmessage=()=>this.hint()
     }catch{}
     window.addEventListener('focus',this.hint)
+    if(productionGeneration)window.addEventListener('storage',this.onLegacyStorage)
     document.addEventListener('visibilitychange',this.onVisible)
     window.addEventListener('beforeunload',this.protect)
   }
@@ -71,6 +80,39 @@ export class AsyncLearningBackend implements LearningBackend{
       if(backend.queue.length)void backend.flush()
       return backend
     }catch(e){if(backend)backend.close();else session.close();throw e}
+  }
+  static async openProduction(generation:string){
+    const session=await openProductionCompactSession()
+    let backend:AsyncLearningBackend|undefined
+    try{
+      // Do not seed or silently fall back at normal production startup.
+      const initial=await withAuthorityLock(async()=>{
+        const current=await session.refresh()
+        if(!current||current.head.generation!==generation||current.head.mode!=='event-v2')throw Error('Production generation is unavailable')
+        const marker=readAuthorityMarker()
+        if(marker&&marker.generation!==generation)throw Error('Production marker generation mismatch')
+        const verified=await session.reconcileLegacy(captureLearningSource(localStorage),current.head.revision)
+        writeAuthorityMarker({version:1,generation,state:'active'})
+        return verified
+      },true)
+      backend=new AsyncLearningBackend(session,initial,generation)
+      const saved=await session.pending()
+      backend.recover(saved)
+      if(backend.queue.length)void backend.flush()
+      return backend
+    }catch(e){if(backend)backend.close();else session.close();throw e}
+  }
+  get isProduction(){return this.productionGeneration!==null}
+  exportFullArchive=()=>this.session.exportArchive(this.queue.map(work=>({id:work.id,intents:work.intents})))
+  private async verifiedRefresh(reconcile=true){
+    const current=await this.session.refresh()
+    if(!current)throw Error('Compact learning journal disappeared')
+    if(!this.productionGeneration)return current
+    if(current.head.generation!==this.productionGeneration)throw Error('Production generation changed')
+    const marker=readAuthorityMarker()
+    if(!marker||marker.state!=='active'||marker.generation!==this.productionGeneration)
+      throw Error('Production authority marker changed; reload and recover before writing')
+    return reconcile?this.session.reconcileLegacy(captureLearningSource(localStorage),current.head.revision):current
   }
   private recover(saved:CompactPending[]){
     const recovered=saved.map(row=>({id:row.id,intents:JSON.parse(row.raw) as MixedOperation[],staged:true}))
@@ -97,8 +139,22 @@ export class AsyncLearningBackend implements LearningBackend{
     // exclusively by the compact engine's committed transaction result.
     if(!this.queue.length){this.visible=this.committed;return}
     const pending=this.queue.flatMap(work=>work.intents)
-    this.visible=validateLearningRecords(Object.fromEntries(learningRecordKeys.map(key=>[key,
-      applyStorageMutations(this.committed[key],pending.filter(op=>op.store===key).map(op=>op.mutation))])))
+    const projected=Object.fromEntries(learningRecordKeys.map(key=>[key,
+      applyStorageMutations(this.committed[key],pending.filter(op=>op.store===key).map(op=>this.isProduction?
+        {...op.mutation,changes:op.mutation.changes.filter(c=>c.kind!=='attempts')}:op.mutation))]))
+    if(this.isProduction){
+      // Event-v2 appends unique post-anchor additions; the old multiset
+      // algorithm can absorb a concurrent identical answer. Optimistic
+      // rows remain visibly pending until the durable receipt is known.
+      const progress=projected['n1-progress'] as LearningRecords['n1-progress']
+      for(const op of pending)if(op.store==='n1-progress')for(const c of op.mutation.changes)if(c.kind==='attempts'){
+        const key=c.path[1],old=progress.readingAttempts[key]??[]
+        const history=[...old,...(c.add??[]) as ReadingAttempt[]]
+        history.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
+        Object.defineProperty(progress.readingAttempts,key,{value:history,enumerable:true,writable:true,configurable:true})
+      }
+    }
+    this.visible=validateLearningRecords(projected)
   }
   private operation<K extends LearningKey>(key:K,observed:LearningRecords[K],desired:LearningRecords[K]):MixedOperation|null{
     const changes=storageChanges(observed,desired)
@@ -121,6 +177,7 @@ export class AsyncLearningBackend implements LearningBackend{
   }
   private update<K extends LearningKey>(key:K,observed:LearningRecords[K],next:LearningUpdate<LearningRecords[K]>){
     try{
+      if(this.isProduction&&this.status.error)throw Error('保存エラーを解決してから操作してください。')
       const desired=typeof next==='function'?(next as (value:LearningRecords[K])=>LearningRecords[K])(observed):next
       const op=this.operation(key,observed,desired)
       if(op)this.enqueue([op])
@@ -156,8 +213,7 @@ export class AsyncLearningBackend implements LearningBackend{
         if(!work){
           if(!this.refreshRequested)break
           this.refreshRequested=false
-          const current=await this.session.refresh()
-          if(!current)throw Error('Compact learning journal disappeared')
+          const current=await this.verifiedRefresh()
           this.committed=current.records;this.clock=Math.max(this.clock,current.maxClock);this.revision=current.head.revision
           this.reproject();this.publish('ready')
           continue
@@ -166,12 +222,15 @@ export class AsyncLearningBackend implements LearningBackend{
         let saved=false
         for(let retry=0;retry<4&&!saved;retry++){
           try{
-            const current=await this.session.refresh()
-            if(!current)throw Error('Compact learning journal disappeared')
+            const current=await this.verifiedRefresh(false)
             this.revision=current.head.revision;this.clock=Math.max(this.clock,current.maxClock)
             // Restage exact bytes if another tab delivered this batch.
             // A same-ID retry never creates a second logical edit.
             await this.session.stage(work.id,work.intents);work.staged=true;this.publish('saving')
+            if(this.isProduction){
+              const synchronized=await this.verifiedRefresh()
+              this.revision=synchronized.head.revision;this.clock=Math.max(this.clock,synchronized.maxClock)
+            }
             const result=await this.session.deliver(work.id,this.revision)
             if(!result){if(retry===3)throw Error('Compact pending acknowledgement unavailable');continue}
             this.committed=result.records;this.revision=result.head.revision;this.clock=Math.max(this.clock,result.maxClock)
@@ -192,7 +251,7 @@ export class AsyncLearningBackend implements LearningBackend{
   close(){
     if(this.closed)return
     this.closed=true;this.channel?.close();this.session.close()
-    window.removeEventListener('focus',this.hint);document.removeEventListener('visibilitychange',this.onVisible)
+    window.removeEventListener('focus',this.hint);window.removeEventListener('storage',this.onLegacyStorage);document.removeEventListener('visibilitychange',this.onVisible)
     window.removeEventListener('beforeunload',this.protect);this.listeners.clear()
   }
 }
