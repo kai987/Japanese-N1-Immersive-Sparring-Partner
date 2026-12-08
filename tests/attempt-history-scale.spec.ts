@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test'
+import { initialProgress } from '../src/lib/progress.ts'
+
+test('large answer history mounts at most 100 rows and preserves every stored attempt',async({page})=>{
+  test.setTimeout(90000)
+  const url='/?date=2026-09-18&section=reading'
+  await page.goto(url)
+  const question=page.locator('[data-practice-category="reading"] [data-question-id]').first()
+  await expect(question).toBeVisible()
+  const id=await question.getAttribute('data-question-id')
+  if(!id)throw Error('Missing practice question identity')
+  const attempts=Array.from({length:10003},(_,i)=>({answer:i%4,
+    at:i<2?null:new Date(Date.UTC(2026,8,18)+(i-2)*1000).toISOString()}))
+  await page.evaluate(({id,attempts,initial})=>{
+    const progress={...initial,readingAnswers:{[id]:attempts.at(-1)!.answer},readingAttempts:{[id]:attempts}}
+    localStorage.setItem('n1-progress',JSON.stringify(progress))
+  },{id,attempts,initial:initialProgress})
+  await page.reload()
+  const history=question.locator('.attempt-history'),rows=history.locator('li')
+  await expect(history.locator('summary')).toHaveText('回答履歴（10003回）')
+  await expect(rows).toHaveCount(0)
+  await history.locator('summary').click()
+  await expect(rows).toHaveCount(100)
+  await expect(rows.first()).toHaveAttribute('data-attempt-index','0')
+  await expect(rows.first()).toContainText('以前の記録（日付不明）')
+  await expect(rows.nth(1)).toContainText('以前の記録（日付不明）')
+  await history.getByRole('button',{name:'次へ',exact:true}).click()
+  await expect(rows.first()).toHaveAttribute('data-attempt-index','100')
+  await expect(history.locator('ol')).toHaveAttribute('start','101')
+  await history.getByRole('button',{name:'最新',exact:true}).click()
+  await expect(rows).toHaveCount(3)
+  await expect(rows.first()).toHaveAttribute('data-attempt-index','10000')
+  await expect(rows.last()).toHaveAttribute('data-attempt-index','10002')
+  await expect(history.getByRole('button',{name:'次へ',exact:true})).toBeDisabled()
+  await history.getByRole('button',{name:'前へ',exact:true}).click()
+  await expect(rows).toHaveCount(100)
+  await expect(rows.first()).toHaveAttribute('data-attempt-index','9900')
+  await history.getByRole('button',{name:'最初',exact:true}).click()
+  await expect(rows.first()).toHaveAttribute('data-attempt-index','0')
+  await page.setViewportSize({width:320,height:800})
+  await expect(history.getByRole('button',{name:'最新',exact:true})).toBeVisible()
+  await history.locator('summary').click()
+  await expect(rows).toHaveCount(0)
+  expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('n1-progress')!).readingAttempts[id],id)).toEqual(attempts)
+  await page.reload()
+  await expect(history.locator('summary')).toHaveText('回答履歴（10003回）')
+  await expect(rows).toHaveCount(0)
+})
