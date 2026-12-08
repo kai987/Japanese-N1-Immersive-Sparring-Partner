@@ -100,13 +100,17 @@ async function list(db,scope){
   }
   return result.sort((a,b)=>a.clock-b.clock||a.id.localeCompare(b.id))
 }
-async function deliver(db,scope,id,{abortAppend=false,loseAck=false,abortCleanup=false}={}){
+async function readRecord(db,scope,id){
   scopeCheck(scope)
   if(!validId(id))throw Error('Invalid durable operation ID')
   const row=await transaction(db.transaction('pending','readonly'),(store,request,done)=>
     request(store.get([scope,id]),value=>done(value??null)))
-  if(row===null)return {status:'missing'}
-  const input=await verify(row,scope)
+  return row===null?null:{row,input:await verify(row,scope)}
+}
+async function deliver(db,scope,id,{abortAppend=false,loseAck=false,abortCleanup=false}={}){
+  const saved=await readRecord(db,scope,id)
+  if(saved===null)return {status:'missing'}
+  const {row,input}=saved
   const journal=await openPrefixLab()
   let commit
   try{
@@ -149,5 +153,5 @@ export async function openPrefixOutbox(){
     }
   })
   return {close:()=>db.close(),stage:(scope,input,options)=>stage(db,scope,input,options),
-    list:scope=>list(db,scope),deliver:(scope,id,options)=>deliver(db,scope,id,options)}
+    list:scope=>list(db,scope),read:async(scope,id)=>(await readRecord(db,scope,id))?.input??null,deliver:(scope,id,options)=>deliver(db,scope,id,options)}
 }
