@@ -1,12 +1,20 @@
 import { Icon, SectionHeader } from '../components/StudyUI'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ResourceBoundary } from '../components/ResourceBoundary'
 import { historyItems, lesson as latestLesson } from '../data/history'
 import type { DailyLesson } from '../types'
 
 const ProgressBackup = lazy(() => import('../components/ProgressBackup'))
+const StoragePreview = lazy(() => import('../components/StoragePreview'))
 
 export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesson: DailyLesson; today: string; openLesson: (date: string) => void; searchQuery: string }) {
+  const [showPreview, setShowPreview] = useState(() => new URLSearchParams(window.location.search).get('storage-preview') === '1')
+  const disablePreview = () => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('storage-preview')
+    window.history.replaceState(window.history.state, '', url)
+    setShowPreview(false)
+  }
   return (
   <div className="page-enter">
     <SectionHeader eyebrow="HISTORY" title="N1 学習アーカイブ" description="2026年8月30日（Day 1）からの教材を収録しています。日付を選んで学習を再開できます。" />
@@ -16,6 +24,7 @@ export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesso
       <div><span>復習を統合した教材</span><strong>{historyItems.filter((item) => item.merged).length}<small> 日</small></strong></div>
     </section>
     <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">学習記録を読み込んでいます…</p>}><ProgressBackup /></Suspense></ResourceBoundary>
+    {showPreview && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">試用機能を読み込んでいます…</p>}><StoragePreview onDisable={disablePreview} /></Suspense></ResourceBoundary>}
     <div className="history-table-wrap">
       <div className="history-head"><span>日付</span><span>テーマ</span><span>目安時間</span><span>状態</span></div>
       {historyItems.map((item) => {
