@@ -12,6 +12,7 @@ on:
       - 'src/lib/storageMerge.ts'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/ci-install-lab-browsers.mjs'
       - '.github/workflows/prefix-rust-wasm.yml'
   workflow_dispatch:
 permissions:
@@ -47,7 +48,7 @@ jobs:
       - name: Compare original TypeScript, packed JS and Rust WASM up to 100k
         run: node benchmarks/storage/rust-prefix-replay/run-node.mjs "$RUNNER_TEMP/prefix-kernel.wasm" "$RUNNER_TEMP/prefix-rust-node.json"
       - name: Install hosted browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: node scripts/ci-install-lab-browsers.mjs chromium firefox webkit
       - name: Verify numeric parity and complete replay in three engines
         run: node benchmarks/storage/rust-prefix-replay/run-browser.mjs "$RUNNER_TEMP/prefix-kernel.wasm" "$RUNNER_TEMP/prefix-rust-browser.json"
       - name: Retain raw isolated experiment reports

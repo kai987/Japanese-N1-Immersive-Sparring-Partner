@@ -368,6 +368,37 @@ jobs:
         run: npm run bench:site
       - name: Measure isolated snippet hot path
         run: npm run bench:search:snippets
+      - name: Retain site performance report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-site-performance-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/n1-site-performance.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  performance_storage:
+    # Node-only benchmark suite; run on a separate runner concurrently with
+    # the exact-archive site benchmark. No browser download or dist extraction.
+    # Preserve the same post-validation condition and every benchmark assertion.
+    needs: [build, browser, deploy]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.browser.result == 'success' && (github.event_name == 'pull_request' || (inputs.performance_report == true && needs.deploy.result == 'success')) }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout storage benchmark
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # All five scripts use Node built-ins and repository TypeScript modules.
+      # No npm install is needed for the locked, dependency-free workload.
       - name: Measure long learning history
         env:
           N1_STORAGE_REPORT: ${{ runner.temp }}/n1-storage-performance.json
@@ -425,14 +456,6 @@ jobs:
         with:
           name: n1-storage-performance-${{ github.run_attempt }}
           path: ${{ runner.temp }}/n1-storage-performance.json
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 30
-      - name: Retain site performance report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: n1-site-performance-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/n1-site-performance.json
           if-no-files-found: error
           overwrite: true
           retention-days: 30
