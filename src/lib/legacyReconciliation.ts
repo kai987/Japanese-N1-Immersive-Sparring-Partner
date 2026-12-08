@@ -1,7 +1,7 @@
 // Read-only reconciliation of old v1 localStorage writers into an
 // event-v2 compact journal. Never fence or mutate an unaware old page.
 import {validateLearningSource,type LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
-import {stableValue,decodeStorageMutation,storageJournalPrefix} from './storageMerge.ts'
+import {stableValue,stableAttemptValue,decodeStorageMutation,storageJournalPrefix} from './storageMerge.ts'
 import type {MixedOperation} from './compactMixedJournal.ts'
 import type {LearningRecords} from './progressBackup.ts'
 
@@ -75,4 +75,23 @@ export function planLegacyReconciliation(previous:LegacyFrontier,input:LearningS
   assertNewEventOperations(frontier,operations)
   return {operations,frontier:{...frontier,source:current},
     changed:JSON.stringify(frontier.source)!==JSON.stringify(current),activationAllowed:false as const}
+}
+
+
+/** A legacy before-list can contain evidence not present in the captured
+ * anchor or in any known new addition. Never silently omit that history. */
+export function assertLegacyHistoryCovered(records:LearningRecords,source:LearningSource){
+  const expected=validateLearningSource(source).records['n1-progress'].readingAttempts
+  const actual=records['n1-progress'].readingAttempts
+  for(const [question,history] of Object.entries(expected)){
+    const counts=new Map<string,number>()
+    for(const attempt of actual[question]??[]){
+      const key=stableAttemptValue(attempt);counts.set(key,(counts.get(key)??0)+1)
+    }
+    for(const attempt of history){
+      const key=stableAttemptValue(attempt),count=counts.get(key)??0
+      if(!count)throw Error('Legacy history has uncovered evidence; recovery review required')
+      counts.set(key,count-1)
+    }
+  }
 }
