@@ -163,3 +163,57 @@ unsupported inputs and corrupt checkpoints. The browser lab tests
 actual checkpoint transaction rollback, stale head rejection, reload,
 tail, late rebuild and corrupt cache recovery in Chromium, Firefox
 and WebKit. No live cutover or user migration is authorized.
+
+
+## Verified incremental computation results (PR #39)
+
+Run 47997820078 passed the full suite and both cross-browser checkpoint
+tests passed on run 47997820126. At 50,000 rows, five alternating paired
+Node samples measured predecoded full replay versus incremental
+advance+render: mark 55.63/5.65 ms, attempt 56.31/5.56 ms, date
+55.32/5.68 ms. The checkpoint was 421,995 serialized bytes versus
+7,590,143 raw journal JSON bytes (both exclude external DB overhead).
+Initial build 191.29 ms, checksum seal 2.68 ms, open 8.79 ms, late
+rebuild 133.45 ms. These are isolated compute results, not a real UI
+or a production storage migration.
+
+## Legacy authority and one-way shadow coordination
+
+An unmodified already-open legacy page cannot be fenced by an IndexedDB
+revision, BroadcastChannel or Web Lock that it never consults. This
+experiment does not introduce a migration activation flag. Keep the
+legacy source authoritative, and stage a one-way shadow in the separate
+n1-indexeddb-shadow-lab-v1 database. New writes still go only to the
+legacy source in the lab. Each plan binds a double-captured source to
+the prior verified shadow head. Commit rechecks the live source before
+writing and compares the previous head in the same transaction as new
+row inserts and the new head. An aborted or stale commit leaves the
+last shadow intact. Existing journal bytes must match exactly; deletion,
+rewrite, malformed envelopes and mismatched/duplicate IDs require
+recovery review rather than silently dropping data. Key enumeration
+order can change: preserve the exact observed order in the head and
+compare old rows by name/raw, not by an assumed prefix ordering.
+Legacy projection changes are copied as exact raw bytes too. A new
+projection would invalidate a checkpoint bound to the prior base.
+
+The new transaction writes only newly discovered journal rows plus
+the updated head (projection, observed order, count, revision, SHA-256).
+Source scans and full shadow verification still read all relevant bytes;
+this is not an O(delta) end-to-end migration or normal application
+save-path benchmark. The post-commit comparison and audit report only
+whether a sampled source matched the snapshot, not perpetual
+synchronization. The source can advance immediately afterward.
+
+The optional lab Web Locks wrapper serializes cooperating legacy
+writers with shadow sync; unavailable locks fail closed. Real
+two-tab tests explicitly show an unmodified writer bypassing the
+held lock, rejection of a stale plan, and subsequent catch-up. Do
+not use the lock as proof that every old tab is upgraded. No API
+switches the authority to IndexedDB, acknowledges dual writes,
+removes legacy data, or changes normal app behavior. The three-engine
+suite checks concurrent catch-up CAS, abort/reopen, projection-only
+data preservation, late operations via production SharedStorage,
+conflicts and append-only reconciliation. Production admission still
+requires an explicit writer compatibility protocol and rollback
+policy, semantic validation for every record store, automatic
+checkpoint recovery integration and end-to-end UI/device trials.
