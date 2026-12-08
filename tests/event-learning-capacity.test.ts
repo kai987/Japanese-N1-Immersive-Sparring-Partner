@@ -15,7 +15,7 @@ function base():LearningRecords{
 function reference(initial:LearningRecords,operations:MixedOperation[]){
   const ordered=[...operations].sort((a,b)=>a.mutation.clock-b.mutation.clock||a.mutation.id.localeCompare(b.mutation.id))
   const result=Object.fromEntries(learningRecordKeys.map(key=>[key,applyStorageMutations(initial[key],
-    ordered.filter(op=>op.store===key).map(op=>({...op.mutation,changes:op.mutation.changes.filter(c=>c.kind!=='attempts')})))])) as LearningRecords
+    ordered.filter(op=>op.store===key).map(op=>({...op.mutation,changes:op.mutation.changes.filter(c=>c.kind!=='attempts')})))])) as unknown as LearningRecords
   for(const op of ordered)if(op.store==='n1-progress')for(const c of op.mutation.changes)if(c.kind==='attempts'){
     const question=c.path[1],history=result['n1-progress'].readingAttempts[question]??[]
     result['n1-progress'].readingAttempts[question]=[...history,...c.add as ReadingAttempt[]]
