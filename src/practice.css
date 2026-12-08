@@ -55,3 +55,8 @@
   .review-row .review-question-link { grid-column: 3; justify-self: start; padding: 8px 0; }
   .legacy-reading { padding: 12px; }
 }
+
+/* Keep history paging usable on narrow mobile screens. */
+.attempt-history-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.attempt-history-pagination span { flex-basis: 100%; font-variant-numeric: tabular-nums; }
+.attempt-history-pagination button:disabled { opacity: .45; cursor: default; }
