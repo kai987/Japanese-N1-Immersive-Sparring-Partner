@@ -6,7 +6,14 @@ import { initialProgress,decodeProgress } from '../../../src/lib/progress.ts'
 import { applyStorageMutations } from '../../../src/lib/storageMerge.ts'
 import { packValidatedPrefix,numericJs,loadNumericWasm,materializeNumeric } from './adapter.mjs'
 const assert=(condition,label)=>{if(!condition)throw Error(label)}
-const equal=(a,b,label)=>assert(JSON.stringify(a)===JSON.stringify(b),label)
+function same(a,b){
+  if(Object.is(a,b))return true
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+  if(Array.isArray(a))return a.length===b.length&&a.every((value,i)=>same(value,b[i]))
+  const keys=Object.keys(a)
+  return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&same(a[key],b[key]))
+}
+const equal=(a,b,label)=>assert(same(a,b),label)
 const rejects=(fn,pattern,label)=>{
   try{fn()}catch(e){if(pattern.test(String(e)))return;throw e}
   throw Error(label)
