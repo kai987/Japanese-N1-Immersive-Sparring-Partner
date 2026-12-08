@@ -4,7 +4,7 @@
 // the speculative reader, not the last published immutable projection.
 import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactReplayMode } from './compactMixedJournal.ts'
 import type { LearningRecords } from './progressBackup.ts'
-import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,type LegacyFrontier} from './legacyReconciliation.ts'
+import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,assertLegacyHistoryCovered,type LegacyFrontier} from './legacyReconciliation.ts'
 import type {LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
 import {productionCompactDatabase,productionCompactScope} from './learningAuthority.ts'
 export {productionCompactDatabase,productionCompactScope} from './learningAuthority.ts'
@@ -210,7 +210,9 @@ async function openSession(scope:string,name:string){
         throw Error('Stale compact engine revision')
       if(!delta.rows.length&&!pending&&!bridge)return {...current,added:0}
       if(delta.rows.length)reader.accept(delta)
-      const result=reader.replay(),next=delta.rows.length?await seal(scope,before,delta):{head:before,commit:null}
+      const result=reader.replay()
+      if(bridge)assertLegacyHistoryCovered(result.records,(JSON.parse(bridge.next.raw) as LegacyFrontier).source)
+      const next=delta.rows.length?await seal(scope,before,delta):{head:before,commit:null}
       const tx=rw(db),heads=tx.objectStore('heads'),commits=tx.objectStore('commits'),queue=tx.objectStore('pending')
       await transact<boolean>(tx,(done,fail)=>{
         const h=heads.get(scope),p=pending?queue.get([scope,pending.id]):undefined
@@ -372,6 +374,7 @@ async function openSession(scope:string,name:string){
       }
     }
     const records=journal.replay().records
+    if(frontier)assertLegacyHistoryCovered(records,frontier.source)
     const pendingIds=new Set<string>()
     let units=0
     for(const row of data.pending){
