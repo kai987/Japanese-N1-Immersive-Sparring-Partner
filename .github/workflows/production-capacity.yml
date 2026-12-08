@@ -1,0 +1,72 @@
+name: Production IndexedDB capacity gate
+on:
+  pull_request:
+    paths:
+      - 'src/lib/compactMixed*.ts'
+      - 'src/lib/eventLearning*.ts'
+      - 'src/lib/asyncLearningBackend.ts'
+      - 'src/lib/legacyReconciliation.ts'
+      - 'src/lib/learningAuthority.ts'
+      - 'benchmarks/storage/production-capacity.mjs'
+      - 'benchmarks/storage/learning-cutover-admission.ts'
+      - 'src/lib/progressBackup.ts'
+      - 'src/lib/sharedStorage.ts'
+      - 'src/lib/storageMerge.ts'
+      - 'package-lock.json'
+      - 'scripts/ci-install-lab-browsers.mjs'
+      - '.github/workflows/production-capacity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-capacity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  capacity:
+    name: Capacity (${{ matrix.browser }}, ${{ matrix.count }})
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+    env:
+      N1_PLAYWRIGHT_IMAGE_VERSION: '1.62.1'
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            count: 50000
+          - browser: chromium
+            count: 100000
+          - browser: firefox
+            count: 50000
+          - browser: webkit
+            count: 50000
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify browser image
+        run: node -e 'if(require("./package-lock.json").packages["node_modules/playwright"].version!==process.env.N1_PLAYWRIGHT_IMAGE_VERSION)throw Error("Update the pinned Playwright image together with the lockfile")'
+      - name: Verify real browser readiness
+        env:
+          HOME: /root
+        timeout-minutes: 10
+        run: node scripts/ci-install-lab-browsers.mjs ${{ matrix.browser }}
+      - name: Actual production transaction and archive capacity
+        env:
+          HOME: /root
+        run: node benchmarks/storage/production-capacity.mjs ${{ matrix.browser }} ${{ matrix.count }} "$RUNNER_TEMP/n1-production-capacity.json"
+      - name: Retain measured report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-production-capacity-${{ matrix.browser }}-${{ matrix.count }}
+          path: ${{ runner.temp }}/n1-production-capacity.json
+          if-no-files-found: error
+          retention-days: 14
