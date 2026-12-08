@@ -6,11 +6,12 @@ import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactR
 import type { LearningRecords } from './progressBackup.ts'
 import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,type LegacyFrontier} from './legacyReconciliation.ts'
 import type {LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
+import {productionCompactDatabase,productionCompactScope} from './learningAuthority.ts'
+export {productionCompactDatabase,productionCompactScope} from './learningAuthority.ts'
 import {stableValue,decodeStorageMutation} from './storageMerge.ts'
 
 const database='n1-compact-mixed-learning-lab-v1'
-export const productionCompactDatabase='n1-compact-learning-production-v1'
-export const productionCompactScope='lab-production-v1'
+export const compactArchiveBudget=128*1024*1024
 const archiveBudget=96*1024*1024
 const budgets={commit:32*1024*1024,base:16*1024*1024,window:4*1024*1024,windowCount:128}
 type Head={scope:string;version:1;generation:string;base:string;baseDigest:string;revision:number;count:number;nodeCount:number;digest:string;mode?:CompactReplayMode}
@@ -386,21 +387,37 @@ async function openSession(scope:string,name:string){
     }
     return records
   }
-  async function encodeArchive(){
+  async function encodeArchive(memory:{id:string;intents:MixedOperation[]}[]){
     const data=await captureArchive()
+    // Include this window's detached queue, including memory-only work
+    // after a failed stage. A peer's already committed exact IDs remain
+    // idempotent on restore. Do not discard any pending evidence.
+    for(const item of memory){
+      if(!validBatchId(item.id))throw Error('Invalid compact archive memory batch')
+      const raw=JSON.stringify(item.intents)
+      if(!textValid(raw,pendingLimits.textUnits))throw Error('Compact archive memory budget exceeded')
+      const old=data.pending.find(row=>row.id===item.id)
+      if(old){if(old.raw!==raw)throw Error('Conflicting compact archive pending evidence');continue}
+      const body={scope,generation:data.head.generation,id:item.id,raw}
+      data.pending.push({...body,digest:await pendingDigest(body)})
+    }
     await validateArchive(data)
     const payload=JSON.stringify(data)
     const digest=await hash(payload,archiveBudget)
-    return JSON.stringify({format:'n1-compact-learning-archive',version:1,payload,digest})
+    const text=JSON.stringify({format:'n1-compact-learning-archive',version:1,payload,digest})
+    if(new TextEncoder().encode(text).byteLength>compactArchiveBudget)throw Error('Compact archive byte budget exceeded')
+    return text
   }
-  async function restoreArchive(text:string,abort=false){
-    if(!textValid(text,archiveBudget+8*1024*1024))throw Error('Compact archive input budget exceeded')
+  async function restoreArchive(text:string,abort=false,expectedGeneration?:string){
+    if(!textValid(text,compactArchiveBudget)||new TextEncoder().encode(text).byteLength>compactArchiveBudget)throw Error('Compact archive input budget exceeded')
     const envelope=JSON.parse(text)
     if(!envelope||envelope.format!=='n1-compact-learning-archive'||envelope.version!==1||
       !textValid(envelope.payload,archiveBudget)||!hex(envelope.digest)||
       await hash(envelope.payload,archiveBudget)!==envelope.digest)throw Error('Compact archive checksum mismatch')
     const data=JSON.parse(envelope.payload) as ArchiveData
     const records=await validateArchive(data)
+    if(expectedGeneration&&data.head.generation!==expectedGeneration)throw Error('Compact archive generation mismatch')
+    if(production&&!expectedGeneration)throw Error('Production restore requires known generation')
     const tx=rw(db)
     await transact<boolean>(tx,(done,fail)=>{
       const range=IDBKeyRange.bound([scope],[scope,[]],false,true)
@@ -426,8 +443,11 @@ async function openSession(scope:string,name:string){
   }
 
   return {
-    exportArchive:()=>serial(encodeArchive),
-    restoreArchive:(text:string,abort=false)=>serial(()=>restoreArchive(text,abort)),
+    exportArchive:(memory:{id:string;intents:MixedOperation[]}[] = [])=>{
+      const frozen=structuredClone(memory)
+      return serial(()=>encodeArchive(frozen))
+    },
+    restoreArchive:(text:string,abort=false,expectedGeneration?:string)=>serial(()=>restoreArchive(text,abort,expectedGeneration)),
     refresh:()=>serial(guardedRefresh),
     seed:(base:LearningRecords,delta:CompactDelta,abort=false)=>{
       if(production)throw Error('Production journal requires verified legacy anchor')
@@ -448,7 +468,9 @@ async function openSession(scope:string,name:string){
         const current=await guardedRefresh()
         if(!current||current.head.mode!=='event-v2')throw Error('Legacy bridge requires an anchored event journal')
         if(expectedRevision!==current.head.revision)throw Error('Stale compact engine revision')
-        const previous=await readFrontier(),plan=planLegacyReconciliation(JSON.parse(previous.raw),source)
+        const previous=await readFrontier(),frontier=JSON.parse(previous.raw) as LegacyFrontier
+        if(JSON.stringify(frontier.source)===JSON.stringify(source))return {...current,added:0}
+        const plan=planLegacyReconciliation(frontier,source)
         if(!plan.changed)return {...current,added:0}
         const next=await sealFrontier(current.head.generation,plan.frontier)
         return appendNow(expectedRevision,plan.operations,abort,undefined,{previous,next})
