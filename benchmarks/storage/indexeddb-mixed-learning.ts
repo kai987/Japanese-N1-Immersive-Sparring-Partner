@@ -18,11 +18,11 @@ const scopeCheck=(scope:string)=>{
 const integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0
 const order=(a:string,b:string)=>a<b?-1:a>b?1:0
 const range=(scope:string)=>IDBKeyRange.bound([scope],[scope,[]],false,true)
-function rw(db:IDBDatabase){
-  try{return db.transaction(['heads','rows','pending'],'readwrite',{durability:'strict'})}
+function rw(db:IDBDatabase,stores=['heads','rows','pending']){
+  try{return db.transaction(stores,'readwrite',{durability:'strict'})}
   catch(error){
     if(!(error instanceof TypeError)&&!(error instanceof DOMException&&error.name==='NotSupportedError'))throw error
-    return db.transaction(['heads','rows','pending'],'readwrite')
+    return db.transaction(stores,'readwrite')
   }
 }
 function transact<T>(tx:IDBTransaction,work:(done:(value:T)=>void,fail:(error:unknown)=>void)=>void):Promise<T>{
@@ -77,7 +77,7 @@ async function seed(db:IDBDatabase,scope:string,input:LearningSource,abort=false
   const source=structuredClone(input),{head}=await makeHead(scope,source,0,crypto.randomUUID()),rows=flatten(scope,source)
   // The migration database alone has an evidence store; bind original
   // portable bytes to the same transaction as the immutable seed.
-  const tx=archive===undefined?rw(db):db.transaction(['heads','rows','pending','evidence'],'readwrite'),heads=tx.objectStore('heads'),store=tx.objectStore('rows')
+  const tx=archive===undefined?rw(db):rw(db,['heads','rows','pending','evidence']),heads=tx.objectStore('heads'),store=tx.objectStore('rows')
   return transact<Head>(tx,(done,fail)=>{
     const h=heads.get(scope),r=store.count(range(scope)),p=tx.objectStore('pending').count(range(scope))
     const evidence=archive===undefined?undefined:tx.objectStore('evidence')
@@ -323,7 +323,7 @@ export async function openMixedLearningMigration(){
       return {saved,evidence}
     },
     clear:()=>{
-      const tx=db.transaction(['heads','rows','pending','evidence'],'readwrite')
+      const tx=rw(db,['heads','rows','pending','evidence'])
       return transact<boolean>(tx,done=>{
         for(const name of ['heads','rows','pending','evidence'])tx.objectStore(name).clear()
         done(true)
