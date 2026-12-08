@@ -7,9 +7,9 @@ const baseURL='http://127.0.0.1:'+port
 const selected=process.env.N1_IDB_BROWSER||'chromium'
 if(selected!=='chromium'&&selected!=='firefox'&&selected!=='webkit')throw Error('Unknown IndexedDB lab browser')
 export default defineConfig({
-  testDir:'./tests',testMatch:['indexeddb-prototype.spec.ts','indexeddb-migration.spec.ts','indexeddb-shadow.spec.ts'],
+  testDir:'./tests',testMatch:['indexeddb-prototype.spec.ts','indexeddb-migration.spec.ts','indexeddb-shadow.spec.ts','indexeddb-session.spec.ts'],
   // Do not make 50k capacity probes a cross-browser functional requirement.
-  grep:/atomic batches|versionchange releases|IndexedDB migration staging|IndexedDB checkpoint|IndexedDB shadow coordination/,
+  grep:/atomic batches|versionchange releases|IndexedDB migration staging|IndexedDB checkpoint|IndexedDB shadow coordination|IndexedDB session UI/,
   workers:1,timeout:90_000,expect:{timeout:15_000},
   outputDir:process.env.N1_IDB_OUTPUT_DIR||join(tmpdir(),'n1-idb-lab-'+selected),
   reporter:'line',

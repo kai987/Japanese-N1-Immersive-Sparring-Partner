@@ -217,3 +217,49 @@ conflicts and append-only reconciliation. Production admission still
 requires an explicit writer compatibility protocol and rollback
 policy, semantic validation for every record store, automatic
 checkpoint recovery integration and end-to-end UI/device trials.
+
+
+## Automatic recovery and isolated learning UI (PR #41)
+
+The previous coordination PR #40 passed Chromium and both independent
+engines (7 Firefox + 7 WebKit tests). The tests proved a legacy writer
+can bypass a cooperative lock; no production cutover is allowed.
+
+The lab session joins the immutable journal adapter, checkpoint
+advance/recovery and an independent DOM learning UI. No code is
+imported by the deployed React app or copied into its release. The
+Playwright route serves a short exact allowlist of lab modules plus
+the original pure TypeScript libraries with erasable types stripped.
+The session opens a validated persisted checkpoint and reads its
+committed tail, or rebuilds automatically from a complete immutable
+journal when it is missing, incompatible, corrupt or late. A cold
+build is compared with the production SharedStorage read-only
+recovery path. Unsupported but valid operations stay on full
+recovery; invalid/rejected records require review. This is only a
+clean daily-progress base, not an import of actual learner state.
+Checkpoint checksums and IDB immutability retain their previous
+trust limits.
+
+Every write is queued and confirmed only after the actual journal
+transaction commits. A failed append retains the identical raw ID
+and payload for retry and a best-effort pending beforeunload guard.
+The displayed state remains the last committed view, not an
+unconfirmed optimistic success. A failed derived-cache write never
+undoes an acknowledged journal operation; a failed read after a
+successful commit is reported separately. Broadcast hints trigger
+revision reconciliation, and focus/visibility provide recovery from
+missed hints. The queue is per session, not a cross-store cutover lock.
+
+Functional test: seed 1k, reopen from checkpoint, abort a real append
+while offline, retry exact payload, verify peer commit, abort a
+checkpoint write, reopen with late operation, corrupt the derived
+cache, and automatically recover an unsupported whole-map operation.
+All original log bytes remain durable; localStorage stays untouched.
+Three-engine tests cover the functional session. Chromium adds
+observational 10k/50k DOM UI benchmarks: seed once, compare cold and
+checkpoint-open, then five mark/answer/date actions each, measuring
+handler to committed paint (two rAFs), session/transaction time and
+peer visibility (including Playwright polling). Exact complete state
+and single-row reads are checked. This is not the full React N1
+application, a real-device benchmark or proof of cross-store
+migration safety. No time threshold gates or production changes.
