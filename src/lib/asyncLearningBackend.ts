@@ -94,7 +94,7 @@ export class AsyncLearningBackend implements LearningBackend{
         const verified=await session.reconcileLegacy(captureLearningSource(localStorage),current.head.revision)
         writeAuthorityMarker({version:1,generation,state:'active'})
         return verified
-      })
+      },true)
       backend=new AsyncLearningBackend(session,initial,generation)
       const saved=await session.pending()
       backend.recover(saved)
