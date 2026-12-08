@@ -13,11 +13,25 @@ const scopeValid=(v:unknown):v is string=>typeof v==='string'&&/^lab-[a-z0-9-]{1
 const exact=(v:unknown,keys:readonly string[]):v is Record<string,unknown>=>
   !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
 const textOrder=(a:string,b:string)=>a<b?-1:a>b?1:0
-function bytes(text:unknown,limit:number,label:string){
+// Count exactly the UTF-8 bytes TextEncoder would emit, including lone
+// surrogate replacement, without allocating another archive-sized buffer.
+export function boundedUtf8Length(text:unknown,limit:number,label='Prefix backup archive'){
   if(typeof text!=='string'||text.length>limit)throw Error(label+' size budget exceeded')
-  const encoded=utf8.encode(text)
-  if(encoded.byteLength>limit)throw Error(label+' size budget exceeded')
-  return encoded
+  let size=0
+  for(let i=0;i<text.length;i++){
+    const ch=text.charCodeAt(i)
+    if(ch<0x80)size++
+    else if(ch<0x800)size+=2
+    else if(ch>=0xd800&&ch<=0xdbff&&i+1<text.length&&
+      text.charCodeAt(i+1)>=0xdc00&&text.charCodeAt(i+1)<=0xdfff){size+=4;i++}
+    else size+=3
+    if(size>limit)throw Error(label+' size budget exceeded')
+  }
+  return size
+}
+function bytes(text:unknown,limit:number,label:string){
+  boundedUtf8Length(text,limit,label)
+  return utf8.encode(text as string)
 }
 async function digest(data:Uint8Array<ArrayBuffer>){
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -26,7 +40,7 @@ async function digest(data:Uint8Array<ArrayBuffer>){
 /** Validate the actual persistent format, not merely the rendered answer
  * projection. A checksum detects accidental corruption, not authenticity.
  * Recompute replay and reject ambiguous ordering or invalid history. */
-export function validatePrefixBackupSnapshot(input:unknown):PrefixDelta{
+function validatedOrderedSnapshot(input:unknown):PrefixDelta{
   if(!exact(input,['scope','revision','count','nodeCount','nodes','rows'])||!scopeValid(input.scope)||
     !integer(input.revision)||!integer(input.count)||!integer(input.nodeCount)||
     input.revision>input.count||input.count>prefixBackupLimits.rows||input.nodeCount>prefixBackupLimits.nodes||
@@ -69,20 +83,26 @@ export function validatePrefixBackupSnapshot(input:unknown):PrefixDelta{
     if(node.parent&&nodes[node.parent-1].revision===node.revision)reached[node.parent]=1
   }
   reader.replayDirect(initialProgress)
-  return structuredClone({scope:snapshot.scope,revision:snapshot.revision,count:snapshot.count,
-    nodeCount:snapshot.nodeCount,nodes,rows})
+  return {scope:snapshot.scope,revision:snapshot.revision,count:snapshot.count,
+    nodeCount:snapshot.nodeCount,nodes,rows}
+}
+
+// Public callers receive a defensive copy. Encoding serializes validated
+// input synchronously before its first await; decoding owns the JSON parse.
+export function validatePrefixBackupSnapshot(input:unknown):PrefixDelta{
+  return structuredClone(validatedOrderedSnapshot(input))
 }
 
 export async function encodePrefixBackup(input:unknown):Promise<string>{
-  const snapshot=validatePrefixBackupSnapshot(input)
+  const snapshot=validatedOrderedSnapshot(input)
   const payload=JSON.stringify({base,snapshot})
   const sha256=await digest(bytes(payload,prefixBackupLimits.payloadBytes,'Prefix backup payload'))
   const archive=JSON.stringify({format,version:1,payload,sha256})
-  bytes(archive,prefixBackupLimits.archiveBytes,'Prefix backup archive')
+  boundedUtf8Length(archive,prefixBackupLimits.archiveBytes,'Prefix backup archive')
   return archive
 }
 export async function decodePrefixBackup(archive:unknown):Promise<PrefixDelta>{
-  bytes(archive,prefixBackupLimits.archiveBytes,'Prefix backup archive')
+  boundedUtf8Length(archive,prefixBackupLimits.archiveBytes,'Prefix backup archive')
   const envelope:unknown=JSON.parse(archive as string)
   if(!exact(envelope,['format','version','payload','sha256'])||envelope.format!==format||envelope.version!==1||
     typeof envelope.payload!=='string'||typeof envelope.sha256!=='string'||!/^[a-f0-9]{64}$/.test(envelope.sha256))
@@ -91,5 +111,5 @@ export async function decodePrefixBackup(archive:unknown):Promise<PrefixDelta>{
     throw Error('Invalid prefix backup checksum')
   const input:unknown=JSON.parse(envelope.payload)
   if(!exact(input,['base','snapshot'])||input.base!==base)throw Error('Unsupported prefix backup base')
-  return validatePrefixBackupSnapshot(input.snapshot)
+  return validatedOrderedSnapshot(input.snapshot)
 }
