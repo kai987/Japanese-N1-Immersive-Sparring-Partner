@@ -6,7 +6,8 @@ export class PrefixFixture {
   readonly nodes:PrefixNode[]=[]
   readonly rows:PrefixRow[]=[]
   private transitions=new Map<string,number>()
-  constructor(readonly scope='lab-direct'){}
+  readonly scope:string
+  constructor(scope='lab-direct'){this.scope=scope}
   private extend(question:string,parent:number,attempt:ReadingAttempt,revision:number){
     const signature=JSON.stringify([attempt.answer,attempt.at])
     const key=JSON.stringify([question,parent,signature])
