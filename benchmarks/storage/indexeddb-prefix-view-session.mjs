@@ -124,7 +124,7 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
   }
   function submit(view,answer,at=new Date().toISOString()){
     const registered=active.get(view?.question)
-    if(closed||reserved||pending||state.phase!=='ready'||registered?.view!==view||
+    if(closed||reserved||pending||state.phase!=='ready'||!registered||registered.view!==view||
       !validAnswer(answer)||!validTime(at))return Promise.reject(Error('Invalid or stale rendered question view'))
     // Capture synchronously at the user event, BEFORE entering the async
     // queue. A refresh already queued may update the UI before the write;
