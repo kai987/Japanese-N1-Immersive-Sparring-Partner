@@ -93,7 +93,7 @@ function decodeStore<T>(store:RawStore,initial:T,decode:(value:unknown)=>Decoded
   const keys=[...values.keys()]
   const readOnly:StorageLike={get length(){return keys.length},key:i=>keys[i]??null,
     getItem:key=>values.get(key)??null,setItem(){throw Error('Read-only admission adapter')}}
-  const reference=new SharedStorage(store.key,initial,decode,()=>readOnly).getSnapshot()
+  const reference=new SharedStorage(store.key,initial,decode,()=>readOnly,true,false).getSnapshot()
   if(reference.failed||reference.recovered||stableValue(reference.value)!==stableValue(candidate.value))
     throw Error('Production SharedStorage parity failed: '+store.key)
   return candidate.value
