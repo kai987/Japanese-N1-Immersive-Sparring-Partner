@@ -22,11 +22,18 @@ const same = (a: unknown, b: unknown) => Object.is(a, b) || stableValue(a) === s
 // values retain the generic canonical serializer.
 export function stableAttemptValue(value: unknown): string {
   if (record(value) && Object.getPrototypeOf(value) === Object.prototype &&
-      Object.keys(value).length === 2 && Object.prototype.propertyIsEnumerable.call(value, 'answer') &&
-      Object.prototype.propertyIsEnumerable.call(value, 'at') &&
-      typeof value.answer === 'number' && Number.isInteger(value.answer) && value.answer >= 0 && value.answer < 4 &&
-      (value.at === null || typeof value.at === 'string') && !('toJSON' in value)) {
-    return '{"answer":' + JSON.stringify(value.answer) + ',"at":' + JSON.stringify(value.at) + '}'
+      Object.keys(value).length === 2 && !('toJSON' in value)) {
+    // Check descriptors before reading values. Accessor-backed properties
+    // must retain the generic serializer's read order and read count.
+    const answer = Object.getOwnPropertyDescriptor(value, 'answer')
+    const at = Object.getOwnPropertyDescriptor(value, 'at')
+    if (answer?.enumerable && at?.enumerable && own(answer, 'value') && own(at, 'value')) {
+      const a: unknown = answer.value, t: unknown = at.value
+      if (typeof a === 'number' && Number.isInteger(a) && a >= 0 && a < 4 &&
+          (t === null || typeof t === 'string')) {
+        return '{"answer":' + JSON.stringify(a) + ',"at":' + JSON.stringify(t) + '}'
+      }
+    }
   }
   return stableValue(value)
 }
