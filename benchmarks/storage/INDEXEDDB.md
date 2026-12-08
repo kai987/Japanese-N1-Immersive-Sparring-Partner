@@ -263,3 +263,69 @@ peer visibility (including Playwright polling). Exact complete state
 and single-row reads are checked. This is not the full React N1
 application, a real-device benchmark or proof of cross-store
 migration safety. No time threshold gates or production changes.
+
+
+## Concentrated answer history prefix archive (PR #42)
+
+PR #41 passed the full build, Chromium and Firefox/WebKit functional
+tests. The independent 50k DOM UI five-sample medians were 84.0 ms
+mark, 78.1 ms answer and 54.8 ms date click-to-paint; peer observations
+175.1, 163.6 and 149.4 ms respectively. Cold open 3553.0 ms and
+checkpoint open 171.0 ms are single observations. This is not the
+production React UI. Production localStorage remains unchanged.
+
+Each v1 attempt mutation repeats the exact preceding answer list.
+For N sequential answers to one question, the total number of stored
+before entries is N(N-1)/2, excluding additions. Dropping before or
+simply counting new additions would change existing recovery and
+concurrent duplicate semantics. The isolated prefix archive stores
+immutable history nodes (parent reference + exact answer/time value)
+and replaces the repeated before list with a local integer reference.
+Ref 0 is empty. Distinct stale, branching and reordered lists remain
+distinct; identical values at different depths preserve multiplicity.
+The direct-reference append path requires the exact observed view
+reference. Its returned extension is not a proof of the merged view
+after concurrency or late arrivals; recapture the actual view then.
+
+This is a semantic roundtrip for clean v1 mutations, not exact raw
+JSON byte recovery: unknown attempt metadata fails closed, and old raw
+source bytes must remain untouched. Bounds cover rows, nodes, depth,
+expanded row and serialized bytes. Every node's parent must already
+exist; all row references and reconstructed v1 shape are validated.
+Expansion is lazy per row, not a new incremental replay algorithm.
+Retaining all expanded histories still has quadratic cost. The codec
+does not detect a valid-but-wrong reference or authenticate the archive.
+Production requires atomic persisted node/row commits, archive integrity
+binding, exact observed-view identity, checkpoint-aware reading, safe
+recovery/rollback and compatibility work. Do not put this format into
+normal localStorage or switch any actual user record.
+
+Node tests cover 60 deterministic histories x 60 operations, complete
+v1 semantic equality and canonical replay, stale/concurrent views,
+duplicate IDs/answers, malformed metadata, bounds, and sampled 5k
+reopen plus a complete smaller replay. Run npm run bench:storage:attempts
+for 100/1k/5k/10k sequential answers to a single question. The old size
+is exact sum of v1 JSON row bytes using element lengths and delimiters
+(checked against direct serialization for the small case and sampled
+large rows). The new size includes the entire compact JSON archive
+and its node table; no compression or database overhead is assumed.
+Report direct-reference construction, serialization, validation/open
+and sampled row expansion separately. No actual browser save or full
+replay performance claim. The existing optional performance job keeps
+the JSON report; no new production dependency, migration or release gate.
+
+
+### Migration enumeration regression
+
+PR #42 exposed a WebKit migration verification failure after reload:
+the old comparison reported a changed legacy source before the
+incomplete-staging check. The new diagnostic asserts exact key/value
+sets after reload separately from order. The frozen staged rows and
+fingerprint still preserve the original observed order. A reordered
+live observation is equivalent only if projection and every key/raw
+byte match, all row IDs match their keys, all clocks are distinct safe
+integers, and row/change envelopes are valid. This restricted domain
+has an unambiguous canonical replay order. Equal-clock, alias/duplicate,
+malformed or changed-byte histories still require exact evidence order
+or recovery review. Added an explicit cross-engine reorder regression;
+no release gate is skipped and no actual legacy data is modified.

@@ -61,6 +61,10 @@ test('IndexedDB migration staging: interruption, exact restart, changed source a
   expect(aborted.rows).toHaveLength(200)
   expect(await capture(page)).toEqual(frozen)
   await page.reload()
+  const reopened=await capture(page)
+  // Distinguish actual data changes from browser-dependent key enumeration.
+  expect(reopened.projection).toBe(frozen.projection)
+  expect([...reopened.rows].sort((a,b)=>a.name.localeCompare(b.name))).toEqual([...frozen.rows].sort((a,b)=>a.name.localeCompare(b.name)))
   expect((await stage(page,scope,'start',frozen)).next).toBe(200)
   await assert.rejects(stage(page,scope,'verify',frozen),/Staging incomplete/)
   // Two tabs copying the same frozen snapshot serialize on the manifest.
@@ -97,7 +101,9 @@ test('IndexedDB migration staging: interruption, exact restart, changed source a
     const expected=structuredClone(fixture.expected)
     expected.vocab['legacy-only']='review';expected.vocab['remote-new']='mastered'
     expect(restored.getSnapshot().value).toEqual(expected)
-    expect(await capture(page)).toEqual(changed)
+    const observed=await capture(page)
+    expect(observed.projection).toBe(changed.projection)
+    expect([...observed.rows].sort((a,b)=>a.name.localeCompare(b.name))).toEqual([...changed.rows].sort((a,b)=>a.name.localeCompare(b.name)))
     expect(await page.evaluate(()=>localStorage.getItem('unrelated-lab-key'))).toBe('keep')
     console.log('N1 migration staging: '+JSON.stringify({browser:context.browser()?.browserType().name(),rows:changed.rows.length,abortedPrefix:200,
       concurrentCopy:true,changedSourceRejected:true,exactBytes:true,legacyProjectionPreserved:true,sourceUntouched:true}))
@@ -140,4 +146,30 @@ test('IndexedDB migration staging: malformed and duplicate legacy bytes retained
   await assert.rejects(stage(page,corrupted,'verify',frozen),/Staged bytes differ/)
   expect((await inspect(page,corrupted)).manifest?.state).toBe('copying')
   expect(await capture(page)).toEqual(frozen)
+})
+
+
+test('IndexedDB migration staging: harmless unique-clock reordering is distinct from byte changes and ambiguous evidence',async({page,context})=>{
+  await install(context)
+  await page.goto(route)
+  const result=await page.evaluate(async prefix=>{
+    const lab=await import(new URL('migration.mjs',location.href).href)
+    const row=(id:string,clock:number,value='review')=>({name:prefix+id,raw:JSON.stringify({version:1,id,clock,changes:[{kind:'set',path:['vocab','x'],value}]})})
+    const a=row('a',1),b=row('b',2)
+    const snapshot=(rows:typeof a[])=>({projection:'{}',rows})
+    const good=snapshot([a,b])
+    const reverse=(source:ReturnType<typeof snapshot>)=>({...source,rows:[...source.rows].reverse()})
+    const tied=snapshot([a,row('c',1)])
+    const duplicate=snapshot([a,{...a,name:prefix+'alias'}])
+    const malformed=snapshot([a,{name:prefix+'broken',raw:'{broken'}])
+    const invalidChange=snapshot([a,{name:prefix+'bad',raw:JSON.stringify({version:1,id:'bad',clock:3,changes:[{kind:'attempts',path:['vocab','x'],before:[],add:[]}]})}])
+    return {uniqueReorder:lab.sameLegacySource(good,reverse(good)),
+      changed:lab.sameLegacySource(good,snapshot([row('b',2,'mastered'),a])),
+      tiedReorder:lab.sameLegacySource(tied,reverse(tied)),
+      duplicateReorder:lab.sameLegacySource(duplicate,reverse(duplicate)),
+      malformedReorder:lab.sameLegacySource(malformed,reverse(malformed)),
+      invalidChangeReorder:lab.sameLegacySource(invalidChange,reverse(invalidChange)),
+      exactEvidence:lab.sameLegacySource(malformed,malformed)}
+  },prefix)
+  expect(result).toEqual({uniqueReorder:true,changed:false,tiedReorder:false,duplicateReorder:false,malformedReorder:false,invalidChangeReorder:false,exactEvidence:true})
 })
