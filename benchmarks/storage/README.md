@@ -44,3 +44,25 @@ state and read counts, and record source SHA-256 hashes. 300 differential
 mixed/string membership histories check the original canonical replay.
 Timing remains observational. Full browser and Node CI is still mandatory
 before merging; a passing local subset is not a substitute for CI.
+
+
+## Bounded validation and preordered replay
+
+A separate bounded validation cache retains exact raw journal identities
+and deterministic initial-schema checks: up to 12,000 IDs and 2 Mi UTF-16
+units per store, including IDs. Changed bytes never reuse a check; IDs
+absent from the current deduplicated journal and pending writes are
+pruned. Nonresident rows still receive normal validation and replay.
+This does not bound every part of total storage memory: the live durable
+projection, existing once-only rejection notices, and temporary replay
+objects are separate. In particular, it does not fix localStorage quota
+or replace the append-only format.
+
+SharedStorage now uses the already-sorted unique mutation sequence for
+each bulk replay and each accepted subsequence, including recovery.
+Public applyStorageMutations retains its original sorting and last-ID
+deduplication contract. No durable read is removed or delayed. The
+storage benchmark reports seven alternating paired measurements of
+canonicalization-plus-replay versus preordered replay on the exact same
+mixed histories. These isolated measurements do not claim browser save
+latency improvement. Full state checks and all existing CI gates remain.
