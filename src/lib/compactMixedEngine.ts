@@ -6,8 +6,12 @@ import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactR
 import type { LearningRecords } from './progressBackup.ts'
 import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,type LegacyFrontier} from './legacyReconciliation.ts'
 import type {LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
+import {stableValue,decodeStorageMutation} from './storageMerge.ts'
 
 const database='n1-compact-mixed-learning-lab-v1'
+export const productionCompactDatabase='n1-compact-learning-production-v1'
+export const productionCompactScope='lab-production-v1'
+const archiveBudget=96*1024*1024
 const budgets={commit:32*1024*1024,base:16*1024*1024,window:4*1024*1024,windowCount:128}
 type Head={scope:string;version:1;generation:string;base:string;baseDigest:string;revision:number;count:number;nodeCount:number;digest:string;mode?:CompactReplayMode}
 type FrontierRow={scope:string;generation:string;raw:string;digest:string}
@@ -84,9 +88,9 @@ function readWindow(db:IDBDatabase,scope:string,since:number,through:number){
     }
   })
 }
-async function openDatabase(){
+async function openDatabase(name=database){
   return new Promise<IDBDatabase>((resolve,reject)=>{
-    const r=indexedDB.open(database,3);let blocked=false
+    const r=indexedDB.open(name,3);let blocked=false
     r.onupgradeneeded=event=>{
       if(event.oldVersion<1){
         r.result.createObjectStore('heads',{keyPath:'scope'})
@@ -104,9 +108,13 @@ async function openDatabase(){
     }
   })
 }
-export async function openCompactMixedSession(scope:string){
-  if(!scopeValid(scope))throw Error('Invalid compact engine scope')
-  const db=await openDatabase()
+export function openCompactMixedSession(scope:string){
+  if(!scopeValid(scope)||scope===productionCompactScope)throw Error('Invalid compact engine scope')
+  return openSession(scope,database)
+}
+export function openProductionCompactSession(){return openSession(productionCompactScope,productionCompactDatabase)}
+async function openSession(scope:string,name:string){
+  const db=await openDatabase(name)
   let cached:Head|null=null,reader:CompactMixedJournal|null=null,closed=false,tail:Promise<unknown>=Promise.resolve()
   let pinnedIdentity:{generation:string;baseDigest:string}|null=null
   const serial=<T>(work:()=>Promise<T>)=>{
@@ -159,6 +167,7 @@ export async function openCompactMixedSession(scope:string){
     return {head:{...pinned},records:result.records,mode:result.mode,pages,stores:result.stores,questions:result.questions,maxClock:Math.max(reader.maxClock(),anchored?.anchorClock??0)}
   }
   const guardedRefresh=async()=>{try{return await refreshNow()}catch(error){invalidate();throw error}}
+  const production=name===productionCompactDatabase
 
   const pendingRange=()=>IDBKeyRange.bound([scope],[scope,[]],false,true)
   const validBatchId=(id:unknown):id is string=>typeof id==='string'&&id.length>0&&id.length<=512
@@ -274,9 +283,154 @@ export async function openCompactMixedSession(scope:string){
       return {head:{...next.head},records:result.records,maxClock:Math.max(staged.maxClock(),frontier?.anchorClock??0)}
   }
 
+
+  // Pin head, frontier, committed chain and pending work in one readonly
+  // transaction. Accumulate bounded windows using a cursor, not getAll.
+  async function captureArchive(){
+    const tx=db.transaction(['heads','commits','pending','legacy'],'readonly')
+    return transact<{head:Head;commits:Commit[];frontier:FrontierRow|null;pending:CompactPending[]}>(tx,(done,fail)=>{
+      const h=tx.objectStore('heads').get(scope),f=tx.objectStore('legacy').get(scope)
+      const commits:Commit[]=[],pending:CompactPending[]=[]
+      let units=0,remaining=4
+      const account=(item:unknown)=>{
+        units+=JSON.stringify(item).length
+        if(units>archiveBudget)throw Error('Compact archive text budget exceeded')
+      }
+      const finish=()=>{
+        if(--remaining)return
+        try{
+          if(!h.result)throw Error('Compact journal not seeded')
+          done({head:h.result,commits,frontier:f.result??null,pending})
+        }catch(e){fail(e)}
+      }
+      h.onsuccess=()=>{try{account(h.result??null);finish()}catch(e){fail(e)}}
+      f.onsuccess=()=>{try{account(f.result??null);finish()}catch(e){fail(e)}}
+      const scan=<T>(store:string,items:T[],limit:number)=>{
+        const r=tx.objectStore(store).openCursor(IDBKeyRange.bound([scope],[scope,[]],false,true))
+        r.onsuccess=()=>{
+          try{
+            const cursor=r.result
+            if(!cursor){finish();return}
+            if(items.length>=limit)throw Error('Compact archive record budget exceeded')
+            account(cursor.value);items.push(cursor.value);cursor.continue()
+          }catch(e){fail(e)}
+        }
+      }
+      scan('commits',commits,100000);scan('pending',pending,pendingLimits.count)
+    })
+  }
+  type ArchiveData=Awaited<ReturnType<typeof captureArchive>>
+  async function validateArchive(data:ArchiveData){
+    if(!data||typeof data!=='object'||!Array.isArray(data.commits)||!Array.isArray(data.pending)||
+      data.commits.length>100000||data.pending.length>pendingLimits.count)throw Error('Invalid compact archive structure')
+    const h=checkHead(data.head,scope)
+    if(production&&h.mode!=='event-v2')throw Error('Production archive requires anchored replay mode')
+    if(await rootDigest(scope,h.generation,h.base,h.mode)!==h.baseDigest)throw Error('Compact archive base checksum mismatch')
+    const journal=new CompactMixedJournal(JSON.parse(h.base),h.generation,h.mode)
+    let frontier:LegacyFrontier|null=null
+    if(h.mode==='event-v2'){
+      const row=data.frontier
+      if(!row||row.scope!==scope||row.generation!==h.generation||!textValid(row.raw,budgets.commit)||
+        !hex(row.digest)||await frontierDigest(row)!==row.digest)throw Error('Invalid compact archive frontier')
+      frontier=JSON.parse(row.raw)
+      if(!frontier)throw Error('Missing legacy frontier')
+      // Reconstruct and compare the actual historic anchor from its raw
+      // projections and original row identities, not a mutable cache.
+      const names=new Set(frontier.anchorNames)
+      const original:LearningSource={version:1,stores:frontier.source.stores.map((s,i)=>({
+        key:s.key,projection:frontier!.baseProjections[i],rows:s.rows.filter(row=>names.has(row.name))}))}
+      const expected=anchorLegacySource(original)
+      if(stableValue(expected.base)!==stableValue(JSON.parse(h.base))||
+        stableValue(expected.frontier.anchorNames)!==stableValue(frontier.anchorNames)||
+        expected.frontier.anchorClock!==frontier.anchorClock)throw Error('Compact archive historic anchor mismatch')
+      planLegacyReconciliation(frontier,frontier.source)
+    }else if(data.frontier!==null)throw Error('Unexpected compact archive frontier')
+    let previous=h.baseDigest
+    for(const commit of data.commits){
+      if(!commit||commit.scope!==scope||commit.generation!==h.generation||commit.previousDigest!==previous||
+        !textValid(commit.payload,budgets.commit)||!hex(commit.digest)||await commitDigest(commit)!==commit.digest)
+        throw Error('Compact archive commit chain mismatch')
+      const delta=JSON.parse(commit.payload) as CompactDelta
+      if(delta.revision!==commit.revision)throw Error('Compact archive revision mismatch')
+      if(frontier){
+        // Full reader admission checks shape and identity; additionally
+        // no event in this chain may duplicate the historic anchor.
+        assertNewEventOperations(frontier,delta.rows.map(r=>({store:r.store,mutation:{version:1,id:r.id,clock:r.clock,changes:[]}})))
+      }
+      journal.accept(delta);previous=commit.digest
+    }
+    const stats=journal.stats()
+    if(stats.revision!==h.revision||stats.count!==h.count||stats.nodeCount!==h.nodeCount||previous!==h.digest)
+      throw Error('Compact archive head mismatch')
+    if(frontier){
+      const names=new Set(frontier.anchorNames)
+      for(const store of frontier.source.stores)for(const row of store.rows)if(!names.has(row.name)){
+        const mutation=decodeStorageMutation(JSON.parse(row.raw))
+        if(!mutation||journal.prepare([{store:store.key,mutation}]).rows.length)
+          throw Error('Compact archive missing reconciled legacy operation')
+      }
+    }
+    const records=journal.replay().records
+    const pendingIds=new Set<string>()
+    let units=0
+    for(const row of data.pending){
+      if(!row||row.scope!==scope||row.generation!==h.generation||!validBatchId(row.id)||
+        pendingIds.has(row.id)||!textValid(row.raw,pendingLimits.textUnits)||!hex(row.digest)||
+        await pendingDigest(row)!==row.digest)throw Error('Invalid compact archive pending evidence')
+      pendingIds.add(row.id);units+=row.raw.length
+      if(units>pendingLimits.textUnits)throw Error('Compact archive pending budget exceeded')
+      const intents=JSON.parse(row.raw)
+      if(!Array.isArray(intents)||!intents.length||intents.length>128)throw Error('Invalid compact archive pending batch')
+      if(frontier)assertNewEventOperations(frontier,intents)
+      journal.prepare(intents)
+    }
+    return records
+  }
+  async function encodeArchive(){
+    const data=await captureArchive()
+    await validateArchive(data)
+    const payload=JSON.stringify(data)
+    const digest=await hash(payload,archiveBudget)
+    return JSON.stringify({format:'n1-compact-learning-archive',version:1,payload,digest})
+  }
+  async function restoreArchive(text:string,abort=false){
+    if(!textValid(text,archiveBudget+8*1024*1024))throw Error('Compact archive input budget exceeded')
+    const envelope=JSON.parse(text)
+    if(!envelope||envelope.format!=='n1-compact-learning-archive'||envelope.version!==1||
+      !textValid(envelope.payload,archiveBudget)||!hex(envelope.digest)||
+      await hash(envelope.payload,archiveBudget)!==envelope.digest)throw Error('Compact archive checksum mismatch')
+    const data=JSON.parse(envelope.payload) as ArchiveData
+    const records=await validateArchive(data)
+    const tx=rw(db)
+    await transact<boolean>(tx,(done,fail)=>{
+      const range=IDBKeyRange.bound([scope],[scope,[]],false,true)
+      const heads=tx.objectStore('heads'),commits=tx.objectStore('commits'),legacy=tx.objectStore('legacy'),pending=tx.objectStore('pending')
+      const h=heads.get(scope),c=commits.count(range),f=legacy.get(scope),p=pending.count(range)
+      let n=0
+      const finish=()=>{
+        if(++n!==4)return
+        try{
+          if(h.result!==undefined||c.result||f.result!==undefined||p.result)throw Error('Compact archive restore destination is not empty')
+          heads.add(data.head)
+          for(const row of data.commits)commits.add(row)
+          if(data.frontier)legacy.add(data.frontier)
+          for(const row of data.pending)pending.add(row)
+          if(abort){fail(Error('Injected compact restore abort'));return}
+          done(true)
+        }catch(e){fail(e)}
+      }
+      h.onsuccess=finish;c.onsuccess=finish;f.onsuccess=finish;p.onsuccess=finish
+    })
+    invalidate()
+    return {generation:data.head.generation,records,pending:data.pending.length}
+  }
+
   return {
+    exportArchive:()=>serial(encodeArchive),
+    restoreArchive:(text:string,abort=false)=>serial(()=>restoreArchive(text,abort)),
     refresh:()=>serial(guardedRefresh),
     seed:(base:LearningRecords,delta:CompactDelta,abort=false)=>{
+      if(production)throw Error('Production journal requires verified legacy anchor')
       const frozenBase=structuredClone(base),frozenDelta=structuredClone(delta)
       return serial(()=>seedNow(frozenBase,frozenDelta,abort))
     },
@@ -301,6 +455,7 @@ export async function openCompactMixedSession(scope:string){
       })
     },
     append:(expectedRevision:number,input:MixedOperation[],abort=false)=>{
+      if(production)throw Error('Production writes require durable pending delivery')
       const intents=structuredClone(input)
       return serial(()=>appendNow(expectedRevision,intents,abort))
     },
