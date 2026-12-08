@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { downloadBrowserLearningRecords } from '../lib/progressBackup'
+import { useLearningBackend } from '../hooks/learningBackend'
+import { downloadBrowserLearningRecords, downloadLearningRecords } from '../lib/progressBackup'
 
 /** Keep the failure path available offline. This is deliberately bundled
  * rather than depending on the lazy HistoryPage backup component. */
 export function EmergencyBackupButton({ language = 'ja' }: { language?: 'ja' | 'zh' }) {
+  const backend=useLearningBackend()
   const [message, setMessage] = useState('')
   const chinese = language === 'zh'
   const download = () => {
     try {
-      const { importable } = downloadBrowserLearningRecords()
+      const { importable } = backend?downloadLearningRecords(backend.readRecords()):downloadBrowserLearningRecords()
       setMessage(chinese
         ? importable ? '已开始下载本地备份（包括当前页面未保存的操作）。下载不等于浏览器保存成功，请保留文件。'
           : '已开始下载完整记录，但文件超过2 MB，当前导入功能不能直接恢复，请保留文件。'
