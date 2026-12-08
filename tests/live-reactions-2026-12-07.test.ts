@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 test('December 7 retains every distinct screenshot expression, archived source and new stable identity', () => {
   const unit = liveUnitFromSearch('?live-unit=2026-12-07')
   assert.equal(unit.id, '2026-12-07')
-  assert.equal(liveUnits[0].id, unit.id)
+  assert.ok(liveUnits.some(item => item.id === unit.id))
   assert.equal(unit.groups, liveDecember7Groups)
   assert.equal(unit.title, 'ドラえもん「無人島へ家出」')
   const previous = liveUnitFromSearch('?live-unit=2026-12-01')

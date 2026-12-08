@@ -13,6 +13,7 @@ import { liveNovember18Groups } from './live-reactions-2026-11-18.ts'
 import { liveNovember23Groups } from './live-reactions-2026-11-23.ts'
 import { liveDecember1Groups } from './live-reactions-2026-12-01.ts'
 import { liveDecember7Groups } from './live-reactions-2026-12-07.ts'
+import { liveDecember8Groups } from './live-reactions-2026-12-08.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -83,6 +84,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-08', date: '2026-12-08', title: 'ドラえもん「無人島へ家出」',
+    description: '2026年12月8日（日本时间）直播条反。依据IMG_3565(1).webp、IMG_3566(1).webp两张连续手机笔记截图，合并重叠的「頑張ったって間に合わない」「子供だってわかる」，并将两行连续的「 あの人がいなくちゃ／生きていけないかもね」作为一条表达。学习重点为「～ようがない」「～たって」「～てもしょうがない」「～なくちゃ」「～ちゃう／～じゃう」、词义辨析、自他动词与味觉词。结合无人岛生活主题及前两期同篇笔记，暂沿用「無人島へ家出」篇名及已上传的13张中日对照漫画原图；本次截图未直接显示漫画标题，未提供新增漫画原图。原笔记速记及遮挡末尾在学习卡中注明，中文释义和日中例句为学习补充，不冒称漫画原句。',
+    countLabel: liveUnitCountLabel(liveDecember8Groups), groups: liveDecember8Groups,
+    manga: mujintoManga,
+  },
   {
     id: '2026-12-07', date: '2026-12-07', title: 'ドラえもん「無人島へ家出」',
     description: '2026年12月7日「ライブ条反」：来自IMG_3555.webp、IMG_3556.webp两张连续手机笔记截图，按标题日期整理，重叠内容只收录一次。收录「限り」「に限って」「に限らず」「～かな」「ろくに～ない」、助词搭配、使役受身、自他动词与日常／新闻词汇。保留原笔记中的等号、中文速记和片段，学习卡另行说明适用范围及可能的误解；日中例句为学习补充。本期关联短篇由用户确认为「無人島へ家出」，与12月1日为同一篇漫画的连续学习，沿用12月1日已经上传的13张中日对照漫画原图。手机笔记中的词汇和语法拓展不冒称为漫画原句，也不推断真实事件。',
