@@ -256,3 +256,61 @@ untrusted data, and preserving clocks/IDs is not a guarantee of identical
 locale-sensitive ordering across unrelated OS/browser locales. Production
 mixed-operation backup, bounded memory at 100k, crash-proof pending
 recovery and old-writer cutover remain separate admission gates.
+
+
+## Guarded warm projection and capacity/memory measurements
+
+The previous checkpoint clone+render benchmark was slower than full
+direct replay. This experiment keeps the exact direct replay as the
+fallback and adds a narrowly proven in-memory answer-only warm path.
+For the fixed empty base, a question with at least one empty before
+history has zero minimum multiplicity for every signature forever.
+A single canonically newer operation may append one attempt only if its
+sort timestamp is later than the previous final timestamp, or its exact
+signature equals the final signature. A newly introduced question must
+have an empty before history. The previous immutable projection shares
+old attempt objects; only the affected question's array and the two
+outer answer maps are copied. Late operations, positive minima, distinct
+equal-time signatures, earlier timestamps, multi-row deltas and
+uncertain cases reconstruct with full direct replay. The cache is not
+persisted. An unchanged accepted head reuses its projection. The warm
+path still copies an O(question-history-length) array and does not claim
+constant-time update. Frozen previous projections cannot be changed by
+later writes. The session still captures exact rendered views and
+preserves the original retry and acknowledgement rules.
+
+Exact receipt-token verification now compares validated ancestry in
+reverse directly to the displayed ordered attempts, eliminating the
+expanded clone. The backup codec avoids duplicate deep copies on
+synchronous serialization and private decoded snapshots, and counts
+exact UTF-8 bytes (including replacement for lone surrogates) without
+allocating a full envelope-sized buffer. Payload hashing still needs
+the payload bytes. Restore re-scopes its privately owned parsed records
+in place. The public snapshot validator still returns a defensive copy;
+all prior structural, checksum, cap, atomicity and collision checks
+remain mandatory. The archive format has not changed.
+
+New gates: 3,600 independent v1 operation comparisons across branching
+histories, equal timestamps, late clocks and multiple questions;
+immutability, exact token matching, positive-minimum and batch
+fallback, 100k final row and overflow rejection, Unicode byte-budget
+and asynchronous archive ownership checks. Existing three-browser UI
+and recovery gates remain. The real Chromium concentrated UI case
+increases from 5k to 10k and verifies that the guarded warm path is
+actually used.
+
+The CI performance job now runs prefix-capacity-bench.mjs. At 50k,
+75k and 100k rows, independent child processes compare direct and
+adaptive paths on identical deterministic inputs, one warm-up and five
+tail measurements per mode, with exact expected history verification.
+Projection and token verification are timed separately. A third child
+per size verifies full archive encode/decode roundtrip and reports
+bytes and time. GC-normalized memory samples and process-wide peak RSS
+are reported with raw samples in the artifact. Peak RSS includes
+fixture, runtime, assertions and all phases; it is not an isolated
+algorithm allocation peak or real browser heap. Independent processes
+are not strictly alternating paired timings. No measured speedup or
+capacity claim before CI. Actual 50k–100k IndexedDB transactions and
+large browser restores remain to be measured separately, rather than
+inflating the existing ordinary browser CI indiscriminately. No
+production import, storage activation, migration or data deletion.
