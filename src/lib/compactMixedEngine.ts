@@ -4,7 +4,7 @@
 // the speculative reader, not the last published immutable projection.
 import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactReplayMode } from './compactMixedJournal.ts'
 import type { LearningRecords } from './progressBackup.ts'
-import {anchorLegacySource,planLegacyReconciliation,type LegacyFrontier} from './legacyReconciliation.ts'
+import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,type LegacyFrontier} from './legacyReconciliation.ts'
 import type {LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
 
 const database='n1-compact-mixed-learning-lab-v1'
@@ -153,8 +153,10 @@ export async function openCompactMixedSession(scope:string){
     if(verified.revision!==pinned.revision||verified.count!==pinned.count||verified.nodeCount!==pinned.nodeCount||
       verified.digest!==pinned.digest)throw Error('Compact pinned head mismatch')
     const result=reader.replay();cached=pinned
+    const anchored=pinned.mode==='event-v2'?JSON.parse((await readFrontier()).raw) as LegacyFrontier:null
+    if(anchored)assertNewEventOperations(anchored,[])
     pinnedIdentity={generation:pinned.generation,baseDigest:pinned.baseDigest}
-    return {head:{...pinned},records:result.records,mode:result.mode,pages,stores:result.stores,questions:result.questions,maxClock:reader.maxClock()}
+    return {head:{...pinned},records:result.records,mode:result.mode,pages,stores:result.stores,questions:result.questions,maxClock:Math.max(reader.maxClock(),anchored?.anchorClock??0)}
   }
   const guardedRefresh=async()=>{try{return await refreshNow()}catch(error){invalidate();throw error}}
 
@@ -191,6 +193,8 @@ export async function openCompactMixedSession(scope:string){
       const before=cached
       if(pending&&pending.generation!==before.generation)throw Error('Pending operation belongs to another compact journal')
       if(bridge&&(before.mode!=='event-v2'||bridge.next.generation!==before.generation))throw Error('Legacy bridge identity changed')
+      const anchored=before.mode==='event-v2'?JSON.parse((bridge?.previous??await readFrontier()).raw) as LegacyFrontier:null
+      if(anchored)assertNewEventOperations(anchored,intents)
       const delta=reader.prepare(intents)
       if(expectedRevision>before.revision||delta.rows.length&&expectedRevision!==before.revision)
         throw Error('Stale compact engine revision')
@@ -219,7 +223,7 @@ export async function openCompactMixedSession(scope:string){
       })
       cached=next.head
       return {head:{...next.head},records:result.records,mode:result.mode,pages:current.pages,
-        stores:result.stores,questions:result.questions,added:delta.rows.length,maxClock:reader.maxClock()}
+        stores:result.stores,questions:result.questions,added:delta.rows.length,maxClock:Math.max(reader.maxClock(),anchored?.anchorClock??0)}
     }catch(error){invalidate();throw error}
   }
 
@@ -267,7 +271,7 @@ export async function openCompactMixedSession(scope:string){
         h.onsuccess=finish;r.onsuccess=finish;p.onsuccess=finish;l.onsuccess=finish
       })
       reader=staged;cached=next.head;pinnedIdentity={generation:next.head.generation,baseDigest:next.head.baseDigest}
-      return {head:{...next.head},records:result.records,maxClock:staged.maxClock()}
+      return {head:{...next.head},records:result.records,maxClock:Math.max(staged.maxClock(),frontier?.anchorClock??0)}
   }
 
   return {
@@ -310,6 +314,7 @@ export async function openCompactMixedSession(scope:string){
         // can still reject an exhausted output budget; the evidence stays.
         const intents=JSON.parse(raw) as MixedOperation[]
         if(!intents.length||intents.length>128)throw Error('Invalid compact pending batch')
+        if(cached.mode==='event-v2')assertNewEventOperations(JSON.parse((await readFrontier()).raw),intents)
         reader.prepare(intents)
         const previous=cached,body={scope,generation:previous.generation,id,raw}
         const row:CompactPending={...body,digest:await pendingDigest(body)}
