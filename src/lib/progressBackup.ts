@@ -89,7 +89,10 @@ export function readBrowserLearningRecords(): LearningRecords {
 /** Synchronous, offline-capable export from all four stores, including
  * pending operations in this window. No storage write or upload is needed. */
 export function downloadBrowserLearningRecords(): { importable: boolean } {
-  const { text, importable } = serializeProgressBackup(createProgressBackup(readBrowserLearningRecords()))
+  return downloadLearningRecords(readBrowserLearningRecords())
+}
+export function downloadLearningRecords(records: LearningRecords): { importable: boolean } {
+  const { text, importable } = serializeProgressBackup(createProgressBackup(records))
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   try {
     const link = document.createElement('a')

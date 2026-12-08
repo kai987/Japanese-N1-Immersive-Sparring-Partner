@@ -93,6 +93,7 @@ export class CompactMixedJournal{
   private histories=new Map<string,ReadingAttempt[]>()
   private projection:LearningRecords|undefined
   private revision=0
+  private maximumClock=0
   constructor(base:LearningRecords,generation:string){
     if(!idValid(generation))throw Error('Invalid compact journal generation')
     this.base=freeze(validateLearningRecords(structuredClone(base)))
@@ -100,6 +101,7 @@ export class CompactMixedJournal{
     this.generation=generation
   }
   stats(){return {generation:this.generation,revision:this.revision,count:this.rows.length,nodeCount:this.nodes.length}}
+  maxClock(){return this.maximumClock}
   snapshotBase(){return structuredClone(this.base)}
   snapshot():CompactDelta{return {generation:this.generation,fromRevision:0,revision:this.revision,count:this.rows.length,
     nodeCount:this.nodes.length,nodes:structuredClone(this.nodes),rows:structuredClone(this.rows)}}
@@ -226,6 +228,7 @@ export class CompactMixedJournal{
     for(const [key,ref] of transitions)this.transitions.set(key,ref)
     for(const row of d.rows){
       freeze(row);this.rows.push(row);this.ids.set(rowKey(row.store,row.id),row)
+      this.maximumClock=Math.max(this.maximumClock,row.clock)
       this.changed.add(row.store)
       if(this.ordinaryLast[row.store]&&compare(this.ordinaryLast[row.store]!,row)>=0)this.ordinaryLate.add(row.store)
       for(const [index,change] of row.changes.entries())if(change.kind==='attempt-ref'){
