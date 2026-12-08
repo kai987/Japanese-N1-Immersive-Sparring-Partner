@@ -370,3 +370,53 @@ Record page count, largest window, max validation slice, cold reopen,
 and six verified-token submit samples with paint-observation flags.
 These are observational, not a controlled before/after latency claim.
 No production activation, migration, deletion, or real-device claim.
+
+
+## Rust/WASM numeric replay comparison
+
+This experiment is independent of the Pages application and keeps all
+current storage, backup and warm adaptive paths unchanged. Full direct
+replay is the remaining cold-recovery compute candidate. Port only the
+answer-only, fixed-empty-base multiset counting kernel; no Rust port
+of IndexedDB, string/locale ordering, validation, backup serialization
+or production React state. The host first validates the exact snapshot
+with PrefixReader, sorts rows with the existing clock/id comparator,
+rejects collation ties, interns signatures separately per question and
+packs parent/key/row-reference arrays as u32 words. Rust computes
+subtree endpoint weights, first encounter order, addition multiplicities
+and rank coverage in bounded flat arrays. Coverage has at most one slot
+per node. Traversal is iterative, not recursive. JS restores exact
+signature values and stable timestamp ordering with the existing
+progress decoder. The trusted in-process ABI allocates disjoint buffers
+and frees them after each invocation; do not expose arbitrary pointer
+entry points to untrusted callers. The numeric kernel is not a substitute
+for the original structural and scope validation.
+
+Compare three complete compute paths: existing direct TypeScript,
+matched flat-array JS numeric kernel, and Rust/WASM numeric kernel.
+The matched JS control is essential: any gain due to numeric interning
+and flat data layout alone is not a Rust speedup. For each mode, one
+warm-up plus five rotating-order measurements on identical concentrated
+10k, 50k, 100k unique histories and 100k repeated-signature history in
+Node. Include JS pack/sort/intern, WASM allocations and input copy,
+kernel, result copy and materialization in the numeric total. Measure
+accept/validation separately and compile/instantiate once separately.
+Report packed/output bytes and observed linear memory allocation; this
+is not peak browser or process heap. Do not extrapolate full cold
+startup or backup latency from a compute-only comparison.
+
+Native Rust unit tests, malformed numeric input rejection and subsequent
+successful invocation, 3,600 independent bounded v1 operations with
+branching/stale views, equal-time duplicates, non-prefix minima,
+multiple questions, late clocks and collation rejection. Compare exact
+progress arrays, numeric output words and direct-replay counters.
+The dedicated workflow compiles using pinned rustc 1.85.1 with no third
+party Rust dependencies, then runs the same experiment in Node and
+hosted Chromium, Firefox and WebKit (720 branching operations and
+two 10k histories per browser). Raw reports and compiled module are
+retained in CI artifacts. The WASM module is not included in Pages,
+and no compiler or binary is required by normal application builds.
+CI is correctness-gated, not timing-gated. A production admission
+decision requires measured total-path benefits, real integration and
+fallback/worker/device validation; do not adopt WASM merely because
+its inner kernel is faster.
