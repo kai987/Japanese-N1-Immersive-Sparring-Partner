@@ -114,6 +114,8 @@ export async function loadNumericWasm(bytes){
   if(!(memory instanceof WebAssembly.Memory)||[alloc_words,free_words,replay_words].some(f=>typeof f!=='function'))
     throw Error('Invalid numeric WASM exports')
   return {run(words){
+    if(!(words instanceof Uint32Array)||words.length<4||words.length>4+5*LIMIT||words[2]>LIMIT)
+      throw Error('Invalid numeric WASM input length')
     const outLen=4+2*words[2]
     let input=0,output=0
     const start=performance.now()
