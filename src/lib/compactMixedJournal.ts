@@ -5,6 +5,7 @@ import { supportsLearningChange,type LearningSource,type StoreKey,validateLearni
 import { learningRecordKeys,validateLearningRecords,type LearningRecords } from './progressBackup.ts'
 import { applyOrderedStorageMutations,decodeStorageMutation,stableAttemptValue,stableValue,type StorageMutation,type StorageChange } from './storageMerge.ts'
 import type { ReadingAttempt } from '../types.ts'
+import {applyEventOrdinary} from './eventLearningReducer.ts'
 
 export const compactLearningLimits={rows:100000,nodes:200000,attempts:100000,changes:256,history:100000} as const
 export type CompactReplayMode='legacy-v1'|'event-v2'
@@ -87,6 +88,8 @@ export class CompactMixedJournal{
   private ordered=mapStores<CompactRow[]>(()=>[])
   private questionNodes=new Map<string,number[]>()
   private groups=new Map<string,Group[]>()
+  private firstGroups=new Map<string,Group>()
+  private eventBoundaries=new Map<string,{count:number;last:Group}>()
   private dirty=new Set<string>()
   private changed=new Set<StoreKey>(learningRecordKeys)
   private ordinary:LearningRecords
@@ -99,7 +102,7 @@ export class CompactMixedJournal{
   constructor(base:LearningRecords,generation:string,replayMode:CompactReplayMode='legacy-v1'){
     if(!idValid(generation)||!['legacy-v1','event-v2'].includes(replayMode))throw Error('Invalid compact journal generation or replay mode')
     this.base=freeze(validateLearningRecords(structuredClone(base)))
-    this.ordinary=this.base
+    this.ordinary=replayMode==='event-v2'?{...this.base,'n1-progress':{...this.base['n1-progress'],readingAttempts:{}}}:this.base
     this.generation=generation
     this.replayMode=replayMode
   }
@@ -236,7 +239,9 @@ export class CompactMixedJournal{
       if(this.ordinaryLast[row.store]&&compare(this.ordinaryLast[row.store]!,row)>=0)this.ordinaryLate.add(row.store)
       for(const [index,change] of row.changes.entries())if(change.kind==='attempt-ref'){
         const q=change.path[1],groups=this.groups.get(q)??[]
-        groups.push({row,index,change});this.groups.set(q,groups);this.dirty.add(q)
+        const group={row,index,change},first=this.firstGroups.get(q)
+        groups.push(group);this.groups.set(q,groups);this.dirty.add(q)
+        if(!first||compareGroup(group,first)<0)this.firstGroups.set(q,group)
       }
     }
     for(const key of learningRecordKeys){
@@ -248,22 +253,40 @@ export class CompactMixedJournal{
     }
     this.revision=d.revision
   }
+  private eventHistory(q:string,limit:number){
+    const groups=this.groups.get(q)!,boundary=this.eventBoundaries.get(q),previous=this.histories.get(q)
+    const ordered=boundary&&previous?[...groups.slice(boundary.count)].sort(compareGroup):[]
+    const monotone=!!boundary&&!!previous&&ordered.length>0&&compareGroup(boundary.last,ordered[0])<0
+    let result:ReadingAttempt[],last:Group,tail:boolean
+    if(monotone){
+      result=[...previous!]
+      last=ordered.at(-1)!
+      tail=true
+      for(const {change} of ordered){
+        if(change.add.length>limit-result.length)throw Error('Compact replay output budget exceeded')
+        for(const a of change.add){
+          if((result.at(-1)?.at??'').localeCompare(a.at??'')>0)tail=false
+          result.push(a)
+        }
+      }
+    }else{
+      const all=[...groups].sort(compareGroup)
+      result=[...(this.base['n1-progress'].readingAttempts[q]??[])]
+      last=all.at(-1)!;tail=false
+      if(result.length>limit)throw Error('Compact replay output budget exceeded')
+      for(const {change} of all){
+        if(change.add.length>limit-result.length)throw Error('Compact replay output budget exceeded')
+        // accept() detached and recursively froze the complete row.
+        for(const a of change.add)result.push(a)
+      }
+    }
+    if(result.length>limit)throw Error('Compact replay output budget exceeded')
+    if(!tail)result.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
+    Object.freeze(result) // every retained attempt is already detached and frozen
+    return {history:result,boundary:{count:groups.length,last}}
+  }
   private history(q:string,limit:number){
     const groups=[...this.groups.get(q)!].sort(compareGroup)
-    // A migrated anchor already contains every accepted legacy attempt.
-    // Subsequent unique operations are events, not a re-inference of the
-    // anchor's historical multiset minima. A stale before view must never
-    // erase anchored occurrences or absorb a newly acknowledged addition.
-    if(this.replayMode==='event-v2'){
-      const result=structuredClone(this.base['n1-progress'].readingAttempts[q]??[])
-      if(result.length>limit)throw Error('Compact replay output budget exceeded')
-      for(const {change} of groups){
-        if(change.add.length>limit-result.length)throw Error('Compact replay output budget exceeded')
-        for(const a of change.add)result.push(structuredClone(a))
-      }
-      result.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
-      return result
-    }
     const signatures=new Map<string,Summary>()
     const weights=new Map<number,number>(),children=new Map<number,number[]>(),seen=new Set<number>()
     const entry=(key:string,value:ReadingAttempt)=>{
@@ -328,7 +351,7 @@ export class CompactMixedJournal{
    * rebuild that store. Attempt groups never expand historic before lists. */
   replay(){
     if(this.projection&&!this.changed.size)return {records:this.projection,mode:'unchanged' as const,stores:0,questions:0}
-    const ordinary={...this.ordinary},last={...this.ordinaryLast},histories=new Map(this.histories)
+    const ordinary={...this.ordinary},last={...this.ordinaryLast},histories=new Map(this.histories),boundaries=new Map(this.eventBoundaries)
     const stores=this.changed.size,questions=this.dirty.size
     for(const key of this.changed){
       const all=this.ordered[key],prior=last[key]
@@ -336,8 +359,12 @@ export class CompactMixedJournal{
       const start=rebuild?0:lowerBound(all,prior)+1
       const rows:StorageMutation[]=all.slice(start).map<StorageMutation>(row=>({version:1,id:row.id,clock:row.clock,
         changes:row.changes.filter((c):c is StorageChange=>c.kind!=='attempt-ref')})).filter(row=>row.changes.length)
-      if(rows.length||rebuild)Object.defineProperty(ordinary,key,{value:applyOrderedStorageMutations(
-        rebuild?this.base[key]:ordinary[key],rows),enumerable:true,configurable:true,writable:true})
+      if(rows.length||rebuild){
+        const from=rebuild?this.base[key]:ordinary[key]
+        const value=this.replayMode==='event-v2'?applyEventOrdinary(key,key==='n1-progress'?
+          {...from as LearningRecords['n1-progress'],readingAttempts:{}}:from,rows):applyOrderedStorageMutations(from,rows)
+        Object.defineProperty(ordinary,key,{value,enumerable:true,configurable:true,writable:true})
+      }
       last[key]=all.at(-1)
     }
     const base=this.base['n1-progress'].readingAttempts
@@ -346,24 +373,32 @@ export class CompactMixedJournal{
     for(const [q,h] of histories)if(!this.dirty.has(q))total+=h.length
     if(total>compactLearningLimits.attempts)throw Error('Compact replay output budget exceeded')
     for(const q of this.dirty){
-      const history=this.history(q,compactLearningLimits.attempts-total)
+      const event=this.replayMode==='event-v2'?this.eventHistory(q,compactLearningLimits.attempts-total):null
+      const history=event?event.history:this.history(q,compactLearningLimits.attempts-total)
+      if(event)boundaries.set(q,event.boundary)
       total+=history.length;histories.set(q,history)
     }
-    const attempts={...base}
-    // Existing map insertion order follows the first canonical question
-    // encounter, not arrival order. Preserve it when a late row arrives.
-    const keys=[...this.groups].map(([q,groups])=>({q,first:groups.reduce((a,b)=>compareGroup(a,b)<=0?a:b)}))
-      .sort((a,b)=>compareGroup(a.first,b.first))
-    for(const {q} of keys)Object.defineProperty(attempts,q,{value:histories.get(q)!,enumerable:true,writable:true,configurable:true})
+    const reuse=this.replayMode==='event-v2'&&this.projection&&!questions
+    const attempts=reuse?this.projection!['n1-progress'].readingAttempts:{...base}
+    if(!reuse){
+      // First canonical question encounter, including late operations.
+      const keys=[...this.firstGroups].sort((a,b)=>compareGroup(a[1],b[1]))
+      for(const [q] of keys)Object.defineProperty(attempts,q,{value:histories.get(q)!,enumerable:true,writable:true,configurable:true})
+    }
     // A new answer-only operation must not synthesize an undurable
     // attempt that disappears when a later event is appended.
     if(this.replayMode==='event-v2')for(const q of Object.keys(ordinary['n1-progress'].readingAnswers))
       if(!Object.hasOwn(attempts,q)||!attempts[q].length)throw Error('Event replay requires explicit answer history')
-    const records=freeze(validateLearningRecords({...ordinary,'n1-progress':{...ordinary['n1-progress'],readingAttempts:attempts}}))
+    const combined:LearningRecords={...ordinary,'n1-progress':{...ordinary['n1-progress'],readingAttempts:attempts}}
+    // Event-v2 has a validated immutable base and only admitted primitive
+    // ordinary edits plus validated frozen attempt additions. The explicit
+    // history and total-cap gates above prevent decoder synthesis. Reuse
+    // untouched validated subtrees rather than rescan 100k attempts.
+    const records=freeze(this.replayMode==='event-v2'?combined:validateLearningRecords(combined))
     if(Object.values(records['n1-progress'].readingAttempts).reduce((n,h)=>n+h.length,0)>compactLearningLimits.attempts)
       throw Error('Compact replay output budget exceeded')
     const mode=this.projection?'incremental' as const:'cold' as const
-    this.ordinary=ordinary;this.ordinaryLast=last;this.histories=histories;this.projection=records
+    this.ordinary=ordinary;this.ordinaryLast=last;this.histories=histories;this.eventBoundaries=boundaries;this.projection=records
     this.changed.clear();this.dirty.clear();this.ordinaryLate.clear()
     return {records,mode,stores,questions}
   }

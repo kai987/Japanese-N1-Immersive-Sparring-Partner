@@ -6,9 +6,11 @@ import {CompactMixedJournal,type MixedOperation} from './compactMixedJournal.ts'
 import {initialProgress} from './progress.ts'
 import {initialLiveProgress} from './liveReactions.ts'
 import {learningRecordKeys,mergeLearningRecords,validateLearningRecords,type LearningRecords,type ProgressBackup} from './progressBackup.ts'
-import {applyStorageMutations,storageChanges,type StorageMutation} from './storageMerge.ts'
+import {applyStorageMutations,decodeStorageMutation,storageChanges,type StorageMutation} from './storageMerge.ts'
+import {eventStorageChanges} from './eventLearningChanges.ts'
+import {applyEventOrdinary} from './eventLearningReducer.ts'
 import type {LearningBackend,LearningKey,LearningSnapshot,LearningStoreAdapter,LearningUpdate} from '../hooks/learningBackend'
-import {captureLearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
+import {captureLearningSource,supportsLearningChange} from '../../benchmarks/storage/learning-cutover-admission.ts'
 import {learningAuthorityKey,readAuthorityMarker,writeAuthorityMarker,withAuthorityLock} from './learningAuthority.ts'
 import type {ReadingAttempt} from '../types.ts'
 
@@ -139,25 +141,45 @@ export class AsyncLearningBackend implements LearningBackend{
     // exclusively by the compact engine's committed transaction result.
     if(!this.queue.length){this.visible=this.committed;return}
     const pending=this.queue.flatMap(work=>work.intents)
-    const projected=Object.fromEntries(learningRecordKeys.map(key=>[key,
-      applyStorageMutations(this.committed[key],pending.filter(op=>op.store===key).map(op=>this.isProduction?
-        {...op.mutation,changes:op.mutation.changes.filter(c=>c.kind!=='attempts')}:op.mutation))]))
-    if(this.isProduction){
-      // Event-v2 appends unique post-anchor additions; the old multiset
-      // algorithm can absorb a concurrent identical answer. Optimistic
-      // rows remain visibly pending until the durable receipt is known.
-      const progress=projected['n1-progress'] as LearningRecords['n1-progress']
-      for(const op of pending)if(op.store==='n1-progress')for(const c of op.mutation.changes)if(c.kind==='attempts'){
-        const key=c.path[1],old=progress.readingAttempts[key]??[]
-        const history=[...old,...(c.add??[]) as ReadingAttempt[]]
-        history.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
-        Object.defineProperty(progress.readingAttempts,key,{value:history,enumerable:true,writable:true,configurable:true})
-      }
+    if(!this.isProduction){
+      this.visible=validateLearningRecords(Object.fromEntries(learningRecordKeys.map(key=>[key,
+        applyStorageMutations(this.committed[key],pending.filter(op=>op.store===key).map(op=>op.mutation))])))
+      return
     }
-    this.visible=validateLearningRecords(projected)
+    // Validate the detached pending changes before using the structural
+    // sharing reducer. Never clone an unchanged acknowledged history.
+    for(const op of pending)if(!learningRecordKeys.includes(op.store)||!decodeStorageMutation(op.mutation)||
+      !op.mutation.changes.every(c=>supportsLearningChange(op.store,c)))throw Error('Invalid pending event operation')
+    const projected={...this.committed},ordered=[...pending].sort((a,b)=>a.mutation.clock-b.mutation.clock||a.mutation.id.localeCompare(b.mutation.id))
+    for(const key of learningRecordKeys){
+      const rows=ordered.filter(op=>op.store===key).map(op=>({...op.mutation,changes:op.mutation.changes.filter(c=>c.kind!=='attempts')}))
+        .filter(row=>row.changes.length)
+      if(rows.length)Object.defineProperty(projected,key,{value:applyEventOrdinary(key,this.committed[key],rows),enumerable:true,configurable:true,writable:true})
+    }
+    const changed=new Map<string,ReadingAttempt[]>()
+    for(const op of ordered)if(op.store==='n1-progress')for(const c of op.mutation.changes)if(c.kind==='attempts'){
+      const q=c.path[1],add=changed.get(q)??[]
+      for(const attempt of c.add??[])add.push(structuredClone(attempt) as ReadingAttempt)
+      changed.set(q,add)
+    }
+    if(changed.size){
+      const attempts={...projected['n1-progress'].readingAttempts}
+      for(const [q,add] of changed){
+        const history=[...(attempts[q]??[]),...add]
+        history.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
+        Object.defineProperty(attempts,q,{value:history,enumerable:true,writable:true,configurable:true})
+      }
+      projected['n1-progress']={...projected['n1-progress'],readingAttempts:attempts}
+    }
+    const progress=projected['n1-progress']
+    if(Object.keys(progress.readingAnswers).some(q=>!Object.hasOwn(progress.readingAttempts,q)||!progress.readingAttempts[q].length))
+      throw Error('Pending event requires explicit answer history')
+    if(Object.values(progress.readingAttempts).reduce((n,h)=>n+h.length,0)>100000)
+      throw Error('Pending event history capacity exceeded')
+    this.visible=projected
   }
   private operation<K extends LearningKey>(key:K,observed:LearningRecords[K],desired:LearningRecords[K]):MixedOperation|null{
-    const changes=storageChanges(observed,desired)
+    const changes=this.isProduction?eventStorageChanges(key,observed,desired):storageChanges(observed,desired)
     if(!changes.length)return null
     const clock=Math.max(Date.now()*1000,this.clock+1)
     if(!Number.isSafeInteger(clock))throw Error('Learning operation clock exhausted')
