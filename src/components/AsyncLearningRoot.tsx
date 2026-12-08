@@ -20,7 +20,7 @@ function Ready({backend,children}:{backend:AsyncLearningBackend;children:(notice
     </div>)}
   </LearningBackendContext.Provider>
 }
-export default function AsyncLearningRoot({children}:{children:ReactNode}){
+export default function AsyncLearningRoot({children}:{children:(notice:ReactNode)=>ReactNode}){
   const [backend,setBackend]=useState<AsyncLearningBackend|null>(null)
   const [error,setError]=useState('')
   const [attempt,setAttempt]=useState(0)
