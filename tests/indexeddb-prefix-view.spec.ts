@@ -294,47 +294,48 @@ test('IndexedDB prefix view UI: pinned windows, intervening peer commit and pers
   }finally{await peer.close()}
 })
 
-// Observational only: actual disposable DOM clicks on a concentrated
-// history. The explicit capture and token reuse are not paired identical
-// runs, so report separate samples rather than a speedup claim.
-test('IndexedDB prefix view scale: 10000 answers, first explicit capture and subsequent verified tokens',async({page,context,browserName})=>{
-  test.skip(browserName!=='chromium','Large observational test runs in Chromium only')
+// Observational only: 4x CPU-throttled Chromium and actual WebKit
+// engine. No claims about real-device Safari latency or memory.
+test('IndexedDB prefix view UI scale: paged cold reopen and first verified token',async({page,context,browserName})=>{
+  test.skip(browserName==='firefox','Large observational test uses Chromium and WebKit')
   test.setTimeout(180000)
-  await install(context)
-  // No auto-refresh while seeding; a fresh page validates all compact rows.
-  await page.goto(route+'?auto=0');await ready(page)
-  const answers=Array.from({length:10000},(_,i)=>({id:'seed-'+i,clock:i+1,answer:i%4,
-    at:new Date(Date.UTC(2026,11,7)+1000*i).toISOString()}))
-  await page.evaluate(async({scope,modulePath,answers})=>{
-    const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
-    try{
-      let view:any=[]
-      for(let i=0;i<answers.length;i+=500)view=(await db.appendSequence(scope,'q1',view,answers.slice(i,i+500))).view
-    }finally{db.close()}
-  },{scope,modulePath,answers})
-  const coldStart=performance.now()
-  await page.reload();await ready(page)
-  const coldMs=performance.now()-coldStart
-  await expect(historyCount(page,'q1')).toHaveText('10000')
-  const samples=[]
-  for(let i=0;i<6;i++){
-    const answer=2 // repeated identical signature, preserving order
-    const action=await click(page,'q1 answer '+answer)
-    expect(action.phase).toBe('ready')
-    expect(action.metrics?.beforeMode).toBe(i?'verified-token':'explicit')
-    expect(action.metrics?.readRows).toBe(1)
-    expect(action.mode).toBe('tail')
-    await expect(historyCount(page,'q1')).toHaveText(String(10001+i))
-    samples.push(action)
+  await install(context);await page.goto(route+'?auto=0');await ready(page)
+  const count=browserName==='webkit'?5000:10000
+  await seedPrefix(page,count,500)
+  const cdp=browserName==='chromium'?await context.newCDPSession(page):null
+  try{
+    if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
+    const coldStart=performance.now()
+    await page.reload();await ready(page)
+    const coldMs=performance.now()-coldStart
+    const coldMetrics=await page.evaluate(()=>(window as unknown as LabWindow).prefixSession.summary().metrics)
+    expect(coldMetrics.readRows).toBe(count)
+    expect(coldMetrics.readNodes).toBe(count)
+    expect(coldMetrics.readPages).toBeGreaterThan(1)
+    expect(coldMetrics.largestPageRecords).toBeLessThanOrEqual(2048)
+    expect(coldMetrics.oversizedPages).toBe(0)
+    await expect(historyCount(page,'q1')).toHaveText(String(count))
+    await expect(card(page,'q1')).toHaveAttribute('data-before-mode','verified-token')
+    const samples=[]
+    for(let i=0;i<6;i++){
+      const action=await click(page,'q1 answer 2')
+      expect(action.phase).toBe('ready')
+      expect(action.metrics?.beforeMode).toBe('verified-token')
+      expect(action.metrics?.readRows).toBe(1)
+      expect(action.mode).toBe('tail')
+      await expect(historyCount(page,'q1')).toHaveText(String(count+1+i))
+      samples.push(action)
+    }
+    const all=await read(page),reader=new PrefixReader(scope);reader.accept(all)
+    const expected=[...Array.from({length:count},(_,i)=>({answer:i%4,at:new Date(Date.UTC(2026,11,7)+1000*i).toISOString()})),
+      ...Array.from({length:6},()=>({answer:2,at:'2026-12-08T00:00:00.000Z'}))]
+    expect(reader.replayDirect(initialProgress).progress.readingAttempts.q1).toEqual(expected)
+    expect((await state(page)).progress.readingAttempts.q1).toEqual(expected)
+    expect(all.count).toBe(count+6);expect(all.nodeCount).toBe(count+6)
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+    console.log('N1 prefix low-device scale: '+JSON.stringify({browserName,cpuThrottling:cdp?4:null,count,coldMs,coldMetrics,samples,
+      scope:'Disposable DOM, actual IDB transactions; Chromium CPU emulation or hosted WebKit, not physical low-end device or actual Safari app. Paint observation may time out. No timing threshold.'}))
+  }finally{
+    if(cdp){await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await cdp.detach()}
   }
-  const all=await read(page),reader=new PrefixReader(scope);reader.accept(all)
-  const expected=[...answers.map(({answer,at})=>({answer,at})),
-    ...Array.from({length:6},()=>({answer:2,at:'2026-12-08T00:00:00.000Z'}))]
-  expect(reader.replayDirect(initialProgress).progress.readingAttempts.q1).toEqual(expected)
-  expect((await state(page)).progress.readingAttempts.q1).toEqual(expected)
-  expect(all.count).toBe(10006)
-  expect(all.nodeCount).toBe(10006)
-  expect(await page.evaluate(()=>localStorage.length)).toBe(0)
-  console.log('N1 prefix view scale: '+JSON.stringify({count:10000,coldMs,samples,
-    scope:'Disposable DOM lab; actual IDB transaction, projection and DOM paint. One first explicit capture and five subsequent token writes, not paired controlled speedup or production UI latency.'}))
 })
