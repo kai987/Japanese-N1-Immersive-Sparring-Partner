@@ -372,6 +372,18 @@ jobs:
         env:
           N1_STORAGE_REPORT: ${{ runner.temp }}/n1-storage-performance.json
         run: npm run bench:storage
+      - name: Measure experimental checkpoint computation
+        env:
+          N1_CHECKPOINT_REPORT: ${{ runner.temp }}/n1-checkpoint-performance.json
+        run: npm run bench:storage:checkpoint
+      - name: Retain experimental checkpoint report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-checkpoint-performance-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/n1-checkpoint-performance.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
       - name: Retain storage performance report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

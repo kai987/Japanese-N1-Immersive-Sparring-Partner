@@ -46,6 +46,9 @@ export function openJournalLab() {
       const rows = db.createObjectStore('journal', { keyPath: ['scope', 'id'] })
       rows.createIndex('byRevision', ['scope', 'revision'], { unique: false })
       db.createObjectStore('heads', { keyPath: 'scope' })
+      // Lab contexts are disposable. Existing v1 lab databases lacking
+      // this optional store fail closed; no production schema is changed.
+      db.createObjectStore('checkpoints', { keyPath: 'scope' })
     }
     request.onerror = () => reject(request.error ?? Error('IndexedDB open failed'))
     request.onblocked = () => { blocked = true; reject(Error('IndexedDB lab open blocked')) }
@@ -54,7 +57,9 @@ export function openJournalLab() {
       if (blocked) { db.close(); return }
       db.onversionchange = () => db.close()
       resolve({ close: () => db.close(), append: (scope, raws, options) => append(db, scope, raws, options),
-        readSince: (scope, since = 0) => readSince(db, scope, since) })
+        readSince: (scope, since = 0) => readSince(db, scope, since),
+        saveCheckpoint: (envelope, options) => saveCheckpoint(db, envelope, options),
+        loadCheckpoint: scope => loadCheckpoint(db, scope) })
     }
   })
 }
@@ -163,6 +168,58 @@ function readSince(db, scope, since) {
           } catch (error) { fail(error) }
         }
       } catch (error) { fail(error) }
+    }
+  })
+}
+
+
+// Checkpoint CAS is atomic with the journal head. It is a derived cache,
+// never the durable journal authority. A stale builder cannot overwrite a
+// current checkpoint. The caller verifies payload checksum/schema/base.
+function saveCheckpoint(db,envelope,{abortBeforeCommit=false}={}){
+  scopeCheck(envelope.scope)
+  if(!Number.isSafeInteger(envelope.revision)||envelope.revision<0||
+     !Number.isSafeInteger(envelope.count)||envelope.count<0||
+     typeof envelope.payload!=='string'||envelope.payload.length>4*1024*1024||
+     !/^[a-f0-9]{64}$/.test(envelope.sha256))throw Error('Invalid checkpoint envelope')
+  return new Promise((resolve,reject)=>{
+    let tx
+    try{tx=db.transaction(['heads','checkpoints'],'readwrite',{durability:'strict'})}
+    catch(error){
+      if(!(error instanceof TypeError)&&error?.name!=='NotSupportedError')throw error
+      tx=db.transaction(['heads','checkpoints'],'readwrite')
+    }
+    let saved=false,failure
+    const fail=error=>{failure=error;try{tx.abort()}catch{}}
+    tx.onabort=()=>reject(failure??tx.error??Error('Checkpoint transaction aborted'))
+    tx.oncomplete=()=>resolve(saved)
+    const request=tx.objectStore('heads').get(envelope.scope)
+    request.onsuccess=()=>{
+      try{
+        const head=validHead(request.result??emptyHead(envelope.scope),envelope.scope)
+        if(head.revision!==envelope.revision||head.count!==envelope.count)return
+        tx.objectStore('checkpoints').put(envelope)
+        saved=true
+        if(abortBeforeCommit)fail(Error('Injected checkpoint abort'))
+      }catch(error){fail(error)}
+    }
+  })
+}
+function loadCheckpoint(db,scope){
+  scopeCheck(scope)
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['heads','checkpoints'],'readonly')
+    let result,failure
+    const fail=error=>{failure=error;try{tx.abort()}catch{}}
+    tx.onabort=()=>reject(failure??tx.error??Error('Checkpoint read aborted'))
+    tx.oncomplete=()=>result?resolve(result):reject(Error('Missing checkpoint read'))
+    const request=tx.objectStore('heads').get(scope)
+    request.onsuccess=()=>{
+      try{
+        const head=validHead(request.result??emptyHead(scope),scope)
+        const cached=tx.objectStore('checkpoints').get(scope)
+        cached.onsuccess=()=>{result={head,checkpoint:cached.result??null}}
+      }catch(error){fail(error)}
     }
   })
 }

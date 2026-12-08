@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { learningHistory } from '../benchmarks/storage/fixture.ts'
 import { initialProgress, decodeProgress } from '../src/lib/progress.ts'
 import { applyStorageMutations, decodeStorageMutation, type StorageMutation } from '../src/lib/storageMerge.ts'
+import { buildCheckpoint, advanceCheckpoint, renderCheckpoint, sealCheckpoint, openCheckpoint, type CheckpointEnvelope } from '../benchmarks/storage/incremental-checkpoint.ts'
 
 type LabRow = { scope: string; id: string; clock: number; raw: string; revision: number }
 type LabSnapshot = { revision: number; count: number; rows: LabRow[] }
@@ -281,4 +282,83 @@ test('IndexedDB prototype: versionchange releases existing adapter connection; b
     expect(preserved).toBe(original)
     console.log('N1 IndexedDB upgrade: '+JSON.stringify({browser:page.context().browser()?.browserType().name(),blocked:true,oldConnectionClosed:true,originalPreserved:true}))
   } finally { await peer.close() }
+})
+
+
+test('IndexedDB checkpoint: committed head CAS, rollback, reload, delta and late-operation rebuild',async({page,context})=>{
+  test.setTimeout(90_000)
+  await installLab(context)
+  await page.goto(route)
+  const scope='lab-checkpoint',fixture=learningHistory(1000)
+  await append(page,scope,fixture.entries.map(([,raw])=>raw))
+  const first=await snapshot(page,scope)
+  const cp=buildCheckpoint(scope,initialProgress,first)
+  assert.deepEqual(renderCheckpoint(cp),fixture.expected)
+  const envelope=await sealCheckpoint(cp)
+  const save=(target:Page,entry:CheckpointEnvelope,abortBeforeCommit=false):Promise<boolean>=>target.evaluate(async({entry,abortBeforeCommit})=>{
+    const lab=await import(new URL('prototype.mjs',location.href).href)
+    const db=await lab.openJournalLab()
+    try{return await db.saveCheckpoint(entry,{abortBeforeCommit})}finally{db.close()}
+  },{entry,abortBeforeCommit})
+  const load=(target:Page):Promise<{head:{revision:number;count:number};checkpoint:CheckpointEnvelope|null}>=>target.evaluate(async scope=>{
+    const lab=await import(new URL('prototype.mjs',location.href).href)
+    const db=await lab.openJournalLab()
+    try{return await db.loadCheckpoint(scope)}finally{db.close()}
+  },scope)
+  await assert.rejects(save(page,envelope,true),/Injected checkpoint abort/)
+  expect((await load(page)).checkpoint).toBeNull()
+  expect(await save(page,envelope)).toBe(true)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route)
+    const a=mark('later-a',1001,'checkpoint-a')
+    await append(peer,scope,[a])
+    expect(await save(page,envelope)).toBe(false)
+    await page.reload()
+    const loaded=await load(page)
+    expect(loaded.head.revision).toBe(2)
+    expect(loaded.checkpoint).toEqual(envelope)
+    const reopened=await openCheckpoint(loaded.checkpoint!,scope,initialProgress)
+    const delta=await snapshot(page,scope,reopened.revision)
+    expect(delta.rows).toHaveLength(1)
+    const next=advanceCheckpoint(reopened,delta)
+    assert.deepEqual(renderCheckpoint(next),reconstruct([...first.rows,...delta.rows].map(r=>r.raw)))
+    const updated=await sealCheckpoint(next)
+    await assert.rejects(save(peer,updated,true),/Injected checkpoint abort/)
+    expect((await load(page)).checkpoint).toEqual(envelope)
+    expect(await save(peer,updated)).toBe(true)
+    const late=mark('late-b',2,'checkpoint-b')
+    await append(peer,scope,[late],{broadcast:false})
+    assert.throws(()=>advanceCheckpoint(next, {revision:3,count:1002,rows:[{scope,id:'late-b',clock:2,raw:late,revision:3}]}),/Late operation/)
+    const actualLate=await snapshot(page,scope,next.revision)
+    assert.throws(()=>advanceCheckpoint(next,actualLate),/Late operation/)
+    const all=await snapshot(page,scope)
+    const rebuilt=buildCheckpoint(scope,initialProgress,all)
+    assert.deepEqual(renderCheckpoint(rebuilt),reconstruct(all.rows.map(r=>r.raw)))
+    expect(await save(page,await sealCheckpoint(rebuilt))).toBe(true)
+    // Inject accidental corruption only into the derived cache. Never
+    // alter the durable journal; full recovery must still be available.
+    await peer.evaluate(async scope=>{
+      const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+        const request=indexedDB.open('n1-indexeddb-journal-lab-v1',1)
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)
+      })
+      try{
+        await new Promise<void>((resolve,reject)=>{
+          const tx=db.transaction('checkpoints','readwrite'),store=tx.objectStore('checkpoints'),get=store.get(scope)
+          get.onsuccess=()=>store.put({...get.result,payload:get.result.payload+' '})
+          tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error)
+        })
+      }finally{db.close()}
+    },scope)
+    await assert.rejects(openCheckpoint((await load(page)).checkpoint!,scope,initialProgress),/checksum/)
+    const recovered=await snapshot(peer,scope)
+    expect(recovered.rows.map(r=>r.raw)).toEqual(all.rows.map(r=>r.raw))
+    const fresh=buildCheckpoint(scope,initialProgress,recovered)
+    expect(await save(peer,await sealCheckpoint(fresh))).toBe(true)
+    assert.deepEqual(renderCheckpoint(await openCheckpoint((await load(page)).checkpoint!,scope,initialProgress)),reconstruct(all.rows.map(r=>r.raw)))
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+    console.log('N1 IndexedDB checkpoint: '+JSON.stringify({browser:context.browser()?.browserType().name(),rows:all.count,staleCASRejected:true,
+      abortedCachePreserved:true,deltaRows:delta.rows.length,lateRebuilt:true,corruptionRecovered:true,sourceUntouched:true}))
+  }finally{await peer.close()}
 })
