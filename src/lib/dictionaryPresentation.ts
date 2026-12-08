@@ -1,9 +1,9 @@
-import type {Entry,JapaneseDefinition,Pair} from '../vendor/jlpt-vocab/client.mjs'
+import type {Entry,JapaneseDefinition,JapaneseLearningNote,Pair} from '../vendor/jlpt-vocab/client.mjs'
 
 export type DefinitionLanguage='ja'|'zh'|'en'
 type Sense=Entry['senses'][number]
 export type SensePresentation={language:'ja';definitions:JapaneseDefinition[]}|{language:'zh';texts:string[]}|{language:'en'|'original';glosses:Sense['glosses']}|{language:'missing'}
-export type ReadableSense={sense:Sense;presentation:SensePresentation;examples:NonNullable<Entry['examples']>}
+export type ReadableSense={sense:Sense;presentation:SensePresentation;examples:NonNullable<Entry['examples']>;learningNotes:JapaneseLearningNote[]}
 const LANGUAGE_KEY='jlpt-dictionary-language-v1'
 export function readDictionaryLanguage():DefinitionLanguage{
  try{const value=localStorage.getItem(LANGUAGE_KEY);if(value==='zh'||value==='en')return value}catch{/* Preferences are optional. */}
@@ -41,10 +41,16 @@ export function dictionarySenseGroups(entry:Entry,pair:Pair,preferred:Definition
   if(!fits(sense,pair)||(supportedSenseIds!==undefined&&!supportedSenseIds.includes(sense.id)))continue
   const presentation=sensePresentation(entry,sense,pair,preferred)
   const examples=(entry.examples??[]).filter(example=>example.sense===sense.id&&(hasText(example.ja)||hasText(example.en)))
-  if(presentation.language!=='missing'||examples.length)readable.push({sense,presentation,examples})
+  const learningNotes=preferred==='en'?[]:japaneseLearningForSense(entry,sense,pair)
+  if(presentation.language!=='missing'||examples.length||learningNotes.length)readable.push({sense,presentation,examples,learningNotes})
   else empty.push(sense)
  }
  return {readable,empty}
+}
+export function japaneseLearningForSense(entry:Entry,sense:Sense,pair:Pair):JapaneseLearningNote[]{
+ if(entry.japaneseLearningStatus!=='available'||!hasPair(entry.pairs,pair)||!fits(sense,pair))return []
+ const definitions=(entry.japaneseDefinitions??[]).filter(d=>d.source==='jmdict_ja_supplement'&&d.status==='supplement'&&d.method==='ai_assisted'&&d.reviewStatus==='unreviewed'&&d.sense===sense.id&&hasPair(d.pairs,pair))
+ return (entry.japaneseLearningNotes??[]).filter(note=>note.id===entry.id&&note.sense===sense.id&&hasPair(note.pairs,pair)&&definitions.some(d=>d.key===note.definitionKey&&d.sourceHash===note.definitionHash&&d.targetHash===note.targetHash))
 }
 export function japaneseReferences(entry:Entry,pair:Pair,supportedSenseIds?:number[]){
  // Entry-level references have not been aligned to the lesson's limited senses.

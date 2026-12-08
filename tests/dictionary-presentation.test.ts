@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {dictionarySenseGroups,japaneseReferences,sensePresentation} from '../src/lib/dictionaryPresentation.ts'
+import {dictionarySenseGroups,japaneseLearningForSense,japaneseReferences,sensePresentation} from '../src/lib/dictionaryPresentation.ts'
 import {japaneseCatalog} from './japanese-dictionary-fixture.ts'
 
 test('dictionary language fallback and exact scope never promote source candidates into aligned senses',async()=>{
@@ -68,5 +68,30 @@ test('empty text, example provenance and unaligned source references cannot crea
   const groups=dictionarySenseGroups(emptyOnly,pair,language)
   assert.deepEqual(groups.readable,[])
   assert.deepEqual(groups.empty.map(sense=>sense.id),[3,16])
+ }
+})
+
+test('bound learning notes retain exact pair and supported-sense scope in Chinese mode',async()=>{
+ const {entry,pair,other}=await japaneseCatalog('甲','こう',false,{mode:'reading',learning:true})
+ const before=JSON.stringify(entry)
+ assert.deepEqual(dictionarySenseGroups(entry,pair,'zh').readable.filter(row=>row.learningNotes.length).map(row=>row.sense.id),[1,6])
+ assert.deepEqual(dictionarySenseGroups(entry,pair,'zh',[6]).readable.map(row=>row.sense.id),[6])
+ assert.deepEqual(dictionarySenseGroups(entry,pair,'zh',[]),{readable:[],empty:[]})
+ assert.deepEqual(dictionarySenseGroups(entry,other,'zh').readable.map(row=>row.sense.id),[2])
+ assert.ok(dictionarySenseGroups(entry,pair,'en').readable.every(row=>row.learningNotes.length===0))
+ assert.deepEqual(japaneseLearningForSense(entry,entry.senses[0],other),[])
+ assert.deepEqual(japaneseLearningForSense(entry,entry.senses[0],{form:pair.form,reading:'wrong'}),[])
+ assert.equal(JSON.stringify(entry),before)
+})
+
+test('learning presentation cannot reuse a stale parent definition or an error layer',async()=>{
+ const {entry,pair}=await japaneseCatalog('甲','こう',false,{learning:true})
+ const sense=entry.senses[0]
+ assert.equal(japaneseLearningForSense(entry,sense,pair).length,1)
+ assert.deepEqual(japaneseLearningForSense({...entry,japaneseLearningStatus:'error'},sense,pair),[])
+ assert.deepEqual(japaneseLearningForSense({...entry,japaneseDefinitions:[]},sense,pair),[])
+ for(const field of ['definitionHash','targetHash'] as const){
+  const changed={...entry,japaneseLearningNotes:entry.japaneseLearningNotes!.map(note=>({...note,[field]:'f'.repeat(64)}))}
+  assert.deepEqual(japaneseLearningForSense(changed,sense,pair),[])
  }
 })
