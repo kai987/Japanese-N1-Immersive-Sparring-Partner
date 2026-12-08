@@ -26,7 +26,7 @@ export async function selectLearningStartup(params:URLSearchParams):Promise<Star
     // A second newly opened tab might see the first one's migrating marker
     // before its seed commits. Reprobe under the same lock rather than
     // prematurely presenting a migration screen or initializing again.
-    if(authority.mode==='migration'&&authority.marker&&navigator.locks?.request)
+    if(authority.mode==='migration'&&authority.marker&&typeof navigator.locks?.request==='function')
       authority=await withAuthorityLock(()=>resolveStartupAuthority(requested),true)
     if(authority.mode!=='legacy')return authority
     if(params.get('storage-lab')==='1')return authority
@@ -34,7 +34,7 @@ export async function selectLearningStartup(params:URLSearchParams):Promise<Star
       rememberLegacyPreference();return authority
     }
     if(legacyPreferred(document.cookie))return authority
-    if(!navigator.locks?.request||typeof indexedDB==='undefined'||!crypto?.subtle||!crypto.randomUUID||
+    if(typeof navigator.locks?.request!=='function'||typeof indexedDB==='undefined'||!crypto?.subtle||typeof crypto.randomUUID!=='function'||
       !isPristineLearningStorage(localStorage))return authority
     const {initializePristineProduction}=await import('./productionMigration.ts')
     return await withAuthorityLock(async()=>{
