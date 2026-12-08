@@ -2,12 +2,15 @@
 // One immutable, hash-linked compact delta plus head per atomic commit.
 // A session replays only newly committed windows; an abort invalidates
 // the speculative reader, not the last published immutable projection.
-import { CompactMixedJournal,type CompactDelta,type MixedOperation } from './compactMixedJournal.ts'
+import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactReplayMode } from './compactMixedJournal.ts'
 import type { LearningRecords } from './progressBackup.ts'
+import {anchorLegacySource,planLegacyReconciliation,type LegacyFrontier} from './legacyReconciliation.ts'
+import type {LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
 
 const database='n1-compact-mixed-learning-lab-v1'
 const budgets={commit:32*1024*1024,base:16*1024*1024,window:4*1024*1024,windowCount:128}
-type Head={scope:string;version:1;generation:string;base:string;baseDigest:string;revision:number;count:number;nodeCount:number;digest:string}
+type Head={scope:string;version:1;generation:string;base:string;baseDigest:string;revision:number;count:number;nodeCount:number;digest:string;mode?:CompactReplayMode}
+type FrontierRow={scope:string;generation:string;raw:string;digest:string}
 type Commit={scope:string;generation:string;revision:number;previousDigest:string;payload:string;digest:string}
 export type CompactPending={scope:string;generation:string;id:string;raw:string;digest:string}
 const pendingLimits={count:128,textUnits:16*1024*1024}
@@ -15,7 +18,7 @@ const integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger
 const hex=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)
 const scopeValid=(v:unknown):v is string=>typeof v==='string'&&/^lab-[a-z0-9-]{1,64}$/.test(v)
 const textValid=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max
-function rw(db:IDBDatabase,stores=['heads','commits','pending']){
+function rw(db:IDBDatabase,stores=['heads','commits','pending','legacy']){
   try{return db.transaction(stores,'readwrite',{durability:'strict'})}
   catch(error){
     if(!(error instanceof TypeError)&&!(error instanceof DOMException&&error.name==='NotSupportedError'))throw error
@@ -37,11 +40,13 @@ async function hash(text:string,max:number){
   if(bytes.byteLength>max)throw Error('Compact engine byte budget exceeded')
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
 }
-const rootDigest=(scope:string,generation:string,base:string)=>hash(JSON.stringify([scope,generation,base]),budgets.base)
+const rootDigest=(scope:string,generation:string,base:string,mode:CompactReplayMode='legacy-v1')=>
+  hash(JSON.stringify(mode==='legacy-v1'?[scope,generation,base]:[scope,generation,mode,base]),budgets.base)
 const commitDigest=(value:Omit<Commit,'digest'>)=>hash(JSON.stringify([value.scope,value.generation,value.revision,value.previousDigest,value.payload]),budgets.commit)
 function checkHead(head:Head,scope:string){
   if(!head||head.scope!==scope||head.version!==1||typeof head.generation!=='string'||!head.generation||
     !textValid(head.base,budgets.base)||!hex(head.baseDigest)||!hex(head.digest)||
+    (head.mode!==undefined&&head.mode!=='event-v2'&&head.mode!=='legacy-v1')||
     !integer(head.revision)||!integer(head.count)||!integer(head.nodeCount)||head.revision>head.count||
     (head.count===0)!==(head.revision===0)||(!head.count&&head.nodeCount)||
     (head.revision===0&&head.digest!==head.baseDigest))throw Error('Invalid compact engine head')
@@ -81,13 +86,14 @@ function readWindow(db:IDBDatabase,scope:string,since:number,through:number){
 }
 async function openDatabase(){
   return new Promise<IDBDatabase>((resolve,reject)=>{
-    const r=indexedDB.open(database,2);let blocked=false
+    const r=indexedDB.open(database,3);let blocked=false
     r.onupgradeneeded=event=>{
       if(event.oldVersion<1){
         r.result.createObjectStore('heads',{keyPath:'scope'})
         r.result.createObjectStore('commits',{keyPath:['scope','revision']})
       }
       if(event.oldVersion<2)r.result.createObjectStore('pending',{keyPath:['scope','id']})
+      if(event.oldVersion<3)r.result.createObjectStore('legacy',{keyPath:'scope'})
     }
     r.onblocked=()=>{blocked=true;reject(Error('Compact engine open blocked'))}
     r.onerror=()=>reject(r.error??Error('Compact engine open failed'))
@@ -118,12 +124,12 @@ export async function openCompactMixedSession(scope:string){
     if(pinnedIdentity&&(pinnedIdentity.generation!==pinned.generation||pinnedIdentity.baseDigest!==pinned.baseDigest))
       throw Error('Compact engine journal identity changed')
     if(cached&&(cached.generation!==pinned.generation||cached.base!==pinned.base||
-      cached.baseDigest!==pinned.baseDigest||cached.revision>pinned.revision))
+      cached.baseDigest!==pinned.baseDigest||cached.mode!==pinned.mode||cached.revision>pinned.revision))
       throw Error('Compact engine generation or head regressed')
     let verified=cached
     if(!reader){
-      if(await rootDigest(scope,pinned.generation,pinned.base)!==pinned.baseDigest)throw Error('Compact engine base checksum mismatch')
-      reader=new CompactMixedJournal(JSON.parse(pinned.base),pinned.generation)
+      if(await rootDigest(scope,pinned.generation,pinned.base,pinned.mode)!==pinned.baseDigest)throw Error('Compact engine base checksum mismatch')
+      reader=new CompactMixedJournal(JSON.parse(pinned.base),pinned.generation,pinned.mode)
       verified={...pinned,revision:0,count:0,nodeCount:0,digest:pinned.baseDigest}
     }
     if(!verified)throw Error('Missing compact reader boundary')
@@ -176,35 +182,40 @@ export async function openCompactMixedSession(scope:string){
     for(const row of rows)if(await pendingDigest(row)!==row.digest)throw Error('Compact pending checksum mismatch')
     return rows
   }
-  async function appendNow(expectedRevision:number,intents:MixedOperation[],abort=false,pending?:CompactPending){
+  async function appendNow(expectedRevision:number,intents:MixedOperation[],abort=false,pending?:CompactPending,
+    bridge?:{previous:FrontierRow;next:FrontierRow}){
     try{
       if(!integer(expectedRevision))throw Error('Invalid compact expected revision')
       const current=await refreshNow()
       if(!current||!cached||!reader)throw Error('Compact engine not seeded')
       const before=cached
       if(pending&&pending.generation!==before.generation)throw Error('Pending operation belongs to another compact journal')
+      if(bridge&&(before.mode!=='event-v2'||bridge.next.generation!==before.generation))throw Error('Legacy bridge identity changed')
       const delta=reader.prepare(intents)
       if(expectedRevision>before.revision||delta.rows.length&&expectedRevision!==before.revision)
         throw Error('Stale compact engine revision')
-      if(!delta.rows.length&&!pending)return {...current,added:0}
+      if(!delta.rows.length&&!pending&&!bridge)return {...current,added:0}
       if(delta.rows.length)reader.accept(delta)
       const result=reader.replay(),next=delta.rows.length?await seal(scope,before,delta):{head:before,commit:null}
       const tx=rw(db),heads=tx.objectStore('heads'),commits=tx.objectStore('commits'),queue=tx.objectStore('pending')
       await transact<boolean>(tx,(done,fail)=>{
         const h=heads.get(scope),p=pending?queue.get([scope,pending.id]):undefined
+        const legacy=tx.objectStore('legacy'),l=bridge?legacy.get(scope):undefined
         let checks=0
         const finish=()=>{
-          if(++checks!==(p?2:1))return
+          if(++checks!==1+(p?1:0)+(l?1:0))return
           try{
             if(JSON.stringify(h.result)!==JSON.stringify(before))throw Error('Stale compact engine revision')
             if(p&&JSON.stringify(p.result)!==JSON.stringify(pending))throw Error('Compact pending record changed')
+            if(l&&JSON.stringify(l.result)!==JSON.stringify(bridge?.previous))throw Error('Stale legacy reconciliation frontier')
             if(next.commit){commits.add(next.commit);heads.put(next.head)}
             if(pending)queue.delete([scope,pending.id])
+            if(bridge)legacy.put(bridge.next)
             if(abort){fail(Error('Injected compact append abort'));return}
             done(true)
           }catch(error){fail(error)}
         }
-        h.onsuccess=finish;if(p)p.onsuccess=finish
+        h.onsuccess=finish;if(p)p.onsuccess=finish;if(l)l.onsuccess=finish
       })
       cached=next.head
       return {head:{...next.head},records:result.records,mode:result.mode,pages:current.pages,
@@ -212,35 +223,77 @@ export async function openCompactMixedSession(scope:string){
     }catch(error){invalidate();throw error}
   }
 
-  return {
-    refresh:()=>serial(guardedRefresh),
-    seed:(inputBase:LearningRecords,inputDelta:CompactDelta,abort=false)=>{
-      const base=structuredClone(inputBase),delta=structuredClone(inputDelta)
-      return serial(async()=>{
+
+  const frontierDigest=(row:Omit<FrontierRow,'digest'>)=>hash(JSON.stringify([row.scope,row.generation,row.raw]),budgets.commit)
+  async function sealFrontier(generation:string,value:LegacyFrontier){
+    const body={scope,generation,raw:JSON.stringify(value)}
+    return {...body,digest:await frontierDigest(body)}
+  }
+  async function readFrontier(){
+    const tx=db.transaction('legacy','readonly')
+    const row=await transact<FrontierRow|null>(tx,done=>{
+      const r=tx.objectStore('legacy').get(scope)
+      r.onsuccess=()=>done(r.result??null)
+    })
+    if(!row||row.scope!==scope||row.generation!==cached?.generation||!textValid(row.raw,budgets.commit)||
+      !hex(row.digest)||await frontierDigest(row)!==row.digest)throw Error('Invalid legacy reconciliation frontier')
+    return row
+  }
+
+  async function seedNow(base:LearningRecords,delta:CompactDelta,abort=false,frontier?:LegacyFrontier){
       if(pinnedIdentity)throw Error('Compact engine session already seeded')
-      const staged=new CompactMixedJournal(base,delta.generation)
+      const mode:CompactReplayMode=frontier?'event-v2':'legacy-v1'
+      const staged=new CompactMixedJournal(base,delta.generation,mode)
       staged.accept(delta)
       const result=staged.replay(),baseText=JSON.stringify(staged.snapshotBase())
-      const baseDigest=await rootDigest(scope,delta.generation,baseText)
-      const initial:Head={scope,version:1,generation:delta.generation,base:baseText,baseDigest,revision:0,count:0,nodeCount:0,digest:baseDigest}
+      const baseDigest=await rootDigest(scope,delta.generation,baseText,mode)
+      const legacy=frontier?await sealFrontier(delta.generation,frontier):undefined
+      const initial:Head={scope,version:1,generation:delta.generation,base:baseText,baseDigest,revision:0,count:0,nodeCount:0,digest:baseDigest,...(frontier?{mode}: {})}
       const next=delta.rows.length?await seal(scope,initial,delta):{head:initial,commit:null}
       const tx=rw(db),heads=tx.objectStore('heads'),commits=tx.objectStore('commits')
       await transact<boolean>(tx,(done,fail)=>{
-        const h=heads.get(scope),r=commits.count(IDBKeyRange.bound([scope],[scope,[]],false,true)),p=tx.objectStore('pending').count(IDBKeyRange.bound([scope],[scope,[]],false,true))
+        const h=heads.get(scope),r=commits.count(IDBKeyRange.bound([scope],[scope,[]],false,true)),p=tx.objectStore('pending').count(IDBKeyRange.bound([scope],[scope,[]],false,true)),l=tx.objectStore('legacy').get(scope)
         let checks=0
         const finish=()=>{
-          if(++checks!==3)return
+          if(++checks!==4)return
           try{
-            if(h.result!==undefined||r.result!==0||p.result!==0)throw Error('Compact engine destination is not empty')
+            if(h.result!==undefined||r.result!==0||p.result!==0||l.result!==undefined)throw Error('Compact engine destination is not empty')
             heads.add(next.head);if(next.commit)commits.add(next.commit)
+            if(legacy)tx.objectStore('legacy').add(legacy)
             if(abort){fail(Error('Injected compact seed abort'));return}
             done(true)
           }catch(error){fail(error)}
         }
-        h.onsuccess=finish;r.onsuccess=finish;p.onsuccess=finish
+        h.onsuccess=finish;r.onsuccess=finish;p.onsuccess=finish;l.onsuccess=finish
       })
       reader=staged;cached=next.head;pinnedIdentity={generation:next.head.generation,baseDigest:next.head.baseDigest}
       return {head:{...next.head},records:result.records,maxClock:staged.maxClock()}
+  }
+
+  return {
+    refresh:()=>serial(guardedRefresh),
+    seed:(base:LearningRecords,delta:CompactDelta,abort=false)=>{
+      const frozenBase=structuredClone(base),frozenDelta=structuredClone(delta)
+      return serial(()=>seedNow(frozenBase,frozenDelta,abort))
+    },
+    seedLegacy:(input:LearningSource,generation:string,abort=false)=>{
+      const source=structuredClone(input)
+      return serial(async()=>{
+        const {base,frontier}=anchorLegacySource(source)
+        const staged=new CompactMixedJournal(base,generation,'event-v2')
+        return seedNow(staged.snapshotBase(),staged.snapshot(),abort,frontier)
+      })
+    },
+    reconcileLegacy:(input:LearningSource,expectedRevision:number,abort=false)=>{
+      const source=structuredClone(input)
+      return serial(async()=>{
+        const current=await guardedRefresh()
+        if(!current||current.head.mode!=='event-v2')throw Error('Legacy bridge requires an anchored event journal')
+        if(expectedRevision!==current.head.revision)throw Error('Stale compact engine revision')
+        const previous=await readFrontier(),plan=planLegacyReconciliation(JSON.parse(previous.raw),source)
+        if(!plan.changed)return {...current,added:0}
+        const next=await sealFrontier(current.head.generation,plan.frontier)
+        return appendNow(expectedRevision,plan.operations,abort,undefined,{previous,next})
       })
     },
     append:(expectedRevision:number,input:MixedOperation[],abort=false)=>{
