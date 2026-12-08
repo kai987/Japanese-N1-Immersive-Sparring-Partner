@@ -14,6 +14,7 @@ import { liveNovember23Groups } from './live-reactions-2026-11-23.ts'
 import { liveDecember1Groups } from './live-reactions-2026-12-01.ts'
 import { liveDecember7Groups } from './live-reactions-2026-12-07.ts'
 import { liveDecember8Groups } from './live-reactions-2026-12-08.ts'
+import { liveDecember9Groups } from './live-reactions-2026-12-09.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -84,6 +85,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-09', date: '2026-12-09', title: 'ドラえもん「無人島へ家出」',
+    description: '2026年12月9日（日本时间）直播条反，接续12月8日的手机笔记。依据9张截图（IMG_3573、3574、3575、3576、3577、3579、3580、3581、3582），按笔记推进顺序整理。从「自ら命を絶つ」开始，前一期已有的「飲み水」「淡水魚」「忘れちゃう」「死んじゃう」「飲んじゃう」不重复收录。合并同一期重叠截图和跨行句子，保留5道汉字挑战题的题干与答案，不标为已确认的JLPT真题。重点辨析「三年経つ／三年かかる」「並びに／および」「なんとか／すんなり」「つい／ついに」「～なら、～ばいい」「～ことにする」「役に立つ／役立つ」。本期为前一期的连续笔记，暂沿用「無人島へ家出」篇名及已有13张中日对照漫画原图，截图未直接显示新篇名或提供新的漫画原图。原笔记、汉字题、中文释义和学习补充分别保存，不把补充例句称为漫画原句。',
+    countLabel: liveUnitCountLabel(liveDecember9Groups), groups: liveDecember9Groups,
+    manga: mujintoManga,
+  },
   {
     id: '2026-12-08', date: '2026-12-08', title: 'ドラえもん「無人島へ家出」',
     description: '2026年12月8日（日本时间）直播条反。依据IMG_3565(1).webp、IMG_3566(1).webp两张连续手机笔记截图，合并重叠的「頑張ったって間に合わない」「子供だってわかる」，并将两行连续的「 あの人がいなくちゃ／生きていけないかもね」作为一条表达。学习重点为「～ようがない」「～たって」「～てもしょうがない」「～なくちゃ」「～ちゃう／～じゃう」、词义辨析、自他动词与味觉词。结合无人岛生活主题及前两期同篇笔记，暂沿用「無人島へ家出」篇名及已上传的13张中日对照漫画原图；本次截图未直接显示漫画标题，未提供新增漫画原图。原笔记速记及遮挡末尾在学习卡中注明，中文释义和日中例句为学习补充，不冒称漫画原句。',
