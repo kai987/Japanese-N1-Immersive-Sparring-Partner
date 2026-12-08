@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { CompactMixedJournal } from '../../src/lib/compactMixedJournal.ts'
+import { validateLearningRecords, learningRecordKeys } from '../../src/lib/progressBackup.ts'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { SharedStorage, exactReplayBudget } from '../../src/lib/sharedStorage.ts'
@@ -141,7 +143,54 @@ for(const count of [32,128,512,1000]){
     console.log('N1 numeric mixed replay: '+JSON.stringify(item))
   }
 }
-const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra, attemptSignatures, numericReplay,
+// Actual expanded mixed legacy operations versus compact semantic replay.
+// Time packing/validation separately from cold projection and incremental
+// unrelated-store update. Raw source evidence is not included in compact bytes.
+const compactMixed=[]
+for(const count of [128,512,1000]){
+  const base={'n1-progress':structuredClone(initialProgress),'n1-completed-lessons':{},'n1-theme':'light',
+    'n1-live-reactions-progress-v1':{version:1,groups:{}}}
+  const operations=[],history=[]
+  for(let i=0;i<count;i++){
+    const attempt={answer:i%4,at:new Date(Date.UTC(2026,11,9)+i*1000).toISOString()}
+    operations.push({store:'n1-progress',mutation:{version:1,id:'mixed-'+i,clock:i+1,changes:[
+      {kind:'set',path:['readingAnswers','q'],value:attempt.answer},
+      {kind:'attempts',path:['readingAttempts','q'],before:history.slice(),add:[attempt]},
+      ...(i%16===0?[{kind:'set',path:['vocab','word-'+i],value:'mastered'}]:[]),
+    ]}})
+    history.push(attempt)
+  }
+  const reference=()=>validateLearningRecords(Object.fromEntries(learningRecordKeys.map(key=>[key,
+    applyStorageMutations(base[key],operations.filter(r=>r.store===key).map(r=>r.mutation))])))
+  const initial=new CompactMixedJournal(base,'bench')
+  let start=performance.now(),delta=initial.prepare(operations),packMs=performance.now()-start
+  const samples={reference:[],compact:[],accept:[]}
+  const expected=reference()
+  for(let i=0;i<5;i++)for(const mode of i%2?['compact','reference']:['reference','compact']){
+    if(mode==='reference'){
+      start=performance.now();const result=reference();samples.reference.push(performance.now()-start)
+      assert.deepEqual(result,expected)
+    }else{
+      const reader=new CompactMixedJournal(base,'bench')
+      start=performance.now();reader.accept(delta);samples.accept.push(performance.now()-start)
+      start=performance.now();const result=reader.replay();samples.compact.push(performance.now()-start)
+      assert.deepEqual(result.records,expected)
+    }
+  }
+  initial.accept(delta);initial.replay()
+  const prior=initial.replay().records
+  const addition=initial.prepare([{store:'n1-theme',mutation:{version:1,id:'theme',clock:count+1,
+    changes:[{kind:'set',path:[],value:'dark'}]}}])
+  start=performance.now();initial.accept(addition);const next=initial.replay(),incrementalMs=performance.now()-start
+  assert.equal(next.questions,0);assert.equal(next.records['n1-theme'],'dark')
+  assert.equal(next.records['n1-progress'].readingAttempts.q,prior['n1-progress'].readingAttempts.q)
+  const result={count,nodes:delta.nodeCount,expandedBytes:Buffer.byteLength(JSON.stringify(operations)),
+    compactBytes:Buffer.byteLength(JSON.stringify(delta)),packMs,incrementalMs,samples,
+    medianMs:Object.fromEntries(Object.entries(samples).map(([mode,v])=>[mode,median(v)]))}
+  compactMixed.push(result)
+  console.log('N1 compact mixed journal comparison: '+JSON.stringify(result))
+}
+const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra, attemptSignatures, numericReplay, compactMixed,
   scope: 'Paired Node measurements, same implementation with exact-replay reuse disabled/enabled, constant-time in-memory storage. Not real browser disk/event latency.' }
 if (process.env.N1_STORAGE_REPORT) {
   mkdirSync(dirname(process.env.N1_STORAGE_REPORT), { recursive: true })
