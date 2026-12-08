@@ -11,10 +11,10 @@ const root='/__n1_idb_lab__/',route=root+'prefix-view.html',scope='lab-prefix-ui
 const modulePath=root+'benchmarks/storage/indexeddb-prefix-transactions.mjs'
 const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Disposable prefix learning UI</title><body>'+
   '<p id="prefix-status" data-phase="loading" role="status">Loading</p><main id="questions"></main>'+
-  '<button id="retry" disabled>Retry answer</button><button id="refresh" disabled>Refresh answers</button>'+
+  '<button id="retry" disabled>Retry answer</button><button id="refresh" disabled>Refresh answers</button><button id="recover" hidden disabled>Recover saved answer</button>'+
   '<p id="error" role="alert"></p><script type="module" src="'+root+'benchmarks/storage/indexeddb-prefix-view-ui.mjs"></script></body></html>'
 const files=['benchmarks/storage/indexeddb-prefix-transactions.mjs','benchmarks/storage/indexeddb-prefix-view-session.mjs',
-  'benchmarks/storage/indexeddb-prefix-view-ui.mjs','benchmarks/storage/prefix-reader.ts','benchmarks/storage/prefix-direct-replay.ts',
+  'benchmarks/storage/indexeddb-prefix-view-ui.mjs','benchmarks/storage/indexeddb-prefix-outbox.mjs','benchmarks/storage/prefix-reader.ts','benchmarks/storage/prefix-direct-replay.ts',
   'benchmarks/storage/compact-prefix-checkpoint.ts','benchmarks/storage/incremental-checkpoint.ts',
   'src/lib/progress.ts','src/lib/storageMerge.ts']
 async function install(context:BrowserContext){
@@ -31,7 +31,7 @@ async function install(context:BrowserContext){
 }
 type Pending={question:string;before:unknown;beforeMode:string;observedRevision:number;answer:ReadingAttempt&{id:string;clock:number}}
 type Action={id:number;kind:string;phase?:string;mode?:string;revision?:number;count?:number;pending?:number;error?:string;paintObserved?:boolean;
-  metrics?:{observedRevision:number;beforeMode:string;added:number;readRows:number}}
+  metrics?:{observedRevision:number;beforeMode:string;added:number;readRows:number;cleanupPending?:boolean}}
 type ColdMetrics={readRows:number;readNodes:number;readPages:number;largestPageRecords:number;oversizedPages:number;maxValidationMs:number;transportAndAcceptMs:number;replayMs:number}
 type LabWindow=Window&{prefixAction:Action|null;prefixSession:{
   summary:()=>{metrics:ColdMetrics};
@@ -55,7 +55,7 @@ async function click(page:Page,name:string){
   await page.getByRole('button',{name,exact:true}).click()
   return actionAfter(page,id)
 }
-async function fault(page:Page,name:'failNextAppend'|'loseNextAcknowledgement'|'failNextRead'){
+async function fault(page:Page,name:'failNextAppend'|'loseNextAcknowledgement'|'failNextRead'|'failNextStage'|'failNextCleanup'){
   await page.evaluate(name=>{
     const session=(window as unknown as LabWindow).prefixSession
     ;(session[name] as ()=>void)()
@@ -338,4 +338,89 @@ test('IndexedDB prefix view UI scale: paged cold reopen and first verified token
   }finally{
     if(cdp){await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await cdp.detach()}
   }
+})
+
+
+const durableRoute=route+'?auto=0&durable=1'
+const recoverName='Recover saved answer (1)'
+const outboxList=(page:Page)=>page.evaluate(async({root,scope})=>{
+  const module=await import(root+'benchmarks/storage/indexeddb-prefix-outbox.mjs')
+  const db=await module.openPrefixOutbox()
+  try{return await db.list(scope)}finally{db.close()}
+},{root,scope})
+test('IndexedDB prefix view UI: durable intent survives tab closure before append and after lost acknowledgement',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context)
+  await page.goto(durableRoute);await ready(page)
+  await click(page,'q1 answer 0')
+  await fault(page,'failNextStage')
+  expect((await click(page,'q1 answer 1')).phase).toBe('write-failed')
+  await expect(status(page)).toHaveAttribute('data-durability','memory')
+  expect(await outboxList(page)).toEqual([])
+  expect((await read(page)).count).toBe(1)
+  const original=await pending(page);assert.ok(original)
+  // Retry the same in-memory operation; the outbox now commits, but the
+  // journal append aborts. Only this staged boundary is restart-recoverable.
+  await fault(page,'failNextAppend')
+  expect((await click(page,'Retry answer')).phase).toBe('write-failed')
+  expect(await pending(page)).toEqual(original)
+  await expect(status(page)).toHaveAttribute('data-durability','staged')
+  expect((await outboxList(page)).map((item:{id:string})=>item.id)).toEqual([original.answer.id])
+  expect((await read(page)).count).toBe(1)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(durableRoute);await ready(peer)
+    await click(peer,'q1 answer 2')
+    expect((await read(peer)).count).toBe(2)
+    // Close without executing unload handlers, then reopen the same origin.
+    await page.close({runBeforeUnload:false})
+    const reopened=await context.newPage()
+    try{
+      await reopened.goto(durableRoute);await ready(reopened)
+      await expect(status(reopened)).toHaveAttribute('data-recoverable','1')
+      await expect(historyCount(reopened,'q1')).toHaveText('2')
+      await reopened.getByRole('button',{name:recoverName,exact:true}).waitFor()
+      const recovered=await click(reopened,recoverName)
+      expect(recovered.phase).toBe('ready')
+      expect(recovered.metrics?.observedRevision).toBe(1)
+      let result=await canonical(reopened)
+      const row=result.rows.find(r=>r.id===original.answer.id)!
+      expect(row.clock).toBe(original.answer.clock)
+      expect(before(row)).toEqual([{answer:0,at:'2026-12-08T00:00:00.000Z'}])
+      expect(result.delta.count).toBe(3)
+      expect(await outboxList(reopened)).toEqual([])
+      await fault(reopened,'loseNextAcknowledgement')
+      expect((await click(reopened,'q1 answer 3')).phase).toBe('write-failed')
+      const lost=await pending(reopened);assert.ok(lost)
+      expect((await read(reopened)).count).toBe(4)
+      expect((await outboxList(reopened)).map((item:{id:string})=>item.id)).toEqual([lost.answer.id])
+      await reopened.close({runBeforeUnload:false})
+      const again=await context.newPage()
+      try{
+        await again.goto(durableRoute);await ready(again)
+        await expect(historyCount(again,'q1')).toHaveText('4')
+        const recoveredAck=await click(again,recoverName)
+        expect(recoveredAck.metrics?.added).toBe(0)
+        expect((await read(again)).count).toBe(4)
+        expect((await read(again)).rows.filter(r=>r.id===lost.answer.id)).toHaveLength(1)
+        await fault(again,'failNextCleanup')
+        const cleanup=await click(again,'q2 answer 1')
+        expect(cleanup.phase).toBe('ready')
+        expect(cleanup.metrics?.cleanupPending).toBe(true)
+        expect(await pending(again)).toBeNull()
+        await expect(historyCount(again,'q2')).toHaveText('1')
+        await expect(status(again)).toHaveAttribute('data-recoverable','1')
+        const cleaned=await click(again,recoverName)
+        expect(cleaned.metrics?.added).toBe(0)
+        expect(await outboxList(again)).toEqual([])
+        result=await canonical(again)
+        expect(result.delta.count).toBe(5)
+        expect((await state(again)).progress).toEqual(result.progress)
+        expect(await again.evaluate(()=>localStorage.length)).toBe(0)
+      }finally{await again.close()}
+    }finally{if(!reopened.isClosed())await reopened.close()}
+  }finally{await peer.close()}
+  console.log('N1 durable outbox restart: '+JSON.stringify({browser:context.browser()?.browserType().name(),
+    stageAbort:true,appendAbort:true,exactObservedView:true,closeWithoutUnload:true,lostAckDeduplicated:true,
+    cleanupAbortRetained:true,legacyUntouched:true}))
 })
