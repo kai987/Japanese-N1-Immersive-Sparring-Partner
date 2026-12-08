@@ -23,9 +23,9 @@ export function writeAuthorityMarker(value:AuthorityMarker){
   window.localStorage.setItem(learningAuthorityKey,raw)
   if(window.localStorage.getItem(learningAuthorityKey)!==raw)throw Error('Learning authority marker readback failed')
 }
-export async function withAuthorityLock<T>(action:()=>Promise<T>):Promise<T>{
+export async function withAuthorityLock<T>(action:()=>Promise<T>,wait=false):Promise<T>{
   if(!navigator.locks?.request)throw Error('このブラウザーは安全な保存方式の切り替えに対応していません。')
-  return navigator.locks.request(authorityLockName,{mode:'exclusive',ifAvailable:true},async lock=>{
+  return navigator.locks.request(authorityLockName,{mode:'exclusive',...(!wait?{ifAvailable:true}:{})},async lock=>{
     if(!lock)throw Error('別のタブで保存方式を確認中です。もう一度お試しください。')
     return action()
   })
