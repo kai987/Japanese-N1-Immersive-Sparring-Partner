@@ -97,6 +97,7 @@ export async function openCompactMixedSession(scope:string){
   if(!scopeValid(scope))throw Error('Invalid compact engine scope')
   const db=await openDatabase()
   let cached:Head|null=null,reader:CompactMixedJournal|null=null,closed=false,tail:Promise<unknown>=Promise.resolve()
+  let pinnedIdentity:{generation:string;baseDigest:string}|null=null
   const serial=<T>(work:()=>Promise<T>)=>{
     const task=tail.then(async()=>{if(closed)throw Error('Compact engine session closed');return work()})
     tail=task.catch(()=>{});return task
@@ -105,10 +106,12 @@ export async function openCompactMixedSession(scope:string){
   async function refreshNow(){
     const raw=await readHead(db,scope)
     if(!raw){
-      if(cached)throw Error('Compact engine head disappeared')
+      if(pinnedIdentity)throw Error('Compact engine head disappeared')
       return null
     }
     const pinned=checkHead(raw,scope)
+    if(pinnedIdentity&&(pinnedIdentity.generation!==pinned.generation||pinnedIdentity.baseDigest!==pinned.baseDigest))
+      throw Error('Compact engine journal identity changed')
     if(cached&&(cached.generation!==pinned.generation||cached.base!==pinned.base||
       cached.baseDigest!==pinned.baseDigest||cached.revision>pinned.revision))
       throw Error('Compact engine generation or head regressed')
@@ -139,12 +142,16 @@ export async function openCompactMixedSession(scope:string){
     if(verified.revision!==pinned.revision||verified.count!==pinned.count||verified.nodeCount!==pinned.nodeCount||
       verified.digest!==pinned.digest)throw Error('Compact pinned head mismatch')
     const result=reader.replay();cached=pinned
+    pinnedIdentity={generation:pinned.generation,baseDigest:pinned.baseDigest}
     return {head:{...pinned},records:result.records,mode:result.mode,pages,stores:result.stores,questions:result.questions}
   }
   const guardedRefresh=async()=>{try{return await refreshNow()}catch(error){invalidate();throw error}}
   return {
     refresh:()=>serial(guardedRefresh),
-    seed:(base:LearningRecords,delta:CompactDelta,abort=false)=>serial(async()=>{
+    seed:(inputBase:LearningRecords,inputDelta:CompactDelta,abort=false)=>{
+      const base=structuredClone(inputBase),delta=structuredClone(inputDelta)
+      return serial(async()=>{
+      if(pinnedIdentity)throw Error('Compact engine session already seeded')
       const staged=new CompactMixedJournal(base,delta.generation)
       staged.accept(delta)
       const result=staged.replay(),baseText=JSON.stringify(staged.snapshotBase())
@@ -166,10 +173,14 @@ export async function openCompactMixedSession(scope:string){
         }
         h.onsuccess=finish;r.onsuccess=finish
       })
-      reader=staged;cached=next.head
+      reader=staged;cached=next.head;pinnedIdentity={generation:next.head.generation,baseDigest:next.head.baseDigest}
       return {head:{...next.head},records:result.records}
-    }),
-    append:(expectedRevision:number,intents:MixedOperation[],abort=false)=>serial(async()=>{
+      })
+    },
+    append:(expectedRevision:number,input:MixedOperation[],abort=false)=>{
+      // Capture at the caller event, before waiting for a queued refresh.
+      const intents=structuredClone(input)
+      return serial(async()=>{
       try{
         if(!integer(expectedRevision))throw Error('Invalid compact expected revision')
         const current=await refreshNow()
@@ -198,7 +209,8 @@ export async function openCompactMixedSession(scope:string){
         return {head:{...next.head},records:result.records,mode:result.mode,pages:current.pages,
           stores:result.stores,questions:result.questions,added:delta.rows.length}
       }catch(error){invalidate();throw error}
-    }),
+      })
+    },
     close(){closed=true;db.close();invalidate()},
   }
 }
