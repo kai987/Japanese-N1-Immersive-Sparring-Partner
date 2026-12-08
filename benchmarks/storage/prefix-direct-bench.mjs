@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync,writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { PrefixReader } from './prefix-reader.ts'
+import { renderCompactCheckpoint, sealCompactCheckpoint } from './compact-prefix-checkpoint.ts'
 import { concentratedPrefix } from './prefix-fixture.ts'
 import { initialProgress,decodeProgress } from '../../src/lib/progress.ts'
 import { applyStorageMutations } from '../../src/lib/storageMerge.ts'
@@ -41,6 +42,43 @@ for(const count of [100,500,1000,5000,10000,50000]){
   }
   const item={count,acceptMs,stats:warm.stats,samples,medianMs:{direct:median(samples.direct),
     expanded:samples.expanded.length?median(samples.expanded):null}}
+  if([1000,10000,50000].includes(count)){
+    const priorStart=performance.now(),prior=reader.compactCheckpoint(initialProgress),buildMs=performance.now()-priorStart
+    const tail={answer:2,at:'2026-12-09T00:00:00.000Z'}
+    fixture.append('q',fixture.rows.at(-1).afterRef,tail,count+1,'tail')
+    reader.accept(fixture.delta(count))
+    const expected=reader.replayDirect(initialProgress).progress
+    assert.deepEqual(expected.readingAttempts.q,[...history,tail])
+    const samples={full:[],advance:[],render:[],total:[]}
+    const runFull=()=>{
+      const t=performance.now(),result=reader.replayDirect(initialProgress),ms=performance.now()-t
+      assert.deepEqual(result.progress,expected);samples.full.push(ms)
+    }
+    const runTail=()=>{
+      const t=performance.now(),result=reader.compactCheckpoint(initialProgress,prior.checkpoint),mid=performance.now()
+      const rendered=renderCompactCheckpoint(result.checkpoint,initialProgress),end=performance.now()
+      assert.deepEqual(result.work,{rows:1,encounterVisits:1,minimumVisits:0})
+      assert.deepEqual(rendered,expected)
+      samples.advance.push(mid-t);samples.render.push(end-mid);samples.total.push(end-t)
+    }
+    runFull();runTail()
+    for(const values of Object.values(samples))values.length=0
+    for(let round=0;round<5;round++){
+      if(round%2){runTail();runFull()}else{runFull();runTail()}
+    }
+    let sealedBytes=null,sealMs=null,sealBudgetRejected=false
+    const sealStart=performance.now()
+    try{
+      sealedBytes=Buffer.byteLength((await sealCompactCheckpoint(prior.checkpoint)).payload)
+      sealMs=performance.now()-sealStart
+    }catch(error){
+      if(!String(error).includes('size budget exceeded'))throw error
+      sealBudgetRejected=true
+    }
+    item.compactTail={buildMs,samples,medianMs:Object.fromEntries(Object.entries(samples).map(([key,values])=>[key,median(values)])),
+      sealedBytes,sealMs,sealBudgetRejected,rows:1,encounterVisits:1,minimumVisits:0,
+      scope:'Warm accepted reader; advance includes cloning summary, render includes complete output. Seal measured separately; no cold reopen or UI latency claim.'}
+  }
   results.push(item)
   console.log('N1 compact direct replay: '+JSON.stringify(item))
 }

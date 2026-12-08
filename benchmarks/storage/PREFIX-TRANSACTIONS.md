@@ -97,3 +97,56 @@ unique signatures. Real Chromium 5k persistence test additionally
 measures five full direct restores on the retrieved compact rows and
 checks complete state after a committed tail. Timings are Node compute
 after DB transport, not full production React UI or measured heap.
+
+
+## Compact incremental checkpoint (next isolated experiment)
+
+The new answer-only checkpoint consumes validated, revision-indexed prefix
+rows without expanding historic before arrays. A reader still validates
+the complete compact journal at cold reopen. It maintains an append-only
+revision order separately from canonical replay, checks that a saved
+checkpoint's revision/count/nodeCount identify a complete committed
+revision, and rejects late or collation-ambiguous rows instead of changing
+canonical encounter order. Nodes allocated by the lab have monotonically
+nondecreasing commit revisions; the reader now checks this invariant.
+
+For each question, retain the minimum multiplicity of each signature over
+all observed before histories, total additions, first canonical encounter
+order and latest answer. Minimum counts can only decrease. A newly seen
+signature has zero minimum if any older operation exists. When all minima
+are zero, no historic count scan is needed. Remember the prefix nodes
+encountered in before histories and their endpoints. For first-encounter
+order, walk a new path only until a previously seen ancestor, then visit
+new nodes root-to-leaf. To verify positive minima, stop if all minima
+have been observed or a previous before endpoint is an ancestor: every
+prior endpoint covers the current minima. Otherwise lower the minima to
+the exact counts in the new path. The work budget limits difficult branch
+intersections to two million node visits per advance; use full direct
+replay on rejection, never silently omit rows. Failed advances leave the
+old checkpoint unchanged. There is no worst-case O(delta) guarantee.
+
+The derived cache is sealed with a bounded SHA-256 payload including
+scope, exact legacy base, version, revision/count/nodeCount, boundary,
+signature summaries and reference sets. Open validates metadata,
+checksum, reference ranges, totals and output budget. Existing real IDB
+checkpoint CAS checks the same committed head and abort preserves the
+previous cache. This remains a cache in one trusted immutable lab DB,
+not proof against same-origin malicious modification or another DB with
+identical identifiers. No production data migration, compaction or
+deletion. Full compact rebuild remains available even when a large
+checkpoint exceeds the existing 4 MiB cache envelope budget.
+
+Unit gates: independent v1 comparison over 3,600 branching operations,
+non-prefix multiset minima, positive-minimum endpoint shortcuts, stale
+branches, late row rejection/rebuild, base/scope/checksum/head mismatch,
+10k unique-answer tail, fresh reader recovery and original checkpoint
+immutability. Real browser tests exercise saved compact checkpoint,
+CAS, transaction abort and reopen in Chromium/Firefox/WebKit. The
+existing 5k IDB experiment also checks one compact advance against full
+direct replay. The existing Node benchmark adds five paired full
+rebuild vs advance+render trials at 1k/10k/50k, separating clone/advance,
+output rendering and seal size/time. A one-row sequential tail should
+visit one new before node and zero minimum-count nodes; this is an
+algorithmic counter, not a latency result. Snapshot cloning, complete
+output rendering, sealing and cold validation still scale with history.
+No actual UI or real-device performance claim; full CI is required.
