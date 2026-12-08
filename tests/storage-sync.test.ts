@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { SharedStorage, exactReplayBudget, journalDecodeBudget, type StorageLike } from '../src/lib/sharedStorage.ts'
-import { applyStorageMutations, decodeStorageMutation, stableValue, storageChanges, storageJournalPrefix, type StorageMutation } from '../src/lib/storageMerge.ts'
+import { applyOrderedStorageMutations, applyStorageMutations, decodeStorageMutation, stableValue, storageChanges, storageJournalPrefix, type StorageMutation } from '../src/lib/storageMerge.ts'
 import { decodeCompleted, decodeProgress, initialProgress } from '../src/lib/progress.ts'
 import type { ReadingAttempt, StoredProgress } from '../src/types.ts'
 
@@ -464,4 +464,23 @@ test('raw journal identity never reuses a schema check for changed bytes, even w
   storage.setItem(prefix + 'same', JSON.stringify(payload('mastered')))
   state.refresh()
   assert.equal(state.getSnapshot().value.vocab.word, 'mastered')
+})
+
+
+test('preordered replay preserves canonical deduplication, chronology, attempts and base immutability', () => {
+  const attempt = { answer: 1, at: '2026-10-30T02:10:00.000Z' }
+  const mutations: StorageMutation[] = [
+    { version: 1, id: 'late', clock: 3, changes: [{ path: ['vocab', 'word'], kind: 'set', value: 'mastered' }] },
+    { version: 1, id: 'dup', clock: 2, changes: [{ path: ['vocab', 'word'], kind: 'set', value: 'invalid' }] },
+    { version: 1, id: 'a', clock: 1, changes: [{ path: ['readingAttempts', 'q'], kind: 'attempts', before: [], add: [attempt] }] },
+    { version: 1, id: 'b', clock: 1, changes: [{ path: ['readingAttempts', 'q'], kind: 'attempts', before: [], add: [attempt] }] },
+    { version: 1, id: 'dup', clock: 2, changes: [{ path: ['vocab', 'word'], kind: 'set', value: 'review' }] },
+    { version: 1, id: 'days', clock: 3, changes: [{ path: ['studyDates'], kind: 'members', remove: [], add: ['2026-10-30'] }] },
+  ]
+  const original = structuredClone({ base: initialProgress, mutations })
+  const ordered = [...new Map(mutations.map(row => [row.id, row])).values()].sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
+  const expected = { ...initialProgress, vocab: { word: 'mastered' as const }, readingAttempts: { q: [attempt, attempt] }, studyDates: ['2026-10-30'] }
+  assert.deepEqual(applyOrderedStorageMutations(initialProgress, ordered), expected)
+  assert.deepEqual(applyStorageMutations(initialProgress, mutations), expected)
+  assert.deepEqual({ base: initialProgress, mutations }, original)
 })

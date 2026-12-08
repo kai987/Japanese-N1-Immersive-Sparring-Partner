@@ -3,6 +3,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { SharedStorage, exactReplayBudget } from '../../src/lib/sharedStorage.ts'
 import { decodeProgress, initialProgress } from '../../src/lib/progress.ts'
+import { applyOrderedStorageMutations, applyStorageMutations } from '../../src/lib/storageMerge.ts'
+import { journalValidationBudget } from '../../src/lib/journalValidationCache.ts'
 import { historySizes, learningHistory } from './fixture.ts'
 
 const key = 'n1-progress', prefix = 'n1-record-journal-v1:n1-progress:'
@@ -45,6 +47,7 @@ function run(fixture, memoize) {
 }
 const median = values => [...values].sort((a,b) => a-b)[Math.floor(values.length / 2)]
 const results = []
+const orderedReplay = []
 for (const count of historySizes) {
   const fixture = learningHistory(count), samples = { reference: [], memo: [] }
   run(fixture, false); run(fixture, true)
@@ -57,9 +60,25 @@ for (const count of historySizes) {
   assert.equal(medians.reference.unchanged.keyEnumerations, medians.memo.unchanged.keyEnumerations)
   const result = { count, attempts: fixture.attemptCount, journalTextUnits: fixture.journalTextUnits, samples, medians }
   results.push(result)
+  // The durable reader already sorted/deduplicated this fixture. Compare
+  // only the redundant canonicalization cost, with identical replay work.
+  const rows = fixture.entries.map(([, raw]) => JSON.parse(raw))
+  const measureOrdered = mode => {
+    const start = performance.now()
+    const value = (mode === 'canonical' ? applyStorageMutations : applyOrderedStorageMutations)(initialProgress, rows)
+    const elapsed = performance.now() - start
+    assert.deepEqual(value, fixture.expected)
+    return elapsed
+  }
+  const orderSamples = { canonical: [], ordered: [] }
+  measureOrdered('canonical'); measureOrdered('ordered')
+  for (let round = 0; round < 7; round++) for (const mode of round % 2 ? ['ordered','canonical'] : ['canonical','ordered']) orderSamples[mode].push(measureOrdered(mode))
+  const orderedResult = { count, samples: orderSamples, medianMs: { canonical: median(orderSamples.canonical), ordered: median(orderSamples.ordered) } }
+  orderedReplay.push(orderedResult)
+  console.log('N1 ordered replay comparison: ' + JSON.stringify(orderedResult))
   console.log('N1 long history medians: ' + JSON.stringify({ count, attempts: fixture.attemptCount, journalTextUnits: fixture.journalTextUnits, medians }))
 }
-const report = { schema: 1, node: process.version, exactReplayBudget, results,
+const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay,
   scope: 'Paired Node measurements, same implementation with exact-replay reuse disabled/enabled, constant-time in-memory storage. Not real browser disk/event latency.' }
 if (process.env.N1_STORAGE_REPORT) {
   mkdirSync(dirname(process.env.N1_STORAGE_REPORT), { recursive: true })

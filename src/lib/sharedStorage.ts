@@ -1,5 +1,6 @@
 import type { Decoded } from './progress.ts'
-import { applyStorageMutations, decodeStorageMutation, stableValue, storageChanges, storageJournalPrefix, type StorageMutation } from './storageMerge.ts'
+import { applyOrderedStorageMutations, decodeStorageMutation, stableValue, storageChanges, storageJournalPrefix, type StorageMutation } from './storageMerge.ts'
+import { JournalValidationCache } from './journalValidationCache.ts'
 
 export interface StorageLike { readonly length: number; key(index: number): string | null; getItem(key: string): string | null; setItem(key: string, value: string): void }
 type Snapshot<T> = { value: T; failed: boolean; recovered: boolean }
@@ -49,7 +50,12 @@ export function readStorageMutations(storage: StorageLike, key: string): Storage
 function scanJournal(storage: StorageLike, key: string): RawJournalRow[] {
   const prefix = storageJournalPrefix(key)
   // Preserve enumeration order, including foreign duplicate mutation IDs.
-  const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((name): name is string => !!name?.startsWith(prefix))
+  const keys: string[] = []
+  const length = storage.length
+  for (let index = 0; index < length; index++) {
+    const name = storage.key(index)
+    if (name?.startsWith(prefix)) keys.push(name)
+  }
   return keys.map(name => ({ name, text: storage.getItem(name) }))
 }
 
@@ -86,7 +92,7 @@ export class SharedStorage<T> {
   private connections = 0
   private disconnectEvents: (() => void) | undefined
   private rejectedMutations = new Set<string>()
-  private checkedMutations = new Map<string, { encoded: string; valid: boolean }>()
+  private checkedMutations = new JournalValidationCache()
   private journalCache = new JournalDecodeCache()
   private encodings = new WeakMap<StorageMutation, string>()
   private exactReplay: ExactReplay<T> | undefined
@@ -132,32 +138,36 @@ export class SharedStorage<T> {
       catch { recovered = true }
     }
     if (cache) cache.projection = { text, parsed: { value, recovered } }
-    const mutations = [...new Map([...readJournal(rows, cache?.journals, this.journalCache, this.encodings), ...this.pending].map(item => [item.id, item])).values()]
-      .sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
+    const unique = new Map<string, StorageMutation>()
+    for (const mutation of readJournal(rows, cache?.journals, this.journalCache, this.encodings)) unique.set(mutation.id, mutation)
+    for (const mutation of this.pending) unique.set(mutation.id, mutation)
+    this.checkedMutations.prune(unique)
+    // Last value for a duplicate ID wins, with the original stable ordering.
+    const mutations = [...unique.values()].sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
     let accepted: StorageMutation[] = []
     const reject = (mutation: StorageMutation) => {
       if (!this.rejectedMutations.has(mutation.id)) recovered = true
       this.rejectedMutations.add(mutation.id)
     }
     const validOn = (base: T, mutation: StorageMutation) => {
-      try { return !this.decode(applyStorageMutations(base, [mutation])).recovered } catch { return false }
+      try { return !this.decode(applyOrderedStorageMutations(base, [mutation])).recovered } catch { return false }
     }
     for (const mutation of mutations) {
       const encoded = this.encodings.get(mutation) ?? JSON.stringify(mutation)
       this.encodings.set(mutation, encoded)
-      let checked = this.checkedMutations.get(mutation.id)
-      if (checked?.encoded !== encoded) {
+      let checked = this.checkedMutations.get(mutation.id, encoded)
+      if (!checked) {
         // Most edits affect one item. Validate that small edit against the empty
         // schema once, rather than walking the full saved record per journal row.
         checked = { encoded, valid: validOn(this.initial, mutation) }
-        this.checkedMutations.set(mutation.id, checked)
+        this.checkedMutations.remember(mutation.id, checked)
       }
-      if (checked.valid || validOn(applyStorageMutations(value, accepted), mutation)) accepted.push(mutation)
+      if (checked.valid || validOn(applyOrderedStorageMutations(value, accepted), mutation)) accepted.push(mutation)
       else reject(mutation)
     }
     let parsed: Decoded<T>
     try {
-      parsed = this.decode(applyStorageMutations(value, accepted))
+      parsed = this.decode(applyOrderedStorageMutations(value, accepted))
       if (parsed.recovered) throw new Error('Context-dependent invalid operation')
     } catch {
       // Generic decoders may have cross-field rules. Rare invalid input takes
@@ -166,12 +176,12 @@ export class SharedStorage<T> {
       let probe = value
       for (const mutation of mutations) {
         try {
-          const candidate = this.decode(applyStorageMutations(probe, [mutation]))
+          const candidate = this.decode(applyOrderedStorageMutations(probe, [mutation]))
           if (candidate.recovered) throw new Error('Invalid learning-record operation')
           probe = candidate.value; accepted.push(mutation)
         } catch { reject(mutation) }
       }
-      parsed = this.decode(applyStorageMutations(value, accepted))
+      parsed = this.decode(applyOrderedStorageMutations(value, accepted))
     }
     // A corrupt, later-masked operation must not advance the durable clock.
     for (const mutation of accepted) clock = Math.max(clock, mutation.clock)

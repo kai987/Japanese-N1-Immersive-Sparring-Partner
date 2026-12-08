@@ -92,11 +92,19 @@ function stringsOnly(values: unknown[]): values is string[] {
 
 /** A unique append-only journal survives concurrent localStorage read/write races. */
 export function applyStorageMutations<T>(base: T, mutations: StorageMutation[]): T {
-  let value: unknown = structuredClone(base)
-  const attemptChanges = new Map<string, StorageChange[]>()
   const unique = [...new Map(mutations.map(item => [item.id, item])).values()]
     .sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id))
-  for (const mutation of unique) for (const change of mutation.changes) {
+  return applyOrderedStorageMutations(base, unique)
+}
+
+/** Internal replay fast path. Input MUST already contain unique IDs in the
+ * clock/id order used above. SharedStorage's accepted rows are a subsequence
+ * of its sorted unique rows; single-row validation also satisfies this.
+ * External/backup callers retain the canonicalizing wrapper above. */
+export function applyOrderedStorageMutations<T>(base: T, ordered: readonly StorageMutation[]): T {
+  let value: unknown = structuredClone(base)
+  const attemptChanges = new Map<string, StorageChange[]>()
+  for (const mutation of ordered) for (const change of mutation.changes) {
     if (change.kind === 'attempts') {
       const key = JSON.stringify(change.path), list = attemptChanges.get(key) ?? []
       list.push(change); attemptChanges.set(key, list)
