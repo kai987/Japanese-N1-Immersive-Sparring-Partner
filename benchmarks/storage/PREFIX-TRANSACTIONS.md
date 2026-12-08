@@ -207,3 +207,52 @@ measurements include lab DOM and Playwright/browser effects, not the
 production React application. No timing-based release gate. Production
 integration still requires mixed operations, storage-version cutover,
 backup/restore and old-writer coordination validation.
+
+
+## Lossless portable prefix backup and atomic empty-scope restore
+
+This experiment archives the answer-only lab's committed head, nodes and
+rows, not a rendered progress snapshot or a derived checkpoint. The source
+is read in one readonly transaction; primary-key enumeration also catches
+hidden rows outside the revision range. Preserve original IDs, clocks,
+answer/time signatures, multiplicity, before/after references and commit
+revision groups. Version 1 binds the lab's fixed initialProgress v2 base.
+The archive codec checks exact shapes, scope, integer/size limits, parent
+ordering, revision continuity, unique transitions, batch sizes and node
+reachability within each allocating transaction, then recomputes direct
+replay. Canonically ordered records are sealed as a UTF-8 JSON payload
+using SHA-256. A checksum detects accidental damage, not authenticity.
+Unknown versions and unsupported bases fail closed. Limits: 100k rows and
+100k nodes, 48 MiB payload and 64 MiB envelope. These are validation
+ceilings, not a measured 100k capacity guarantee.
+
+Validate the complete archive before opening the destination transaction.
+Restore only to an empty lab scope; rewrite only the scope fields. Check
+head, all primary-key nodes/rows and derived checkpoint occupancy inside
+the same readwrite transaction that adds every node, row and head. Never
+overwrite, merge, delete or clear a scope. Abort rolls back all writes;
+concurrent restore/append cannot pass the empty check simultaneously.
+Restoring into an empty scope deliberately reserves that scope even when
+the archive has no rows. Exact IDs and tokens retain their meaning inside
+the relocated scope; a subsequent identical operation retry is idempotent.
+The source remains untouched. A portable archive can recover to a fresh
+browser context under the original scope or a new scope.
+
+Unit gates cover exact node/row roundtrip and independent v1 parity,
+canonical archive ordering, checksum and recomputed-checksum structural
+corruption, unsupported format/base, duplicate transition, orphan node,
+missing revision, ambiguous collation, empty backup and 10k concentrated
+history. Real three-browser gates cover abort and restart, occupied scope,
+hidden row, concurrent restore, same-ID retry/conflict, subsequent editing,
+cross-context portability and exact data equivalence. One 5k Chromium
+case observes archive bytes, export, validation and atomic restore time,
+with exact replay parity after reload. No timing release thresholds.
+
+The archive is a consistent point-in-time snapshot; it does not include
+later writes, pending in-memory intents, existing production localStorage
+stores or derived caches. No production import, activation, migration,
+file-download UI or destructive replacement. SHA-256 does not authorize
+untrusted data, and preserving clocks/IDs is not a guarantee of identical
+locale-sensitive ordering across unrelated OS/browser locales. Production
+mixed-operation backup, bounded memory at 100k, crash-proof pending
+recovery and old-writer cutover remain separate admission gates.
