@@ -24,6 +24,7 @@ import { getCompoundSeriesForWord } from './lib/compoundCatalog'
 import type { CompoundVocabularyOrigin } from './components/CompoundVerbs'
 import { Icon } from './components/StudyUI'
 import { ResourceBoundary } from './components/ResourceBoundary'
+import { EmergencyBackupButton } from './components/EmergencyBackupButton'
 import { AudioScope } from './components/AudioScope'
 import { reloadWithSearch } from './lib/resourceRecovery'
 import { useAppNavigation } from './hooks/useAppNavigation'
@@ -364,6 +365,7 @@ export default function App() {
           {storageStates.some(state => state.failed) ? <div className="storage-notice" role="alert">
             <p>このブラウザーに学習記録を保存できません。学習は続けられますが、ページを閉じると今回の変更が失われる可能性があります。</p>
             <button className="text-btn" onClick={() => storageStates.forEach(state => state.retry())}>保存を再試行</button>
+            <EmergencyBackupButton />
           </div> : storageStates.some(state => state.recovered) ? <div className="storage-notice" role="status">
             <p>保存データの一部を読み込めなかったため、その部分を初期状態に戻しました。読み込めた学習記録は保持しています。</p>
             <button className="text-btn" onClick={() => storageStates.forEach(state => state.dismiss())}>閉じる</button>

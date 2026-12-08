@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { SharedStorage, type StorageLike } from '../src/lib/sharedStorage.ts'
 import { decodeProgress, initialProgress } from '../src/lib/progress.ts'
 import { storageJournalPrefix } from '../src/lib/storageMerge.ts'
-import { historySizes, learningHistory } from '../benchmarks/storage/fixture.ts'
+import { historySizes, ultraHistorySizes, learningHistory } from '../benchmarks/storage/fixture.ts'
 
 class IndexedStorage implements StorageLike {
   private keys: string[]
@@ -14,7 +14,7 @@ class IndexedStorage implements StorageLike {
   getItem(key: string) { return this.values.get(key) ?? null }
   setItem(key: string, value: string) { if (!this.values.has(key)) this.keys.push(key); this.values.set(key, value) }
 }
-for (const count of historySizes) test('long mixed history preserves ' + count + ' operations, attempts and stale-tab changes', () => {
+for (const count of [...historySizes, ...ultraHistorySizes]) test('long mixed history preserves ' + count + ' operations, attempts and stale-tab changes', () => {
   const key = 'n1-progress', fixture = learningHistory(count), storage = new IndexedStorage(fixture.entries)
   storage.setItem(key, JSON.stringify(initialProgress))
   const a = new SharedStorage(key, initialProgress, decodeProgress, () => storage)

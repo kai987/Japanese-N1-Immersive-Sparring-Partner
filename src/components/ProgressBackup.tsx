@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
-import { backupSummary, createProgressBackup, importBrowserLearningRecords, MAX_BACKUP_BYTES, parseProgressBackup, readBrowserLearningRecords, type ProgressBackup as Backup } from '../lib/progressBackup'
-import { tokyoDate } from '../lib/progress'
+import { backupSummary, downloadBrowserLearningRecords, importBrowserLearningRecords, MAX_BACKUP_BYTES, parseProgressBackup, type ProgressBackup as Backup } from '../lib/progressBackup'
 import '../progress-backup.css'
 
 export default function ProgressBackup() {
@@ -12,12 +11,10 @@ export default function ProgressBackup() {
   const summary = preview ? backupSummary(preview.records) : null
   const exportRecords = () => {
     try {
-      const backup = createProgressBackup(readBrowserLearningRecords())
-      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2) + '\n'], { type: 'application/json' }))
-      const link = document.createElement('a')
-      link.href = url; link.download = `n1-learning-records-${tokyoDate()}.json`; link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setError(''); setMessage('学習記録をファイルに保存しました。ファイルは端末内で大切に保管してください。')
+      const { importable } = downloadBrowserLearningRecords()
+      setError(''); setMessage(importable
+        ? '学習記録のダウンロードを開始しました。ファイルは端末内で大切に保管してください。'
+        : '全記録のダウンロードを開始しました。2 MBを超えるため、現在の取り込み機能ではこのファイルを直接復元できません。削除せずに保管してください。')
     } catch (error) { setMessage(''); setError(error instanceof Error ? error.message : '学習記録を保存できませんでした。') }
   }
   const chooseFile = async (file: File | undefined) => {

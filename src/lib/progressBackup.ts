@@ -1,4 +1,4 @@
-import { decodeCompleted, decodeProgress, decodeTheme, initialProgress, isRecord } from './progress.ts'
+import { decodeCompleted, decodeProgress, decodeTheme, initialProgress, isRecord, tokyoDate } from './progress.ts'
 import { decodeLiveProgress, initialLiveProgress, liveProgressKey, type LiveProgress } from './liveReactions.ts'
 import { mergeAttemptHistory } from './storageMerge.ts'
 import { sharedStorage } from './sharedStorage.ts'
@@ -32,6 +32,16 @@ export function validateLearningRecords(input: unknown): LearningRecords {
 export function createProgressBackup(records: LearningRecords, now = new Date()): ProgressBackup {
   return { application: 'japanese-n1-learning-records', version: 1, exportedAt: now.toISOString(), records: validateLearningRecords(records) }
 }
+/** Keep the emergency export readable by the existing import limit where
+ * possible. Never truncate a large history just to fit the limit. */
+export function serializeProgressBackup(backup: ProgressBackup): { text: string; importable: boolean } {
+  const utf8 = new TextEncoder()
+  const readable = JSON.stringify(backup, null, 2) + '\n'
+  if (utf8.encode(readable).byteLength <= MAX_BACKUP_BYTES) return { text: readable, importable: true }
+  const compact = JSON.stringify(backup)
+  return { text: compact, importable: utf8.encode(compact).byteLength <= MAX_BACKUP_BYTES }
+}
+
 export function parseProgressBackup(text: string): ProgressBackup {
   if (new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) throw new Error('2 MB以下の学習記録ファイルを選んでください。')
   let input: unknown
@@ -76,6 +86,19 @@ export function readBrowserLearningRecords(): LearningRecords {
   for (const key of learningRecordKeys) { stores[key].refresh(false); records[key] = stores[key].getSnapshot().value }
   return validateLearningRecords(records)
 }
+/** Synchronous, offline-capable export from all four stores, including
+ * pending operations in this window. No storage write or upload is needed. */
+export function downloadBrowserLearningRecords(): { importable: boolean } {
+  const { text, importable } = serializeProgressBackup(createProgressBackup(readBrowserLearningRecords()))
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  try {
+    const link = document.createElement('a')
+    link.href = url; link.download = `n1-learning-records-${tokyoDate()}.json`
+    link.click()
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 1000) }
+  return { importable }
+}
+
 export function importBrowserLearningRecords(backup: ProgressBackup): LearningRecords {
   const stores = browserStores(), merged = mergeLearningRecords(readBrowserLearningRecords(), backup.records)
   stores['n1-progress'].update(previous => mergeLearningRecords({ ...merged, 'n1-progress': previous }, backup.records)['n1-progress'])
