@@ -12,7 +12,7 @@ const files=[
   'benchmarks/storage/learning-cutover-admission.ts','benchmarks/storage/indexeddb-learning-admission.ts',
   'benchmarks/storage/learning-writer-coordination.ts','benchmarks/storage/indexeddb-mixed-learning.ts',
   'src/lib/learningArchive.ts','src/lib/learningArchiveMigration.ts',
-  'src/lib/compactMixedJournal.ts','src/lib/compactMixedEngine.ts',
+  'src/lib/compactMixedJournal.ts','src/lib/compactMixedEngine.ts','src/lib/legacyReconciliation.ts',
   'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
   'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
 ]
@@ -460,4 +460,65 @@ test('IndexedDB learning admission: compact mixed engine persists atomic deltas 
     expect(await capture(page)).toEqual(source)
     await page.evaluate(()=> (window as any).compactSession.close())
   }finally{await peer.close()}
+})
+
+test('IndexedDB learning admission: anchored event journal reconciles unaware legacy tabs atomically',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const scope='lab-anchor-reconcile',engine=root+'src/lib/compactMixedEngine.ts',source=await capture(page)
+  const initial=validateLearningSource(source).records
+  const initialCount=initial['n1-progress'].readingAttempts.q.length
+  const open=async(target:Page)=>target.evaluate(async({engine,scope})=>{
+    const mod=await import(engine)
+    ;(window as any).anchorSession=await mod.openCompactMixedSession(scope)
+  },{engine,scope})
+  await open(page)
+  const seedAnchor=(abort=false)=>page.evaluate(async({source,abort})=>
+    (window as any).anchorSession.seedLegacy(source,'anchored-event-generation',abort),{source,abort})
+  const refresh=(target:Page)=>target.evaluate(()=> (window as any).anchorSession.refresh())
+  await assert.rejects(seedAnchor(true),/Injected compact seed abort/)
+  expect(await refresh(page)).toBeNull()
+  const seeded=await seedAnchor()
+  expect(seeded.records).toEqual(initial)
+  expect(seeded.head.mode).toBe('event-v2')
+  const clock=seeded.maxClock+10
+  const attempt=initial['n1-progress'].readingAttempts.q[0]
+  const op={store:'n1-progress',mutation:{version:1,id:'idb-only',clock,changes:[
+    {kind:'set',path:['readingAnswers','q'],value:attempt.answer},
+    {kind:'attempts',path:['readingAttempts','q'],before:[],add:[attempt]},
+  ]}}
+  const local=await page.evaluate(async op=>(window as any).anchorSession.append(0,[op]),op)
+  expect(local.records['n1-progress'].readingAttempts.q).toHaveLength(initialCount+1)
+  expect(await capture(page)).toEqual(source)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route)
+    const mutation={...op.mutation,id:'old-tab-added',clock:clock+1}
+    const name='n1-record-journal-v1:n1-progress:'+mutation.id,raw=JSON.stringify(mutation)
+    await peer.evaluate(({name,raw})=>localStorage.setItem(name,raw),{name,raw})
+    await expect.poll(()=>page.evaluate(name=>localStorage.getItem(name),name)).toBe(raw)
+    const advanced=await capture(page)
+    const reconcile=(target:Page,revision:number,abort=false)=>target.evaluate(async({advanced,revision,abort})=>
+      (window as any).anchorSession.reconcileLegacy(advanced,revision,abort),{advanced,revision,abort})
+    await assert.rejects(reconcile(page,local.head.revision,true),/Injected compact append abort/)
+    expect((await refresh(page)).head.revision).toBe(local.head.revision)
+    await open(peer)
+    const accepted=await reconcile(peer,local.head.revision)
+    expect(accepted.records['n1-progress'].readingAttempts.q).toHaveLength(initialCount+2)
+    expect((await reconcile(page,accepted.head.revision)).added).toBe(0)
+    expect((await refresh(page)).records).toEqual(accepted.records)
+    const historic=JSON.parse(source.stores[0].rows[0].raw)
+    await assert.rejects(page.evaluate(async({historic,revision})=>(window as any).anchorSession.append(revision,[{store:'n1-progress',mutation:historic}]),
+      {historic,revision:accepted.head.revision}),/already included/)
+    const divergent=structuredClone(advanced);divergent.stores[2].projection=JSON.stringify('light')
+    await assert.rejects(page.evaluate(async({divergent,revision})=>(window as any).anchorSession.reconcileLegacy(divergent,revision),
+      {divergent,revision:accepted.head.revision}),/projection diverged/)
+    expect((await refresh(page)).records).toEqual(accepted.records)
+    expect(await capture(page)).toEqual(advanced)
+    expect(await peer.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
+  }finally{
+    await page.evaluate(()=>(window as any).anchorSession.close())
+    await peer.evaluate(()=>(window as any).anchorSession?.close())
+    await peer.close()
+  }
 })
