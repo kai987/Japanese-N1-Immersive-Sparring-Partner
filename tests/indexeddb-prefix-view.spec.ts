@@ -424,3 +424,73 @@ test('IndexedDB prefix view UI: durable intent survives tab closure before appen
     stageAbort:true,appendAbort:true,exactObservedView:true,closeWithoutUnload:true,lostAckDeduplicated:true,
     cleanupAbortRetained:true,legacyUntouched:true}))
 })
+
+
+type DurableIntent={question:string;before:ReadingAttempt[];beforeMode:'explicit';observedRevision:number;answer:Answer}
+const outboxPath=root+'benchmarks/storage/indexeddb-prefix-outbox.mjs'
+const makeIntent=(id:string,clock=1):DurableIntent=>({question:'q1',before:[],beforeMode:'explicit',
+  observedRevision:0,answer:{id,clock,answer:1,at:null}})
+const stageIntent=(page:Page,scope:string,input:DurableIntent)=>page.evaluate(async({outboxPath,scope,input})=>{
+  const module=await import(outboxPath),db=await module.openPrefixOutbox()
+  try{return await db.stage(scope,input)}finally{db.close()}
+},{outboxPath,scope,input})
+const deliverIntent=(page:Page,scope:string,id:string)=>page.evaluate(async({outboxPath,scope,id})=>{
+  const module=await import(outboxPath),db=await module.openPrefixOutbox()
+  try{return await db.deliver(scope,id)}finally{db.close()}
+},{outboxPath,scope,id})
+test('IndexedDB prefix view UI: durable outbox concurrent delivery, capacity and corrupted evidence',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(durableRoute);await ready(page)
+  const item=makeIntent('shared')
+  expect(await stageIntent(page,scope,item)).toMatchObject({alreadyStaged:false})
+  expect(await stageIntent(page,scope,item)).toMatchObject({alreadyStaged:true})
+  await assert.rejects(stageIntent(page,scope,{...item,answer:{...item.answer,answer:3}}),/Conflicting durable operation ID/)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(durableRoute);await ready(peer)
+    const results=await Promise.all([deliverIntent(page,scope,'shared'),deliverIntent(peer,scope,'shared')])
+    expect(results.filter(r=>r.status==='committed').length).toBeGreaterThanOrEqual(1)
+    expect(results.every(r=>['committed','missing'].includes(r.status))).toBe(true)
+    expect((await read(page)).rows.map(row=>row.id)).toEqual(['shared'])
+    expect(await outboxList(page)).toEqual([])
+    const behind={...makeIntent('behind'),observedRevision:3}
+    await stageIntent(page,scope,behind)
+    await assert.rejects(deliverIntent(page,scope,'behind'),/source revision is no longer available/)
+    expect((await read(page)).count).toBe(1)
+    expect((await outboxList(page)).map((r:{id:string})=>r.id)).toEqual(['behind'])
+    for(let i=0;i<7;i++)await stageIntent(page,scope,makeIntent('capacity-'+i,i+2))
+    await assert.rejects(stageIntent(page,scope,makeIntent('over')),/capacity exceeded/)
+    expect((await outboxList(page))).toHaveLength(8)
+    // Corrupted payload remains on disk and cannot authorize delivery.
+    await page.evaluate(async scope=>{
+      const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+        const request=indexedDB.open('n1-prefix-outbox-lab-v1',1)
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)
+      })
+      try{
+        await new Promise<void>((resolve,reject)=>{
+          const tx=db.transaction('pending','readwrite'),store=tx.objectStore('pending')
+          const request=store.get([scope,'capacity-0'])
+          request.onsuccess=()=>store.put({...request.result,raw:request.result.raw+' '})
+          tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error)
+        })
+      }finally{db.close()}
+    },scope)
+    await assert.rejects(deliverIntent(page,scope,'capacity-0'),/checksum or identity mismatch/)
+    await assert.rejects(outboxList(page),/checksum or identity mismatch/)
+    expect((await read(page)).count).toBe(1)
+    const preserved=await page.evaluate(async scope=>{
+      const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+        const request=indexedDB.open('n1-prefix-outbox-lab-v1',1)
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)
+      })
+      try{return await new Promise<boolean>((resolve,reject)=>{
+        const request=db.transaction('pending').objectStore('pending').get([scope,'capacity-0'])
+        request.onsuccess=()=>resolve(!!request.result?.raw.endsWith(' '))
+        request.onerror=()=>reject(request.error)
+      })}finally{db.close()}
+    },scope)
+    expect(preserved).toBe(true)
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+  }finally{await peer.close()}
+})
