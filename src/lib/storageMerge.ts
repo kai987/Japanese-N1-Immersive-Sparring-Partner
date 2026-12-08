@@ -117,11 +117,80 @@ export function applyStorageMutations<T>(base: T, mutations: StorageMutation[]):
   return applyOrderedStorageMutations(base, unique)
 }
 
+type SignatureSummary = { value: unknown; minimumBefore: number; beforeChanges: number; additions: number }
+type AttemptReplayMode = 'auto' | 'reference' | 'numeric'
+function referenceAttemptSummary(changes: readonly StorageChange[]) {
+  const signatures = new Map<string, SignatureSummary>()
+  const signatureFor = (key: string, example: unknown) => {
+    let entry = signatures.get(key)
+    if (!entry) {
+      entry = { value: example, minimumBefore: Infinity, beforeChanges: 0, additions: 0 }
+      signatures.set(key, entry)
+    }
+    return entry
+  }
+  // Each stored history is counted once. Recounting every history for every
+  // distinct attempt makes replay cubic as one question's history grows.
+  for (const change of changes) {
+    for (const [signature, item] of counts(change.before ?? [], stableAttemptValue)) {
+      const entry = signatureFor(signature, item.value)
+      entry.minimumBefore = Math.min(entry.minimumBefore, item.count)
+      entry.beforeChanges++
+    }
+    for (const [signature, item] of counts(change.add ?? [], stableAttemptValue)) signatureFor(signature, item.value).additions += item.count
+  }
+  return signatures
+}
+
+// Intern exact canonical signatures to integer IDs once per question.
+// Reuse per-group count arrays instead of allocating a Map and one
+// object per distinct signature for each historical before list.
+// The first group's LAST representative is retained, matching counts()
+// even when equivalent object keys have different insertion order.
+function numericAttemptSummary(changes: readonly StorageChange[]): [string, SignatureSummary][] {
+  const index = new Map<string, number>()
+  const keys: string[] = [], values: unknown[] = []
+  const minima: number[] = [], beforeChanges: number[] = [], additions: number[] = []
+  const firstGroup: number[] = [], epochs: number[] = [], local: number[] = [], touched: number[] = []
+  let epoch = 0
+  const group = (items: unknown[], before: boolean) => {
+    epoch++
+    touched.length = 0
+    for (const value of items) {
+      const signature = stableAttemptValue(value)
+      let id = index.get(signature)
+      if (id === undefined) {
+        id = keys.length
+        index.set(signature, id)
+        keys.push(signature); values.push(value)
+        minima.push(Infinity); beforeChanges.push(0); additions.push(0)
+        firstGroup.push(epoch); epochs.push(0); local.push(0)
+      }
+      if (firstGroup[id] === epoch) values[id] = value
+      if (epochs[id] !== epoch) {
+        epochs[id] = epoch; local[id] = 1; touched.push(id)
+      } else local[id]++
+    }
+    for (const id of touched) {
+      if (before) {
+        minima[id] = Math.min(minima[id], local[id])
+        beforeChanges[id]++
+      } else additions[id] += local[id]
+    }
+  }
+  for (const change of changes) {
+    group(change.before ?? [], true)
+    group(change.add ?? [], false)
+  }
+  return keys.map((key, id) => [key, { value: values[id], minimumBefore: minima[id],
+    beforeChanges: beforeChanges[id], additions: additions[id] }])
+}
+
 /** Internal replay fast path. Input MUST already contain unique IDs in the
  * clock/id order used above. SharedStorage's accepted rows are a subsequence
  * of its sorted unique rows; single-row validation also satisfies this.
  * External/backup callers retain the canonicalizing wrapper above. */
-export function applyOrderedStorageMutations<T>(base: T, ordered: readonly StorageMutation[]): T {
+export function applyOrderedStorageMutations<T>(base: T, ordered: readonly StorageMutation[], attemptMode: AttemptReplayMode = 'auto'): T {
   let value: unknown = structuredClone(base)
   const attemptChanges = new Map<string, StorageChange[]>()
   for (const mutation of ordered) for (const change of mutation.changes) {
@@ -151,25 +220,8 @@ export function applyOrderedStorageMutations<T>(base: T, ordered: readonly Stora
   }
   for (const [key, changes] of attemptChanges) {
     const path = JSON.parse(key) as string[], current = at(value, path), currentCounts = counts(Array.isArray(current) ? current : [], stableAttemptValue)
-    const signatures = new Map<string, { value: unknown; minimumBefore: number; beforeChanges: number; additions: number }>()
-    const signatureFor = (key: string, example: unknown) => {
-      let entry = signatures.get(key)
-      if (!entry) {
-        entry = { value: example, minimumBefore: Infinity, beforeChanges: 0, additions: 0 }
-        signatures.set(key, entry)
-      }
-      return entry
-    }
-    // Each stored history is counted once. Recounting every history for every
-    // distinct attempt makes replay cubic as one question's history grows.
-    for (const change of changes) {
-      for (const [signature, item] of counts(change.before ?? [], stableAttemptValue)) {
-        const entry = signatureFor(signature, item.value)
-        entry.minimumBefore = Math.min(entry.minimumBefore, item.count)
-        entry.beforeChanges++
-      }
-      for (const [signature, item] of counts(change.add ?? [], stableAttemptValue)) signatureFor(signature, item.value).additions += item.count
-    }
+    const numeric = attemptMode === 'numeric' || (attemptMode === 'auto' && changes.length >= 16)
+    const signatures = numeric ? numericAttemptSummary(changes) : referenceAttemptSummary(changes)
     for (const [signature, entry] of signatures) {
       // A signature absent from any earlier projection has a baseline of zero.
       const baseline = entry.beforeChanges === changes.length ? entry.minimumBefore : 0
