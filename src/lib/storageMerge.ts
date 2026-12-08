@@ -17,9 +17,29 @@ const stableReplacer = (_key: string, item: unknown) => record(item)
 export const stableValue = (value: unknown): string => value === null || typeof value !== 'object' && typeof value !== 'function'
   ? JSON.stringify(value) : JSON.stringify(value, stableReplacer)
 const same = (a: unknown, b: unknown) => Object.is(a, b) || stableValue(a) === stableValue(b)
-const counts = (values: unknown[]) => {
+// Ordinary persisted attempts contain exactly two enumerable JSON fields.
+// Match stableValue byte for byte; extended legacy metadata and other
+// values retain the generic canonical serializer.
+export function stableAttemptValue(value: unknown): string {
+  if (record(value) && Object.getPrototypeOf(value) === Object.prototype &&
+      Object.keys(value).length === 2 && !('toJSON' in value)) {
+    // Check descriptors before reading values. Accessor-backed properties
+    // must retain the generic serializer's read order and read count.
+    const answer = Object.getOwnPropertyDescriptor(value, 'answer')
+    const at = Object.getOwnPropertyDescriptor(value, 'at')
+    if (answer?.enumerable && at?.enumerable && own(answer, 'value') && own(at, 'value')) {
+      const a: unknown = answer.value, t: unknown = at.value
+      if (typeof a === 'number' && Number.isInteger(a) && a >= 0 && a < 4 &&
+          (t === null || typeof t === 'string')) {
+        return '{"answer":' + JSON.stringify(a) + ',"at":' + JSON.stringify(t) + '}'
+      }
+    }
+  }
+  return stableValue(value)
+}
+const counts = (values: unknown[], keyFor = stableValue) => {
   const result = new Map<string, { value: unknown; count: number }>()
-  for (const value of values) { const key = stableValue(value), prior = result.get(key); result.set(key, { value, count: (prior?.count ?? 0) + 1 }) }
+  for (const value of values) { const key = keyFor(value), prior = result.get(key); result.set(key, { value, count: (prior?.count ?? 0) + 1 }) }
   return result
 }
 const addedItems = (before: unknown[], after: unknown[]) => {
@@ -76,7 +96,7 @@ function sortAttempts(values: unknown[]): ReadingAttempt[] {
 /** Idempotent union used by backup imports; keep legitimate repeated legacy attempts. */
 export function mergeAttemptHistory(...histories: ReadingAttempt[][]): ReadingAttempt[] {
   const result = new Map<string, { value: unknown; count: number }>()
-  for (const history of histories) for (const [key, item] of counts(history)) {
+  for (const history of histories) for (const [key, item] of counts(history, stableAttemptValue)) {
     if ((result.get(key)?.count ?? 0) < item.count) result.set(key, item)
   }
   return sortAttempts([...result.values()].flatMap(item => Array.from({ length: item.count }, () => item.value)))
@@ -130,7 +150,7 @@ export function applyOrderedStorageMutations<T>(base: T, ordered: readonly Stora
     }
   }
   for (const [key, changes] of attemptChanges) {
-    const path = JSON.parse(key) as string[], current = at(value, path), currentCounts = counts(Array.isArray(current) ? current : [])
+    const path = JSON.parse(key) as string[], current = at(value, path), currentCounts = counts(Array.isArray(current) ? current : [], stableAttemptValue)
     const signatures = new Map<string, { value: unknown; minimumBefore: number; beforeChanges: number; additions: number }>()
     const signatureFor = (key: string, example: unknown) => {
       let entry = signatures.get(key)
@@ -143,12 +163,12 @@ export function applyOrderedStorageMutations<T>(base: T, ordered: readonly Stora
     // Each stored history is counted once. Recounting every history for every
     // distinct attempt makes replay cubic as one question's history grows.
     for (const change of changes) {
-      for (const [signature, item] of counts(change.before ?? [])) {
+      for (const [signature, item] of counts(change.before ?? [], stableAttemptValue)) {
         const entry = signatureFor(signature, item.value)
         entry.minimumBefore = Math.min(entry.minimumBefore, item.count)
         entry.beforeChanges++
       }
-      for (const [signature, item] of counts(change.add ?? [])) signatureFor(signature, item.value).additions += item.count
+      for (const [signature, item] of counts(change.add ?? [], stableAttemptValue)) signatureFor(signature, item.value).additions += item.count
     }
     for (const [signature, entry] of signatures) {
       // A signature absent from any earlier projection has a baseline of zero.

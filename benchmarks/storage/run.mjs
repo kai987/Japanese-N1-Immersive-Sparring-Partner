@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { SharedStorage, exactReplayBudget } from '../../src/lib/sharedStorage.ts'
 import { decodeProgress, initialProgress } from '../../src/lib/progress.ts'
-import { applyOrderedStorageMutations, applyStorageMutations } from '../../src/lib/storageMerge.ts'
+import { applyOrderedStorageMutations, applyStorageMutations, stableValue, stableAttemptValue } from '../../src/lib/storageMerge.ts'
 import { journalValidationBudget } from '../../src/lib/journalValidationCache.ts'
 import { historySizes, ultraHistorySizes, learningHistory } from './fixture.ts'
 
@@ -91,7 +91,28 @@ for (const count of ultraHistorySizes) {
   ultra.push(item)
   console.log('N1 ultra history medians: '+JSON.stringify({ count, attempts:item.attempts, journalTextUnits:item.journalTextUnits, medians }))
 }
-const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra,
+// Compare the exact same canonical keys, including equal timestamps,
+// reversed property insertion order and a small legacy-metadata fraction.
+const attemptSignatures=[]
+for(const count of [10000,100000]){
+  const attempts=Array.from({length:count},(_,i)=>{
+    const at=i%9===0?null:new Date(Date.UTC(2026,11,8)+(i%1000)*1000).toISOString(),answer=i%4
+    return i%31===0?{answer,at,legacy:{b:1,a:2}}:i%2?{at,answer}:{answer,at}
+  })
+  const reference=attempts.map(stableValue)
+  const samples={generic:[],specialized:[]}
+  const run=(mode)=>{
+    const t=performance.now(),keys=attempts.map(mode==='generic'?stableValue:stableAttemptValue),elapsed=performance.now()-t
+    assert.deepEqual(keys,reference)
+    return elapsed
+  }
+  run('generic');run('specialized')
+  for(let i=0;i<5;i++)for(const mode of i%2?['specialized','generic']:['generic','specialized'])samples[mode].push(run(mode))
+  const item={count,samples,medianMs:{generic:median(samples.generic),specialized:median(samples.specialized)}}
+  attemptSignatures.push(item)
+  console.log('N1 canonical attempt signature comparison: '+JSON.stringify(item))
+}
+const report = { schema: 1, node: process.version, exactReplayBudget, journalValidationBudget, results, orderedReplay, ultra, attemptSignatures,
   scope: 'Paired Node measurements, same implementation with exact-replay reuse disabled/enabled, constant-time in-memory storage. Not real browser disk/event latency.' }
 if (process.env.N1_STORAGE_REPORT) {
   mkdirSync(dirname(process.env.N1_STORAGE_REPORT), { recursive: true })
