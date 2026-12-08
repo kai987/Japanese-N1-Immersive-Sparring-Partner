@@ -31,6 +31,7 @@ export class PrefixReader{
   private adaptive:AdaptiveCache|undefined
   private nodes:PrefixNode[]=[]
   private committed=new Map<string,PrefixRow>()
+  private recentAfter=new Map<string,number>()
   // Append-only revision order, separate from canonical replay order.
   private committedOrder:PrefixRow[]=[]
   private revision=0
@@ -79,7 +80,10 @@ export class PrefixReader{
     // All checks precede installation. Failed delta leaves old state intact.
     for(const node of incoming)this.nodes.push(node)
     for(const row of acceptedRows)this.committed.set(row.id,row)
-    for(const row of acceptedRows.sort((a,b)=>a.revision-b.revision))this.committedOrder.push(row)
+    for(const row of acceptedRows.sort((a,b)=>a.revision-b.revision)){
+      this.committedOrder.push(row)
+      this.recentAfter.set(row.question,row.afterRef)
+    }
     this.revision=delta.revision;this.count=delta.count
   }
   history(token:PrefixToken):ReadingAttempt[]{
@@ -94,6 +98,15 @@ export class PrefixReader{
       items[i]=structuredClone(n.attempt);ref=n.parent
     }
     return items
+  }
+  /** A recent accepted receipt is only a candidate, not authority for
+   * the displayed merged view. The caller must compare exact ancestry.
+   * This bounded one-candidate index is reconstructed on cold reopen. */
+  recentToken(key:string):PrefixToken|undefined{
+    const ref=this.recentAfter.get(key)
+    if(ref===undefined)return undefined
+    const node=this.nodes[ref-1]
+    return {scope:this.scope,question:key,ref,depth:node.depth}
   }
   /** Exact token comparison without allocating an expanded history or
    * cloning every attempt. Walk backwards through the validated ancestry. */

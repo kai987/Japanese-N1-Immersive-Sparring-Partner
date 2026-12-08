@@ -68,6 +68,8 @@ export function openPrefixLab(){
       db.onversionchange=()=>db.close()
       resolve({close:()=>db.close(),appendSequence:(scope,question,before,answers,options)=>appendSequence(db,scope,question,before,answers,options),
         readSince:(scope,since=0)=>readSince(db,scope,since),
+        readHead:scope=>readHead(db,scope),
+        readWindow:(scope,since,pinned,budget=2048)=>readWindow(db,scope,since,pinned,budget),
         saveCheckpoint:(envelope,nodeCount,options)=>saveCheckpoint(db,envelope,nodeCount,options),
         loadCheckpoint:scope=>loadCheckpoint(db,scope),
         exportBackup:scope=>exportBackup(db,scope),
@@ -193,6 +195,64 @@ function readSince(db,scope,since){
       }
       request(tx.objectStore('nodes').index('revision').getAll(range),value=>{nodes=value;finish()})
       request(tx.objectStore('rows').index('revision').getAll(range),value=>{rows=value;finish()})
+    })
+  })
+}
+
+
+// A cold reader may pin a committed head, then read complete revision
+// windows in separate readonly transactions. The lab's journal is
+// immutable and append-only; newer revisions cannot alter this prefix.
+// Each transaction is closed before yielding (Safari auto-commit safe).
+function readHead(db,scope){
+  scopeCheck(scope)
+  const tx=db.transaction('heads','readonly')
+  return transact(tx,(request,done)=>{
+    request(tx.objectStore('heads').get(scope),stored=>done(headCheck(stored??emptyHead(scope),scope)))
+  })
+}
+function readWindow(db,scope,since,pinned,budget){
+  scopeCheck(scope)
+  if(!pinned||typeof pinned!=='object')throw Error('Invalid pinned prefix head')
+  headCheck(pinned,scope)
+  if(!integer(since)||since>=pinned.revision||!Number.isSafeInteger(budget)||budget<2||budget>8192)
+    throw Error('Invalid prefix read window')
+  const tx=db.transaction(['heads','nodes','rows'],'readonly')
+  const nodes=tx.objectStore('nodes').index('revision'),rows=tx.objectStore('rows').index('revision')
+  return transact(tx,(request,done)=>{
+    request(tx.objectStore('heads').get(scope),stored=>{
+      const current=headCheck(stored??emptyHead(scope),scope)
+      if(current.revision<pinned.revision||current.count<pinned.count||current.nodeCount<pinned.nodeCount||
+        current.revision===pinned.revision&&(current.count!==pinned.count||current.nodeCount!==pinned.nodeCount))
+        throw Error('Pinned prefix head no longer available')
+      function select(through){
+        const range=IDBKeyRange.bound([scope,since+1],[scope,through])
+        let nodeCount,rowCount
+        const measured=()=>{
+          if(nodeCount===undefined||rowCount===undefined)return
+          if(rowCount>pinned.count||nodeCount>pinned.nodeCount)throw Error('Prefix read window exceeds pinned head')
+          const size=nodeCount+rowCount,span=through-since
+          if(size>budget&&span>1){
+            const next=Math.max(1,Math.min(span-1,Math.floor(span*budget/size)))
+            select(since+next);return
+          }
+          let pageNodes,pageRows
+          const finish=()=>{
+            if(pageNodes===undefined||pageRows===undefined)return
+            if(pageNodes.length!==nodeCount||pageRows.length!==rowCount)
+              throw Error('Incomplete prefix read window')
+            done({scope,through,nodes:pageNodes,rows:pageRows,oversized:size>budget})
+          }
+          request(nodes.getAll(range),v=>{pageNodes=v;finish()})
+          request(rows.getAll(range),v=>{pageRows=v;finish()})
+        }
+        request(nodes.count(range),v=>{nodeCount=v;measured()})
+        request(rows.count(range),v=>{rowCount=v;measured()})
+      }
+      // At least one row exists in every legitimate committed revision.
+      // Never split a single revision; an unusually large transaction is
+      // reported as oversized rather than silently discarding records.
+      select(Math.min(pinned.revision,since+budget))
     })
   })
 }

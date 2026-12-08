@@ -9,8 +9,9 @@ const validAnswer=a=>Number.isInteger(a)&&a>=0&&a<4
 const validTime=t=>t===null||typeof t==='string'&&Number.isFinite(Date.parse(t))
 const message=error=>error instanceof Error?error.message:String(error)
 
-export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true}={}){
-  const reader=new PrefixReader(scope),db=await openPrefixLab()
+export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true,coldBudget=2048}={}){
+  let reader=new PrefixReader(scope),coldLoaded=false
+  const db=await openPrefixLab()
   let queue=Promise.resolve(),closed=false,reserved=false,pending=null,maximum=0,refreshQueued=false
   let abortAppend=false,loseAck=false,failRead=false,channel=null
   const active=new Map(),candidates=new Map()
@@ -39,9 +40,41 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
   const emit=()=>{try{channel?.postMessage({scope})}catch{}}
   async function reconcile(){
     if(failRead){failRead=false;throw Error('Injected prefix read failure')}
-    const start=performance.now(),delta=await db.readSince(scope,reader.stats().revision)
-    reader.accept(delta)
-    for(const row of delta.rows)maximum=Math.max(maximum,row.clock)
+    const start=performance.now()
+    let readRows=0,readNodes=0,readPages=0,largestPageRecords=0,oversizedPages=0,maxValidationMs=0
+    if(!coldLoaded){
+      const pinned=await db.readHead(scope),staged=new PrefixReader(scope)
+      let stagedMaximum=0
+      while(staged.stats().revision<pinned.revision){
+        if(closed)throw Error('Prefix session closed during recovery')
+        const prior=staged.stats(),page=await db.readWindow(scope,prior.revision,pinned,coldBudget)
+        if(!Number.isSafeInteger(page.through)||page.through<=prior.revision||page.through>pinned.revision)
+          throw Error('Invalid pinned prefix window boundary')
+        const count=prior.count+page.rows.length,nodeCount=prior.nodeCount+page.nodes.length
+        if(count>pinned.count||nodeCount>pinned.nodeCount)throw Error('Prefix window exceeds pinned head')
+        const t=performance.now()
+        staged.accept({scope,revision:page.through,count,nodeCount,nodes:page.nodes,rows:page.rows})
+        for(const row of page.rows)stagedMaximum=Math.max(stagedMaximum,row.clock)
+        maxValidationMs=Math.max(maxValidationMs,performance.now()-t)
+        readRows+=page.rows.length;readNodes+=page.nodes.length;readPages++
+        largestPageRecords=Math.max(largestPageRecords,page.rows.length+page.nodes.length)
+        if(page.oversized)oversizedPages++
+        // Yield OUTSIDE the completed readonly transaction. No partial
+        // projection is published, even if a peer appends during recovery.
+        if(page.through<pinned.revision)await new Promise(resolve=>setTimeout(resolve,0))
+      }
+      const verified=staged.stats()
+      if(closed||verified.revision!==pinned.revision||verified.count!==pinned.count||verified.nodeCount!==pinned.nodeCount)
+        throw Error('Incomplete pinned prefix recovery')
+      reader=staged;maximum=stagedMaximum;coldLoaded=true
+    }else{
+      const delta=await db.readSince(scope,reader.stats().revision),t=performance.now()
+      reader.accept(delta)
+      for(const row of delta.rows)maximum=Math.max(maximum,row.clock)
+      maxValidationMs=performance.now()-t
+      readRows=delta.rows.length;readNodes=delta.nodes.length;readPages=readRows||readNodes?1:0
+      largestPageRecords=readRows+readNodes
+    }
     const accepted=performance.now()
     const head=reader.stats()
     // The reader owns a frozen projection. Only a proven safe
@@ -49,7 +82,7 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     // reconstructs via the authoritative direct replay.
     const {progress,mode}=reader.replayAdaptive()
     return {...head,progress,mode,
-      metrics:{readRows:delta.rows.length,readNodes:delta.nodes.length,
+      metrics:{readRows,readNodes,readPages,largestPageRecords,oversizedPages,maxValidationMs,
         transportAndAcceptMs:accepted-start,replayMs:performance.now()-accepted}}
   }
   async function refreshNow(){
@@ -72,13 +105,19 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     if(closed||state.phase!=='ready'||pending||!validQuestion(question))throw Error('No ready question view')
     const history=state.progress.readingAttempts[question]??[]
     let before=history,beforeMode='explicit'
-    const candidate=candidates.get(question)
-    if(candidate){
+    // Reuse a committed receipt after reload when its exact ancestry
+    // matches the merged view. Never assume a receipt is authoritative.
+    const local=candidates.get(question)
+    const recent=reader.recentToken(question)
+    for(const candidate of [local,local?.ref===recent?.ref?undefined:recent]){
+      if(!candidate)continue
       try{
-        if(reader.matchesHistory(candidate,history)){before=candidate;beforeMode='verified-token'}
-        else candidates.delete(question)
-      }catch{candidates.delete(question)}
+        if(reader.matchesHistory(candidate,history)){
+          before=candidate;beforeMode='verified-token';break
+        }
+      }catch{}
     }
+    if(beforeMode==='explicit')candidates.delete(question)
     const view=Object.freeze({scope,question,revision:state.revision,count:state.count,nodeCount:state.nodeCount,
       attemptCount:history.length,answer:state.progress.readingAnswers[question]??null,beforeMode})
     active.set(question,{view,before})
@@ -148,9 +187,10 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     channel=new BroadcastChannel('n1-prefix-view-lab-v1')
     if(autoRefresh)channel.onmessage=event=>{if(event.data?.scope===scope)hint()}
   }catch{}
+  const visibleHint=()=>{if(document.visibilityState==='visible')hint()}
   if(autoRefresh){
     window.addEventListener('focus',hint)
-    document.addEventListener('visibilitychange',hint)
+    document.addEventListener('visibilitychange',visibleHint)
   }
   return {summary,getState:()=>structuredClone(state),viewFor,submit,refresh,retry,
     // Only available in the isolated test module.
@@ -160,7 +200,7 @@ export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true
     close(){
       if(closed)return
       closed=true;active.clear();candidates.clear();channel?.close()
-      window.removeEventListener('focus',hint);document.removeEventListener('visibilitychange',hint)
+      window.removeEventListener('focus',hint);document.removeEventListener('visibilitychange',visibleHint)
       window.removeEventListener('beforeunload',protect);db.close()
     }}
 }

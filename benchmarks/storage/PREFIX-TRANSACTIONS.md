@@ -314,3 +314,59 @@ capacity claim before CI. Actual 50k–100k IndexedDB transactions and
 large browser restores remain to be measured separately, rather than
 inflating the existing ordinary browser CI indiscriminately. No
 production import, storage activation, migration or data deletion.
+
+
+## Low-device and WebKit cold-read / lifecycle experiment
+
+The 100k Node benchmark in PR #47 measured 324.58 ms versus 3.26 ms
+median for the original direct projection plus expanded receipt check
+versus the guarded warm path plus allocation-free check. Process-wide
+peak RSS was 749960 versus 384016 KiB. These measurements are not UI
+latency or physical device memory. Cold validation and replay still
+took approximately 361 and 278 ms respectively in the adaptive child;
+the 100k JSON archive was 41900333 bytes.
+
+Cold answer-only sessions now pin a committed head, read windows of
+complete revision groups, validate each with a separate staged reader,
+and yield between windows outside completed IDB transactions. A
+window first counts the node and row records, shrinking the revision
+range if necessary. The default target is 2048 combined records, not
+a byte limit. An oversized single revision must remain intact and is
+explicitly counted. The final staged revision/count/nodeCount must
+match the pinned head before installing the reader or publishing any
+projection. A concurrent append cannot change the immutable prefix;
+its newer revisions are handled by the existing subsequent refresh.
+This is a consistent pinned prefix under the trusted append-only lab
+assumption, not a single multi-window transaction or arbitrary
+same-origin mutation defense. The cold reader still retains every
+validated record and final replay is synchronous; record-budget
+windows are not a bound on total retained heap, maximum task duration,
+or all warm deltas. No claim that cold startup is faster overall.
+
+A recent accepted after-reference per question is reconstructed during
+cold validation. The UI may use it (or the local receipt) only after
+comparing exact ancestry to the actual merged displayed history.
+If neither candidate matches, explicitly capture the observed history
+as before. This avoids thousands of redundant transition lookups after
+a sequential-history reload; it never treats a shared extension from
+concurrent identical answers as the merged view. It is a bounded
+candidate search, not a general persistent history index.
+
+Only visible visibilitychange events trigger ordinary refresh hints.
+Persisted pagehide no longer closes the lab session; persisted pageshow
+requests an authoritative refresh. Paint observation is bounded and
+reports whether animation-frame observation actually completed; a
+hidden or throttled tab need not wait indefinitely for rAF. Synthetic
+PageTransitionEvent tests verify the handlers, not real BFCache admission.
+
+Browser gates exercise a pinned prefix across a peer append, exact
+whole-prefix replay parity, wrong pinned head rejection, oversized
+single revision retention, first cold receipt validation and synthetic
+persisted-page recovery. The existing stale-view, offline retry,
+lost-acknowledgement and archive tests remain. The large UI test now
+runs 10k records in Chromium with 4x CDP CPU throttling after seeding,
+and 5k in hosted WebKit (not the actual Safari app or an iPhone).
+Record page count, largest window, max validation slice, cold reopen,
+and six verified-token submit samples with paint-observation flags.
+These are observational, not a controlled before/after latency claim.
+No production activation, migration, deletion, or real-device claim.

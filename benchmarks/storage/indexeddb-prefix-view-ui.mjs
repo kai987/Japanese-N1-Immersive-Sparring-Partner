@@ -36,6 +36,24 @@ function render(state){
   }
   disabled()
 }
+// A background Safari tab may suspend animation frames. Paint is an
+// observational metric, not a prerequisite for a committed answer.
+function observePaint(){
+  if(document.visibilityState!=='visible')return Promise.resolve(false)
+  return new Promise(resolve=>{
+    let frame=0,finished=false
+    const finish=observed=>{
+      if(finished)return
+      finished=true;clearTimeout(timer);cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange',visibility)
+      resolve(observed)
+    }
+    const visibility=()=>{if(document.visibilityState!=='visible')finish(false)}
+    const timer=setTimeout(()=>finish(false),500)
+    document.addEventListener('visibilitychange',visibility)
+    frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>finish(true))})
+  })
+}
 async function act(kind,operation){
   if(busy)return
   busy=true;disabled()
@@ -43,8 +61,8 @@ async function act(kind,operation){
   let result
   try{
     result=await operation()
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
-    window.prefixAction={id,kind,elapsedMs:performance.now()-start,...result}
+    const paintObserved=await observePaint()
+    window.prefixAction={id,kind,elapsedMs:performance.now()-start,paintObserved,...result}
   }catch(e){window.prefixAction={id,kind,error:String(e)};error.textContent=String(e)}
   finally{busy=false;disabled()}
 }
@@ -54,5 +72,11 @@ try{
   session=await createPrefixSession('lab-prefix-ui',{onState:render,autoRefresh:new URLSearchParams(location.search).get('auto')!=='0'})
   window.prefixSession=session
   await session.refresh()
-  window.addEventListener('pagehide',()=>session.close(),{once:true})
+  // A persisted pagehide freezes a BFCache page; it is not teardown.
+  window.addEventListener('pagehide',event=>{if(!event.persisted)session.close()})
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return
+    if(busy)void session.refresh().catch(()=>{})
+    else void act('resume',()=>session.refresh())
+  })
 }catch(e){status.dataset.phase='open-failed';error.textContent=String(e)}
