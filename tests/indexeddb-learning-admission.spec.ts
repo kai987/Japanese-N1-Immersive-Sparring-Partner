@@ -593,7 +593,11 @@ test('IndexedDB learning admission: production archive preserves anchored events
 
 test('IndexedDB learning admission: pristine default selects one authority across tabs and existing legacy stays unmigrated',async({page,context,browser})=>{
   test.setTimeout(120000)
+  // The main regression config explicitly prefers legacy storage; this
+  // one test must instead exercise a genuinely unconfigured profile.
+  await context.clearCookies({name:'n1-learning-prefer-legacy-v1'})
   await install(context);await page.goto(route)
+  expect((await context.cookies()).some(cookie=>cookie.name==='n1-learning-prefer-legacy-v1')).toBe(false)
   const other=await context.newPage()
   const selector=root+'src/lib/defaultLearningAuthority.ts',engine=root+'src/lib/compactMixedEngine.ts',
     authority=root+'src/lib/learningAuthority.ts'
