@@ -21,19 +21,19 @@ export function rememberLegacyPreference(){
 }
 export async function selectLearningStartup(params:URLSearchParams):Promise<StartupAuthority>{
   const requested=params.get('storage-upgrade')==='1'
-  let authority=await resolveStartupAuthority(requested)
-  // A second newly opened tab might see the first one's migrating marker
-  // before its seed commits. Reprobe under the same lock rather than
-  // prematurely presenting a migration screen or initializing again.
-  if(authority.mode==='migration'&&authority.marker&&navigator.locks?.request)
-    authority=await withAuthorityLock(()=>resolveStartupAuthority(requested),true)
-  if(authority.mode!=='legacy')return authority
-  if(params.get('storage-lab')==='1')return authority
-  if(params.get('storage-legacy')==='1'){
-    rememberLegacyPreference();return authority
-  }
-  if(legacyPreferred(document.cookie))return authority
   try{
+    let authority=await resolveStartupAuthority(requested)
+    // A second newly opened tab might see the first one's migrating marker
+    // before its seed commits. Reprobe under the same lock rather than
+    // prematurely presenting a migration screen or initializing again.
+    if(authority.mode==='migration'&&authority.marker&&navigator.locks?.request)
+      authority=await withAuthorityLock(()=>resolveStartupAuthority(requested),true)
+    if(authority.mode!=='legacy')return authority
+    if(params.get('storage-lab')==='1')return authority
+    if(params.get('storage-legacy')==='1'){
+      rememberLegacyPreference();return authority
+    }
+    if(legacyPreferred(document.cookie))return authority
     if(!navigator.locks?.request||typeof indexedDB==='undefined'||!crypto?.subtle||!crypto.randomUUID||
       !isPristineLearningStorage(localStorage))return authority
     const {initializePristineProduction}=await import('./productionMigration.ts')
