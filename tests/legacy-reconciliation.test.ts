@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations} from '../src/lib/legacyReconciliation.ts'
+import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,assertLegacyHistoryCovered} from '../src/lib/legacyReconciliation.ts'
 import {CompactMixedJournal,type MixedOperation} from '../src/lib/compactMixedJournal.ts'
 import {initialProgress} from '../src/lib/progress.ts'
 import {learningRecordKeys,type LearningRecords} from '../src/lib/progressBackup.ts'
@@ -68,4 +68,24 @@ test('legacy reconciliation accepts only verified append-only rows and projectio
   assert.throws(()=>planLegacyReconciliation(next.frontier,divergent),/projection diverged/)
   const late=structuredClone(source);add(late,operation('late',1))
   assert.throws(()=>planLegacyReconciliation(frontier,late),/clock precedes/)
+})
+
+test('post-anchor reconciliation rejects uncovered before-list evidence and implicit answer histories',()=>{
+  const source=fixture(),{base,frontier}=anchorLegacySource(source)
+  const foreign={answer:3,at:'2026-12-09T00:00:00Z'}
+  const advanced=structuredClone(source)
+  // A projection-only legacy answer could synthesize a fallback history;
+  // the new engine must not acknowledge a disappearing synthetic event.
+  const implicit:MixedOperation={store:'n1-progress',mutation:{version:1,id:'implicit',clock:11,
+    changes:[{kind:'set',path:['readingAnswers','new-q'],value:1}]}}
+  const event=new CompactMixedJournal(base,'event-implicit','event-v2')
+  event.accept(event.prepare([implicit]))
+  assert.throws(()=>event.replay(),/explicit answer history/)
+  const op:MixedOperation={store:'n1-progress',mutation:{version:1,id:'before-evidence',clock:12,
+    changes:[{kind:'attempts',path:['readingAttempts','foreign-q'],before:[foreign],add:[attempt]}]}}
+  add(advanced,op)
+  const plan=planLegacyReconciliation(frontier,advanced)
+  const journal=new CompactMixedJournal(base,'event-coverage','event-v2')
+  journal.accept(journal.prepare(plan.operations))
+  assert.throws(()=>assertLegacyHistoryCovered(journal.replay().records,advanced),/uncovered evidence/)
 })
