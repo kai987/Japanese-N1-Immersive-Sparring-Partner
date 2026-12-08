@@ -113,7 +113,7 @@ test('IndexedDB prototype: atomic batches, idempotent retries, concurrent tabs a
     expect(await append(peer,'lab-other',[originals[0]])).toEqual({revision:1,count:1,added:1})
     expect((await snapshot(page,scope)).count).toBe(1003)
     expect(await page.evaluate(()=>localStorage.length)).toBe(0)
-    console.log('N1 IndexedDB atomicity: '+JSON.stringify({ seed:1000, final:1003, revisions:4, conflictsRolledBack:true, forcedAbortRolledBack:true, concurrentAttempts:2, missedHintRecovered:true }))
+    console.log('N1 IndexedDB atomicity: '+JSON.stringify({ browser: page.context().browser()?.browserType().name(), seed:1000, final:1003, revisions:4, conflictsRolledBack:true, forcedAbortRolledBack:true, concurrentAttempts:2, missedHintRecovered:true }))
   } finally { await peer.close() }
 })
 
@@ -222,4 +222,63 @@ for (const count of [10000,20000,50000]) test('IndexedDB prototype: storage capa
     indexedFullReadMs:median(samples.map(s=>s.indexed.fullReadMs)),indexedAppendMs:median(samples.map(s=>s.indexed.appendMs)),
     indexedDeltaReadMs:median(samples.map(s=>s.indexed.deltaReadMs)),indexedUnchangedReadMs:median(samples.map(s=>s.indexed.unchangedReadMs)),
     scope:'Raw storage transport only; localStorage partial-capacity cases are not directly comparable.'}))
+})
+
+
+test('IndexedDB prototype: versionchange releases existing adapter connection; blocked upgrade resumes safely', async ({ page, context }) => {
+  test.setTimeout(60_000)
+  await installLab(context)
+  const peer = await context.newPage()
+  try {
+    await Promise.all([page.goto(route),peer.goto(route)])
+    const scope = 'lab-upgrade'
+    const original = mark('before-upgrade',1,'lab-upgrade-word')
+    await append(page,scope,[original])
+    await page.evaluate(async () => {
+      const lab = await import(new URL('prototype.mjs',location.href).href)
+      const state = window as unknown as { heldLab: any; blocker: IDBDatabase }
+      state.heldLab = await lab.openJournalLab()
+      // Deliberately hold a legacy connection that does not honor
+      // versionchange, so the real upgrade must report blocked.
+      state.blocker = await new Promise<IDBDatabase>((resolve,reject)=>{
+        const request=indexedDB.open('n1-indexeddb-journal-lab-v1',1)
+        request.onsuccess=()=>resolve(request.result)
+        request.onerror=()=>reject(request.error)
+      })
+    })
+    await peer.evaluate(() => {
+      const state = window as unknown as { blocked: boolean; upgrade: Promise<number> }
+      state.blocked=false
+      state.upgrade=new Promise<number>((resolve,reject)=>{
+        const request=indexedDB.open('n1-indexeddb-journal-lab-v1',2)
+        request.onblocked=()=>{state.blocked=true}
+        request.onsuccess=()=>{const version=request.result.version;request.result.close();resolve(version)}
+        request.onerror=()=>reject(request.error)
+      })
+    })
+    await expect.poll(()=>peer.evaluate(()=>(window as unknown as {blocked:boolean}).blocked)).toBe(true)
+    await page.evaluate(()=>(window as unknown as {blocker:IDBDatabase}).blocker.close())
+    expect(await peer.evaluate(()=>(window as unknown as {upgrade:Promise<number>}).upgrade)).toBe(2)
+    // A former adapter connection must no longer be usable.
+    expect(await page.evaluate(async scope=>{
+      try { await (window as unknown as {heldLab:any}).heldLab.readSince(scope,0); return false }
+      catch(error) { return (error as Error).name==='InvalidStateError' }
+    },scope)).toBe(true)
+    // An old-version adapter must fail closed, not recreate or erase data.
+    await assert.rejects(snapshot(page,scope))
+    const preserved = await peer.evaluate(async scope=>{
+      const db=await new Promise<IDBDatabase>((resolve,reject)=>{
+        const request=indexedDB.open('n1-indexeddb-journal-lab-v1',2)
+        request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)
+      })
+      try {
+        return await new Promise<string>((resolve,reject)=>{
+          const request=db.transaction('journal','readonly').objectStore('journal').get([scope,'before-upgrade'])
+          request.onsuccess=()=>resolve(request.result.raw);request.onerror=()=>reject(request.error)
+        })
+      } finally { db.close() }
+    },scope)
+    expect(preserved).toBe(original)
+    console.log('N1 IndexedDB upgrade: '+JSON.stringify({browser:page.context().browser()?.browserType().name(),blocked:true,oldConnectionClosed:true,originalPreserved:true}))
+  } finally { await peer.close() }
 })

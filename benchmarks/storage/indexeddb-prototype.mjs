@@ -75,7 +75,14 @@ function append(db, scope, raws, { abortBeforeCommit = false, broadcast = true }
   return new Promise((resolve, reject) => {
     // Use strict durability in this Chromium experiment; transaction
     // completion is not a claim of physical disk fsync in every browser.
-    const tx = db.transaction(['journal', 'heads'], 'readwrite', { durability: 'strict' })
+    let tx
+    try { tx = db.transaction(['journal', 'heads'], 'readwrite', { durability: 'strict' }) }
+    catch (error) {
+      // Older engines may not accept the durability option. Only fall
+      // back for unsupported options, not failed/blocked transactions.
+      if (!(error instanceof TypeError) && error?.name !== 'NotSupportedError') throw error
+      tx = db.transaction(['journal', 'heads'], 'readwrite')
+    }
     const rows = tx.objectStore('journal'), heads = tx.objectStore('heads')
     let failure, stopping = false, result, added = 0, remaining = unique.size
     const fail = error => {
