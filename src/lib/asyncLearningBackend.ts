@@ -2,7 +2,7 @@
 // the asynchronous compact journal, with durable pending batches.
 // Production authority selection is a separate migration protocol.
 import {openCompactMixedSession,openProductionCompactSession,type CompactPending} from './compactMixedEngine.ts'
-import {CompactMixedJournal,type MixedOperation} from './compactMixedJournal.ts'
+import {CompactMixedJournal,type MixedOperation,type EventReplayStrategy} from './compactMixedJournal.ts'
 import {initialProgress} from './progress.ts'
 import {initialLiveProgress} from './liveReactions.ts'
 import {learningRecordKeys,mergeLearningRecords,validateLearningRecords,type LearningRecords,type ProgressBackup} from './progressBackup.ts'
@@ -83,8 +83,8 @@ export class AsyncLearningBackend implements LearningBackend{
       return backend
     }catch(e){if(backend)backend.close();else session.close();throw e}
   }
-  static async openProduction(generation:string){
-    const session=await openProductionCompactSession()
+  static async openProduction(generation:string,strategy:EventReplayStrategy='incremental'){
+    const session=await openProductionCompactSession(strategy)
     let backend:AsyncLearningBackend|undefined
     try{
       // Do not seed or silently fall back at normal production startup.
