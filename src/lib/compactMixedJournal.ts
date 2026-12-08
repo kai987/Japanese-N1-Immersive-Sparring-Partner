@@ -7,6 +7,7 @@ import { applyOrderedStorageMutations,decodeStorageMutation,stableAttemptValue,s
 import type { ReadingAttempt } from '../types.ts'
 
 export const compactLearningLimits={rows:100000,nodes:200000,attempts:100000,changes:256,history:100000} as const
+export type CompactReplayMode='legacy-v1'|'event-v2'
 export type MixedOperation={store:StoreKey;mutation:StorageMutation}
 type RefChange={kind:'attempt-ref';path:string[];beforeRef:number;add:ReadingAttempt[]}
 type PackedChange=StorageChange|RefChange
@@ -94,8 +95,8 @@ export class CompactMixedJournal{
   private projection:LearningRecords|undefined
   private revision=0
   private maximumClock=0
-  constructor(base:LearningRecords,generation:string){
-    if(!idValid(generation))throw Error('Invalid compact journal generation')
+  constructor(base:LearningRecords,generation:string,readonly replayMode:CompactReplayMode='legacy-v1'){
+    if(!idValid(generation)||!['legacy-v1','event-v2'].includes(replayMode))throw Error('Invalid compact journal generation or replay mode')
     this.base=freeze(validateLearningRecords(structuredClone(base)))
     this.ordinary=this.base
     this.generation=generation
@@ -246,7 +247,22 @@ export class CompactMixedJournal{
     this.revision=d.revision
   }
   private history(q:string,limit:number){
-    const groups=[...this.groups.get(q)!].sort(compareGroup),signatures=new Map<string,Summary>()
+    const groups=[...this.groups.get(q)!].sort(compareGroup)
+    // A migrated anchor already contains every accepted legacy attempt.
+    // Subsequent unique operations are events, not a re-inference of the
+    // anchor's historical multiset minima. A stale before view must never
+    // erase anchored occurrences or absorb a newly acknowledged addition.
+    if(this.replayMode==='event-v2'){
+      const result=structuredClone(this.base['n1-progress'].readingAttempts[q]??[])
+      if(result.length>limit)throw Error('Compact replay output budget exceeded')
+      for(const {change} of groups){
+        if(change.add.length>limit-result.length)throw Error('Compact replay output budget exceeded')
+        for(const a of change.add)result.push(structuredClone(a))
+      }
+      result.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
+      return result
+    }
+    const signatures=new Map<string,Summary>()
     const weights=new Map<number,number>(),children=new Map<number,number[]>(),seen=new Set<number>()
     const entry=(key:string,value:ReadingAttempt)=>{
       let e=signatures.get(key);if(!e){e={value,additions:0,coverage:[]};signatures.set(key,e)}return e
