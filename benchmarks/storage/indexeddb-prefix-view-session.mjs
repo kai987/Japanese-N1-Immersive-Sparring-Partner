@@ -10,8 +10,8 @@ const validTime=t=>t===null||typeof t==='string'&&Number.isFinite(Date.parse(t))
 const message=error=>error instanceof Error?error.message:String(error)
 
 export async function createPrefixSession(scope,{onState=()=>{},autoRefresh=true,coldBudget=2048}={}){
-  const db=await openPrefixLab()
   let reader=new PrefixReader(scope),coldLoaded=false
+  const db=await openPrefixLab()
   let queue=Promise.resolve(),closed=false,reserved=false,pending=null,maximum=0,refreshQueued=false
   let abortAppend=false,loseAck=false,failRead=false,channel=null
   const active=new Map(),candidates=new Map()
