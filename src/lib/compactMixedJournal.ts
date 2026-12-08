@@ -79,6 +79,7 @@ function mapStores<T>(fn:(key:StoreKey)=>T):Record<StoreKey,T>{
 export class CompactMixedJournal{
   private readonly base:LearningRecords
   readonly generation:string
+  readonly replayMode:CompactReplayMode
   private nodes:CompactNode[]=[]
   private rows:CompactRow[]=[]
   private transitions=new Map<string,number>()
@@ -95,11 +96,12 @@ export class CompactMixedJournal{
   private projection:LearningRecords|undefined
   private revision=0
   private maximumClock=0
-  constructor(base:LearningRecords,generation:string,readonly replayMode:CompactReplayMode='legacy-v1'){
+  constructor(base:LearningRecords,generation:string,replayMode:CompactReplayMode='legacy-v1'){
     if(!idValid(generation)||!['legacy-v1','event-v2'].includes(replayMode))throw Error('Invalid compact journal generation or replay mode')
     this.base=freeze(validateLearningRecords(structuredClone(base)))
     this.ordinary=this.base
     this.generation=generation
+    this.replayMode=replayMode
   }
   stats(){return {generation:this.generation,revision:this.revision,count:this.rows.length,nodeCount:this.nodes.length}}
   maxClock(){return this.maximumClock}
