@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState,type FormEvent,type RefObject} from 'react'
 import {dictionaryLink} from '../vendor/jlpt-vocab/client.mjs'
 import type {Candidate,Entry,JapaneseDefinition,Pair,Snapshot} from '../vendor/jlpt-vocab/client.mjs'
-import {candidateDetail,clearDictionarySnapshot,compatibleSenses,dictionarySnapshot,noteLines,queryAllowed,selectedWord} from '../lib/sharedDictionary'
+import {candidateDetail,clearDictionarySnapshot,dictionarySnapshot,noteLines,queryAllowed,selectedWord} from '../lib/sharedDictionary'
 import {reviewAddLink,reviewHomeLink} from '../vendor/jlpt-vocab/handoff.mjs'
 import type {Reference} from '../vendor/jlpt-vocab/handoff.mjs'
 import type {LookupContext,LexicalCandidate,ContextReview,Extension} from '../vendor/jlpt-vocab/lexical.mjs'
-import {japaneseReferences,readDictionaryLanguage,saveDictionaryLanguage,sensePresentation,type DefinitionLanguage} from '../lib/dictionaryPresentation'
+import {dictionarySenseGroups,japaneseReferences,readDictionaryLanguage,saveDictionaryLanguage,type DefinitionLanguage,type SensePresentation} from '../lib/dictionaryPresentation'
 import '../shared-dictionary.css'
 
 type Query={word:string;reading:string;prefix:boolean;context?:LookupContext}
@@ -32,13 +32,45 @@ function JapaneseDefinitionText({definition:d,entry}:{definition:JapaneseDefinit
  </div>
 }
 
-function SenseDefinition({entry,sense,pair,language}:{entry:Entry;sense:Entry['senses'][number];pair:Pair;language:DefinitionLanguage}){
- const value=sensePresentation(entry,sense,pair,language)
+function SenseDefinition({entry,value,language}:{entry:Entry;value:SensePresentation;language:DefinitionLanguage}){
  if(value.language==='ja')return <div data-definition-language="ja"><small>日本語</small>{value.definitions.map(d=><JapaneseDefinitionText key={d.key} definition={d} entry={entry}/>)}</div>
  const fallback=language==='ja'?'暂无对齐的日语释义，显示':language==='zh'?'暂无中文释义，显示':''
  if(value.language==='zh')return <div data-definition-language="zh"><small>{language==='ja'?fallback:''}中文 · 源译文未审校</small><p><strong>{value.texts.join('；')}</strong></p></div>
  if(value.language==='en'||value.language==='original')return <div data-definition-language={value.language}><small>{fallback}{value.language==='en'?'English（原文）':'原文'}</small><p>{value.glosses.map(g=>g.lang+': '+g.text).join('；')}</p></div>
- return <p>该义项暂无可显示的释义。</p>
+ return <p className="dictionary-muted">暂无可显示的释义，以下保留来源例句。</p>
+}
+
+function JapaneseReferenceGroup({entry,status,rows}:{entry:Entry;status:'reference'|'candidate';rows:JapaneseDefinition[]}){
+ const [expanded,setExpanded]=useState(false)
+ if(!rows.length)return null
+ return <details className="dictionary-source-references" data-japanese-references={status} data-source-count={rows.length}>
+  <summary>{status==='reference'?'日语来源参考（未对齐义项）':'日语来源候选（待确认义项）'} · {rows.length} 条</summary>
+  {(expanded?rows:rows.slice(0,12)).map(d=><JapaneseDefinitionText key={d.key} definition={d} entry={entry}/>)}
+  {rows.length>12&&<button type="button" data-source-toggle={status} aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?'收起来源资料':`显示其余 ${rows.length-12} 条来源资料`}</button>}
+ </details>
+}
+
+function DictionaryReading({entry,pair,language,supported}:{entry:Entry;pair:Pair;language:DefinitionLanguage;supported?:number[]}){
+ const [expanded,setExpanded]=useState(false)
+ const {readable,empty}=dictionarySenseGroups(entry,pair,language,supported)
+ const references=language==='ja'?japaneseReferences(entry,pair,supported):[]
+ const visible=expanded?readable:readable.slice(0,10)
+ return <>
+  {(['reference','candidate'] as const).map(status=><JapaneseReferenceGroup key={status} entry={entry} status={status} rows={references.filter(d=>d.status===status)}/>)}
+  {!readable.length&&!empty.length&&<p>该表记与读音的义项限制需要人工核对。</p>}
+  {!!readable.length&&<p className="dictionary-muted" data-readable-sense-count={readable.length}>显示 {visible.length} / {readable.length} 个可阅读义项</p>}
+  {visible.map(({sense,presentation,examples})=><section className="dictionary-sense" data-sense-id={sense.id} key={sense.id}>
+   <small>义项 {sense.id} · {sense.pos.join(' / ')}</small>
+   <SenseDefinition entry={entry} value={presentation} language={language}/>
+   {sense.restrictions.length>0&&<small>限定：{sense.restrictions.map(r=>r.value).join(' / ')}</small>}
+   {examples.slice(0,2).map((example,i)=><div className="dictionary-example" key={i}><p lang="ja">{example.ja}</p><p>{example.en}</p><small>{example.source_type}: {example.source_id}</small></div>)}
+  </section>)}
+  {readable.length>10&&<button type="button" data-sense-toggle aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?'收起义项':`显示其余 ${readable.length-10} 个义项`}</button>}
+  {!!empty.length&&<details className="dictionary-empty-senses" data-empty-sense-count={empty.length}>
+   <summary>另有 {empty.length} 个义项暂无可显示内容</summary>
+   <p>原义项编号：{empty.map(sense=>sense.id).join('、')}。当前资料未提供可显示的释义或例句。</p>
+  </details>}
+ </>
 }
 
 function DictionaryResults({query}:{query:Query}){
@@ -94,8 +126,6 @@ function DictionaryResults({query}:{query:Query}){
  }
  const {entry:e,pair,snapshot:s}=view
  const association=view.association,reviewed=view.reviewed,supported=association?.supportSenseIds??reviewed?.supportedPairs.find(p=>p.form===pair.form&&p.reading===pair.reading)?.supportSenseIds
- const senses=compatibleSenses(e,pair).filter(sense=>!supported||supported.includes(sense.id))
- const references=language==='ja'?japaneseReferences(e,pair,supported):[]
  return <div className="dictionary-entry" data-dictionary-entry={e.id}>
   <div className="dictionary-entry-head"><strong lang="ja">{pair.form}（{pair.reading}）</strong><small>JMdict #{e.id} · {s.metadata.created}</small></div>
   {association&&<><p data-lexical-association={association.relation}>原形关联候选（不是精确匹配）</p>{association.readingEvidence&&<p>原教材读音：{association.readingEvidence.originalReading} · 原形读音：{association.readingEvidence.lemmaReading} · JMdict：{association.readingEvidence.dictionaryReading}</p>}</>}
@@ -103,15 +133,7 @@ function DictionaryResults({query}:{query:Query}){
   {!!e.levels?.length&&<p className="dictionary-muted">社区参考等级（非官方）：{e.levels.map(l=>l.level).join(' / ')}</p>}
   <div className="dictionary-language" role="group" aria-label="释义语言">{([['ja','日本語'],['zh','中文'],['en','English / 原文']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={language===value} onClick={()=>{setLanguage(value);saveDictionaryLanguage(value)}}>{label}</button>)}</div>
   {language==='ja'&&e.japaneseStatus!=='available'&&<div data-japanese-status={e.japaneseStatus}><p className="dictionary-muted">{e.japaneseStatus==='error'?'日语资料暂时加载失败':e.japaneseStatus==='unsupported'?'当前词库版本暂不提供日语释义':'尚未收录日语释义'}，显示可用的中文或原文。</p>{e.japaneseStatus==='error'&&<button type="button" onClick={retry}>重试日语资料</button>}</div>}
-  {!senses.length&&<p>该表记与读音的义项限制需要人工核对。</p>}
-  {senses.slice(0,10).map(sense=><section className="dictionary-sense" key={sense.id}>
-   <small>义项 {sense.id} · {sense.pos.join(' / ')}</small>
-   <SenseDefinition entry={e} sense={sense} pair={pair} language={language}/>
-   {sense.restrictions.length>0&&<small>限定：{sense.restrictions.map(r=>r.value).join(' / ')}</small>}
-   {e.examples?.filter(x=>x.sense===sense.id).slice(0,2).map((x,i)=><div className="dictionary-example" key={i}><p lang="ja">{x.ja}</p><p>{x.en}</p><small>{x.source_type}: {x.source_id}</small></div>)}
-  </section>)}
-  {senses.length>10&&<p className="dictionary-muted">显示前10个适用义项。</p>}
-  {(['reference','candidate'] as const).map(status=>{const rows=references.filter(d=>d.status===status);return rows.length?<section className="dictionary-source-references" data-japanese-references={status} key={status}><h4>{status==='reference'?'日语来源参考（未对齐义项）':'日语来源候选（待确认义项）'}</h4>{rows.slice(0,12).map(d=><JapaneseDefinitionText key={d.key} definition={d} entry={e}/>)}{rows.length>12&&<p className="dictionary-muted">显示前12条来源资料，更多请查看完整词库。</p>}</section>:null})}
+   <DictionaryReading key={JSON.stringify([e.id,pair,language,supported])} entry={e} pair={pair} language={language} supported={supported}/>
   {!!e.japaneseSources?.length&&<details className="dictionary-source-credits"><summary>日语资料来源与许可</summary>{e.japaneseSources.map(source=><section key={source.id}><p><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> · {source.version} · <a href={source.licenseUrl} target="_blank" rel="noopener noreferrer">{source.license}</a></p><p>{source.attribution}</p><p>{source.modifications}</p><details><summary>许可原文</summary><p className="dictionary-license">{source.licenseText}</p></details></section>)}</details>}
   {!!e.notes?.length&&<details><summary>词汇辨析与搭配（词条级补充）</summary>{e.notes.slice(0,12).map((n,i)=><section key={i}><small>{n.source_table} · 源资料未审校</small>{noteLines(n.data).slice(0,16).map((line,j)=><p key={j}>{line}</p>)}</section>)}</details>}
   <p className="dictionary-muted">JMdict / Tomoshi / Tanaka・Tatoeba · CC BY-SA / CC BY。词典信息与教材语境释义独立。</p>
