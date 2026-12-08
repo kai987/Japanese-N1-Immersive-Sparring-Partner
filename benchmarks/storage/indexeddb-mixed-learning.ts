@@ -242,9 +242,9 @@ async function deliver(db:IDBDatabase,scope:string,id:string,revision:number,abo
   return append(db,scope,revision,JSON.parse(row.raw) as MixedIntent[],abort,row)
 }
 
-export async function openMixedLearningEngine(){
-  const db=await new Promise<IDBDatabase>((resolve,reject)=>{
-    const r=indexedDB.open(dbName,1);let blocked=false
+async function openMixedDb(databaseName:string){
+  return new Promise<IDBDatabase>((resolve,reject)=>{
+    const r=indexedDB.open(databaseName,1);let blocked=false
     r.onupgradeneeded=()=>{
       r.result.createObjectStore('heads',{keyPath:'scope'})
       r.result.createObjectStore('rows',{keyPath:['scope','store','name']})
@@ -258,6 +258,9 @@ export async function openMixedLearningEngine(){
       resolve(r.result)
     }
   })
+}
+export async function openMixedLearningEngine(){
+  const db=await openMixedDb(dbName)
   return {close:()=>db.close(),read:(scope:string)=>read(db,scope),
     seed:(scope:string,source:LearningSource,abort=false)=>seed(db,scope,source,abort),
     append:(scope:string,expectedRevision:number,intents:MixedIntent[],abort=false)=>
@@ -265,4 +268,27 @@ export async function openMixedLearningEngine(){
     stage:(scope:string,id:string,intents:MixedIntent[],abort=false)=>stage(db,scope,id,intents,abort),
     pending:(scope:string)=>listPending(db,scope),
     deliver:(scope:string,id:string,revision:number,abort=false)=>deliver(db,scope,id,revision,abort)}
+}
+
+
+// Opt-in production shadow preview uses a dedicated disposable database.
+// It never exposes append/stage/deliver or deletion of the real journal.
+export const mixedPreviewDatabase='n1-learning-shadow-preview-v1'
+export async function openMixedLearningPreview(){
+  const db=await openMixedDb(mixedPreviewDatabase)
+  const scope='lab-preview'
+  return {
+    close:()=>db.close(),
+    seed:(source:LearningSource)=>seed(db,scope,source),
+    read:()=>read(db,scope),
+    clear:()=>{
+      const tx=rw(db)
+      return transact<boolean>(tx,(done)=>{
+        // Only this dedicated preview database is ever cleared. No
+        // production or lab engine connection can reach this closure.
+        for(const name of ['heads','rows','pending'])tx.objectStore(name).clear()
+        done(true)
+      })
+    },
+  }
 }
