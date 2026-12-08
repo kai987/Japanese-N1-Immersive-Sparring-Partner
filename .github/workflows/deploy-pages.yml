@@ -384,6 +384,18 @@ jobs:
         env:
           N1_PREFIX_REPLAY_REPORT: ${{ runner.temp }}/n1-prefix-replay-performance.json
         run: npm run bench:storage:prefix-replay
+      - name: Measure 50k to 100k compact history capacity
+        env:
+          N1_PREFIX_CAPACITY_REPORT: ${{ runner.temp }}/n1-prefix-capacity.json
+        run: node benchmarks/storage/prefix-capacity-bench.mjs
+      - name: Retain compact history capacity report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-prefix-capacity-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/n1-prefix-capacity.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
       - name: Retain direct compact replay report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
