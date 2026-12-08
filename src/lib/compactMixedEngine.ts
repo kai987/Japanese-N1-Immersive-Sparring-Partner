@@ -2,7 +2,7 @@
 // One immutable, hash-linked compact delta plus head per atomic commit.
 // A session replays only newly committed windows; an abort invalidates
 // the speculative reader, not the last published immutable projection.
-import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactReplayMode } from './compactMixedJournal.ts'
+import { CompactMixedJournal,type CompactDelta,type MixedOperation,type CompactReplayMode,type EventReplayStrategy } from './compactMixedJournal.ts'
 import type { LearningRecords } from './progressBackup.ts'
 import {anchorLegacySource,planLegacyReconciliation,assertNewEventOperations,assertLegacyHistoryCovered,type LegacyFrontier} from './legacyReconciliation.ts'
 import type {LearningSource} from '../../benchmarks/storage/learning-cutover-admission.ts'
@@ -113,8 +113,9 @@ export function openCompactMixedSession(scope:string){
   if(!scopeValid(scope)||scope===productionCompactScope)throw Error('Invalid compact engine scope')
   return openSession(scope,database)
 }
-export function openProductionCompactSession(){return openSession(productionCompactScope,productionCompactDatabase)}
-async function openSession(scope:string,name:string){
+export function openProductionCompactSession(strategy:EventReplayStrategy='incremental'){return openSession(productionCompactScope,productionCompactDatabase,strategy)}
+async function openSession(scope:string,name:string,strategy:EventReplayStrategy='incremental'){
+  if(strategy!=='incremental'&&strategy!=='reference')throw Error('Invalid event replay strategy')
   const db=await openDatabase(name)
   let cached:Head|null=null,reader:CompactMixedJournal|null=null,closed=false,tail:Promise<unknown>=Promise.resolve()
   let pinnedIdentity:{generation:string;baseDigest:string}|null=null
@@ -161,7 +162,7 @@ async function openSession(scope:string,name:string){
     }
     if(verified.revision!==pinned.revision||verified.count!==pinned.count||verified.nodeCount!==pinned.nodeCount||
       verified.digest!==pinned.digest)throw Error('Compact pinned head mismatch')
-    const result=reader.replay();cached=pinned
+    const result=replay(reader);cached=pinned
     const anchored=pinned.mode==='event-v2'?JSON.parse((await readFrontier()).raw) as LegacyFrontier:null
     if(anchored)assertNewEventOperations(anchored,[])
     pinnedIdentity={generation:pinned.generation,baseDigest:pinned.baseDigest}
@@ -169,6 +170,7 @@ async function openSession(scope:string,name:string){
   }
   const guardedRefresh=async()=>{try{return await refreshNow()}catch(error){invalidate();throw error}}
   const production=name===productionCompactDatabase
+  const replay=(journal:CompactMixedJournal)=>strategy==='reference'?journal.replayReference():journal.replay()
 
   const pendingRange=()=>IDBKeyRange.bound([scope],[scope,[]],false,true)
   const validBatchId=(id:unknown):id is string=>typeof id==='string'&&id.length>0&&id.length<=512
@@ -210,7 +212,7 @@ async function openSession(scope:string,name:string){
         throw Error('Stale compact engine revision')
       if(!delta.rows.length&&!pending&&!bridge)return {...current,added:0}
       if(delta.rows.length)reader.accept(delta)
-      const result=reader.replay()
+      const result=replay(reader)
       if(bridge)assertLegacyHistoryCovered(result.records,(JSON.parse(bridge.next.raw) as LegacyFrontier).source)
       const next=delta.rows.length?await seal(scope,before,delta):{head:before,commit:null}
       const tx=rw(db),heads=tx.objectStore('heads'),commits=tx.objectStore('commits'),queue=tx.objectStore('pending')
@@ -261,7 +263,7 @@ async function openSession(scope:string,name:string){
       const mode:CompactReplayMode=frontier?'event-v2':'legacy-v1'
       const staged=new CompactMixedJournal(base,delta.generation,mode)
       staged.accept(delta)
-      const result=staged.replay(),baseText=JSON.stringify(staged.snapshotBase())
+      const result=replay(staged),baseText=JSON.stringify(staged.snapshotBase())
       const baseDigest=await rootDigest(scope,delta.generation,baseText,mode)
       const legacy=frontier?await sealFrontier(delta.generation,frontier):undefined
       const initial:Head={scope,version:1,generation:delta.generation,base:baseText,baseDigest,revision:0,count:0,nodeCount:0,digest:baseDigest,...(frontier?{mode}: {})}
@@ -373,7 +375,9 @@ async function openSession(scope:string,name:string){
           throw Error('Compact archive missing reconciled legacy operation')
       }
     }
-    const records=journal.replay().records
+    // Use the independent conservative replay when verifying portable
+    // archives, even if the active writer uses the faster projection.
+    const records=journal.replayReference().records
     if(frontier)assertLegacyHistoryCovered(records,frontier.source)
     const pendingIds=new Set<string>(),allPending:MixedOperation[]=[]
     let units=0
