@@ -11,6 +11,7 @@ on:
       - 'playwright.indexeddb.config.ts'
       - 'package.json'
       - 'package-lock.json'
+      - 'scripts/ci-install-lab-browsers.mjs'
       - '.github/workflows/indexeddb-lab.yml'
   workflow_dispatch:
 permissions:
@@ -39,7 +40,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install selected browser
         timeout-minutes: 10
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: node scripts/ci-install-lab-browsers.mjs ${{ matrix.browser }}
       - name: Verify experimental transactions and migration staging
         env:
           N1_IDB_BROWSER: ${{ matrix.browser }}
