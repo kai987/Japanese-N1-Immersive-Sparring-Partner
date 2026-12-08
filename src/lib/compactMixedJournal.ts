@@ -9,6 +9,7 @@ import {applyEventOrdinary} from './eventLearningReducer.ts'
 
 export const compactLearningLimits={rows:100000,nodes:200000,attempts:100000,changes:256,history:100000} as const
 export type CompactReplayMode='legacy-v1'|'event-v2'
+export type EventReplayStrategy='incremental'|'reference'
 export type MixedOperation={store:StoreKey;mutation:StorageMutation}
 type RefChange={kind:'attempt-ref';path:string[];beforeRef:number;add:ReadingAttempt[]}
 type PackedChange=StorageChange|RefChange
@@ -97,6 +98,8 @@ export class CompactMixedJournal{
   private ordinaryLate=new Set<StoreKey>()
   private histories=new Map<string,ReadingAttempt[]>()
   private projection:LearningRecords|undefined
+  private referenceProjection:LearningRecords|undefined
+  private referenceRevision=-1
   private revision=0
   private maximumClock=0
   constructor(base:LearningRecords,generation:string,replayMode:CompactReplayMode='legacy-v1'){
@@ -346,6 +349,43 @@ export class CompactMixedJournal{
     result.sort((a,b)=>(a.at??'').localeCompare(b.at??''))
     return result
   }
+  /** Conservative event-v2 replay uses the full committed row sequence and
+   * the original generic reducer. No incremental projection, ordinary
+   * sharing reducer, event boundaries or question-history cache. Same
+   * durable generation and exact operation IDs; no storage conversion.
+   */
+  replayReference(){
+    if(this.replayMode!=='event-v2')return this.replay()
+    if(this.referenceProjection&&this.referenceRevision===this.revision)
+      return {records:this.referenceProjection,mode:'unchanged' as const,stores:0,questions:0}
+    const raw:Record<string,unknown>={}
+    for(const key of learningRecordKeys){
+      const rows=this.ordered[key].map<StorageMutation>(row=>({version:1,id:row.id,clock:row.clock,
+        changes:row.changes.filter((change):change is StorageChange=>change.kind!=='attempt-ref')}))
+      raw[key]=applyOrderedStorageMutations(this.base[key],rows,'reference')
+    }
+    const progress=raw['n1-progress'] as LearningRecords['n1-progress']
+    let count=Object.values(progress.readingAttempts).reduce((n,h)=>n+h.length,0)
+    if(count>compactLearningLimits.attempts)throw Error('Compact replay output budget exceeded')
+    const touched=new Set<string>()
+    for(const row of this.ordered['n1-progress'])for(const change of row.changes)if(change.kind==='attempt-ref'){
+      const q=change.path[1]
+      if(!Object.hasOwn(progress.readingAttempts,q))
+        Object.defineProperty(progress.readingAttempts,q,{value:[],enumerable:true,configurable:true,writable:true})
+      const history=progress.readingAttempts[q]
+      if(change.add.length>compactLearningLimits.attempts-count)throw Error('Compact replay output budget exceeded')
+      for(const attempt of change.add)history.push(structuredClone(attempt))
+      count+=change.add.length;touched.add(q)
+    }
+    for(const q of touched)progress.readingAttempts[q].sort((a,b)=>(a.at??'').localeCompare(b.at??''))
+    for(const q of Object.keys(progress.readingAnswers))
+      if(!Object.hasOwn(progress.readingAttempts,q)||!progress.readingAttempts[q].length)throw Error('Event replay requires explicit answer history')
+    const records=freeze(validateLearningRecords(raw))
+    const mode=this.referenceProjection?'incremental' as const:'cold' as const
+    this.referenceProjection=records;this.referenceRevision=this.revision
+    return {records,mode,stores:learningRecordKeys.length,questions:touched.size}
+  }
+
   /** Only changed stores and questions are replayed. Monotone ordinary
    * deltas extend the previous undecoded ordinary projection; late rows
    * rebuild that store. Attempt groups never expand historic before lists. */

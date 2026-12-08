@@ -2,7 +2,7 @@
 // the asynchronous compact journal, with durable pending batches.
 // Production authority selection is a separate migration protocol.
 import {openCompactMixedSession,openProductionCompactSession,type CompactPending} from './compactMixedEngine.ts'
-import {CompactMixedJournal,type MixedOperation} from './compactMixedJournal.ts'
+import {CompactMixedJournal,type MixedOperation,type EventReplayStrategy} from './compactMixedJournal.ts'
 import {initialProgress} from './progress.ts'
 import {initialLiveProgress} from './liveReactions.ts'
 import {learningRecordKeys,mergeLearningRecords,validateLearningRecords,type LearningRecords,type ProgressBackup} from './progressBackup.ts'
@@ -39,6 +39,7 @@ export class AsyncLearningBackend implements LearningBackend{
   private refreshRequested=false
   private channel:BroadcastChannel|null=null
   private productionGeneration:string|null=null
+  private replayStrategy:EventReplayStrategy='incremental'
   private protect=(event:BeforeUnloadEvent)=>{
     if(this.queue.some(item=>!item.staged)){event.preventDefault();event.returnValue=true}
   }
@@ -51,8 +52,8 @@ export class AsyncLearningBackend implements LearningBackend{
   private onLegacyStorage=(event:StorageEvent)=>{
     if(this.productionGeneration&&(event.key===null||event.key===learningAuthorityKey||learningRecordKeys.includes(event.key as LearningKey)||event.key.startsWith('n1-record-journal-v1:')))this.hint()
   }
-  private constructor(private session:Session,initial:Committed,productionGeneration:string|null=null){
-    this.productionGeneration=productionGeneration
+  private constructor(private session:Session,initial:Committed,productionGeneration:string|null=null,strategy:EventReplayStrategy='incremental'){
+    this.productionGeneration=productionGeneration;this.replayStrategy=strategy
     this.committed=initial.records;this.visible=initial.records;this.clock=initial.maxClock;this.revision=initial.head.revision
     for(const key of learningRecordKeys)this.snapshots.set(key,{value:this.visible[key],failed:false,recovered:false})
     try{
@@ -83,8 +84,8 @@ export class AsyncLearningBackend implements LearningBackend{
       return backend
     }catch(e){if(backend)backend.close();else session.close();throw e}
   }
-  static async openProduction(generation:string){
-    const session=await openProductionCompactSession()
+  static async openProduction(generation:string,strategy:EventReplayStrategy='incremental'){
+    const session=await openProductionCompactSession(strategy)
     let backend:AsyncLearningBackend|undefined
     try{
       // Do not seed or silently fall back at normal production startup.
@@ -97,7 +98,7 @@ export class AsyncLearningBackend implements LearningBackend{
         writeAuthorityMarker({version:1,generation,state:'active'})
         return verified
       },true)
-      backend=new AsyncLearningBackend(session,initial,generation)
+      backend=new AsyncLearningBackend(session,initial,generation,strategy)
       const saved=await session.pending()
       backend.recover(saved)
       if(backend.queue.length)void backend.flush()
@@ -105,6 +106,7 @@ export class AsyncLearningBackend implements LearningBackend{
     }catch(e){if(backend)backend.close();else session.close();throw e}
   }
   get isProduction(){return this.productionGeneration!==null}
+  get isConservative(){return this.replayStrategy==='reference'}
   exportFullArchive=()=>this.session.exportArchive(this.queue.map(work=>({id:work.id,intents:work.intents})))
   private async verifiedRefresh(reconcile=true){
     const current=await this.session.refresh()
@@ -154,7 +156,7 @@ export class AsyncLearningBackend implements LearningBackend{
     for(const key of learningRecordKeys){
       const rows=ordered.filter(op=>op.store===key).map(op=>({...op.mutation,changes:op.mutation.changes.filter(c=>c.kind!=='attempts')}))
         .filter(row=>row.changes.length)
-      if(rows.length)Object.defineProperty(projected,key,{value:applyEventOrdinary(key,this.committed[key],rows),enumerable:true,configurable:true,writable:true})
+      if(rows.length)Object.defineProperty(projected,key,{value:this.isConservative?applyStorageMutations(this.committed[key],rows):applyEventOrdinary(key,this.committed[key],rows),enumerable:true,configurable:true,writable:true})
     }
     const changed=new Map<string,ReadingAttempt[]>()
     for(const op of ordered)if(op.store==='n1-progress')for(const c of op.mutation.changes)if(c.kind==='attempts'){

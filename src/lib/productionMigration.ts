@@ -5,7 +5,7 @@ import {captureBrowserFullLearningArchive,encodeFullLearningArchive,admitFullLea
 import {pendingStoragePayloads} from './sharedStorage.ts'
 import {learningRecordKeys} from './progressBackup.ts'
 import {openProductionCompactSession} from './compactMixedEngine.ts'
-import {readAuthorityMarker,writeAuthorityMarker,withAuthorityLock,probeProductionHead} from './learningAuthority.ts'
+import {readAuthorityMarker,writeAuthorityMarker,withAuthorityLock,probeProductionHead,learningAuthorityKey,type StartupAuthority} from './learningAuthority.ts'
 import {stableValue} from './storageMerge.ts'
 
 export function assertNoLegacyMemoryWork(){
@@ -73,4 +73,42 @@ export async function exportProductionPilotEvidence(generation:string|null){
   if(!head||generation&&head.generation!==generation)throw Error('Matching production journal unavailable')
   const db=await openProductionCompactSession()
   try{return await db.exportArchive()}finally{db.close()}
+}
+
+
+/** Called only inside the authority lock after the pristine startup
+ * check. Recheck the actual source before seeding; a concurrent old
+ * writer turns this into a backup-first migration, never an overwrite. */
+export async function initializePristineProduction():Promise<StartupAuthority>{
+  assertNoLegacyMemoryWork()
+  if(readAuthorityMarker()||await probeProductionHead())throw Error('Production initialization already started')
+  const source=captureLearningSource(localStorage)
+  if(source.stores.some(s=>s.projection!==null||s.rows.length))return {mode:'legacy'}
+  const generation=crypto.randomUUID(),marker={version:1 as const,generation,state:'migrating' as const}
+  writeAuthorityMarker(marker)
+  const db=await openProductionCompactSession()
+  try{
+    const latest=captureLearningSource(localStorage)
+    if(JSON.stringify(latest)!==JSON.stringify(source))return {mode:'migration',marker}
+    const seeded=await db.seedLegacy(source,generation)
+    await db.reconcileLegacy(captureLearningSource(localStorage),seeded.head.revision)
+    writeAuthorityMarker({version:1,generation,state:'active'})
+    return {mode:'production',generation}
+  }finally{db.close()}
+}
+
+/** Reversible only BEFORE an acknowledged production head exists.
+ * Cancellation may remove a migration intent, never a journal, pending
+ * batch, legacy record or active authority marker. */
+export async function cancelUnseededMigration(expectedGeneration:string|null){
+  return withAuthorityLock(async()=>{
+    const marker=readAuthorityMarker()
+    if(await probeProductionHead()||marker?.state==='active')
+      throw Error('保存済みのIndexedDBには旧方式への切り替えを行いません。')
+    if((marker?.generation??null)!==expectedGeneration)throw Error('Migration intent changed; reload before canceling')
+    if(marker){
+      localStorage.removeItem(learningAuthorityKey)
+      if(readAuthorityMarker()!==null)throw Error('Migration cancellation readback failed')
+    }
+  })
 }

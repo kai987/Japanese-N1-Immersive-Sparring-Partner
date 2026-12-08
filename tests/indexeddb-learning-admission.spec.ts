@@ -14,6 +14,7 @@ const files=[
   'src/lib/learningArchive.ts','src/lib/learningArchiveMigration.ts',
   'src/lib/compactMixedJournal.ts','src/lib/compactMixedEngine.ts','src/lib/legacyReconciliation.ts','src/lib/learningAuthority.ts',
   'src/lib/eventLearningReducer.ts',
+  'src/lib/defaultLearningAuthority.ts','src/lib/productionMigration.ts',
   'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
   'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
 ]
@@ -587,4 +588,62 @@ test('IndexedDB learning admission: production archive preserves anchored events
     expect(result.current.records['n1-progress'].readingAttempts.q).toHaveLength(3)
     expect(result.pending).toEqual([])
   }finally{await peer.close()}
+})
+
+
+test('IndexedDB learning admission: pristine default selects one authority across tabs and existing legacy stays unmigrated',async({page,context,browser})=>{
+  test.setTimeout(120000)
+  // The main regression config explicitly prefers legacy storage; this
+  // one test must instead exercise a genuinely unconfigured profile.
+  await context.clearCookies({name:'n1-learning-prefer-legacy-v1'})
+  await install(context);await page.goto(route)
+  expect((await context.cookies()).some(cookie=>cookie.name==='n1-learning-prefer-legacy-v1')).toBe(false)
+  const other=await context.newPage()
+  const selector=root+'src/lib/defaultLearningAuthority.ts',engine=root+'src/lib/compactMixedEngine.ts',
+    authority=root+'src/lib/learningAuthority.ts'
+  try{
+    await other.goto(route)
+    const select=(target:Page,query='')=>target.evaluate(async({selector,query})=>{
+      const module=await import(selector)
+      return module.selectLearningStartup(new URLSearchParams(query))
+    },{selector,query})
+    const hasLocks=await page.evaluate(()=>typeof navigator.locks?.request==='function')
+    const outcomes=await Promise.all([select(page),select(other)])
+    if(!hasLocks){
+      expect(outcomes).toEqual([{mode:'legacy'},{mode:'legacy'}])
+      return
+    }
+    expect(outcomes[0].mode).toBe('production')
+    expect(outcomes[1]).toEqual(outcomes[0])
+    expect(await select(page,'storage-legacy=1')).toEqual(outcomes[0])
+    const written=await page.evaluate(async engine=>{
+      const module=await import(engine),session=await module.openProductionCompactSession()
+      try{
+        const current=await session.refresh()
+        const op={store:'n1-progress',mutation:{version:1,id:'default-answer',clock:current.maxClock+1,changes:[
+          {kind:'set',path:['readingAnswers','q'],value:1},
+          {kind:'attempts',path:['readingAttempts','q'],before:[],add:[{answer:1,at:null},{answer:1,at:null}]},
+        ]}}
+        await session.stage('default-batch',[op])
+        return await session.deliver('default-batch',current.head.revision)
+      }finally{session.close()}
+    },engine)
+    const checked=await other.evaluate(async engine=>{
+      const module=await import(engine),session=await module.openProductionCompactSession('reference')
+      try{return await session.refresh()}finally{session.close()}
+    },engine)
+    expect(checked.records).toEqual(written.records)
+    expect(checked.head).toEqual(written.head)
+    expect(checked.records['n1-progress'].readingAttempts.q).toHaveLength(2)
+    const fresh=await browser.newContext()
+    try{
+      await install(fresh)
+      const legacy=await fresh.newPage();await legacy.goto(page.url());await seed(legacy)
+      const original=await capture(legacy)
+      expect(await select(legacy)).toEqual({mode:'legacy'})
+      expect(await select(legacy,'storage-upgrade=1')).toEqual({mode:'migration',marker:null})
+      expect(await capture(legacy)).toEqual(original)
+      expect(await legacy.evaluate(async authority=>(await import(authority)).probeProductionHead(),authority)).toBeNull()
+    }finally{await fresh.close()}
+  }finally{await other.close()}
 })

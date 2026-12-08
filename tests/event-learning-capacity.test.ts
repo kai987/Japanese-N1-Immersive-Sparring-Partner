@@ -60,6 +60,8 @@ test('event reducer and warm history reuse agree with independent full replay ac
       journal.accept(journal.prepare([current]));rows.push(current)
       const next=journal.replay()
       assert.deepEqual(next.records,reference(initial,rows))
+      assert.deepEqual(journal.replayReference().records,next.records)
+      assert.equal(journal.replayReference().mode,'unchanged')
       if(!next.questions)assert.equal(next.records['n1-progress'].readingAttempts,previous['n1-progress'].readingAttempts)
       assert.equal(journal.replay().records,next.records)
       previous=next.records

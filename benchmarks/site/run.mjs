@@ -121,6 +121,9 @@ async function decodedImage(page, pageMeta) {
 }
 async function trial(browser, viewport) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+  // This paired historical benchmark includes localStorage journal timings.
+  // Keep the measured engine explicit; fresh IndexedDB has its own capacity gate.
+  await context.addCookies([{name:'n1-learning-prefer-legacy-v1',value:'1',url:base,sameSite:'Strict'}])
   await context.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: false, effectiveType: '4g' } }))
   context.setDefaultTimeout(15_000)
   context.setDefaultNavigationTimeout(20_000)

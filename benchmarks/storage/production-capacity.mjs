@@ -161,10 +161,21 @@ try{
     const archiveBytes=new TextEncoder().encode(archive).byteLength
     const attempts=Object.values(cold.records['n1-progress'].readingAttempts).reduce((n,h)=>n+h.length,0)
     db.close()
+    // Roll back the projection implementation, not storage authority.
+    // Reopen the same generation with the full generic replay and compare
+    // every field to the independent oracle at real committed capacity.
+    db=await openProductionCompactSession('reference')
+    start=performance.now();const conservative=await db.refresh(),referenceMs=performance.now()-start
+    verify(conservative.records)
+    assert(conservative.head.digest===head.digest&&conservative.head.generation===head.generation,'Conservative replay changed authority')
+    await db.stage('conservative-retry',[final])
+    const safeRetry=await db.deliver('conservative-retry',head.revision)
+    assert(safeRetry.added===0&&safeRetry.head.digest===head.digest,'Conservative capacity retry duplicated an event')
+    verify(safeRetry.records);db.close()
     const stats=values=>{const sorted=[...values].sort((a,b)=>a-b);return {samples:values.length,p50:sorted[Math.floor(sorted.length/2)],p95:sorted[Math.min(sorted.length-1,Math.ceil(sorted.length*.95)-1)],max:sorted.at(-1)}}
     return {archive,digest,report:{count,head:{revision:head.revision,count:head.count,nodeCount:head.nodeCount},attempts,
       migrationMs,writeMs,batchSize,stage:stats(times.stage),deliver:stats(times.deliver),abortRecoveryMs,reconcileMs,
-      coldMs,coldPages:cold.pages,warm:stats(warm),archiveMs,archiveBytes,checkpoints,
+      coldMs,coldPages:cold.pages,warm:stats(warm),referenceMs,referenceParity:true,archiveMs,archiveBytes,checkpoints,
       capRejected:count===100000?rejected:null,exactRetry:true,oracleParity:true}}
   },count)
   await context.close()
