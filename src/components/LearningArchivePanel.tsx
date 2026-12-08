@@ -3,6 +3,7 @@ import { captureBrowserFullLearningArchive,encodeFullLearningArchive,decodeFullL
   admitFullLearningArchive,summarizeFullLearningArchive,fullArchiveLimits } from '../lib/learningArchive'
 import { stageLearningArchive,inspectLearningArchiveCandidate,clearLearningArchiveCandidate } from '../lib/learningArchiveMigration'
 import { tokyoDate } from '../lib/progress'
+import { legacyPendingStorageCount } from '../lib/sharedStorage'
 import '../progress-backup.css'
 
 function download(text:string){
@@ -60,6 +61,14 @@ export default function LearningArchivePanel(){
       <button type="button" className="secondary-btn" disabled={busy} onClick={()=>void exportArchive()}>完全バックアップをエクスポート</button>
       <label className="progress-backup-file">完全バックアップを選択<input ref={input} type="file" disabled={busy} accept=".json,application/json" aria-label="完全バックアップを選択" onChange={e=>void choose(e.target.files?.[0])}/></label>
       <button type="button" className="secondary-btn" disabled={busy} onClick={()=>void inspect()}>移行候補を再検証・エクスポート</button>
+    </div>
+    <div className="progress-backup-preview">
+      <h3>IndexedDB 保存方式の実記録試用</h3>
+      <p>この端末で明示的に開始する機能です。開始前の完全バックアップが必要です。旧方式への自動復帰は行いません。</p>
+      <button type="button" className="secondary-btn" disabled={busy} onClick={()=>{
+        if(legacyPendingStorageCount()){setError('未保存の操作を確定してから試用してください。');return}
+        const url=new URL(location.href);url.searchParams.set('storage-upgrade','1');location.assign(url.href)
+      }}>IndexedDBの試用を準備</button>
     </div>
     {preview&&<div className="progress-backup-preview">
       <h3>完全バックアップの検証結果</h3>
