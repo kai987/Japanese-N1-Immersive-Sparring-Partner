@@ -12,6 +12,7 @@
     "validate:content": "node scripts/validate-content.ts",
     "test": "node --test --test-concurrency=2 tests/*.test.ts && python3 -m unittest discover -s tests -p '*_test.py'",
     "test:e2e": "playwright test",
+    "test:idb:lab": "playwright test --config=playwright.indexeddb.config.ts",
     "import:daily": "node scripts/import-daily.ts",
     "import:study": "node scripts/import-study-snapshot.ts",
     "audio:generate": "python3 scripts/aivis-session.py -- python3 scripts/generate-audio.py",

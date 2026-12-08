@@ -1,0 +1,46 @@
+name: IndexedDB compatibility lab
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/storage/**'
+      - 'tests/indexeddb-*.spec.ts'
+      - 'src/lib/sharedStorage.ts'
+      - 'src/lib/storageMerge.ts'
+      - 'src/lib/progress.ts'
+      - 'src/lib/journalValidationCache.ts'
+      - 'playwright.indexeddb.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/indexeddb-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: indexeddb-lab-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  compatibility:
+    name: IndexedDB lab (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install selected browser
+        timeout-minutes: 10
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify experimental transactions and migration staging
+        env:
+          N1_IDB_BROWSER: ${{ matrix.browser }}
+        run: npm run test:idb:lab

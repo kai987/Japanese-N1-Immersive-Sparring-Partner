@@ -76,3 +76,44 @@ explicit retention policy. Benchmark actual React UI and long reading
 histories with a correctness-proven projection/checkpoint algorithm.
 Do not switch the application merely because IndexedDB can store more
 rows or because a delta transport benchmark is faster.
+
+
+## Cross-browser and migration staging experiment
+
+Chromium acceptance on run 47991744973: 10k rows median IndexedDB seed
+1371.6 ms versus localStorage 107.5 ms; full read 170.4 versus 27.5 ms;
+IndexedDB single strict-transaction append 1.5 ms, one-row delta 1.0 ms,
+unchanged revision read 0.4 ms. At 50k, IndexedDB accepted all 50,000,
+localStorage 28,719; IndexedDB full read 1210.8 ms, delta 3.9 ms. The
+50k full-read workloads are not matched. This supports investigating
+incremental transport, not replacing the production store yet.
+
+The lab compatibility workflow runs Firefox and Playwright WebKit on
+relevant pull-request changes or manual dispatch, with a minimal loopback
+server. It does not deploy or install extra engines in routine content
+sync. Chromium retains the normal browser suite. Run locally with
+N1_IDB_BROWSER=firefox npm run test:idb:lab (install the browser first).
+WebKit on Linux is not a physical iOS device or branded Safari.
+The adapter tries strict transaction durability, falling back only for
+unsupported options; no guarantee of physical fsync. Real blocked upgrade,
+versionchange closure, old-version failure and byte survival are checked.
+
+A separate migration lab captures the raw legacy progress projection
+and ordered journal key/value strings twice, fingerprints them, and
+copies batches plus the durable cursor in one transaction. Interrupted
+batches roll back; restart with the exact frozen snapshot resumes the
+cursor. Concurrent staging writers serialize on the manifest. Before
+marking a snapshot verified, compare all staged rows and the current
+legacy source exactly. Source changes require a fresh stage; no source
+keys are deleted or written by the migration module. Malformed and
+duplicate-ID bytes are kept as evidence, not activated. The valid
+fixture's final projection is independently replayed through production
+SharedStorage.
+
+The verified state means only that a particular snapshot's bytes were
+copied. Double scans are not a lock against old tabs, and a write after
+verification is still possible. Production activation requires explicit
+old/new-version writer coordination, semantic conflict/recovery review,
+verified final catch-up, rollback policy and real-browser/device testing.
+No such activation, legacy deletion, checkpoint, or migration of actual
+learner records occurs in this PR.
