@@ -9,7 +9,7 @@ if(selected!=='chromium'&&selected!=='firefox'&&selected!=='webkit')throw Error(
 export default defineConfig({
   testDir:'./tests',testMatch:['indexeddb-prototype.spec.ts','indexeddb-migration.spec.ts'],
   // Do not make 50k capacity probes a cross-browser functional requirement.
-  grep:/atomic batches|versionchange releases|IndexedDB migration staging/,
+  grep:/atomic batches|versionchange releases|IndexedDB migration staging|IndexedDB checkpoint/,
   workers:1,timeout:90_000,expect:{timeout:15_000},
   outputDir:process.env.N1_IDB_OUTPUT_DIR||join(tmpdir(),'n1-idb-lab-'+selected),
   reporter:'line',

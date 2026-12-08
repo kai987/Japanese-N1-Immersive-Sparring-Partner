@@ -30,6 +30,7 @@
     "bench:search": "npm run build && node benchmarks/search/run.mjs",
     "bench:site": "node benchmarks/site/run.mjs",
     "bench:storage": "node benchmarks/storage/run.mjs",
+    "bench:storage:checkpoint": "node benchmarks/storage/checkpoint-bench.mjs",
     "bench:storage:compare": "node benchmarks/storage/compare-hot-path.mjs",
     "bench:search:memory": "node --expose-gc benchmarks/search/memory.mjs",
     "bench:search:snippets": "node benchmarks/search/snippets.mjs",

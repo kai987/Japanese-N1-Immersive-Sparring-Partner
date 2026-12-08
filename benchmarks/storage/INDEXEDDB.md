@@ -117,3 +117,49 @@ old/new-version writer coordination, semantic conflict/recovery review,
 verified final catch-up, rollback policy and real-browser/device testing.
 No such activation, legacy deletion, checkpoint, or migration of actual
 learner records occurs in this PR.
+
+
+## Incremental compute and durable checkpoint lab
+
+Only a clean daily-progress base and known scalar vocabulary/grammar/
+answer edits, study-date membership and append-attempt operations use
+the fast path. It preserves the unmaterialized ordinary projection and
+per-question signature aggregates (minimum prior multiplicity, number
+of before lists containing the signature, total additions, first
+encounter order). This implements the existing full replay's deferred
+attempt merge, including ties and repeated identical answers. It never
+uses a decoded projection with synthetic legacy attempts as its next
+ordinary base. A late operation, ambiguous clock/ID ordering, unsupported
+path/change or missing revision rejects incremental advancement.
+Rebuild from the complete immutable journal if supported; otherwise use
+the original full recovery path. No automatic activation of unvalidated
+legacy data, no checkpoint for completed/theme/live stores yet.
+
+The experimental adapter's unique scope/ID key and immutable raw bytes
+guarantee no duplicate across committed revision deltas. The computation
+does not keep all historical IDs; it must not accept arbitrary deltas
+from other sources. A checkpoint seals version, scope, exact base,
+revision/count, ordering boundary, ordinary state and summaries using
+SHA-256, with a 4 MiB serialized budget and a bounded render count.
+Checksum detects accidental payload corruption, not malicious same-origin
+writes or independently tampered journal bytes. A full audit remains
+necessary before production admission. The lab DB checkpoint store is
+available in newly created disposable v1 lab databases only. Saves use
+a transaction and head revision/count compare-and-set; stale or aborted
+saves leave the previous checkpoint. An older valid checkpoint can read
+the committed tail. Invalid checksum/schema/base triggers full rebuild.
+Original journals are never deleted. No production code imports this lab.
+
+Run npm run bench:storage:checkpoint for five alternating paired
+measurements at 10k and 50k, for a mark, an answer attempt, and a date
+update. Full reference receives predecoded operations; candidate
+advances a cloned checkpoint and materializes the state. Every
+measurement checks complete equality. Also report checkpoint size,
+initial build/seal/open and late full rebuild time; this is isolated
+Node compute, not end-to-end IndexedDB/React latency. The existing
+performance job retains the report. Node tests compare every step of
+2,400 deterministic operations, large histories, sealed reload,
+unsupported inputs and corrupt checkpoints. The browser lab tests
+actual checkpoint transaction rollback, stale head rejection, reload,
+tail, late rebuild and corrupt cache recovery in Chromium, Firefox
+and WebKit. No live cutover or user migration is authorized.
