@@ -1,0 +1,193 @@
+import { test,expect,type BrowserContext,type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { stripTypeScriptTypes } from 'node:module'
+import assert from 'node:assert/strict'
+import { PrefixReader,type PrefixDelta } from '../benchmarks/storage/prefix-reader.ts'
+import { initialProgress,decodeProgress } from '../src/lib/progress.ts'
+import { applyStorageMutations,type StorageMutation } from '../src/lib/storageMerge.ts'
+import type { ReadingAttempt,StoredProgress } from '../src/types.ts'
+
+const root='/__n1_idb_lab__/',route=root+'prefix-view.html',scope='lab-prefix-ui'
+const modulePath=root+'benchmarks/storage/indexeddb-prefix-transactions.mjs'
+const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>Disposable prefix learning UI</title><body>'+
+  '<p id="prefix-status" data-phase="loading" role="status">Loading</p><main id="questions"></main>'+
+  '<button id="retry" disabled>Retry answer</button><button id="refresh" disabled>Refresh answers</button>'+
+  '<p id="error" role="alert"></p><script type="module" src="'+root+'benchmarks/storage/indexeddb-prefix-view-ui.mjs"></script></body></html>'
+const files=['benchmarks/storage/indexeddb-prefix-transactions.mjs','benchmarks/storage/indexeddb-prefix-view-session.mjs',
+  'benchmarks/storage/indexeddb-prefix-view-ui.mjs','benchmarks/storage/prefix-reader.ts','benchmarks/storage/prefix-direct-replay.ts',
+  'benchmarks/storage/compact-prefix-checkpoint.ts','benchmarks/storage/incremental-checkpoint.ts',
+  'src/lib/progress.ts','src/lib/storageMerge.ts']
+async function install(context:BrowserContext){
+  const modules=new Map(await Promise.all(files.map(async file=>{
+    const source=await readFile(new URL('../'+file,import.meta.url),'utf8')
+    return [root+file,file.endsWith('.ts')?stripTypeScriptTypes(source,{mode:'strip'}):source] as const
+  })))
+  await context.route('**/__n1_idb_lab__/**',request=>{
+    const path=new URL(request.request().url()).pathname
+    if(path===route)return request.fulfill({contentType:'text/html',body:html})
+    const body=modules.get(path)
+    return body===undefined?request.fulfill({status:404,body:'Not found'}):request.fulfill({contentType:'text/javascript',body})
+  })
+}
+type Pending={question:string;before:unknown;beforeMode:string;observedRevision:number;answer:ReadingAttempt&{id:string;clock:number}}
+type Action={id:number;kind:string;phase?:string;revision?:number;count?:number;pending?:number;error?:string;
+  metrics?:{observedRevision:number;beforeMode:string;added:number;readRows:number}}
+type LabWindow=Window&{prefixAction:Action|null;prefixSession:{
+  getState:()=>{progress:StoredProgress;phase:string;count:number;pending:number};
+  refresh:()=>Promise<unknown>;submit:(view:unknown,answer:number)=>Promise<unknown>;
+  pendingReceipt:()=>Pending|null;[key:string]:unknown
+};oldButton?:HTMLButtonElement}
+const status=(page:Page)=>page.locator('#prefix-status')
+const card=(page:Page,q:string)=>page.locator('[data-question="'+q+'"]')
+const historyCount=(page:Page,q:string)=>card(page,q).locator('[data-attempt-count]')
+const state=(page:Page)=>page.evaluate(()=>(window as unknown as LabWindow).prefixSession.getState())
+const pending=(page:Page)=>page.evaluate(()=>(window as unknown as LabWindow).prefixSession.pendingReceipt())
+const previous=(page:Page)=>page.evaluate(()=>(window as unknown as LabWindow).prefixAction?.id??0)
+async function actionAfter(page:Page,id:number){
+  await expect.poll(()=>previous(page)).toBeGreaterThan(id)
+  return page.evaluate(()=>(window as unknown as LabWindow).prefixAction!)
+}
+async function click(page:Page,name:string){
+  await page.bringToFront()
+  const id=await previous(page)
+  await page.getByRole('button',{name,exact:true}).click()
+  return actionAfter(page,id)
+}
+async function fault(page:Page,name:'failNextAppend'|'loseNextAcknowledgement'|'failNextRead'){
+  await page.evaluate(name=>{
+    const session=(window as unknown as LabWindow).prefixSession
+    ;(session[name] as ()=>void)()
+  },name)
+}
+async function read(page:Page):Promise<PrefixDelta>{
+  return page.evaluate(async({scope,modulePath})=>{
+    const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
+    try{return await db.readSince(scope,0)}finally{db.close()}
+  },{scope,modulePath})
+}
+async function canonical(page:Page){
+  const delta=await read(page),reader=new PrefixReader(scope)
+  reader.accept(delta)
+  const rows=delta.rows.map(row=>reader.expand(row))
+  const result=decodeProgress(applyStorageMutations(initialProgress,rows))
+  assert.equal(result.recovered,false)
+  assert.deepEqual(reader.replayDirect(initialProgress).progress,result.value)
+  return {delta,rows,progress:result.value}
+}
+const before=(row:StorageMutation)=>row.changes[1].before
+const ready=async(page:Page)=>expect(status(page)).toHaveAttribute('data-phase','ready')
+test('IndexedDB prefix view UI: exact rendered revision across stale tabs, queued refresh and verified tokens',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route+'?auto=0');await ready(page)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route+'?auto=0');await ready(peer)
+    expect((await click(page,'q1 answer 2')).metrics?.observedRevision).toBe(0)
+    await expect(historyCount(page,'q1')).toHaveText('1')
+    await expect(historyCount(peer,'q1')).toHaveText('0')
+    // Refresh is queued FIRST, but the answer is clicked synchronously
+    // against the old DOM. The queued write must keep revision zero.
+    await peer.bringToFront()
+    const id=await previous(peer)
+    await peer.evaluate(()=>{
+      const w=window as unknown as LabWindow
+      void w.prefixSession.refresh()
+      ;(Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='q1 answer 2') as HTMLButtonElement).click()
+    })
+    const stale=await actionAfter(peer,id)
+    expect(stale.phase).toBe('ready')
+    expect(stale.metrics?.observedRevision).toBe(0)
+    await expect(historyCount(peer,'q1')).toHaveText('2')
+    let result=await canonical(peer)
+    expect(result.delta.rows).toHaveLength(2)
+    expect(result.delta.rows.map(r=>r.beforeRef)).toEqual([0,0])
+    expect(new Set(result.delta.rows.map(r=>r.afterRef)).size).toBe(1)
+    expect(result.progress.readingAttempts.q1).toHaveLength(2)
+    // A detached handler must not authorize a new edit after its render
+    // identity was superseded. Dispatch deliberately despite disabled DOM.
+    await page.evaluate(()=>{
+      ;(window as unknown as LabWindow).oldButton=Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='q1 answer 1')
+    })
+    await click(page,'Refresh answers')
+    await expect(card(page,'q1')).toHaveAttribute('data-before-mode','explicit')
+    const old=await previous(page)
+    await page.evaluate(()=>(window as unknown as LabWindow).oldButton!.dispatchEvent(new MouseEvent('click')))
+    expect((await actionAfter(page,old)).error).toContain('Invalid or stale')
+    expect((await read(page)).count).toBe(2)
+    await expect(historyCount(page,'q1')).toHaveText('2')
+    // A shared extension is not the merged sequence: recapture the exact
+    // two displayed attempts before submitting a third.
+    const third=await click(page,'q1 answer 3')
+    expect(third.metrics?.beforeMode).toBe('explicit')
+    result=await canonical(page)
+    expect(before(result.rows.find(r=>r.changes[0].value===3)!)).toEqual(result.progress.readingAttempts.q1.slice(0,2))
+    await expect(card(page,'q1')).toHaveAttribute('data-before-mode','verified-token')
+    const fourth=await click(page,'q1 answer 0')
+    expect(fourth.metrics?.beforeMode).toBe('verified-token')
+    await click(page,'q2 answer 1')
+    result=await canonical(page)
+    expect(result.progress.readingAttempts.q1).toHaveLength(4)
+    expect(result.progress.readingAttempts.q2).toHaveLength(1)
+    expect(before(result.rows.find(r=>r.changes[0].path[1]==='q2')!)).toEqual([])
+    expect((await state(page)).progress).toEqual(result.progress)
+    await page.reload();await ready(page)
+    expect((await state(page)).progress).toEqual(result.progress)
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+    console.log('N1 prefix view identity: '+JSON.stringify({browser:context.browser()?.browserType().name(),
+      staleRevisionPreserved:true,detachedHandlerRejected:true,mergedViewRecaptured:true,verifiedToken:true,
+      questionIsolation:true,reopened:true,rows:result.delta.count,legacyUntouched:true}))
+  }finally{await peer.close()}
+})
+test('IndexedDB prefix view UI: offline abort, exact retry, lost acknowledgement and committed read failure',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route+'?auto=0');await ready(page)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route);await ready(peer)
+    await click(page,'q1 answer 0')
+    await expect(historyCount(peer,'q1')).toHaveText('1')
+    await context.setOffline(true)
+    try{
+      await fault(page,'failNextAppend')
+      expect((await click(page,'q1 answer 1')).phase).toBe('write-failed')
+      const original=await pending(page);expect(original).not.toBeNull()
+      expect((await read(page)).count).toBe(1)
+      await expect(historyCount(page,'q1')).toHaveText('1')
+      await click(peer,'q1 answer 2')
+      expect((await read(page)).count).toBe(2)
+      expect(await pending(page)).toEqual(original)
+      const retried=await click(page,'Retry answer')
+      expect(retried.phase).toBe('ready')
+      expect(retried.metrics?.observedRevision).toBe(1)
+      const committed=await canonical(page),row=committed.rows.find(row=>row.id===original!.answer.id)!
+      expect(row.clock).toBe(original!.answer.clock)
+      expect(before(row)).toEqual([{answer:0,at:'2026-12-08T00:00:00.000Z'}])
+      expect(committed.delta.count).toBe(3)
+      expect(await pending(page)).toBeNull()
+      await expect(historyCount(peer,'q1')).toHaveText('3')
+      await fault(page,'loseNextAcknowledgement')
+      expect((await click(page,'q1 answer 3')).phase).toBe('write-failed')
+      const lost=await pending(page);expect(lost).not.toBeNull()
+      expect((await read(page)).count).toBe(4)
+      const recovered=await click(page,'Retry answer')
+      expect(recovered.phase).toBe('ready')
+      expect(recovered.metrics?.added).toBe(0)
+      expect((await read(page)).rows.filter(row=>row.id===lost!.answer.id)).toHaveLength(1)
+      expect(await pending(page)).toBeNull()
+      await fault(page,'failNextRead')
+      expect((await click(page,'q2 answer 2')).phase).toBe('read-failed')
+      expect((await read(page)).count).toBe(5)
+      await expect(page.getByRole('button',{name:'Retry answer'})).toBeDisabled()
+      expect(await pending(page)).toBeNull()
+      expect((await click(page,'Refresh answers')).phase).toBe('ready')
+      const result=await canonical(page)
+      expect(result.delta.count).toBe(5)
+      expect((await state(page)).progress).toEqual(result.progress)
+      await expect(historyCount(peer,'q2')).toHaveText('1')
+    }finally{await context.setOffline(false)}
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+    console.log('N1 prefix view recovery: '+JSON.stringify({browser:context.browser()?.browserType().name(),
+      offlineAbort:true,peerWriteDuringPending:true,exactRetry:true,lostAckDeduplicated:true,
+      acknowledgedReadFailureNotRetried:true,legacyUntouched:true}))
+  }finally{await peer.close()}
+})
