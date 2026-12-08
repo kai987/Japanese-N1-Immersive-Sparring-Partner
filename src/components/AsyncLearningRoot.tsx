@@ -7,18 +7,17 @@ function exitLab(){
   url.searchParams.delete('storage-lab')
   window.location.assign(url.href)
 }
-function Ready({backend,children}:{backend:AsyncLearningBackend;children:ReactNode}){
+function Ready({backend,children}:{backend:AsyncLearningBackend;children:(notice:ReactNode)=>ReactNode}){
   const state=useSyncExternalStore(backend.subscribe,backend.getStatus,backend.getStatus)
   return <LearningBackendContext.Provider value={backend}>
-    <div className="storage-notice" data-compact-ui-phase={state.phase} data-compact-ui-pending={state.pending} data-compact-ui-memory={state.memoryOnly}>
+    {children(<div className="storage-notice" data-compact-ui-phase={state.phase} data-compact-ui-pending={state.pending} data-compact-ui-memory={state.memoryOnly}>
       <strong>独立したIndexedDB学習試験</strong>
       <p>試験用の学習記録です。通常の学習記録とは分離されています。完全バックアップと移行準備は通常モードで利用できます。</p>
       <p role="status">{state.phase==='ready'?'試験用記録を保存済み':state.phase==='saving'?'試験用記録を保存中…':'試験用記録の保存を再試行してください。'}（保存待ち {state.pending} 件）</p>
       {state.error&&<p role="alert">{state.error}</p>}
       {state.phase==='failed'&&<button type="button" className="text-btn" onClick={backend.retry}>試験用保存を再試行</button>}
       <button type="button" className="text-btn" disabled={state.pending>0} onClick={exitLab}>通常の学習に戻る</button>
-    </div>
-    {children}
+    </div>)}
   </LearningBackendContext.Provider>
 }
 export default function AsyncLearningRoot({children}:{children:ReactNode}){
