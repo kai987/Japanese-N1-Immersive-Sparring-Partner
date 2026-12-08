@@ -19,6 +19,12 @@ export default defineConfig({
   ...(audioWorker ? { timeout: 90_000, expect: { timeout: 15_000 } } : {}),
   use: {
     baseURL: previewUrl,
+    // Existing legacy regression fixtures deliberately exercise the old
+    // engine. The default-storage suite overrides this to a fresh profile.
+    storageState: { origins: [], cookies: [{
+      name: 'n1-learning-prefer-legacy-v1', value: '1', domain: '127.0.0.1', path: '/',
+      expires: -1, httpOnly: false, secure: false, sameSite: 'Strict',
+    }] },
     viewport: { width: 1440, height: 1000 },
     contextOptions: { reducedMotion: 'reduce' },
     ...(hosted || audioWorker ? { screenshot: 'only-on-failure' as const } : {}),
