@@ -375,7 +375,7 @@ async function openSession(scope:string,name:string){
     }
     const records=journal.replay().records
     if(frontier)assertLegacyHistoryCovered(records,frontier.source)
-    const pendingIds=new Set<string>()
+    const pendingIds=new Set<string>(),allPending:MixedOperation[]=[]
     let units=0
     for(const row of data.pending){
       if(!row||row.scope!==scope||row.generation!==h.generation||!validBatchId(row.id)||
@@ -386,8 +386,11 @@ async function openSession(scope:string,name:string){
       const intents=JSON.parse(row.raw)
       if(!Array.isArray(intents)||!intents.length||intents.length>128)throw Error('Invalid compact archive pending batch')
       if(frontier)assertNewEventOperations(frontier,intents)
-      journal.prepare(intents)
+      allPending.push(...intents)
     }
+    // Reject conflicting operation IDs across different batches as well
+    // as within each batch, without publishing their uncommitted state.
+    journal.prepare(allPending)
     return records
   }
   async function encodeArchive(memory:{id:string;intents:MixedOperation[]}[]){
