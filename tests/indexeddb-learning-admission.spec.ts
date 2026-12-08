@@ -10,6 +10,7 @@ const admission=root+'benchmarks/storage/learning-cutover-admission.ts'
 const adapter=root+'benchmarks/storage/indexeddb-learning-admission.ts'
 const files=[
   'benchmarks/storage/learning-cutover-admission.ts','benchmarks/storage/indexeddb-learning-admission.ts',
+  'benchmarks/storage/learning-writer-coordination.ts',
   'src/lib/progress.ts','src/lib/liveReactions.ts','src/lib/liveSourcePresentation.ts','src/lib/searchHighlight.ts',
   'src/lib/storageMerge.ts','src/lib/sharedStorage.ts','src/lib/journalValidationCache.ts','src/lib/progressBackup.ts',
 ]
@@ -171,4 +172,54 @@ test('production learning UI generates mixed journals admitted without changing 
   await expect(page.locator('[data-vocabulary-id]').first().getByRole('button',{name:'習得済み',exact:true})).toHaveClass(/active/)
   await expect(page.locator('.app')).toHaveAttribute('data-theme','dark')
   console.log('N1 production UI admission: '+JSON.stringify({stores:4,rows:result.count,legacyAuthority:true,activationAllowed:false}))
+})
+
+
+test('IndexedDB learning admission: cooperating writer plans reject old-tab changes and preserve exact retry',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route);await seed(page)
+  const peer=await context.newPage()
+  const writer=root+'benchmarks/storage/learning-writer-coordination.ts'
+  try{
+    await peer.goto(route)
+    const intent={store:'n1-progress',mutation:{version:1,id:'coordinated',clock:Date.now()*1000+1000000,
+      changes:[{path:['vocab','coordinated'],kind:'set',value:'mastered'}]}}
+    const plan=await page.evaluate(async({writer,intent})=>{
+      const module=await import(writer)
+      return module.prepareWriter(localStorage,intent)
+    },{writer,intent})
+    const execute=(target:Page,value:typeof plan)=>target.evaluate(async({writer,value})=>{
+      const module=await import(writer)
+      return module.commitWriter(localStorage,value,navigator.locks)
+    },{writer,value})
+    const supported=await page.evaluate(()=>typeof navigator.locks?.request==='function')
+    if(!supported){
+      await assert.rejects(execute(page,plan),/lock unavailable/)
+      expect(await capture(page)).toEqual(plan.source)
+      return
+    }
+    await peer.evaluate(()=>{
+      const id='unaware-writer'
+      localStorage.setItem('n1-record-journal-v1:n1-theme:'+id,JSON.stringify({
+        version:1,id,clock:Date.now()*1000+2000000,changes:[{path:[],kind:'set',value:'light'}],
+      }))
+    })
+    await assert.rejects(execute(page,plan),/Stale writer plan/)
+    const fresh=await peer.evaluate(async({writer,intent})=>{
+      const module=await import(writer)
+      return module.prepareWriter(localStorage,intent)
+    },{writer,intent})
+    const outcomes=await Promise.all([execute(page,fresh),execute(peer,fresh)])
+    expect(outcomes.map(r=>r.status).sort()).toEqual(['already-committed','committed'])
+    expect(outcomes.every(r=>r.activationAllowed===false&&r.authority==='legacy')).toBe(true)
+    const actual=validateLearningSource(await capture(page))
+    expect(actual.records['n1-progress'].vocab.coordinated).toBe('mastered')
+    expect(actual.records['n1-theme']).toBe('light')
+    expect(await page.evaluate(()=>localStorage.getItem('unrelated-admission-lab'))).toBe('preserve')
+    const conflict={...intent,mutation:{...intent.mutation,changes:[{path:['vocab','coordinated'],kind:'set',value:'review'}]}}
+    await assert.rejects(page.evaluate(async({writer,conflict})=>{
+      const module=await import(writer)
+      return module.prepareWriter(localStorage,conflict)
+    },{writer,conflict}),/Conflicting legacy operation ID/)
+  }finally{await peer.close()}
 })
