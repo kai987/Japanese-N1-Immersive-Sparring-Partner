@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PrefixFixture,concentratedPrefix } from '../benchmarks/storage/prefix-fixture.ts'
 import { PrefixReader,type PrefixDelta } from '../benchmarks/storage/prefix-reader.ts'
-import { encodePrefixBackup,decodePrefixBackup,validatePrefixBackupSnapshot,prefixBackupLimits } from '../benchmarks/storage/prefix-backup.ts'
+import { encodePrefixBackup,decodePrefixBackup,validatePrefixBackupSnapshot,prefixBackupLimits,boundedUtf8Length } from '../benchmarks/storage/prefix-backup.ts'
 import { initialProgress,decodeProgress } from '../src/lib/progress.ts'
 import { applyStorageMutations,type StorageMutation } from '../src/lib/storageMerge.ts'
 import type { ReadingAttempt } from '../src/types.ts'
@@ -76,4 +76,26 @@ test('10k concentrated history backup is compact, exact and never expands all be
   const reader=new PrefixReader(restored.scope);reader.accept(restored)
   assert.deepEqual(reader.replayDirect(initialProgress).progress.readingAttempts.q,history)
   assert.equal(reader.replayDirect(initialProgress).stats.referencedBeforeEntries,49995000)
+})
+
+
+test('UTF-8 archive budget counts Unicode and malformed surrogate replacement without a full buffer',()=>{
+  for(const text of ['', 'ASCII', '日本語', '😀𠮷', '\ud800', '\udc00', 'x\ud800y', 'x\udc00😀', 'é', 'a😀漢字']){
+    const n=new TextEncoder().encode(text).byteLength
+    assert.equal(boundedUtf8Length(text,n),n)
+    if(n)assert.throws(()=>boundedUtf8Length(text,n-1),/size budget exceeded/)
+  }
+})
+test('backup encode captures input before awaiting hash; decoded snapshots are independently owned',async()=>{
+  const f=new PrefixFixture()
+  f.append('q',[],a,1,'first')
+  const snapshot=f.delta(),original=structuredClone(snapshot)
+  const pending=encodePrefixBackup(snapshot)
+  snapshot.rows[0].answer=3
+  snapshot.nodes[0].attempt.answer=3
+  const archive=await pending
+  assert.deepEqual(await decodePrefixBackup(archive),original)
+  const publicCopy=validatePrefixBackupSnapshot(original)
+  publicCopy.nodes[0].attempt.answer=3
+  assert.equal(original.nodes[0].attempt.answer,a.answer)
 })
