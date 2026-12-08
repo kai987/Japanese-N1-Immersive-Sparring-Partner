@@ -1,0 +1,198 @@
+// Opt-in isolated real-UI adapter. The same learning actions exercise
+// the asynchronous compact journal, with durable pending batches.
+// Production authority selection is a separate migration protocol.
+import {openCompactMixedSession,type CompactPending} from './compactMixedEngine.ts'
+import {CompactMixedJournal,type MixedOperation} from './compactMixedJournal.ts'
+import {initialProgress} from './progress.ts'
+import {initialLiveProgress} from './liveReactions.ts'
+import {learningRecordKeys,mergeLearningRecords,validateLearningRecords,type LearningRecords,type ProgressBackup} from './progressBackup.ts'
+import {applyStorageMutations,storageChanges,type StorageMutation} from './storageMerge.ts'
+import type {LearningBackend,LearningKey,LearningSnapshot,LearningStoreAdapter,LearningUpdate} from '../hooks/learningBackend'
+
+type Session=Awaited<ReturnType<typeof openCompactMixedSession>>
+type Committed=NonNullable<Awaited<ReturnType<Session['refresh']>>>
+type Work={id:string;intents:MixedOperation[];staged:boolean;complete?:()=>void;reject?:(error:unknown)=>void}
+type Status={pending:number;memoryOnly:number;phase:'ready'|'saving'|'failed';error:string}
+const labScope='lab-real-ui'
+const emptyRecords=():LearningRecords=>({'n1-progress':structuredClone(initialProgress),'n1-completed-lessons':{},
+  'n1-theme':'light','n1-live-reactions-progress-v1':structuredClone(initialLiveProgress)})
+const conflict=(e:unknown)=>e instanceof Error&&/Stale compact engine revision|Compact pending record changed/.test(e.message)
+const message=(e:unknown)=>e instanceof Error?e.message:String(e)
+
+export class AsyncLearningBackend implements LearningBackend{
+  private committed:LearningRecords
+  private visible:LearningRecords
+  private queue:Work[]=[]
+  private snapshots=new Map<LearningKey,LearningSnapshot<unknown>>()
+  private adapters=new Map<LearningKey,LearningStoreAdapter<unknown>>()
+  private listeners=new Set<()=>void>()
+  private status:Status={pending:0,memoryOnly:0,phase:'ready',error:''}
+  private clock:number
+  private revision:number
+  private running=false
+  private closed=false
+  private refreshRequested=false
+  private channel:BroadcastChannel|null=null
+  private protect=(event:BeforeUnloadEvent)=>{
+    if(this.queue.some(item=>!item.staged)){event.preventDefault();event.returnValue=true}
+  }
+  private hint=()=>{
+    if(this.closed)return
+    this.refreshRequested=true
+    if(!this.status.error)void this.flush()
+  }
+  private onVisible=()=>{if(document.visibilityState==='visible')this.hint()}
+  private constructor(private session:Session,initial:Committed){
+    this.committed=initial.records;this.visible=initial.records;this.clock=initial.maxClock;this.revision=initial.head.revision
+    for(const key of learningRecordKeys)this.snapshots.set(key,{value:this.visible[key],failed:false,recovered:false})
+    try{
+      this.channel=new BroadcastChannel('n1-compact-real-ui-lab-v1')
+      this.channel.onmessage=()=>this.hint()
+    }catch{}
+    window.addEventListener('focus',this.hint)
+    document.addEventListener('visibilitychange',this.onVisible)
+    window.addEventListener('beforeunload',this.protect)
+  }
+  static async openLab(){
+    const session=await openCompactMixedSession(labScope)
+    let backend:AsyncLearningBackend|undefined
+    try{
+      let initial=await session.refresh()
+      if(!initial){
+        const seed=new CompactMixedJournal(emptyRecords(),crypto.randomUUID())
+        try{await session.seed(seed.snapshotBase(),seed.snapshot())}
+        catch(e){if(!message(e).includes('destination is not empty'))throw e}
+        initial=await session.refresh()
+      }
+      if(!initial)throw Error('Compact learning journal unavailable')
+      backend=new AsyncLearningBackend(session,initial)
+      const saved=await session.pending()
+      backend.recover(saved)
+      if(backend.queue.length)void backend.flush()
+      return backend
+    }catch(e){if(backend)backend.close();else session.close();throw e}
+  }
+  private recover(saved:CompactPending[]){
+    const recovered=saved.map(row=>({id:row.id,intents:JSON.parse(row.raw) as MixedOperation[],staged:true}))
+    const minClock=(item:Work)=>Math.min(...item.intents.map(i=>i.mutation.clock))
+    recovered.sort((a,b)=>minClock(a)-minClock(b)||a.id.localeCompare(b.id))
+    for(const work of recovered)for(const op of work.intents)this.clock=Math.max(this.clock,op.mutation.clock)
+    this.queue.push(...recovered)
+    this.reproject();this.publish(this.queue.length?'saving':'ready')
+  }
+  subscribe=(listener:()=>void)=>{this.listeners.add(listener);return ()=>{this.listeners.delete(listener)}}
+  getStatus=()=>this.status
+  readRecords=()=>validateLearningRecords(structuredClone(this.visible))
+  private publish(phase:Status['phase'],error=''){
+    if(this.closed)return
+    this.status={pending:this.queue.length,memoryOnly:this.queue.filter(item=>!item.staged).length,phase,error}
+    for(const key of learningRecordKeys){
+      const prior=this.snapshots.get(key),value=this.visible[key],failed=phase==='failed'
+      if(!prior||prior.value!==value||prior.failed!==failed)this.snapshots.set(key,{value,failed,recovered:false})
+    }
+    for(const listener of this.listeners)listener()
+  }
+  private reproject(){
+    // Optimistic pending state is only UI evidence; a save is acknowledged
+    // exclusively by the compact engine's committed transaction result.
+    if(!this.queue.length){this.visible=this.committed;return}
+    const pending=this.queue.flatMap(work=>work.intents)
+    this.visible=validateLearningRecords(Object.fromEntries(learningRecordKeys.map(key=>[key,
+      applyStorageMutations(this.committed[key],pending.filter(op=>op.store===key).map(op=>op.mutation))])))
+  }
+  private operation<K extends LearningKey>(key:K,observed:LearningRecords[K],desired:LearningRecords[K]):MixedOperation|null{
+    const changes=storageChanges(observed,desired)
+    if(!changes.length)return null
+    const clock=Math.max(Date.now()*1000,this.clock+1)
+    if(!Number.isSafeInteger(clock))throw Error('Learning operation clock exhausted')
+    this.clock=clock
+    const mutation:StorageMutation={version:1,id:'ui-'+crypto.randomUUID(),clock,changes:structuredClone(changes)}
+    return {store:key,mutation}
+  }
+  private enqueue(intents:MixedOperation[],complete?:()=>void,reject?:(error:unknown)=>void){
+    if(!intents.length){complete?.();return}
+    if(this.closed||this.queue.length>=128)throw Error('未保存の操作が多すぎます。保存を再試行してください。')
+    const work={id:'batch-'+crypto.randomUUID(),intents:structuredClone(intents),staged:false,complete,reject}
+    this.queue.push(work)
+    try{this.reproject()}catch(e){this.queue.pop();throw e}
+    // A previous failure remains visible until an explicit retry.
+    if(this.status.error)this.publish('failed',this.status.error)
+    else{this.publish('saving');void this.flush()}
+  }
+  private update<K extends LearningKey>(key:K,observed:LearningRecords[K],next:LearningUpdate<LearningRecords[K]>){
+    try{
+      const desired=typeof next==='function'?(next as (value:LearningRecords[K])=>LearningRecords[K])(observed):next
+      const op=this.operation(key,observed,desired)
+      if(op)this.enqueue([op])
+    }catch(e){this.publish('failed',message(e))}
+  }
+  store=<K extends LearningKey>(key:K):LearningStoreAdapter<LearningRecords[K]>=>{
+    let adapter=this.adapters.get(key)
+    if(!adapter){
+      adapter={getSnapshot:()=>this.snapshots.get(key)!,subscribe:this.subscribe,connect:()=>()=>{},
+        updateFrom:(observed,next)=>this.update(key,observed as LearningRecords[K],next as LearningUpdate<LearningRecords[K]>),
+        retry:this.retry,dismiss:()=>{}}
+      this.adapters.set(key,adapter)
+    }
+    return adapter as LearningStoreAdapter<LearningRecords[K]>
+  }
+  importRecords=(backup:ProgressBackup)=>new Promise<void>((resolve,reject)=>{
+    try{
+      if(this.queue.length||this.status.error)throw Error('保存待ちの操作を先に確定してください。')
+      const before=this.readRecords(),after=mergeLearningRecords(before,backup.records),intents:MixedOperation[]=[]
+      for(const key of learningRecordKeys){
+        const op=this.operation(key,before[key],after[key]);if(op)intents.push(op)
+      }
+      this.enqueue(intents,resolve,reject)
+    }catch(e){reject(e)}
+  })
+  retry=()=>{if(!this.closed){this.publish(this.queue.length?'saving':'ready');this.refreshRequested=true;void this.flush()}}
+  private async flush(){
+    if(this.running||this.closed||this.status.error)return
+    this.running=true
+    try{
+      while(!this.closed){
+        const work=this.queue[0]
+        if(!work){
+          if(!this.refreshRequested)break
+          this.refreshRequested=false
+          const current=await this.session.refresh()
+          if(!current)throw Error('Compact learning journal disappeared')
+          this.committed=current.records;this.clock=Math.max(this.clock,current.maxClock);this.revision=current.head.revision
+          this.reproject();this.publish('ready')
+          continue
+        }
+        this.publish('saving')
+        let saved=false
+        for(let retry=0;retry<4&&!saved;retry++){
+          try{
+            const current=await this.session.refresh()
+            if(!current)throw Error('Compact learning journal disappeared')
+            this.revision=current.head.revision;this.clock=Math.max(this.clock,current.maxClock)
+            // Restage exact bytes if another tab delivered this batch.
+            // A same-ID retry never creates a second logical edit.
+            await this.session.stage(work.id,work.intents);work.staged=true;this.publish('saving')
+            const result=await this.session.deliver(work.id,this.revision)
+            if(!result){if(retry===3)throw Error('Compact pending acknowledgement unavailable');continue}
+            this.committed=result.records;this.revision=result.head.revision;this.clock=Math.max(this.clock,result.maxClock)
+            this.queue.shift();saved=true;work.complete?.()
+            this.reproject();this.publish(this.queue.length?'saving':'ready')
+            try{this.channel?.postMessage({revision:this.revision})}catch{}
+          }catch(e){
+            if(!conflict(e)||retry===3)throw e
+          }
+        }
+      }
+    }catch(e){
+      // Retain the original queued IDs and detached before arrays. A
+      // failed storage operation remains visible and explicitly retryable.
+      this.queue[0]?.reject?.(e);this.publish('failed',message(e))
+    }finally{this.running=false}
+  }
+  close(){
+    if(this.closed)return
+    this.closed=true;this.channel?.close();this.session.close()
+    window.removeEventListener('focus',this.hint);document.removeEventListener('visibilitychange',this.onVisible)
+    window.removeEventListener('beforeunload',this.protect);this.listeners.clear()
+  }
+}
