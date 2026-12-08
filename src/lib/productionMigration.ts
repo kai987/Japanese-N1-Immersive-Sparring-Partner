@@ -65,3 +65,12 @@ export function downloadArchiveFile(text:string,name:string){
   try{const link=document.createElement('a');link.href=url;link.download=name;link.click()}
   finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
 }
+
+/** A legacy reconciliation error must not trap a valid production journal
+ * without a backup path. Export never changes the authority or old data. */
+export async function exportProductionPilotEvidence(generation:string|null){
+  const head=await probeProductionHead()
+  if(!head||generation&&head.generation!==generation)throw Error('Matching production journal unavailable')
+  const db=await openProductionCompactSession()
+  try{return await db.exportArchive()}finally{db.close()}
+}
