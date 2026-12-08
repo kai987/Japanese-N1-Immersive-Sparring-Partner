@@ -2,7 +2,7 @@ import { test,expect,type BrowserContext,type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { stripTypeScriptTypes } from 'node:module'
 import assert from 'node:assert/strict'
-import { PrefixReader,type PrefixDelta } from '../benchmarks/storage/prefix-reader.ts'
+import { PrefixReader,type PrefixDelta,type PrefixToken } from '../benchmarks/storage/prefix-reader.ts'
 import { initialProgress,decodeProgress } from '../src/lib/progress.ts'
 import { applyStorageMutations,type StorageMutation } from '../src/lib/storageMerge.ts'
 import type { ReadingAttempt,StoredProgress } from '../src/types.ts'
@@ -30,9 +30,11 @@ async function install(context:BrowserContext){
   })
 }
 type Pending={question:string;before:unknown;beforeMode:string;observedRevision:number;answer:ReadingAttempt&{id:string;clock:number}}
-type Action={id:number;kind:string;phase?:string;mode?:string;revision?:number;count?:number;pending?:number;error?:string;
+type Action={id:number;kind:string;phase?:string;mode?:string;revision?:number;count?:number;pending?:number;error?:string;paintObserved?:boolean;
   metrics?:{observedRevision:number;beforeMode:string;added:number;readRows:number}}
+type ColdMetrics={readRows:number;readNodes:number;readPages:number;largestPageRecords:number;oversizedPages:number;maxValidationMs:number;transportAndAcceptMs:number;replayMs:number}
 type LabWindow=Window&{prefixAction:Action|null;prefixSession:{
+  summary:()=>{metrics:ColdMetrics};
   getState:()=>{progress:StoredProgress;phase:string;count:number;pending:number};
   refresh:()=>Promise<unknown>;submit:(view:unknown,answer:number)=>Promise<unknown>;
   pendingReceipt:()=>Pending|null;[key:string]:unknown
@@ -192,6 +194,105 @@ test('IndexedDB prefix view UI: offline abort, exact retry, lost acknowledgement
   }finally{await peer.close()}
 })
 
+
+type Head={scope:string;revision:number;count:number;nodeCount:number}
+type WindowPage={scope:string;through:number;nodes:PrefixDelta['nodes'];rows:PrefixDelta['rows'];oversized:boolean}
+type Answer=ReadingAttempt&{id:string;clock:number}
+async function seedPrefix(page:Page,count:number,batch:number):Promise<PrefixToken>{
+  const answers=Array.from({length:count},(_,i)=>({id:'seed-'+i,clock:i+1,answer:i%4,
+    at:new Date(Date.UTC(2026,11,7)+1000*i).toISOString()}))
+  return page.evaluate(async({scope,modulePath,answers,batch})=>{
+    const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
+    try{
+      let view:any=[]
+      for(let i=0;i<answers.length;i+=batch)view=(await db.appendSequence(scope,'q1',view,answers.slice(i,i+batch))).view
+      return view
+    }finally{db.close()}
+  },{scope,modulePath,answers,batch})
+}
+function pin(page:Page):Promise<Head>{
+  return page.evaluate(async({scope,modulePath})=>{
+    const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
+    try{return await db.readHead(scope)}finally{db.close()}
+  },{scope,modulePath})
+}
+function windowRead(page:Page,pinned:Head,since:number,budget:number):Promise<WindowPage>{
+  return page.evaluate(async({pinned,since,budget,modulePath})=>{
+    const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
+    try{return await db.readWindow(pinned.scope,since,pinned,budget)}finally{db.close()}
+  },{pinned,since,budget,modulePath})
+}
+function appendPeer(page:Page,view:PrefixToken,answer:Answer):Promise<PrefixToken>{
+  return page.evaluate(async({scope,modulePath,view,answer})=>{
+    const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab()
+    try{return (await db.appendSequence(scope,'q1',view,[answer])).view}finally{db.close()}
+  },{scope,modulePath,view,answer})
+}
+test('IndexedDB prefix view UI: pinned windows, intervening peer commit and persisted page lifecycle',async({page,context})=>{
+  test.setTimeout(120000)
+  await install(context);await page.goto(route+'?auto=0');await ready(page)
+  const seeded=await seedPrefix(page,80,10),pinned=await pin(page),original=await read(page)
+  const peer=await context.newPage()
+  try{
+    await peer.goto(route+'?auto=0');await ready(peer)
+    const staged=new PrefixReader(scope)
+    let windows=0
+    const accept=(part:WindowPage)=>{
+      const previous=staged.stats()
+      expect(part.through).toBeGreaterThan(previous.revision)
+      expect(part.rows.length+part.nodes.length).toBeLessThanOrEqual(24)
+      expect(part.oversized).toBe(false)
+      staged.accept({scope,revision:part.through,count:previous.count+part.rows.length,
+        nodeCount:previous.nodeCount+part.nodes.length,nodes:part.nodes,rows:part.rows})
+      windows++
+    }
+    accept(await windowRead(page,pinned,0,24))
+    const newer=await appendPeer(peer,seeded,{id:'peer-after-pin',clock:81,answer:2,at:'2026-12-07T01:00:00Z'})
+    while(staged.stats().revision<pinned.revision)accept(await windowRead(page,pinned,staged.stats().revision,24))
+    expect(windows).toBeGreaterThan(1)
+    expect(staged.stats()).toEqual({revision:pinned.revision,count:pinned.count,nodeCount:pinned.nodeCount})
+    const reference=new PrefixReader(scope);reference.accept(original)
+    expect(staged.replayDirect(initialProgress).progress).toEqual(reference.replayDirect(initialProgress).progress)
+    expect((await read(page)).count).toBe(81)
+    const actual=await pin(page)
+    await assert.rejects(windowRead(page,{...actual,count:actual.count+1},0,24),/Pinned prefix head/)
+    await assert.rejects(windowRead(page,pinned,pinned.revision,24),/Invalid prefix read window/)
+    // A single transaction can contain a long explicitly observed branch.
+    // It must not be truncated or split across revision windows.
+    const oversized=await page.evaluate(async({modulePath})=>{
+      const lab=await import(new URL(modulePath,location.href).href),db=await lab.openPrefixLab(),scope='lab-oversized'
+      try{
+        const before=Array.from({length:40},()=>({answer:1,at:null}))
+        await db.appendSequence(scope,'q',before,[{id:'one',clock:1,answer:2,at:null}])
+        const head=await db.readHead(scope)
+        return await db.readWindow(scope,0,head,24)
+      }finally{db.close()}
+    },{modulePath})
+    expect(oversized.oversized).toBe(true)
+    expect(oversized.nodes.length).toBe(41)
+    expect(oversized.rows.length).toBe(1)
+    await page.reload();await ready(page)
+    await expect(historyCount(page,'q1')).toHaveText('81')
+    await expect(card(page,'q1')).toHaveAttribute('data-before-mode','verified-token')
+    // Synthetic lifecycle signals exercise the persisted-page handlers.
+    // This is not a claim that real Safari admitted the page to BFCache.
+    await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})))
+    await appendPeer(peer,newer,{id:'peer-during-freeze',clock:82,answer:3,at:'2026-12-07T02:00:00Z'})
+    await expect(historyCount(page,'q1')).toHaveText('81')
+    const id=await previous(page)
+    await page.bringToFront()
+    await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})))
+    expect((await actionAfter(page,id)).kind).toBe('resume')
+    await expect(historyCount(page,'q1')).toHaveText('82')
+    expect((await click(page,'q1 answer 2')).metrics?.beforeMode).toBe('verified-token')
+    expect((await read(page)).count).toBe(83)
+    expect((await state(page)).progress).toEqual((await canonical(page)).progress)
+    expect(await page.evaluate(()=>localStorage.length)).toBe(0)
+    console.log('N1 prefix low-device functional: '+JSON.stringify({browser:context.browser()?.browserType().name(),
+      windows,pinnedRows:80,interveningPeerCommit:true,oversizedRevisionPreserved:true,
+      coldReceiptVerified:true,syntheticPersistedLifecycle:true,legacyUntouched:true}))
+  }finally{await peer.close()}
+})
 
 // Observational only: actual disposable DOM clicks on a concentrated
 // history. The explicit capture and token reuse are not paired identical
