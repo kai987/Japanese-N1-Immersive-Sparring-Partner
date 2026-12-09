@@ -31,3 +31,9 @@ Japanese and Chinese modes show the project-authored Chinese learning explanatio
 Only notes for the actual selected pair and the lesson's existing supported senses can be displayed. Empty supported scope stays empty. Language/disclosure changes operate on loaded data without further requests. Original lesson prose, audio, study storage and handoff fingerprints are unchanged. The synthetic regression fixture separately tests note loading, stale/inaccessible learning data, recovery, escaping and restricted suru associations.
 
 本次固定 SDK 源码提交为 [`7a8587e`](https://github.com/kai987/Comprehensive-Japanese-JLPT-Vocabulary-Database/commit/7a8587e6715283f7b9f96e8e9104b53fc7a7e238)，`client.mjs` 与类型声明均按 upstream.json 中的 Git blob 校验；词汇关联与复习协议继续使用原有独立固定版本。
+
+## 2026-12-10：N1–N5 学习资料容量兼容
+
+共享 SDK 更新至 1.4.0，固定源码提交为 [3b97092](https://github.com/kai987/Comprehensive-Japanese-JLPT-Vocabulary-Database/commit/3b9709222d58ff5e213c522771a1dc3fee8ee145)。
+N3–N5 新增例句后，共享学习说明将超过旧客户端的 5,000 条上限；本版将有界容量调整为 10,000 条，继续验证完整文件摘要、精确义项、父释义、例句顺序和 32 MiB 文件上限。
+已打开的词典详情可以读取扩展后的学习说明与日中例句；词汇检索、表记／读音筛选及复习身份协议继续沿用。源码与类型声明的精确 Git blob 记在 upstream.json。
