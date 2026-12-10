@@ -60,6 +60,32 @@ test('group status survives reload without changing existing daily records', asy
   await expect(page).not.toHaveURL(/#live-reactions$/)
 })
 
+test('marking a live group reuses sentence rendering while a changed search still updates highlights', async ({ page }) => {
+  await page.goto('/?live-unit=2026-12-10#live-reactions')
+  await expect(page.locator('[data-live-group]')).toHaveCount(19)
+  await expect(page.locator('.live-examples .example-box')).toHaveCount(42)
+  await expect(page.locator('.audio-play-button[aria-busy="true"]')).toHaveCount(0)
+  // Observe real sentence segmentation after the initial audio scope has
+  // settled. This is a work-count guard, independent of runner speed.
+  await page.evaluate(() => {
+    const state = Object.assign(window, { liveSentenceCalls: 0 })
+    const segment = Intl.Segmenter.prototype.segment
+    Intl.Segmenter.prototype.segment = function(text: string) {
+      if (this.resolvedOptions().granularity === 'sentence') state.liveSentenceCalls++
+      return segment.call(this, text)
+    }
+  })
+  const status = page.locator('[data-live-group]').first().getByRole('button', { name: '習得済み', exact: true })
+  for (const pressed of ['true', 'false']) {
+    await status.click()
+    await expect(status).toHaveAttribute('aria-pressed', pressed)
+    expect(await page.evaluate(() => Reflect.get(window, 'liveSentenceCalls'))).toBe(0)
+  }
+  await page.getByLabel('全站搜索').fill('くっきり')
+  await expect(page.locator('.live-entry strong mark.search-hit')).toHaveText(['くっきり'])
+  expect(await page.evaluate(() => Reflect.get(window, 'liveSentenceCalls'))).toBeGreaterThan(0)
+})
+
 test('mobile sidebar, dark theme, readable cards and no horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(base)

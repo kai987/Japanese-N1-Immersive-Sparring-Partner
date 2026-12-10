@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       unchanged_release: ${{ steps.unchanged.outputs.unchanged }}
+      unit_validated: ${{ steps.unchanged.outputs.unchanged == 'true' || steps.reuse.outputs.reused == 'true' }}
       browser_validated: ${{ steps.unchanged.outputs.unchanged == 'true' || steps.reuse.outputs.browser_validated == 'true' }}
       artifact_name: ${{ format('github-pages-{0}', github.run_attempt) }}
       artifact_sha256: ${{ steps.pages_tar.outputs.sha256 }}
@@ -94,10 +95,6 @@ jobs:
       - name: Validate audio pending snapshot
         if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
         run: npm run audio:validate -- --snapshot
-
-      - name: Unit tests
-        if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
-        run: npm test
 
       - name: Restore manga thumbnails
         if: steps.reuse.outputs.reused != 'true' && steps.unchanged.outputs.unchanged != 'true'
@@ -165,6 +162,34 @@ jobs:
         if: steps.unchanged.outputs.unchanged != 'true'
         id: pages_tar
         run: echo "sha256=$(sha256sum "$RUNNER_TEMP/artifact.tar" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+  unit:
+    # Run the complete unit suite concurrently with the browser shards. A
+    # built archive alone is not a validation proof and cannot authorize deploy.
+    # Only the existing exact sync/unchanged-release proofs permit this skip.
+    needs: build
+    if: needs.build.outputs.unit_validated != 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout unit tests
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm test
 
   browser:
     permissions:
@@ -267,8 +292,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || 'https://kai987.github.io/Japanese-N1-Immersive-Sparring-Partner/' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    needs: [build, browser]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.result == 'success' && (needs.browser.result == 'success' || (needs.browser.result == 'skipped' && needs.build.outputs.browser_validated == 'true')) }}
+    needs: [build, unit, browser]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.result == 'success' && (needs.unit.result == 'success' || (needs.unit.result == 'skipped' && needs.build.outputs.unit_validated == 'true')) && (needs.browser.result == 'success' || (needs.browser.result == 'skipped' && needs.build.outputs.browser_validated == 'true')) }}
     steps:
       - name: Deploy to GitHub Pages
         if: needs.build.outputs.unchanged_release != 'true'
@@ -308,8 +333,8 @@ jobs:
   performance:
     # Observational report, deliberately outside the deployment critical path.
     # No new runner on routine main pushes or reused validated releases.
-    needs: [build, browser, deploy]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.browser.result == 'success' && (github.event_name == 'pull_request' || (inputs.performance_report == true && needs.deploy.result == 'success')) }}
+    needs: [build, unit, browser, deploy]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.unit.result == 'success' || (needs.unit.result == 'skipped' && needs.build.outputs.unit_validated == 'true')) && needs.browser.result == 'success' && (github.event_name == 'pull_request' || (inputs.performance_report == true && needs.deploy.result == 'success')) }}
     permissions:
       contents: read
       actions: read
@@ -381,8 +406,8 @@ jobs:
     # Node-only benchmark suite; run on a separate runner concurrently with
     # the exact-archive site benchmark. No browser download or dist extraction.
     # Preserve the same post-validation condition and every benchmark assertion.
-    needs: [build, browser, deploy]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.browser.result == 'success' && (github.event_name == 'pull_request' || (inputs.performance_report == true && needs.deploy.result == 'success')) }}
+    needs: [build, unit, browser, deploy]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.unit.result == 'success' || (needs.unit.result == 'skipped' && needs.build.outputs.unit_validated == 'true')) && needs.browser.result == 'success' && (github.event_name == 'pull_request' || (inputs.performance_report == true && needs.deploy.result == 'success')) }}
     permissions:
       contents: read
     runs-on: ubuntu-24.04

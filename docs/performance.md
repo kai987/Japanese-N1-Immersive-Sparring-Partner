@@ -92,6 +92,38 @@ npm run build
 npm run test:e2e
 ```
 
+## Live-note search and rendering
+
+Live-note groups keep their original search fields separate from the normalized
+search projection. An empty normalized query accepts the group without reading
+its body; the first nonempty query prepares its normalized fields once. Build-time
+note-index creation consumes only the original fields and avoids preparing a
+second normalized copy. Both paths retain the shared source-quotation visibility
+rule. Published groups are immutable; replacing a group object creates a new
+cache entry.
+
+The live page also keeps its sentence highlighter callback stable until the search
+query changes. Updating a group's learning status can then reuse the memoized
+sentence rendering. A browser regression checks that marking and unmarking a group
+does not repeat sentence segmentation, while a changed query still updates the
+highlighted text.
+
+Run `node benchmarks/search/live-groups.mjs` for the isolated projection benchmark.
+It checks all 394 current groups against the previous eager implementation for 11
+queries and compares seven alternating runs with fresh object identities. The
+[2026-12-10 results](../benchmarks/search/results/2026-12-10-live-groups.json), using
+Node 24.22.3, measured these medians:
+
+| Workload | Previous eager projection | Lazy projection |
+| --- | ---: | ---: |
+| Empty query, latest 19 groups | 0.729 ms | 0.005 ms |
+| Empty query, all 394 groups | 16.150 ms | 0.117 ms |
+| Original field projection, all 394 groups | 17.656 ms | 1.511 ms |
+
+These are local function measurements, not whole-page loading, INP or total build
+speed. The full browser suite and existing search/source tests remain release
+gates; benchmark timing is observational rather than a CI threshold.
+
 `tests/optimization.spec.ts` covers refresh/draft recovery, bad links, failed lazy
 modules, retired lesson metadata, scoped audio loading/retry, external live-unit
 history and common content edges on desktop and mobile.
@@ -109,3 +141,17 @@ from the application.
 The successful Pages run 46796720007 (2026-12-02) took 8m38s wall time. Its build job took 55s, while the two browser jobs took 412s and 273s. Browser installation alone took 286s on the slower mirror (principally Ubuntu system/font packages); the other shard spent 232s on tests. The full daily sync run 46787835995 spent 181s installing browsers and 239s running 343 browser tests. Queue delays during the GitHub incident are separate from execution time.
 
 Use four Pages shards with two workers each and keep the daily before-commit gate intact. Interleave the existing historical legacy and category-navigation browser cases by date so the expensive cases are not concentrated in one contiguous shard. The pinned Chromium headless shell is sufficient for the unchanged headless test configuration; preflight checks browser launch, MP3 support and CJK font coverage, falling back to the official full dependency installer when necessary. An optional exact-key runner font cache avoids repeat font downloads; it contains no browser binaries, site data or release proofs. All jobs still test the same verified archive, retain failure evidence and require the complete set of browser tests to pass before deployment. Cold-cache, fallback and warm-cache timings must be measured separately; do not infer actual speedup from the planned parallelism.
+
+### December 10: overlap unit and browser verification
+
+By December 10 the Pages matrix used six shards with two workers each. The following successful runs are the baseline before moving unit tests out of the build job. Times are GitHub job/step durations, not local benchmark estimates; queueing and Pages service time also affect total elapsed time.
+
+| Run | Release path | Build job | Unit step within build | Browser test steps | Deploy job |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [48385307761](https://github.com/kai987/Japanese-N1-Immersive-Sparring-Partner/actions/runs/48385307761) | Ordinary main push, December 9 | 74 s | 33 s | 54–110 s | 41 s |
+| [48511642809](https://github.com/kai987/Japanese-N1-Immersive-Sparring-Partner/actions/runs/48511642809) | Ordinary main push, December 10 | 83 s | 50 s | 63–106 s | 77 s |
+| [48512941982](https://github.com/kai987/Japanese-N1-Immersive-Sparring-Partner/actions/runs/48512941982) | Exact validated audio build reuse | 21 s | Already certified in source run | 63–109 s | 68 s |
+
+In the December 10 ordinary push, installing dependencies took 2 s, typechecking 2 s, content and audio validation 1 s each, and the Vite build 5 s. Unit execution was the largest serial step before browsers could start. The complete unit suite now runs in its own job after build, alongside the six browser shards, with its existing command and concurrency unchanged. This removes the unit step from the browser-start dependency chain, while deployment and optional performance reports still require its success. Failed, cancelled, or unproved skipped gates cannot authorize publication. Exact artifact reuse continues to require the original source-run, commit/tree and byte-inventory checks.
+
+The new unit runner adds a checkout and dependency install. The expected benefit is therefore a shorter critical path on ordinary builds, not less total runner work. Reused audio builds already certified unit tests and are not expected to gain from this scheduling change. Measure the resulting hosted runs before stating a speedup; variation in runner scheduling, browser workloads and Pages publication time remains separate from the removed dependency.
