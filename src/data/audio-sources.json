@@ -14,17 +14,17 @@
   "modelVersion": "1.0.0",
   "sharedSource": {
     "repository": "https://github.com/kai987/japan-it-ai-daily",
-    "commit": "7e90038ed4456458888519bc94731ab8f16cda22"
+    "commit": "46e479b5d545371688b2a5be8153f39d941b3f3f"
   },
   "providers": {
     "daily": "https://pub-7561025e67be4103ac4bafb331864381.r2.dev/",
     "supabase": "https://flpmblfscgcbrprwwckz.supabase.co/storage/v1/object/public/n1-audio/"
   },
   "summary": {
-    "total": 11720,
-    "reused": 1911,
+    "total": 11721,
+    "reused": 1912,
     "uploads": 9809,
-    "savedBytes": 55664139,
+    "savedBytes": 55678296,
     "uploadBytes": 353396925
   },
   "clips": {
@@ -71239,6 +71239,13 @@
       "bytes": 13869,
       "duration": 1.64
     },
+    "dd9e1064a16666f0": {
+      "provider": "daily",
+      "path": "japanese/2026-09-06/vocab-05--9becd8b49795c57ad2aa56e63975b87328dff09738eeb77b95324ed696fcfaf4.mp3",
+      "bytes": 14157,
+      "duration": 1.152,
+      "sha256": "9becd8b49795c57ad2aa56e63975b87328dff09738eeb77b95324ed696fcfaf4"
+    },
     "dd9f78493619cda5": {
       "provider": "supabase",
       "path": "morioki-normal/dd9f78493619cda5--98d954db57868efdef43b63ff513ab72ee12d2982977230c416b2c68c5365f53.mp3",
@@ -82069,5 +82076,5 @@
       "duration": 2.289
     }
   },
-  "verifiedAt": "2026-12-09T02:17:10.959Z"
+  "verifiedAt": "2026-12-10T09:16:09.208Z"
 }
