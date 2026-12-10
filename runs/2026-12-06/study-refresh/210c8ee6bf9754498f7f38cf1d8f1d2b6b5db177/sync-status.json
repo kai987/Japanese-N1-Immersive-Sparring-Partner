@@ -12,10 +12,10 @@
   "snapshotSha256": "fd5b6e7a7f7824484c7a8fdff6ccc14c57e7a373268b0b9bf21a8f096744e9c1",
   "sourceBlobSha": "ad18fc8e28074505484d60755d5e9f3ae7c07806",
   "requestBlobSha": "fcd92bf575b0708df448f1758cfb09da287e30f6",
-  "requestCommit": "bc03d021753b07453ad503f116f46d12f13fb934",
-  "syncRunId": 48597550943,
+  "requestCommit": "bde7d6cad14e881750971d41e8ecb851c2cbcb4a",
+  "syncRunId": 48602981417,
   "textPublicationVerified": false,
-  "updatedAt": "2026-12-10T16:59:16.165Z",
+  "updatedAt": "2026-12-10T17:22:02.214Z",
   "failedAttempt": {
     "runId": 48597550943,
     "attempt": 1,
@@ -25,5 +25,8 @@
     "test": "tests/audio.spec.ts: unique compound audio plays from Supabase while shared daily vocabulary uses R2",
     "reason": "The archived November 30 fixture no longer contains the hard-coded word after the snapshot refresh."
   },
-  "nextStep": "Validate the audio fixture against the refreshed snapshot, keep the previously deployed request active during the fix, then replay this checkpoint."
+  "nextStep": "Validate the checkpointed snapshot and verify the exact N1 Pages release.",
+  "priorRequestCommit": "bc03d021753b07453ad503f116f46d12f13fb934",
+  "fixCommit": "a098bf1d8a546ef27359ec654ce66eebd662c9b6",
+  "fixPagesRunId": 48601466263
 }
