@@ -1,0 +1,13 @@
+{
+  "targetDate": "2026-12-11",
+  "schemaVersion": 1,
+  "day": 5,
+  "cycle": 2,
+  "stage": "waiting_upstream",
+  "status": "waiting_upstream",
+  "reason": "exact_2026_12_11_upstream_not_yet_published",
+  "sourceBlobSha": "c60d1ae9cd710a9c35e2fbc130152e462d54130e",
+  "sourcePromotionCommit": "6ee8be78d15544beb4f323b8dc21e81d8da33190",
+  "nextStep": "Resume through the next existing 10:00 JST daily handoff after the exact upstream Pages release.",
+  "updatedAt": "2026-12-10T19:53:31.094Z"
+}
