@@ -21,7 +21,10 @@ export function decodeLiveProgress(input: unknown): { value: LiveProgress; recov
 }
 
 type SearchableGroup = LiveReactionGroup & Partial<Pick<LiveUnitGroup, 'source'>>
-const preparedGroups = new WeakMap<SearchableGroup, { fields: string[]; normalized: string[] }>()
+// Published groups are immutable; a replacement object receives a fresh cache.
+// Build-time search projection needs only original fields, while the live page
+// needs normalized fields only after its first nonempty search.
+const preparedGroups = new WeakMap<SearchableGroup, { fields: string[]; normalized?: string[] }>()
 function prepareGroup(group: SearchableGroup) {
   let cached = preparedGroups.get(group)
   if (!cached) {
@@ -30,13 +33,16 @@ function prepareGroup(group: SearchableGroup) {
       ...group.entries.flatMap(item => [item.expression, item.reading, item.meaning, item.note ?? '']),
       ...group.examples.flatMap(item => [item.japanese, item.chinese]),
       ...(source ? [source.quote, source.translation] : [])]
-    cached = { fields, normalized: fields.map(normalizeSearchText) }
+    cached = { fields }
     preparedGroups.set(group, cached)
   }
   return cached
 }
 export function liveGroupSearchFields(group: SearchableGroup): string[] { return prepareGroup(group).fields }
 export function matchesLiveGroup(group: LiveReactionGroup, query: string): boolean {
-  const fields = prepareGroup(group).normalized
-  return getSearchTerms(query).every(word => fields.some(text => text.includes(word)))
+  const terms = getSearchTerms(query)
+  if (!terms.length) return true
+  const prepared = prepareGroup(group)
+  const fields = prepared.normalized ??= prepared.fields.map(normalizeSearchText)
+  return terms.every(word => fields.some(text => text.includes(word)))
 }

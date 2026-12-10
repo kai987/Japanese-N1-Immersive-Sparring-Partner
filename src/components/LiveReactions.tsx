@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getLiveMangaGalleries, liveCategories, liveUnits, liveUnitFromSearch, type LiveCategory } from '../data/live-reaction-units'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { decodeLiveProgress, initialLiveProgress, liveProgressKey, matchesLiveGroup, type LiveStatus } from '../lib/liveReactions'
@@ -25,7 +25,7 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
 }) {
   const [unitId, setUnitId] = useState(() => liveUnitFromSearch(window.location.search).id)
   const locatedTargetRef = useRef<number | null>(null)
-  const highlight = (text: string) => <SearchHighlight text={text} query={query} />
+  const highlight = useCallback((text: string) => <SearchHighlight text={text} query={query} />, [query])
   const [groupId, setGroupId] = useState('all')
   const [category, setCategory] = useState<'all' | LiveCategory>('all')
   const [filter, setFilter] = useState<'all' | LiveStatus>('all')
