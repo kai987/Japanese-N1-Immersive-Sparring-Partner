@@ -8,7 +8,7 @@ import { liveUnits } from '../src/data/live-reaction-units.ts'
 import { liveEntryAudioReference, liveExampleAudioReference } from '../src/lib/liveIdentities.ts'
 import { audioId, audioVoice, hasJapaneseText, normalizeAudioText, splitAudioSentences } from '../src/lib/audioText.ts'
 
-export function collectAudio() {
+export function collectAudio(snapshot = validateStudySnapshot(JSON.parse(readFileSync(new URL('../src/data/it-study-snapshot.json', import.meta.url), 'utf8')) as StudySnapshot)) {
   const entries = new Map<string, { id: string; text: string; label: string; references: string[] }>()
   const add = (text: string | undefined, reference: string, reading?: string) => {
     if (!text?.trim()) return
@@ -25,7 +25,6 @@ export function collectAudio() {
     })
   }
   const catalog = validateContent()
-  const snapshot = validateStudySnapshot(JSON.parse(readFileSync(new URL('../src/data/it-study-snapshot.json', import.meta.url), 'utf8')) as StudySnapshot)
   const lessons = catalog.lessons.map(item => withItStudy(item, snapshot))
   const reviews = { ...legacyReview, ...Object.fromEntries(catalog.generated.map(item => [item.lesson.date, item.reviewFocus ?? []])) }
   for (const lesson of lessons) {

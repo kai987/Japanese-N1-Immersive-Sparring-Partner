@@ -164,6 +164,17 @@ test('identical snapshot does not block a daily-only content commit', () => {
   assert.deepEqual(verifySyncChangedPaths(date, `${daily}\n${snapshot}`), [daily, snapshot])
 })
 
+test('only a requested snapshot refresh can reconcile lesson audio coverage', () => {
+  const metadata = ['public/audio/manifest.json', 'src/data/audio-pending.json']
+  assert.deepEqual(verifySyncChangedPaths(date, [snapshot, ...metadata].join('\n'), true), [snapshot, ...metadata])
+  assert.throws(() => verifySyncChangedPaths(date, metadata[0]))
+  for (const path of [daily, 'src/data/audio-sources.json', 'src/data/audio-index.json', 'public/audio/file.mp3']) {
+    assert.throws(() => verifySyncChangedPaths(date, [snapshot, path].join('\n'), true))
+  }
+  assert.match(workflow, /assert\.deepEqual\(request\.daily, JSON\.parse\(fs\.readFileSync\(lessonPath/)
+  assert.match(workflow, /import:study -- \/tmp\/study-index\.json --reconcile-lesson-audio/)
+})
+
 test('content commit rejects history, source, UI, control and empty changes', () => {
   for (const path of ['src/data/daily/2026-09-22.json', 'n1-source/2026-09-23.md', 'src/App.tsx', '.github/n1-sync-request.json', '']) {
     assert.throws(() => verifySyncChangedPaths(date, path))
