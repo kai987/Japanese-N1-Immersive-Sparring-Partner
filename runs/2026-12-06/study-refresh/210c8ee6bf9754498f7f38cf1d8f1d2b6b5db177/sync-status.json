@@ -15,7 +15,7 @@
   "requestCommit": "bde7d6cad14e881750971d41e8ecb851c2cbcb4a",
   "syncRunId": 48602981417,
   "textPublicationVerified": true,
-  "updatedAt": "2026-12-10T17:43:45.635Z",
+  "updatedAt": "2026-12-10T17:48:50.649Z",
   "failedAttempt": {
     "runId": 48597550943,
     "attempt": 1,
@@ -25,14 +25,14 @@
     "test": "tests/audio.spec.ts: unique compound audio plays from Supabase while shared daily vocabulary uses R2",
     "reason": "The archived November 30 fixture no longer contains the hard-coded word after the snapshot refresh."
   },
-  "nextStep": "Verify the immutable audio deployment and exercise real browser playback of the reused clips.",
+  "nextStep": "The existing audio worker can process remaining clips, and the existing playback verifier handles full per-clip acceptance.",
   "priorRequestCommit": "bc03d021753b07453ad503f116f46d12f13fb934",
   "fixCommit": "a098bf1d8a546ef27359ec654ce66eebd662c9b6",
   "fixPagesRunId": 48601466263,
   "releaseCommit": "a529947cdcd01c563d4c26ff506848b573a27e1e",
   "pagesRunId": 48604691506,
   "audio": {
-    "status": "awaiting_audio_deploy",
+    "status": "awaiting_local_audio",
     "catalogPending": 1472,
     "sharedReused": 498,
     "priorRecordingsPreserved": 11796,
@@ -40,7 +40,18 @@
     "sourceAudioCommit": "63d5a81d5a923ee282f8d605140ecd2c3dce9944",
     "sourceR2RunId": 48586587862,
     "audioCommit": "cc5d727aee31ca20677cdad4324765eb88454397",
-    "audioPagesRunId": 48607342952
+    "audioPagesRunId": 48607342952,
+    "sharedDeploymentVerified": true,
+    "sharedPublicBytesVerified": 498,
+    "browserSamples": 4,
+    "newSharedBrowserSamples": 3,
+    "browserSampleIds": [
+      "1f19b5866a0ca91a",
+      "7d87acc1cd424435",
+      "4988f0b0d784a124",
+      "27f6f1c32de04687"
+    ],
+    "verifiedAt": "2026-12-10T17:48:50.161Z"
   },
   "verifiedAt": "2026-12-10T17:34:09.270Z",
   "manifestSha256": "013de79bea4a7b609459927e53dd9e2be42304f5e16491362b1dd2da2dc96e4f",
@@ -51,5 +62,9 @@
     "independentLessons": 10,
     "expandedLessons": 9,
     "addedEarlyVocabularyCards": 90
-  }
+  },
+  "currentReleaseCommit": "cc5d727aee31ca20677cdad4324765eb88454397",
+  "currentPagesRunId": 48607342952,
+  "currentManifestSha256": "64f225ba3b1f5fb299d7edc80a5e09d8ac69d06e7d2c2b682899aa60098a7178",
+  "currentVerifiedFiles": 406
 }
