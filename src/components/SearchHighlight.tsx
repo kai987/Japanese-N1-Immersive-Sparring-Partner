@@ -1,8 +1,7 @@
 import { Fragment, memo } from 'react'
-import { getSearchRanges } from '../lib/searchHighlight'
+import { getSearchRanges, type SearchRange } from '../lib/searchHighlight'
 
-export const SearchHighlight = memo(function SearchHighlight({ text, query, className = 'search-hit' }: { text: string; query: string; className?: string }) {
-  const ranges = getSearchRanges(text, query)
+export const SearchHighlight = memo(function SearchHighlight({ text, query = '', className = 'search-hit', ranges = getSearchRanges(text, query) }: { text: string; query?: string; className?: string; ranges?: readonly SearchRange[] }) {
   let cursor = 0
   return <>{ranges.map(range => {
     const before = text.slice(cursor, range.start)

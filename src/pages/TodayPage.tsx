@@ -1,23 +1,20 @@
 import { Icon, ProgressRing, SectionHeader } from '../components/StudyUI'
 import { AudioButton, SentenceAudio } from '../components/AudioButton'
-import { useCallback, type ReactNode } from 'react'
+import { SearchHighlight } from '../components/SearchHighlight'
+import type { ReactNode } from 'react'
 import type { LessonPageProps } from './types'
 import type { BrowserHistoryItem } from '../lib/lessonDataTypes'
 import type { ReviewFocus } from '../lib/archive'
 import { lessonPlanDay } from '../lib/lessonCalendar'
+import { getSearchRanges } from '../lib/searchHighlight'
 import type { PracticeCategory, SectionId } from '../types'
 
 const reviewCategory: Record<ReviewFocus['type'], string> = {
   '词汇': '語彙', '語彙': '語彙', '文法': '文法', '读解': '読解', '読解': '読解',
 }
 
-export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today, progressValue, practiceNavigation, practiceQuestionCount, practiceCount, reviewCount, reviewFocus }: LessonPageProps & { isLatest: boolean; historyEntry?: BrowserHistoryItem; today: string; progressValue: number; practiceNavigation: ReactNode; practiceQuestionCount: number; practiceCount: (category: PracticeCategory) => number; reviewCount: number; reviewFocus: ReviewFocus[] }) {
+export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today, progressValue, practiceNavigation, practiceQuestionCount, practiceCount, reviewCount, reviewFocus, lessonHighlightQuery }: LessonPageProps & { isLatest: boolean; historyEntry?: BrowserHistoryItem; today: string; progressValue: number; practiceNavigation: ReactNode; practiceQuestionCount: number; practiceCount: (category: PracticeCategory) => number; reviewCount: number; reviewFocus: ReviewFocus[]; lessonHighlightQuery: string }) {
   const plan = lessonPlanDay(lesson.date)
-  const renderReviewDetail = useCallback((sentence: string) => {
-    if (/^安定ID\s*[:：]\s*[a-z0-9-]+$/i.test(sentence)) return <span className="supplementary-source-id">{sentence}</span>
-    if (/^[1-4][.．]$/.test(sentence)) return <span className="supplementary-option-number">{sentence[0]}</span>
-    return highlight(sentence)
-  }, [highlight])
   return (
   <div className="page-enter">
     {!isLatest ? (
@@ -84,15 +81,31 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
           </div>
         </header>
         <div className="supplementary-notes">
-          {reviewFocus.map((item, index) => (
-            <article className="supplementary-point" id={`review-${index}`} tabIndex={-1} key={`${lesson.date}-${index}`}>
-              <span className="supplementary-category">{reviewCategory[item.type]}</span>
-              <div className="supplementary-copy">
-                <h3><SentenceAudio text={item.title} renderText={highlight} japaneseOnly /></h3>
-                <p><SentenceAudio text={item.detail} renderText={renderReviewDetail} japaneseOnly /></p>
-              </div>
-            </article>
-          ))}
+          {reviewFocus.map((item, index) => {
+            // Search indexes the whole note. Clip each match to the original audio segments.
+            const ranges = getSearchRanges(`${item.title} ${item.detail}`, lessonHighlightQuery)
+            const highlightSentence = (sentence: string, start: number) => {
+              const end = start + sentence.length
+              const visible = ranges
+                .filter(range => range.start < end && range.end > start)
+                .map(range => ({ start: Math.max(range.start - start, 0), end: Math.min(range.end, end) - start }))
+              return visible.length ? <SearchHighlight text={sentence} ranges={visible} className="search-hit lesson-search-hit" /> : sentence
+            }
+            const renderDetail = (sentence: string, start: number) => {
+              if (/^安定ID\s*[:：]\s*[a-z0-9-]+$/i.test(sentence)) return <span className="supplementary-source-id">{sentence}</span>
+              if (/^[1-4][.．]$/.test(sentence)) return <span className="supplementary-option-number">{sentence[0]}</span>
+              return highlightSentence(sentence, item.title.length + 1 + start)
+            }
+            return (
+              <article className="supplementary-point" id={`review-${index}`} tabIndex={-1} key={`${lesson.date}-${index}`}>
+                <span className="supplementary-category">{reviewCategory[item.type]}</span>
+                <div className="supplementary-copy">
+                  <h3><SentenceAudio text={item.title} renderText={highlightSentence} japaneseOnly /></h3>
+                  <p><SentenceAudio text={item.detail} renderText={renderDetail} japaneseOnly /></p>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
     )}
