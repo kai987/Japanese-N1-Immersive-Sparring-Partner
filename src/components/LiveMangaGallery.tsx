@@ -4,7 +4,7 @@ import { MangaReader } from './MangaReader'
 
 // Resolve URLs only in the browser component: the shared metadata is also
 // imported by Node validation and audio collection, which must not load JPEGs.
-const imageUrls = import.meta.glob<string>('../assets/live-manga/**/*.jpg', {
+const imageUrls = import.meta.glob<string>('../assets/live-manga/**/*.{jpg,webp}', {
   eager: true, query: '?url', import: 'default',
 })
 

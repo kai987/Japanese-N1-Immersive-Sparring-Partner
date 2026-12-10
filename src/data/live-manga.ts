@@ -130,3 +130,165 @@ export const mujintoManga: LiveMangaGallery = {
     { id: 'mujinto-page-229-ja', file: 'mujinto-e-iede/mujinto-page-229-ja.jpg', label: '第229页 · 日文黑白', alt: '「無人島へ家出」第229页 · 日文黑白：大雄尝试使用带来的道具', width: 1352, height: 1920, originalFilename: 'IMG_3501.JPG' },
   ],
 }
+
+// User-supplied WebP originals, preserved byte for byte.
+export const yokanManga: LiveMangaGallery = {
+  "id": "yokan-mushi",
+  "title": "よかん虫",
+  "description": "用户提供的17张漫画原图：中文彩色标题页，以及藤子・F・不二雄大全集第5卷第361—368页对应的中文彩色／日文黑白各8张。按封面、每页中文彩色、日文黑白排列；未提供日文标题页，不补造。可打开原图逐页对照。",
+  "pages": [
+    {
+      "id": "yokan-cover-zh",
+      "file": "yokan-mushi/yokan-cover-zh.webp",
+      "label": "标题页 · 中文彩色",
+      "alt": "「よかん虫」标题页 · 中文彩色：彩色封面：大雄、哆啦A梦与预感虫",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3601.webp"
+    },
+    {
+      "id": "yokan-page-361-zh",
+      "file": "yokan-mushi/yokan-page-361-zh.webp",
+      "label": "第361页对应 · 中文彩色",
+      "alt": "「よかん虫」第361页对应 · 中文彩色：大雄眼皮跳，认为是不幸的前兆",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3602.webp"
+    },
+    {
+      "id": "yokan-page-361-ja",
+      "file": "yokan-mushi/yokan-page-361-ja.webp",
+      "label": "第361页 · 日文黑白",
+      "alt": "「よかん虫」第361页 · 日文黑白：大雄眼皮跳，认为是不幸的前兆",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3603.webp"
+    },
+    {
+      "id": "yokan-page-362-zh",
+      "file": "yokan-mushi/yokan-page-362-zh.webp",
+      "label": "第362页对应 · 中文彩色",
+      "alt": "「よかん虫」第362页对应 · 中文彩色：大雄读到星座运势",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3604.webp"
+    },
+    {
+      "id": "yokan-page-362-ja",
+      "file": "yokan-mushi/yokan-page-362-ja.webp",
+      "label": "第362页 · 日文黑白",
+      "alt": "「よかん虫」第362页 · 日文黑白：大雄读到星座运势",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3605.webp"
+    },
+    {
+      "id": "yokan-page-363-zh",
+      "file": "yokan-mushi/yokan-page-363-zh.webp",
+      "label": "第363页对应 · 中文彩色",
+      "alt": "「よかん虫」第363页对应 · 中文彩色：哆啦A梦拿出预感虫",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3606.webp"
+    },
+    {
+      "id": "yokan-page-363-ja",
+      "file": "yokan-mushi/yokan-page-363-ja.webp",
+      "label": "第363页 · 日文黑白",
+      "alt": "「よかん虫」第363页 · 日文黑白：哆啦A梦拿出预感虫",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3607.webp"
+    },
+    {
+      "id": "yokan-page-364-zh",
+      "file": "yokan-mushi/yokan-page-364-zh.webp",
+      "label": "第364页对应 · 中文彩色",
+      "alt": "「よかん虫」第364页对应 · 中文彩色：大雄预感捡钱，找到一日元",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3608.webp"
+    },
+    {
+      "id": "yokan-page-364-ja",
+      "file": "yokan-mushi/yokan-page-364-ja.webp",
+      "label": "第364页 · 日文黑白",
+      "alt": "「よかん虫」第364页 · 日文黑白：大雄预感捡钱，找到一日元",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3609.webp"
+    },
+    {
+      "id": "yokan-page-365-zh",
+      "file": "yokan-mushi/yokan-page-365-zh.webp",
+      "label": "第365页对应 · 中文彩色",
+      "alt": "「よかん虫」第365页对应 · 中文彩色：大雄获得勇气，向胖虎挑战",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3610.webp"
+    },
+    {
+      "id": "yokan-page-365-ja",
+      "file": "yokan-mushi/yokan-page-365-ja.webp",
+      "label": "第365页 · 日文黑白",
+      "alt": "「よかん虫」第365页 · 日文黑白：大雄获得勇气，向胖虎挑战",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3611.webp"
+    },
+    {
+      "id": "yokan-page-366-zh",
+      "file": "yokan-mushi/yokan-page-366-zh.webp",
+      "label": "第366页对应 · 中文彩色",
+      "alt": "「よかん虫」第366页对应 · 中文彩色：大雄打跑胖虎，期待静香示好",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3612.webp"
+    },
+    {
+      "id": "yokan-page-366-ja",
+      "file": "yokan-mushi/yokan-page-366-ja.webp",
+      "label": "第366页 · 日文黑白",
+      "alt": "「よかん虫」第366页 · 日文黑白：大雄打跑胖虎，期待静香示好",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3613.webp"
+    },
+    {
+      "id": "yokan-page-367-zh",
+      "file": "yokan-mushi/yokan-page-367-zh.webp",
+      "label": "第367页对应 · 中文彩色",
+      "alt": "「よかん虫」第367页对应 · 中文彩色：发现运势是上周的，坏预感应验",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3614.webp"
+    },
+    {
+      "id": "yokan-page-367-ja",
+      "file": "yokan-mushi/yokan-page-367-ja.webp",
+      "label": "第367页 · 日文黑白",
+      "alt": "「よかん虫」第367页 · 日文黑白：发现运势是上周的，坏预感应验",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3615.webp"
+    },
+    {
+      "id": "yokan-page-368-zh",
+      "file": "yokan-mushi/yokan-page-368-zh.webp",
+      "label": "第368页对应 · 中文彩色",
+      "alt": "「よかん虫」第368页对应 · 中文彩色：大雄预感暴雨，两人淋雨",
+      "width": 1280,
+      "height": 1815,
+      "originalFilename": "IMG_3616.webp"
+    },
+    {
+      "id": "yokan-page-368-ja",
+      "file": "yokan-mushi/yokan-page-368-ja.webp",
+      "label": "第368页 · 日文黑白",
+      "alt": "「よかん虫」第368页 · 日文黑白：大雄预感暴雨，两人淋雨",
+      "width": 1352,
+      "height": 1920,
+      "originalFilename": "IMG_3617.webp"
+    }
+  ]
+}

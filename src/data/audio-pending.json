@@ -10,8 +10,617 @@
     "sampleRate": 24000,
     "codec": "mp3-64k"
   },
-  "requiredClips": 11718,
-  "pendingClips": 0,
+  "requiredClips": 11794,
+  "pendingClips": 76,
   "incompleteLessonDates": [],
-  "entries": []
+  "entries": [
+    {
+      "id": "5c268f2484edc6f8",
+      "text": "くっきり",
+      "label": "くっきり",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-mimetic/entry/live-2026-12-10-entry-mimetic-clear"
+      ]
+    },
+    {
+      "id": "6a0ed872d3935a86",
+      "text": "しょんぼり",
+      "label": "しょんぼり",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-mimetic/entry/live-2026-12-10-entry-mimetic-dejected"
+      ]
+    },
+    {
+      "id": "9eb6b5486a029a7c",
+      "text": "遠くの山がくっきりと見える。",
+      "label": "遠くの山がくっきりと見える。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-mimetic/example/live-2026-12-10-example-mimetic-clear/0"
+      ]
+    },
+    {
+      "id": "8480b4f902e86bf5",
+      "text": "試験に落ちて、しょんぼりしている。",
+      "label": "試験に落ちて、しょんぼりしている。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-mimetic/example/live-2026-12-10-example-mimetic-dejected/0"
+      ]
+    },
+    {
+      "id": "c6521bd0d03a6054",
+      "text": "めいめいきそく",
+      "label": "命名規則",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-naming/entry/live-2026-12-10-entry-naming-rule"
+      ]
+    },
+    {
+      "id": "621b8f2fee4a7873",
+      "text": "プロジェクト内で変数の命名規則を統一する。",
+      "label": "プロジェクト内で変数の命名規則を統一する。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-naming/example/live-2026-12-10-example-naming-code/0"
+      ]
+    },
+    {
+      "id": "0a1a1f3d1ebb0d91",
+      "text": "すんなり",
+      "label": "すんなり",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-smooth-vague/entry/live-2026-12-10-entry-smooth-vague-smooth"
+      ]
+    },
+    {
+      "id": "bc6f599259840dd6",
+      "text": "ぼんやり",
+      "label": "ぼんやり",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-smooth-vague/entry/live-2026-12-10-entry-smooth-vague-vague"
+      ]
+    },
+    {
+      "id": "a1f1c1121b45ab9e",
+      "text": "新しい環境にすんなりなじめた。",
+      "label": "新しい環境にすんなりなじめた。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-smooth-vague/example/live-2026-12-10-example-smooth-vague-smooth/0"
+      ]
+    },
+    {
+      "id": "97e9cf738382b61f",
+      "text": "朝は頭がぼんやりしている。",
+      "label": "朝は頭がぼんやりしている。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-smooth-vague/example/live-2026-12-10-example-smooth-vague-vague/0"
+      ]
+    },
+    {
+      "id": "61b75af66086834a",
+      "text": "いまにもなきだしそうなかおをしている",
+      "label": "今にも泣き出しそうな顔をしている",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-appearance/entry/live-2026-12-10-entry-appearance-cry"
+      ]
+    },
+    {
+      "id": "460ae07f85659083",
+      "text": "いいからだをしている",
+      "label": "いい体をしている",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-appearance/entry/live-2026-12-10-entry-appearance-build"
+      ]
+    },
+    {
+      "id": "d412c14909092675",
+      "text": "彼は今にも泣き出しそうな顔をしていた。",
+      "label": "彼は今にも泣き出しそうな顔をしていた。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-appearance/example/live-2026-12-10-example-appearance-cry/0"
+      ]
+    },
+    {
+      "id": "3be522f7d339c68b",
+      "text": "彼はスポーツを続けていて、いい体をしている。",
+      "label": "彼はスポーツを続けていて、いい体をしている。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-appearance/example/live-2026-12-10-example-appearance-shape/0"
+      ]
+    },
+    {
+      "id": "b4afb0ac6ae43188",
+      "text": "どうした",
+      "label": "どうした？",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-questions/entry/live-2026-12-10-entry-questions-happened"
+      ]
+    },
+    {
+      "id": "53a603cb82e416ff",
+      "text": "どういうこと",
+      "label": "どういうこと？",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-questions/entry/live-2026-12-10-entry-questions-meaning"
+      ]
+    },
+    {
+      "id": "d53c72fbc51bc9b7",
+      "text": "電車が止まっているけど、どうする?",
+      "label": "電車が止まっているけど、どうする？",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-questions/example/live-2026-12-10-example-questions-action/0"
+      ]
+    },
+    {
+      "id": "871bcb6c0a7238f0",
+      "text": "元気がないね。",
+      "label": "元気がないね。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-questions/example/live-2026-12-10-example-questions-happened/0"
+      ]
+    },
+    {
+      "id": "36b3cb345427d960",
+      "text": "予定が変更になったって、どういうこと?",
+      "label": "予定が変更になったって、どういうこと？",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-questions/example/live-2026-12-10-example-questions-meaning/0"
+      ]
+    },
+    {
+      "id": "4213a5b329fe1f17",
+      "text": "おちゃでもどう",
+      "label": "お茶でもどう？",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-suggestion/entry/live-2026-12-10-entry-suggestion-tea"
+      ]
+    },
+    {
+      "id": "05c3fcbdbf0d6d59",
+      "text": "時間があれば、コーヒーでもどう?",
+      "label": "時間があれば、コーヒーでもどう？",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-suggestion/example/live-2026-12-10-example-suggestion-invite/0"
+      ]
+    },
+    {
+      "id": "ccfb851a71246776",
+      "text": "たからくじにあたる",
+      "label": "宝くじに当たる",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-hit/entry/live-2026-12-10-entry-hit-lottery"
+      ]
+    },
+    {
+      "id": "8155d20dd3e161f9",
+      "text": "よかんがあたる",
+      "label": "予感が当たる",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-hit/entry/live-2026-12-10-entry-hit-prediction"
+      ]
+    },
+    {
+      "id": "a543e54a20c19f06",
+      "text": "宝くじに当たったら、旅行に行きたい。",
+      "label": "宝くじに当たったら、旅行に行きたい。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-hit/example/live-2026-12-10-example-hit-lottery/0"
+      ]
+    },
+    {
+      "id": "51702da48daddd88",
+      "text": "嫌な予感が当たってしまった。",
+      "label": "嫌な予感が当たってしまった。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-hit/example/live-2026-12-10-example-hit-prediction/0"
+      ]
+    },
+    {
+      "id": "b1f8af0c5e9a4318",
+      "text": "たからくじにあたりでもしないかぎり",
+      "label": "宝くじに当たりでもしない限り",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-unless/entry/live-2026-12-10-entry-unless-verb"
+      ]
+    },
+    {
+      "id": "e0416c1ab811d9ee",
+      "text": "たからくじにでもあたらないかぎり",
+      "label": "宝くじにでも当たらない限り",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-unless/entry/live-2026-12-10-entry-unless-noun"
+      ]
+    },
+    {
+      "id": "88f456332777b547",
+      "text": "宝くじに当たりでもしない限り、あの家は買えない。",
+      "label": "宝くじに当たりでもしない限り、あの家は買えない。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-unless/example/live-2026-12-10-example-unless-verb/0"
+      ]
+    },
+    {
+      "id": "06f114eb862e9c5f",
+      "text": "宝くじにでも当たらない限り、一度に返済するのは難しい。",
+      "label": "宝くじにでも当たらない限り、一度に返済するのは難しい。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-unless/example/live-2026-12-10-example-unless-noun/0"
+      ]
+    },
+    {
+      "id": "3b26ee8ef976c3f2",
+      "text": "はしりさえすれば、ダイエットこうかがある",
+      "label": "走りさえすれば、ダイエット効果がある",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-conditions/entry/live-2026-12-10-entry-conditions-sae"
+      ]
+    },
+    {
+      "id": "1ea1bd880be68f94",
+      "text": "せんせいのライブをききでもしないかぎり",
+      "label": "先生のライブを聞きでもしない限り",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-conditions/entry/live-2026-12-10-entry-conditions-listen"
+      ]
+    },
+    {
+      "id": "c9e69d5ca3dafcb0",
+      "text": "使い方さえ分かれば、この機能は簡単に使える。",
+      "label": "使い方さえ分かれば、この機能は簡単に使える。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-conditions/example/live-2026-12-10-example-conditions-sae/0"
+      ]
+    },
+    {
+      "id": "2ee714e081627d74",
+      "text": "先生のライブを聞きでもしない限り、その話題を知る機会は少ない。",
+      "label": "先生のライブを聞きでもしない限り、その話題を知る機会は少ない。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-conditions/example/live-2026-12-10-example-conditions-unless/0"
+      ]
+    },
+    {
+      "id": "1bc6b9d37afb8f5f",
+      "text": "むしのしらせ",
+      "label": "虫の知らせ",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-premonition/entry/live-2026-12-10-entry-premonition-idiom"
+      ]
+    },
+    {
+      "id": "71a0e1c7d7a108bb",
+      "text": "いやなよかんがする",
+      "label": "嫌な予感がする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-premonition/entry/live-2026-12-10-entry-premonition-bad"
+      ]
+    },
+    {
+      "id": "9e4f6e1720225983",
+      "text": "虫の知らせなのか、妙に家族のことが気になった。",
+      "label": "虫の知らせなのか、妙に家族のことが気になった。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-premonition/example/live-2026-12-10-example-premonition-idiom/0"
+      ]
+    },
+    {
+      "id": "e276cfadedea9619",
+      "text": "急に静かになって、嫌な予感がする。",
+      "label": "急に静かになって、嫌な予感がする。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-premonition/example/live-2026-12-10-example-premonition-bad/0"
+      ]
+    },
+    {
+      "id": "1b7179e3c1a80e87",
+      "text": "くさったあじがする",
+      "label": "腐った味がする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-senses/entry/live-2026-12-10-entry-senses-taste"
+      ]
+    },
+    {
+      "id": "4715fe22dd50c226",
+      "text": "きもちいいかおりがする",
+      "label": "気持ちいい香りがする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-senses/entry/live-2026-12-10-entry-senses-fragrance"
+      ]
+    },
+    {
+      "id": "704d6d8129397a95",
+      "text": "隣の部屋から変な音がする。",
+      "label": "隣の部屋から変な音がする。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-senses/example/live-2026-12-10-example-senses-sound/0"
+      ]
+    },
+    {
+      "id": "bfce7c5e3eb5cf2a",
+      "text": "この牛乳は酸っぱい味がする。",
+      "label": "この牛乳は酸っぱい味がする。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-senses/example/live-2026-12-10-example-senses-taste/0"
+      ]
+    },
+    {
+      "id": "3434c34ac556d6c6",
+      "text": "庭から花のいい香りがする。",
+      "label": "庭から花のいい香りがする。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-senses/example/live-2026-12-10-example-senses-fragrance/0"
+      ]
+    },
+    {
+      "id": "1d8ea554f0c78728",
+      "text": "きがする",
+      "label": "気がする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-impression/entry/live-2026-12-10-entry-impression-feeling"
+      ]
+    },
+    {
+      "id": "b55ffeb6bfacc902",
+      "text": "だれかがへやにはいったけはいがする",
+      "label": "誰かが部屋に入った気配がする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-impression/entry/live-2026-12-10-entry-impression-presence"
+      ]
+    },
+    {
+      "id": "4e34bef5991b6b71",
+      "text": "前にもここに来たことがある気がする。",
+      "label": "前にもここに来たことがある気がする。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-impression/example/live-2026-12-10-example-impression-feeling/0"
+      ]
+    },
+    {
+      "id": "cab3ebf06429f0c4",
+      "text": "このデザインは少し古い感じがする。",
+      "label": "このデザインは少し古い感じがする。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-impression/example/live-2026-12-10-example-impression-impression/0"
+      ]
+    },
+    {
+      "id": "86b479bfbc8a287b",
+      "text": "玄関のほうで人の気配がした。",
+      "label": "玄関のほうで人の気配がした。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-impression/example/live-2026-12-10-example-impression-presence/0"
+      ]
+    },
+    {
+      "id": "6796ff0b84a80137",
+      "text": "急に寒気がして、体が震えた。",
+      "label": "急に寒気がして、体が震えた。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-symptoms/example/live-2026-12-10-example-symptoms-chill/0"
+      ]
+    },
+    {
+      "id": "d2a8daa1a458dc85",
+      "text": "車に酔って吐き気がした。",
+      "label": "車に酔って吐き気がした。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-symptoms/example/live-2026-12-10-example-symptoms-nausea/0"
+      ]
+    },
+    {
+      "id": "1a7a66dad291b8be",
+      "text": "まぶたがぴくぴくする",
+      "label": "まぶたがピクピクする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-movement/entry/live-2026-12-10-entry-movement-twitch"
+      ]
+    },
+    {
+      "id": "e6a88cdd8a219331",
+      "text": "ぴかぴかする",
+      "label": "ピカピカする",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-movement/entry/live-2026-12-10-entry-movement-shine"
+      ]
+    },
+    {
+      "id": "cf5b3866831cac6a",
+      "text": "疲れていると、まぶたがピクピクすることがある。",
+      "label": "疲れていると、まぶたがピクピクすることがある。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-movement/example/live-2026-12-10-example-movement-twitch/0"
+      ]
+    },
+    {
+      "id": "58a95c5c53bc5028",
+      "text": "靴を磨いてピカピカにした。",
+      "label": "靴を磨いてピカピカにした。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-movement/example/live-2026-12-10-example-movement-shine/0"
+      ]
+    },
+    {
+      "id": "f1a45859007f087d",
+      "text": "まえぶれ",
+      "label": "前触れ",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-signs/entry/live-2026-12-10-entry-signs-advance"
+      ]
+    },
+    {
+      "id": "a1dd0adf69257903",
+      "text": "きざし",
+      "label": "兆し",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-signs/entry/live-2026-12-10-entry-signs-sign"
+      ]
+    },
+    {
+      "id": "dd9e1064a16666f0",
+      "text": "ちょうこう",
+      "label": "兆候",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-signs/entry/live-2026-12-10-entry-signs-indication"
+      ]
+    },
+    {
+      "id": "b655a35bb7dd8227",
+      "text": "大雨の前触れもなく、急に空が暗くなった。",
+      "label": "大雨の前触れもなく、急に空が暗くなった。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-signs/example/live-2026-12-10-example-signs-advance/0"
+      ]
+    },
+    {
+      "id": "cf617df52c2e0ab1",
+      "text": "景気に回復の兆しが見えてきた。",
+      "label": "景気に回復の兆しが見えてきた。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-signs/example/live-2026-12-10-example-signs-sign/0"
+      ]
+    },
+    {
+      "id": "b1ebaff18471a2dd",
+      "text": "システム障害の兆候を早期に検知する。",
+      "label": "システム障害の兆候を早期に検知する。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-signs/example/live-2026-12-10-example-signs-indication/0"
+      ]
+    },
+    {
+      "id": "39919ffafa6f4e6e",
+      "text": "あきれたもんだ",
+      "label": "呆れたもんだ",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-disapproval/entry/live-2026-12-10-entry-disapproval-appalled"
+      ]
+    },
+    {
+      "id": "ed66fc7fb47e02bb",
+      "text": "くだらない",
+      "label": "くだらない",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-disapproval/entry/live-2026-12-10-entry-disapproval-worthless"
+      ]
+    },
+    {
+      "id": "4f2c1f54474d6320",
+      "text": "つまらない",
+      "label": "つまらない",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-disapproval/entry/live-2026-12-10-entry-disapproval-boring"
+      ]
+    },
+    {
+      "id": "567a06a5db59bf89",
+      "text": "何度注意しても同じことをするなんて、呆れたもんだ。",
+      "label": "何度注意しても同じことをするなんて、呆れたもんだ。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-disapproval/example/live-2026-12-10-example-disapproval-appalled/0"
+      ]
+    },
+    {
+      "id": "111b33760e2ebbca",
+      "text": "くだらないことでけんかをしないで。",
+      "label": "くだらないことでけんかをしないで。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-disapproval/example/live-2026-12-10-example-disapproval-worthless/0"
+      ]
+    },
+    {
+      "id": "532d7eb7d685ba13",
+      "text": "一人で待っているのはつまらない。",
+      "label": "一人で待っているのはつまらない。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-disapproval/example/live-2026-12-10-example-disapproval-boring/0"
+      ]
+    },
+    {
+      "id": "d40d07928da4fd66",
+      "text": "きもちをあかるくもつ",
+      "label": "気持ちを明るく持つ",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-optimism/entry/live-2026-12-10-entry-optimism-bright"
+      ]
+    },
+    {
+      "id": "8d2e15a1ee8cf0e5",
+      "text": "なんでもうまくいく",
+      "label": "なんでもうまくいく",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-optimism/entry/live-2026-12-10-entry-optimism-well"
+      ]
+    },
+    {
+      "id": "33d11cbc83ea4890",
+      "text": "失敗しても、気持ちを明るく持つようにしている。",
+      "label": "失敗しても、気持ちを明るく持つようにしている。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-optimism/example/live-2026-12-10-example-optimism-bright/0"
+      ]
+    },
+    {
+      "id": "0ab83644a0f18bb0",
+      "text": "準備ができていれば、うまくいく可能性が高くなる。",
+      "label": "準備ができていれば、うまくいく可能性が高くなる。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-optimism/example/live-2026-12-10-example-optimism-well/0"
+      ]
+    },
+    {
+      "id": "d413ac3304371657",
+      "text": "しょぼくれていては",
+      "label": "しょぼくれていては",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-dejection/entry/live-2026-12-10-entry-dejection-dejected"
+      ]
+    },
+    {
+      "id": "ef8fe0da3740b6c6",
+      "text": "ふこうをよびよせる",
+      "label": "不幸を呼び寄せる",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-dejection/entry/live-2026-12-10-entry-dejection-misfortune"
+      ]
+    },
+    {
+      "id": "31cf8ffe6bac332a",
+      "text": "失敗するたびにしょぼくれていては、次に進めない。",
+      "label": "失敗するたびにしょぼくれていては、次に進めない。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-dejection/example/live-2026-12-10-example-dejection-condition/0"
+      ]
+    },
+    {
+      "id": "efca9a48a3a7bccc",
+      "text": "不用意な発言がトラブルを呼び寄せることもある。",
+      "label": "不用意な発言がトラブルを呼び寄せることもある。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-dejection/example/live-2026-12-10-example-dejection-call/0"
+      ]
+    },
+    {
+      "id": "25fd75d1f83c3a15",
+      "text": "さそいをことわったようなものだ",
+      "label": "誘いを断ったようなものだ",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-as-if/entry/live-2026-12-10-entry-as-if-refuse"
+      ]
+    },
+    {
+      "id": "8b127d11d9a45485",
+      "text": "返事をしないまま締め切りを過ぎたら、誘いを断ったようなものだ。",
+      "label": "返事をしないまま締め切りを過ぎたら、誘いを断ったようなものだ。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-as-if/example/live-2026-12-10-example-as-if-reply/0"
+      ]
+    },
+    {
+      "id": "3b175b9c70416958",
+      "text": "ここまで完成したなら、仕事は終わったようなものだ。",
+      "label": "ここまで完成したなら、仕事は終わったようなものだ。",
+      "references": [
+        "live/2026-12-10/live-2026-12-10-as-if/example/live-2026-12-10-example-as-if-work/0"
+      ]
+    }
+  ]
 }

@@ -15,7 +15,8 @@ import { liveDecember1Groups } from './live-reactions-2026-12-01.ts'
 import { liveDecember7Groups } from './live-reactions-2026-12-07.ts'
 import { liveDecember8Groups } from './live-reactions-2026-12-08.ts'
 import { liveDecember9Groups } from './live-reactions-2026-12-09.ts'
-import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, type LiveMangaGallery } from './live-manga.ts'
+import { liveDecember10Groups } from './live-reactions-2026-12-10.ts'
+import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
   { id: 'grammar', label: '文法・口语' },
@@ -85,6 +86,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-10', date: '2026-12-10', title: 'ドラえもん「よかん虫」',
+    description: '2026年12月10日（日本时间）直播条反。依据两张手机笔记截图IMG_3596.webp、IMG_3599.webp，按笔记顺序合并重叠内容，保留课堂速记。漫画篇名由第363页的道具名及第361页的「虫の知らせ」「前ぶれ」「あきれたもんだ」等内容确认。重点学习拟态词、どう系列、～でもしない限り、～さえすれば、五感与身体感觉的「がする」、征兆和口语缩略。附17张原图：彩色中文封面1张，大全集第5卷第361—368页中文彩色与日文黑白各8张。日文标题页未提供。原笔记、漫画中可核实的用语及原创学习例句分别标注，不统一标为N1，也不重复展示原笔记引用。',
+    countLabel: liveUnitCountLabel(liveDecember10Groups), groups: liveDecember10Groups,
+    manga: yokanManga,
+  },
   {
     id: '2026-12-09', date: '2026-12-09', title: 'ドラえもん「無人島へ家出」',
     description: '2026年12月9日（日本时间）直播条反，接续12月8日的手机笔记。依据9张截图（IMG_3573、3574、3575、3576、3577、3579、3580、3581、3582），按笔记推进顺序整理。从「自ら命を絶つ」开始，前一期已有的「飲み水」「淡水魚」「忘れちゃう」「死んじゃう」「飲んじゃう」不重复收录。合并同一期重叠截图和跨行句子，保留5道汉字挑战题的题干与答案，不标为已确认的JLPT真题。重点辨析「三年経つ／三年かかる」「並びに／および」「なんとか／すんなり」「つい／ついに」「～なら、～ばいい」「～ことにする」「役に立つ／役立つ」。本期为前一期的连续笔记，暂沿用「無人島へ家出」篇名及已有13张中日对照漫画原图，截图未直接显示新篇名或提供新的漫画原图。原笔记、汉字题、中文释义和学习补充分别保存，不把补充例句称为漫画原句。',
