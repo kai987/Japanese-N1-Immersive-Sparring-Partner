@@ -29,15 +29,14 @@ remain shared with the existing search implementation.
 
 `scripts/lib/browserDataBudget.ts` checks every statically reachable initial JS
 chunk, including imported chunks. Full audio maps, full live/compound datasets and
-source snapshots may not return to that graph. Current limits allow growth through
-the existing 99-day plan:
+source snapshots may not return to that graph. The lesson search index loads on demand and has room for the first cycle and the second 99-day cycle:
 
 | Resource | Raw limit | gzip limit |
 | --- | ---: | ---: |
 | Initial JavaScript | 1,100,000 bytes | 360,000 bytes |
-| Daily search index | 8,000,000 bytes | 1,900,000 bytes |
+| Daily search index | 7,800,000 bytes | 2,450,000 bytes |
 
-A failure should prompt an import/payload review before a budget increase. File
+The first four cycle 2 lessons add about 90 KB raw and 28 KB gzip to the index. An extrapolation from that sample gives about 6.6 MB raw and 2.1 MB gzip for both cycles combined. The raw build and cache limits match and stay below the existing 8 MB response ceiling. Review payload changes if a build hits either cap. File
 size comparisons are not measurements of LCP, INP or real-device startup time.
 The release manifest lists and hashes all emitted audio metadata. Deployment
 verification also validates the decoded scope and search references.

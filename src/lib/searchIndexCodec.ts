@@ -2,6 +2,9 @@ import type { ReadingMode, SectionId } from '../types.ts'
 import type { LessonSearchIndex, PreparedField, ProjectNotesIndex } from './projectSearch.ts'
 import { normalizeSearchText } from './searchHighlight.ts'
 
+// Build and persistent storage share the cap for the on-demand lesson index.
+export const lessonSearchMaxBytes = 7_800_000
+
 type ChunkRow = [section: number, anchor: number, label: number, text: number, priority: number, normalized: number, mode: number | null]
 export interface PackedLessonSearchIndexV2 {
   version: 2
