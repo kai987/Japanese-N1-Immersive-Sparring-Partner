@@ -75,11 +75,11 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
       <div><strong>{isLatest ? '今回の練習ポイント' : 'この日の復習方法'}</strong><p>意味を読むだけで終わらず、画面を閉じて自分の日本語で語句や文型を説明してみましょう。復習では苦手な項目を確認します。</p></div>
     </section>
     {reviewFocus.length > 0 && (
-      <section className="supplementary-points" aria-labelledby="supplementary-title">
+      <section className="supplementary-points" aria-label="補充知識">
         <header className="supplementary-header">
           <div className="supplementary-icon"><Icon name="layers" size={24} /></div>
           <div>
-            <h2 id="supplementary-title">補充知識・復習の観点</h2>
+            <h2>補充知識・復習の観点</h2>
             <p>教材から押さえておきたいポイントです。誤答記録とは別に確認できます。</p>
           </div>
         </header>

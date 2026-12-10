@@ -38,6 +38,12 @@ jobs:
           fetch-depth: 0
           path: n1
 
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
       - name: Verify shared automation contract
         run: node --test n1/scripts/n1-automation.test.mjs
 
@@ -104,13 +110,6 @@ jobs:
           ref: ${{ steps.meta.outputs.source_commit }}
           path: upstream
           persist-credentials: false
-
-      - name: Setup Node
-        if: steps.gate.outputs.execute == 'true'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
 
       - name: Rebuild and verify published study snapshot
         if: steps.gate.outputs.execute == 'true'
