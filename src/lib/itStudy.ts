@@ -20,6 +20,7 @@ interface SourceCard extends StudyMetadata {
   sourceUrl?: string
   sourceForm?: string
   sourceAnchor?: string
+  priorAppearanceDays?: number
 }
 export interface VocabularySourceCard extends SourceCard {
   term: string
@@ -43,6 +44,7 @@ export interface StudySnapshot {
   firstGrammar: Record<string,string>
   lessons: Record<string, { issueNumber: number; vocabulary: VocabularySourceCard[]; grammar: GrammarSourceCard[]; reviewVocabularyNote?: string; reviewGrammarNote?: string }>
   grammarLessons?: Record<string, { issueNumber: number; grammar: GrammarSourceCard[]; reviewGrammarNote?: string }>
+  historicalVocabularyLessons?: Record<string, { issueNumber: number; vocabulary: VocabularySourceCard[] }>
 }
 const studyLevels = new Set(['N1','N2','N3','N5/N4','IT/AI'])
 const lexicalKey = (value: string) => value.normalize('NFKC').replace(/\s+/g,'').replace(/する$/,'')
@@ -117,6 +119,13 @@ function validateSnapshotShape(input: unknown): asserts input is StudySnapshot {
   }
   lessonsShape(snapshot.lessons, 'snapshot.lessons', false)
   if (snapshot.grammarLessons !== undefined) lessonsShape(snapshot.grammarLessons, 'snapshot.grammarLessons', true)
+  if (snapshot.historicalVocabularyLessons !== undefined) {
+    for (const [date, value] of Object.entries(object(snapshot.historicalVocabularyLessons, 'snapshot.historicalVocabularyLessons'))) {
+      const lesson = object(value, date)
+      requireValid(positiveInteger(lesson.issueNumber), `${date}.issueNumber`, 'expected a positive source issue')
+      cardsShape(lesson.vocabulary, 'vocabulary', `${date}.vocabulary`)
+    }
+  }
 }
 
 export function validateStudySnapshot(snapshot: unknown): StudySnapshot {
@@ -179,6 +188,32 @@ export function validateStudySnapshot(snapshot: unknown): StudySnapshot {
       if(snapshot.lessons[date] && !same(entry.grammar,snapshot.lessons[date].grammar))throw new Error(`${date}: inconsistent full and grammar-only views`)
     }
   }
+  if (snapshot.historicalVocabularyLessons) {
+    const required = dates.filter(date => date < snapshot.policy.effectiveFrom)
+    if (!same(Object.keys(snapshot.historicalVocabularyLessons).sort(), required)) throw new Error('Incomplete historical vocabulary snapshot')
+    const introductions = Object.entries(snapshot.firstVocabulary)
+    for (const [date, entry] of Object.entries(snapshot.historicalVocabularyLessons)) {
+      if (entry.issueNumber !== snapshot.issueNumbers[date]) throw new Error(`${date}: invalid historical vocabulary issue`)
+      const expected = new Set(introductions.filter(([, introduced]) => introduced === date).map(([identity]) => identity))
+      let previousTier = -1, previousDays = 0
+      for (const card of entry.vocabulary) {
+        const path = `${date}: historical vocabulary ${card.identity}`
+        if (card.studyKind !== 'new' || card.firstIntroducedDate !== date || !expected.delete(card.identity) || !studyLevels.has(card.level))
+          throw new Error(`${path}: invalid or duplicate original card`)
+        frequency(card.reportFrequency)
+        if (!same(card.reportFrequency, snapshot.vocabularyFrequency[card.identity]) || !card.reportFrequency.appearedDates.includes(date))
+          throw new Error(`${path}: inconsistent frequency`)
+        const days = card.priorAppearanceDays
+        const tier = card.level === 'N1' || card.level === 'N2' ? 0 : 1
+        if (typeof days !== 'number' || !Number.isSafeInteger(days) || days < 0 || days >= entry.issueNumber ||
+          tier < previousTier || (tier === previousTier && days < previousDays))
+          throw new Error(`${path}: invalid low-frequency order`)
+        previousTier = tier
+        previousDays = days
+      }
+      if (expected.size) throw new Error(`${date}: missing original historical vocabulary`)
+    }
+  }
   return snapshot
 }
 // Stable per-day/content keys: inserting a review never inherits another card's progress.
@@ -191,31 +226,26 @@ const metadata = (card: SourceCard): StudyMetadata => ({studyKind:card.studyKind
 export function withItStudy(lesson: DailyLesson,snapshot: StudySnapshot): DailyLesson {
   const issueNumber = snapshot.issueNumbers[lesson.date]
   if (!issueNumber) return lesson
-  // Earlier independent N1 courses are not IT daily mirrors. Historical grammar
-  // overlays begin at the first actual IT-sourced lesson; vocabulary stays raw.
-  const historical = lesson.date >= '2026-09-09' ? snapshot.grammarLessons?.[lesson.date] : undefined
-  const source = snapshot.lessons[lesson.date] ?? (historical ? {
-    grammar:historical.grammar,vocabulary:undefined,
-    reviewGrammarNote:historical.reviewGrammarNote,reviewVocabularyNote:undefined,
-  } : undefined)
-  if (!source) return {...lesson,issueNumber,studyFrequencyScope:snapshot.frequencyScope,
-    vocabulary:lesson.vocabulary.map(card => ({...card,reportFrequency:snapshot.vocabularyFrequency[card.word] ?? snapshot.vocabularyFrequency[lexicalKey(card.word)]})),
-    grammar:lesson.grammar.map(card => ({...card,reportFrequency:snapshot.grammarFrequency[grammarIdentity(card.pattern)]})),
-  }
-  const vocabulary: VocabularyItem[] = source.vocabulary?.map(card => {
+  // Historical snapshot overlays start with the first IT-sourced N1 lesson.
+  const hasHistoricalSource = lesson.date >= '2026-09-09'
+  const source = snapshot.lessons[lesson.date]
+  const vocabularySource = source?.vocabulary ?? (hasHistoricalSource ? snapshot.historicalVocabularyLessons?.[lesson.date]?.vocabulary : undefined)
+  const grammarSource = source ?? (hasHistoricalSource ? snapshot.grammarLessons?.[lesson.date] : undefined)
+  const vocabulary: VocabularyItem[] = vocabularySource?.map(card => {
     const existing = lesson.vocabulary.find(item => item.word === card.term && item.reading === card.reading && item.example === card.exampleJa)
     return {id:existing?.id ?? stableId(lesson.date,'v',card.identity,card.exampleJa),word:card.term,reading:card.reading,meaning:card.meaning,
       jlpt:card.level as VocabularyItem['jlpt'],partOfSpeech:card.partOfSpeech ?? '',example:card.exampleJa,translation:card.exampleMeaning ?? '',
       collocations:card.collocations ?? [],nuance:[...new Set([card.note,card.nuance].filter((text): text is string => Boolean(text?.trim())))].join('\n\n'),...metadata(card)}
   }) ?? lesson.vocabulary.map(card => ({...card,reportFrequency:snapshot.vocabularyFrequency[card.word] ?? snapshot.vocabularyFrequency[lexicalKey(card.word)]}))
-  const grammar: GrammarItem[] = source.grammar.map(card => {
+  const grammar: GrammarItem[] = grammarSource?.grammar.map(card => {
     const existing=lesson.grammar.find(item=>grammarIdentity(item.pattern)===card.identity && item.example===card.exampleJa)
     return {id:existing?.id ?? stableId(lesson.date,'g',card.identity,card.exampleJa),pattern:card.pattern,level:card.level,meaning:card.meaning,
       form:card.structure ?? '',register:card.usage ?? '',frequency:existing?.frequency ?? 3,explanation:card.usage ?? '',example:card.exampleJa,
       translation:card.exampleMeaning ?? '',comparison:card.note ?? '',sourceUrl:card.sourceUrl,sourceForm:card.sourceForm,sourceAnchor:card.sourceAnchor,...metadata(card)}
-  })
+  }) ?? lesson.grammar.map(card => ({...card,reportFrequency:snapshot.grammarFrequency[grammarIdentity(card.pattern)]}))
   return {...lesson,issueNumber,vocabulary,grammar,studyFrequencyScope:snapshot.frequencyScope,
-    studyVocabularyNote:source.reviewVocabularyNote,studyGrammarNote:source.reviewGrammarNote,
-    grammarSelectionNote:`新規${grammar.filter(card=>card.studyKind==='new').length}項目＋本文で復習できる既習文法${grammar.filter(card=>card.studyKind==='review').length}項目。新規文型の全履歴重複チェックは維持しています。`,
+    ...(vocabularySource ? { studyVocabularyNote: source?.reviewVocabularyNote } : {}),
+    ...(grammarSource ? { studyGrammarNote: grammarSource.reviewGrammarNote,
+      grammarSelectionNote:`新規${grammar.filter(card=>card.studyKind==='new').length}項目＋本文で復習できる既習文法${grammar.filter(card=>card.studyKind==='review').length}項目。新規文型の全履歴重複チェックは維持しています。` } : {}),
   }
 }

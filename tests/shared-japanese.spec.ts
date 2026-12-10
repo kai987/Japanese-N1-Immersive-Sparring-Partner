@@ -157,14 +157,14 @@ test('readable senses and source groups expand in place with exact language coun
 })
 
 test('expanding a real suru association never widens its supported sense scope',async({page})=>{
- const {files}=await japaneseCatalog('検証','けんしょう',false,{mode:'suru'})
+ const {files}=await japaneseCatalog('中止','ちゅうし',false,{mode:'suru'})
  let requests=0
  await page.route(dictionaryBase+'data/**',async route=>{
   requests++;const path=route.request().url().slice((dictionaryBase+'data/').length)
   await route.fulfill({status:files.has(path)?200:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:files.get(path)??'{}'})
  })
- await page.goto('/?date=2026-09-18&section=vocabulary')
- const box=page.locator('[data-shared-dictionary][data-word="検証する"]').first(),card=box.locator('xpath=ancestor::*[@data-vocabulary-id][1]')
+ await page.goto('/?date=2026-09-21&section=vocabulary')
+ const box=page.locator('[data-shared-dictionary][data-word="中止する"]').first(),card=box.locator('xpath=ancestor::*[@data-vocabulary-id][1]')
  const original=await card.locator('.meaning').innerText()
  expect(requests).toBe(0)
  await box.getByRole('button',{name:'共通辞書で確認',exact:true}).click()
@@ -283,20 +283,20 @@ for(const failure of ['unavailable','tampered'] as const)test('learning '+failur
 })
 
 test('learning notes for a suru association remain inside the allowed senses and reading',async({page})=>{
- const {files}=await japaneseCatalog('検証','けんしょう',false,{mode:'suru',learning:true})
+ const {files}=await japaneseCatalog('中止','ちゅうし',false,{mode:'suru',learning:true})
  let requests=0
  await page.route(dictionaryBase+'data/**',async route=>{
   requests++;const path=route.request().url().slice((dictionaryBase+'data/').length)
   await route.fulfill({status:files.has(path)?200:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:files.get(path)??'{}'})
  })
- await page.goto('/?date=2026-09-18&section=vocabulary')
- const box=page.locator('[data-shared-dictionary][data-word="検証する"]').first()
+ await page.goto('/?date=2026-09-21&section=vocabulary')
+ const box=page.locator('[data-shared-dictionary][data-word="中止する"]').first()
  await box.getByRole('button',{name:'共通辞書で確認',exact:true}).click()
  await expect(box.locator('[data-lexical-association]')).toHaveAttribute('data-lexical-association','suru-stem')
- await expect(box).toHaveAttribute('data-reading','けんしょうする')
+ await expect(box).toHaveAttribute('data-reading','ちゅうしする')
  const handoff=new URL((await box.locator('[data-review-handoff]').getAttribute('href'))!)
  const selected=new URLSearchParams(handoff.hash.split('?')[1])
- expect(selected.get('entry')).toBe('1');expect(selected.get('form')).toBe('検証');expect(selected.get('reading')).toBe('けんしょう')
+ expect(selected.get('entry')).toBe('1');expect(selected.get('form')).toBe('中止');expect(selected.get('reading')).toBe('ちゅうし')
  for(const [label,count] of [['日本語',11],['中文',11],['English / 原文',9]] as const){
   await box.getByRole('button',{name:label,exact:true}).click()
   await expect(box.locator('[data-readable-sense-count]')).toHaveAttribute('data-readable-sense-count',String(count))

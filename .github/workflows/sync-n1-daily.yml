@@ -70,7 +70,7 @@ jobs:
           import fs from 'node:fs';
           import { validateRequest } from './n1/scripts/n1-automation.mjs';
           const r = validateRequest(JSON.parse(fs.readFileSync('n1/.github/n1-sync-request.json','utf8')));
-          const values = {target_date:r.targetDate,source_commit:r.sourceCommit,snapshot_sha256:r.snapshotSha256,source_blob_sha:r.sourceBlobSha,issue_number:r.issueNumber,total_days:r.totalDays};
+          const values = {target_date:r.targetDate,source_commit:r.sourceCommit,snapshot_sha256:r.snapshotSha256,source_blob_sha:r.sourceBlobSha,issue_number:r.issueNumber,total_days:r.totalDays,refresh_study_snapshot:r.refreshStudySnapshot === true};
           fs.appendFileSync(process.env.GITHUB_OUTPUT,Object.entries(values).map(([k,v])=>`${k}=${v}\n`).join(''));
           NODE
 
@@ -150,16 +150,28 @@ jobs:
 
       - name: Materialize requested daily JSON and validated snapshot
         if: steps.gate.outputs.execute == 'true'
+        env:
+          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
         run: |
           cd n1
           npm ci --no-audit --no-fund
           node <<'NODE'
+          const assert = require('node:assert/strict');
           const fs = require('fs')
           const request = JSON.parse(fs.readFileSync('.github/n1-sync-request.json','utf8'))
-          fs.writeFileSync(`src/data/daily/${request.targetDate}.json`, JSON.stringify(request.daily, null, 2) + '\n')
+          const lessonPath = `src/data/daily/${request.targetDate}.json`
+          if (request.refreshStudySnapshot === true) {
+            assert.deepEqual(request.daily, JSON.parse(fs.readFileSync(lessonPath, 'utf8')), 'Snapshot refresh requires an identical published lesson')
+          } else {
+            fs.writeFileSync(lessonPath, JSON.stringify(request.daily, null, 2) + '\n')
+          }
           NODE
           cp ../upstream/dist/study-index.json /tmp/study-index.json
-          npm run import:study -- /tmp/study-index.json
+          if [ "$REFRESH_STUDY_SNAPSHOT" = true ]; then
+            npm run import:study -- /tmp/study-index.json --reconcile-lesson-audio
+          else
+            npm run import:study -- /tmp/study-index.json
+          fi
 
       - name: Verify study snapshot import
         if: steps.gate.outputs.execute == 'true'
@@ -170,7 +182,7 @@ jobs:
           cmp /tmp/n1-imported-study.json src/data/it-study-snapshot.json
 
       - name: Capture candidate source tree
-        if: steps.gate.outputs.execute == 'true'
+        if: steps.gate.outputs.execute == 'true' && steps.meta.outputs.refresh_study_snapshot != 'true'
         working-directory: n1
         env:
           TARGET_DATE: ${{ steps.meta.outputs.target_date }}
@@ -281,23 +293,31 @@ jobs:
       - name: Commit verified content with fast-forward protection
         if: steps.gate.outputs.execute == 'true'
         id: commit
+        env:
+          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
         run: |
           cd n1
           git fetch origin main
           test "$(git rev-parse origin/main)" = "${{ github.sha }}"
           date="${{ steps.meta.outputs.target_date }}"
-          git add "src/data/daily/$date.json" src/data/it-study-snapshot.json
+          if [ "$REFRESH_STUDY_SNAPSHOT" = true ]; then
+            git add src/data/it-study-snapshot.json public/audio/manifest.json src/data/audio-pending.json
+            message="content: refresh N1 study snapshot"
+          else
+            git add "src/data/daily/$date.json" src/data/it-study-snapshot.json
+            message="content: sync N1 daily $date"
+          fi
           if ! git diff --cached --quiet; then
-            node scripts/verify-sync-changed-paths.mjs "$date" "$(git diff --cached --name-only)"
+            node scripts/verify-sync-changed-paths.mjs "$date" "$(git diff HEAD --name-only)" "$REFRESH_STUDY_SNAPSHOT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "content: sync N1 daily $date"
+            git commit -m "$message"
             git push origin HEAD:main
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Seal validated build for Pages
-        if: steps.gate.outputs.execute == 'true'
+        if: steps.gate.outputs.execute == 'true' && steps.meta.outputs.refresh_study_snapshot != 'true'
         id: seal
         continue-on-error: true
         working-directory: n1
@@ -321,6 +341,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERIFIED_COMMIT: ${{ steps.commit.outputs.sha }}
+          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
         run: |
           git fetch origin main
           test "$(git rev-parse origin/main)" = "$VERIFIED_COMMIT"
@@ -347,7 +368,8 @@ jobs:
           } else if (runs.some(r=>active.has(r.status))) {
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'awaiting_deploy: existing Pages run retained; no duplicate dispatch.\n');
           } else {
-            execFileSync('gh',['workflow','run','deploy-pages.yml','--repo',process.env.GITHUB_REPOSITORY,'--ref','main','-f',`validated_run_id=${process.env.GITHUB_RUN_ID}`],{stdio:'inherit',timeout:30000});
+            const validatedBuild = process.env.REFRESH_STUDY_SNAPSHOT === 'true' ? [] : ['-f',`validated_run_id=${process.env.GITHUB_RUN_ID}`];
+            execFileSync('gh',['workflow','run','deploy-pages.yml','--repo',process.env.GITHUB_REPOSITORY,'--ref','main',...validatedBuild],{stdio:'inherit',timeout:30000});
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'awaiting_deploy: Pages dispatched; this sync run alone is not publication success.\n');
           }
           NODE

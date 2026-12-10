@@ -1,1 +1,1 @@
-export function verifySyncChangedPaths(date: string, changedPaths: string): string[];
+export function verifySyncChangedPaths(date: string, changedPaths: string, refreshStudySnapshot?: boolean): string[];

@@ -63,6 +63,7 @@ export function validateRequest(request) {
   if (!SHA256.test(request.snapshotSha256 || '')) throw new Error('invalid snapshotSha256');
   for (const field of ['issueNumber', 'totalDays']) if (!Number.isInteger(request[field]) || request[field] < 1) throw new Error(`invalid ${field}`);
   if (request.issueNumber > request.totalDays) throw new Error('issueNumber exceeds totalDays');
+  if (request.refreshStudySnapshot !== undefined && request.refreshStudySnapshot !== true) throw new Error('invalid refreshStudySnapshot');
   return request;
 }
 // The event is a hint, never authority to substitute or regenerate a request.
