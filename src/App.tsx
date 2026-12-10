@@ -378,7 +378,7 @@ export default function App({storageNotice}: {storageNotice?: import('react').Re
           {active === 'manga' && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">正在加载漫画…</p>}><MangaLibrary /></Suspense></ResourceBoundary>}
           {active === 'live-reactions' && <ResourceBoundary searchQuery={searchQuery}><Suspense fallback={<p role="status">正在加载直播笔记…</p>}><LiveReactions query={contentQuery} composing={searchComposing} onClear={() => changeSearch('')} searchTarget={liveSearchTarget} onTargetLocated={() => setLiveSearchTarget(null)} /></Suspense></ResourceBoundary>}
           {!lessonUnavailable && <>
-          {active === 'today' && <TodayPage lesson={lesson} highlight={highlight} go={go} isLatest={isLatest} historyEntry={historyEntry} today={today} progressValue={progressValue} practiceNavigation={practiceNavigation} practiceQuestionCount={practiceQuestions.length} practiceCount={practiceCount} reviewCount={reviewItems.length} reviewFocus={reviewFocus} />}
+          {active === 'today' && <TodayPage lesson={lesson} highlight={highlight} go={go} isLatest={isLatest} historyEntry={historyEntry} today={today} progressValue={progressValue} practiceNavigation={practiceNavigation} practiceQuestionCount={practiceQuestions.length} practiceCount={practiceCount} reviewCount={reviewItems.length} reviewFocus={reviewFocus} lessonHighlightQuery={lessonHighlightQuery} />}
 
           {active === 'immersion' && <ImmersionPage lesson={lesson} highlight={highlight} go={go} readingMode={readingMode} setReadingMode={setReadingMode} completed={!!completedLessons[lesson.date]} markImmersionComplete={markImmersionComplete} />}
 

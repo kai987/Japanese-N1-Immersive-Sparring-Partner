@@ -28,10 +28,13 @@ export const AudioButton = memo(function AudioButton({ text, speechText }: { tex
   </span>
 })
 
-export const SentenceAudio = memo(function SentenceAudio({ text, renderText = plainText, japaneseOnly = false }: { text: string; renderText?: (text: string) => ReactNode; japaneseOnly?: boolean }) {
+export const SentenceAudio = memo(function SentenceAudio({ text, renderText = plainText, japaneseOnly = false }: { text: string; renderText?: (text: string, start: number) => ReactNode; japaneseOnly?: boolean }) {
+  let cursor = 0
   return <>{splitAudioSentences(text).map((sentence, index) => {
+    const start = text.indexOf(sentence, cursor)
+    cursor = start + sentence.length
     const speak = !japaneseOnly || hasJapaneseText(sentence)
-    return <span className={`spoken-sentence ${speak ? 'has-audio' : ''}`} key={`${index}-${sentence}`}><span className="spoken-text">{renderText(sentence)}</span>{speak ? <AudioButton text={sentence} /> : null}</span>
+    return <span className={`spoken-sentence ${speak ? 'has-audio' : ''}`} key={`${index}-${sentence}`}><span className="spoken-text">{renderText(sentence, start)}</span>{speak ? <AudioButton text={sentence} /> : null}</span>
   })}</>
 })
 function plainText(text: string) { return text }
