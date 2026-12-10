@@ -15,5 +15,15 @@
   "requestCommit": "bc03d021753b07453ad503f116f46d12f13fb934",
   "syncRunId": 48597550943,
   "textPublicationVerified": false,
-  "updatedAt": "2026-12-10T16:49:39.957Z"
+  "updatedAt": "2026-12-10T16:59:16.165Z",
+  "failedAttempt": {
+    "runId": 48597550943,
+    "attempt": 1,
+    "step": "Browser tests",
+    "passed": 436,
+    "failed": 1,
+    "test": "tests/audio.spec.ts: unique compound audio plays from Supabase while shared daily vocabulary uses R2",
+    "reason": "The archived November 30 fixture no longer contains the hard-coded word after the snapshot refresh."
+  },
+  "nextStep": "Validate the audio fixture against the refreshed snapshot, keep the previously deployed request active during the fix, then replay this checkpoint."
 }
