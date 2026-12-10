@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { validateContent } from '../scripts/validate-content.ts'
 import { withItStudy, validateStudySnapshot, type StudySnapshot } from '../src/lib/itStudy.ts'
 import { reviewFocusByDate as legacyReview } from '../src/data/history-legacy.ts'
+import { audioId, hasJapaneseText, splitAudioSentences } from '../src/lib/audioText.ts'
 
 // Browser plugin not available; use the project's configured Playwright browser.
 // Flow: global result -> exact dated card/paragraph -> highlighted text in view.
@@ -118,6 +119,19 @@ test('review and reading question results locate their rows without recording an
   await expect(originalQuestion.getByRole('button', { name: '回答する', exact: true })).toBeDisabled()
   expect(await page.evaluate(id => JSON.parse(localStorage.getItem('n1-progress')!).readingAnswers[id], historical.reading.question.id)).toBeUndefined()
   expect(errors).toEqual([])
+})
+
+test('a review quote stays with its text and retains the original audio bindings', async ({ page }) => {
+  const date = '2026-12-07'
+  const detail = reviews[date][0].detail
+  const [firstSentence, secondSentence] = splitAudioSentences(detail)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await openResult(page, detail, date, 'review-0')
+  const paragraph = page.locator('#review-0 .supplementary-copy p')
+  await expect(paragraph.locator('.spoken-text')).toHaveText([firstSentence.slice(0, -1), '「' + secondSentence])
+  const bindings = await paragraph.locator('button[data-audio-id]').evaluateAll(buttons => buttons.map(button => button.getAttribute('data-audio-id')))
+  expect(bindings).toEqual([firstSentence, secondSentence].filter(hasJapaneseText).map(audioId))
 })
 
 test('daily result highlights remain below the fixed header on 390px dark screens', async ({ page }, testInfo) => {

@@ -12,6 +12,7 @@ import type { PracticeCategory, SectionId } from '../types'
 const reviewCategory: Record<ReviewFocus['type'], string> = {
   '词汇': '語彙', '語彙': '語彙', '文法': '文法', '读解': '読解', '読解': '読解',
 }
+const openingReviewQuote = /[「『]\s*$/u
 
 export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today, progressValue, practiceNavigation, practiceQuestionCount, practiceCount, reviewCount, reviewFocus, lessonHighlightQuery }: LessonPageProps & { isLatest: boolean; historyEntry?: BrowserHistoryItem; today: string; progressValue: number; practiceNavigation: ReactNode; practiceQuestionCount: number; practiceCount: (category: PracticeCategory) => number; reviewCount: number; reviewFocus: ReviewFocus[]; lessonHighlightQuery: string }) {
   const plan = lessonPlanDay(lesson.date)
@@ -94,7 +95,13 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
             const renderDetail = (sentence: string, start: number) => {
               if (/^安定ID\s*[:：]\s*[a-z0-9-]+$/i.test(sentence)) return <span className="supplementary-source-id">{sentence}</span>
               if (/^[1-4][.．]$/.test(sentence)) return <span className="supplementary-option-number">{sentence[0]}</span>
-              return highlightSentence(sentence, item.title.length + 1 + start)
+              // Sentence segmentation can attach an opening quote to the previous
+              // recording. Display it with the quoted text using the original offsets.
+              const displayStart = item.detail.slice(0, start).match(openingReviewQuote)?.index ?? start
+              const end = start + sentence.length
+              const continuesInQuote = openingReviewQuote.test(sentence) && item.detail.slice(end).trim().length > 0
+              const displayEnd = continuesInQuote ? end - 1 : end
+              return highlightSentence(item.detail.slice(displayStart, displayEnd), item.title.length + 1 + displayStart)
             }
             return (
               <article className="supplementary-point" id={`review-${index}`} tabIndex={-1} key={`${lesson.date}-${index}`}>
