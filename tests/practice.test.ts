@@ -1,3 +1,4 @@
+import { lessonPlanDay } from '../src/lib/lessonCalendar.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
@@ -42,13 +43,13 @@ test('shared-policy coverage rejects single-question fallback from the start dat
   const lessonFor = (targetDate: string) => {
     const lesson = daily()
     lesson.date = targetDate
-    lesson.day = (Date.parse(targetDate) - Date.parse(policy.planStart)) / 86_400_000 + 1
+    lesson.day = lessonPlanDay(targetDate)!.day
     for (const item of [...lesson.vocabulary, ...lesson.grammar, lesson.reading.question]) item.id = item.id.replace(date, targetDate)
     return lesson
   }
   assert.doesNotThrow(() => validatePracticeCoverage([lessonFor(shift(policy.practice.requiredFrom, -1))]))
-  assert.doesNotThrow(() => validatePracticeCoverage([lessonFor(policy.planEnd)]))
-  for (const targetDate of [policy.practice.requiredFrom, shift(policy.practice.requiredFrom, 1), shift(policy.planEnd, -1)]) {
+  assert.doesNotThrow(() => validatePracticeCoverage([lessonFor(policy.planEnd), lessonFor(policy.weekdayPlan.end)]))
+  for (const targetDate of [policy.practice.requiredFrom, shift(policy.practice.requiredFrom, 1), shift(policy.planEnd, -1), policy.weekdayPlan.start, shift(policy.weekdayPlan.end, -1)]) {
     const lesson = lessonFor(targetDate)
     assert.throws(() => validatePracticeCoverage([lesson]), /required practice is missing/)
     const practice = fixture()

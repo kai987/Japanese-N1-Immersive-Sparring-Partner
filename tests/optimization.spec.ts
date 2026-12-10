@@ -221,7 +221,7 @@ test('reopening the archive retains Japanese dates and the currently selected le
   await expect(trigger.locator('.date-dropdown-copy strong')).toHaveText(format(archived.date, true))
   await trigger.click()
   const options = page.getByRole('listbox')
-  const choice = options.getByRole('option').filter({ has: page.getByText(`Day ${target.day}`, { exact: true }) })
+  const choice = options.getByRole('option').and(page.locator(`[data-lesson-date="${target.date}"]`))
   await expect(choice.locator('.date-dropdown-option-main strong')).toHaveText(format(target.date, false))
   await trigger.press('Escape')
   await expect(options).toHaveCount(0)

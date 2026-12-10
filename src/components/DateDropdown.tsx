@@ -1,5 +1,6 @@
 import { memo, useMemo, useState } from 'react'
 import { historyItems } from '../data/history'
+import { lessonPlanDay } from '../lib/lessonCalendar'
 import type { SectionId } from '../types'
 
 const currentDateFormatter = new Intl.DateTimeFormat('ja-JP', {
@@ -30,6 +31,7 @@ export const DateDropdown = memo(function DateDropdown({
   const [open, setOpen] = useState(false)
   const currentLabel = useMemo(() => currentDateFormatter.format(tokyoNoon(date)), [date])
   const optionLabels = open ? getArchiveLabels() : undefined
+  const currentCycle = lessonPlanDay(date)?.cycle ?? 1
 
   const choose = (nextDate: string) => {
     onOpen(nextDate, activeSection)
@@ -55,7 +57,7 @@ export const DateDropdown = memo(function DateDropdown({
       >
         <span className="date-dropdown-copy">
           <strong>{currentLabel}</strong>
-          <small>Day {day} · 99日N1計画</small>
+          <small>Day {day} · {currentCycle > 1 ? `第${currentCycle}期` : '99日N1計画'}</small>
         </span>
         <svg className={open ? 'open' : ''} viewBox="0 0 24 24" aria-hidden="true">
           <path d="m7 9 5 5 5-5" />
@@ -71,6 +73,7 @@ export const DateDropdown = memo(function DateDropdown({
           <div className="date-dropdown-list">
             {historyItems.map((item, index) => {
               const selected = item.date === date
+              const cycle = lessonPlanDay(item.date)?.cycle ?? 1
               return (
                 <button
                   type="button"
@@ -78,13 +81,15 @@ export const DateDropdown = memo(function DateDropdown({
                   className={`date-dropdown-option ${selected ? 'selected' : ''}`}
                   role="option"
                   aria-selected={selected}
+                  data-lesson-date={item.date}
+                  aria-label={cycle > 1 ? `第${cycle}期 Day ${item.day} · ${optionLabels?.[index]} · ${item.title}` : undefined}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(item.date)}
                 >
                   <span className="date-dropdown-day">Day {item.day}</span>
                   <span className="date-dropdown-option-main">
                     <strong>{optionLabels?.[index]}</strong>
-                    <small>{item.title}</small>
+                    <small>{cycle > 1 ? `第${cycle}期 · ` : null}{item.title}</small>
                   </span>
                   {selected ? <span className="date-dropdown-check">✓</span> : null}
                 </button>

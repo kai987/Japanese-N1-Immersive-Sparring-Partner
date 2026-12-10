@@ -1,5 +1,6 @@
 import policy from '../../docs/automation/policy.json' with { type: 'json' }
 import type { DailyLesson, DailyPractice, PracticeCategory, PracticeGroup, PracticeKind, ReadingQuestion } from '../types.ts'
+import { lessonPlanDay } from './lessonCalendar.ts'
 import { isDate, isRecord } from './progress.ts'
 
 export const practiceCategoryLabels: Record<PracticeCategory, string> = {
@@ -32,10 +33,10 @@ export function getAllLessonQuestions(lesson: DailyLesson): PracticeQuestionRefe
 /** Run after approved overlays are merged; older lessons and exam day stay light. */
 export function validatePracticeCoverage(lessons: DailyLesson[]) {
   const { requiredFrom } = policy.practice
-  requireValid(isDate(requiredFrom) && requiredFrom >= policy.planStart && requiredFrom < policy.planEnd,
+  requireValid((lessonPlanDay(requiredFrom)?.daysRemaining ?? 0) > 0,
     'policy.practice.requiredFrom', '計画期間内の練習適用開始日が必要です')
   for (const lesson of lessons) {
-    const required = lesson.date >= requiredFrom && lesson.date < policy.planEnd
+    const required = lesson.date >= requiredFrom && (lessonPlanDay(lesson.date)?.daysRemaining ?? 0) > 0
     requireValid(!required || lesson.practice !== undefined, `${lesson.date}.practice`, 'required practice is missing; single-question fallback is not permitted after the shared-policy start date')
     if (lesson.practice !== undefined) validatePractice(lesson.practice, `${lesson.date}.practice`, lesson.date, lesson.day)
   }
@@ -68,9 +69,10 @@ export function validatePracticeQuestion(input: unknown, path: string): asserts 
 export function validatePractice(input: unknown, path: string, expectedDate?: string, expectedDay?: number): asserts input is DailyPractice {
   const value = fields(input, ['date', 'title', 'sourceNote', 'sourcePath'], path)
   requireValid(value.schemaVersion === 1, `${path}.schemaVersion`, 'schemaVersion 1 が必要です')
-  requireValid(isDate(value.date) && value.date >= policy.planStart && value.date <= policy.planEnd,
-    `${path}.date`, '計画期間内の有効な日付が必要です')
-  const day = (Date.parse(value.date) - Date.parse(policy.planStart)) / 86400000 + 1
+  requireValid(isDate(value.date), `${path}.date`, '有効な YYYY-MM-DD が必要です')
+  const planDay = lessonPlanDay(value.date)
+  requireValid(planDay, `${path}.date`, '学習計画で指定された日付が必要です')
+  const { day } = planDay
   requireValid(value.day === day && (!expectedDate || value.date === expectedDate) && (expectedDay === undefined || day === expectedDay),
     `${path}.day`, '教材の日付・Dayと一致する必要があります')
   requireValid(typeof value.estimatedMinutes === 'number' && Number.isFinite(value.estimatedMinutes) && value.estimatedMinutes > 0,

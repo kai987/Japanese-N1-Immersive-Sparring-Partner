@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useLearningBackend } from '../hooks/learningBackend'
 import { ResourceBoundary } from '../components/ResourceBoundary'
 import { historyItems, lesson as latestLesson } from '../data/history'
+import { lessonPlanDay } from '../lib/lessonCalendar'
 import type { DailyLesson } from '../types'
 
 const ProgressBackup = lazy(() => import('../components/ProgressBackup'))
@@ -11,6 +12,7 @@ const StoragePreview = lazy(() => import('../components/StoragePreview'))
 
 export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesson: DailyLesson; today: string; openLesson: (date: string) => void; searchQuery: string }) {
   const backend=useLearningBackend()
+  const plan = lessonPlanDay(latestLesson.date)
   const [showPreview, setShowPreview] = useState(() => new URLSearchParams(window.location.search).get('storage-preview') === '1')
   const disablePreview = () => {
     const url = new URL(window.location.href)
@@ -20,9 +22,9 @@ export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesso
   }
   return (
   <div className="page-enter">
-    <SectionHeader eyebrow="HISTORY" title="N1 学習アーカイブ" description="2026年8月30日（Day 1）からの教材を収録しています。日付を選んで学習を再開できます。" />
+    <SectionHeader eyebrow="HISTORY" title="N1 学習アーカイブ" description="各期の教材を日付順に収録しています。日付を選んで学習を再開できます。" />
     <section className="history-summary">
-      <div><span>現在の計画</span><strong>{latestLesson.day}<small> / 99</small></strong></div>
+      <div><span>{plan && plan.cycle > 1 ? `第${plan.cycle}期の進捗` : '現在の計画'}</span><strong>{latestLesson.day}<small> / {plan?.totalDays ?? 99}</small></strong></div>
       <div><span>収録教材</span><strong>{historyItems.length}<small> 日</small></strong></div>
       <div><span>復習を統合した教材</span><strong>{historyItems.filter((item) => item.merged).length}<small> 日</small></strong></div>
     </section>
@@ -34,9 +36,10 @@ export function HistoryPage({ lesson, today, openLesson, searchQuery }:  { lesso
       {historyItems.map((item) => {
         const current = item.date === lesson.date
         const latest = item.date === latestLesson.date
+        const cycle = lessonPlanDay(item.date)?.cycle ?? 1
         return (
           <button className={`history-row history-row-button ${current ? 'selected' : ''}`} key={item.date} onClick={() => openLesson(item.date)}>
-            <span><b>{item.date.slice(5).replace('-', '/')}</b><small>Day {item.day}</small></span>
+            <span><b>{item.date.slice(5).replace('-', '/')}</b><small>{cycle > 1 ? `第${cycle}期 · ` : null}Day {item.day}</small></span>
             <span className="history-title">{item.title}</span>
             <span>{item.minutes} min</span>
             <span className={`history-status ${item.merged ? 'merged' : ''}`}>{item.date === today ? '今日' : latest ? '最新' : item.merged ? '復習統合' : '収録済み'}</span>
