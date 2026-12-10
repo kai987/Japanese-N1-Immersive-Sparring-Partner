@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
-import { audioPlaybackUrl } from '../src/lib/audioSources'
+import { audioPlaybackUrl, hostedRecording } from '../src/lib/audioSources'
 import { audioId } from '../src/lib/audioText'
 import { readFileSync } from 'node:fs'
-import { validateContent } from '../scripts/validate-content'
+import { createBrowserLessons } from '../scripts/lib/browserData'
 import { observeAudioPlayback, playbackMarker, playbackProof, playbackSamplesAfter, playRecording, recordedPlayback } from './helpers/audioPlayback.ts'
 
 test.beforeEach(async ({ page }) => observeAudioPlayback(page))
@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => observeAudioPlayback(page))
 // New daily text can be published before its local speech generation finishes.
 // Exercise a recorded lesson instead of assuming today's lesson has audio.
 const recordedDates = new Set<string>(JSON.parse(readFileSync(new URL('../public/audio/manifest.json', import.meta.url), 'utf8')).lessonDates)
-const lessons = validateContent().lessons
+const { lessons } = createBrowserLessons()
 const recordedLesson = lessons.find(lesson => recordedDates.has(lesson.date))!
 async function openRecordedLesson(page: Page, lesson = recordedLesson) {
   await page.goto('/')
@@ -72,12 +72,15 @@ test('an audio load failure offers retry and successfully reloads the same recor
 })
 
 test('unique compound audio plays from Supabase while shared daily vocabulary uses R2', async ({ page }) => {
-  // The newest recorded lesson can legitimately begin with a Supabase word.
-  // Exercise a known shared vocabulary recording in its archived lesson.
-  const sharedLesson = lessons.find(lesson => lesson.date === '2026-11-30')!
-  await openRecordedLesson(page, sharedLesson)
+  // The IT snapshot can replace vocabulary cards in a previously recorded lesson.
+  const fixture = lessons
+    .filter(lesson => recordedDates.has(lesson.date))
+    .flatMap(lesson => lesson.vocabulary.map(card => ({ lesson, card, id: audioId(card.reading || card.word) })))
+    .find(({ id }) => hostedRecording(id)?.provider === 'daily')
+  if (!fixture) throw new Error('No recorded vocabulary card has verified shared audio')
+  await openRecordedLesson(page, fixture.lesson)
   await vocabulary(page).click()
-  const sharedWord = page.locator(`.learning-card .vocabulary-heading .audio-play-button[data-audio-id="${audioId('ただし')}"]`)
+  const sharedWord = page.locator(`[data-vocabulary-id="${fixture.card.id}"] .vocabulary-heading .audio-play-button[data-audio-id="${fixture.id}"]`)
   await expect(sharedWord).toHaveAttribute('data-audio-provider', 'daily')
   const shared = await playRecording(page, sharedWord)
   expect(shared.source).toMatch(/^https:\/\/pub-[a-f0-9]+\.r2\.dev\//)
