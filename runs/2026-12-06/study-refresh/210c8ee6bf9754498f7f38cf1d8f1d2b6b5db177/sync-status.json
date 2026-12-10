@@ -5,7 +5,7 @@
   "title": "学んだことを使うということ",
   "issueNumber": 117,
   "totalDays": 121,
-  "status": "validating",
+  "status": "awaiting_deploy",
   "refreshStudySnapshot": true,
   "sourceCommit": "210c8ee6bf9754498f7f38cf1d8f1d2b6b5db177",
   "sourcePagesRunId": 48593239644,
@@ -15,7 +15,7 @@
   "requestCommit": "bde7d6cad14e881750971d41e8ecb851c2cbcb4a",
   "syncRunId": 48602981417,
   "textPublicationVerified": false,
-  "updatedAt": "2026-12-10T17:22:02.214Z",
+  "updatedAt": "2026-12-10T17:29:40.312Z",
   "failedAttempt": {
     "runId": 48597550943,
     "attempt": 1,
@@ -25,8 +25,14 @@
     "test": "tests/audio.spec.ts: unique compound audio plays from Supabase while shared daily vocabulary uses R2",
     "reason": "The archived November 30 fixture no longer contains the hard-coded word after the snapshot refresh."
   },
-  "nextStep": "Validate the checkpointed snapshot and verify the exact N1 Pages release.",
+  "nextStep": "Verify exact N1 Pages and then observe the shared audio follow-up.",
   "priorRequestCommit": "bc03d021753b07453ad503f116f46d12f13fb934",
   "fixCommit": "a098bf1d8a546ef27359ec654ce66eebd662c9b6",
-  "fixPagesRunId": 48601466263
+  "fixPagesRunId": 48601466263,
+  "releaseCommit": "a529947cdcd01c563d4c26ff506848b573a27e1e",
+  "pagesRunId": 48604691506,
+  "audio": {
+    "catalogPending": 1970,
+    "status": "awaiting_shared_audio"
+  }
 }
