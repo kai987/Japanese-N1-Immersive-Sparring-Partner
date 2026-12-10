@@ -16,6 +16,7 @@ import { liveDecember7Groups } from './live-reactions-2026-12-07.ts'
 import { liveDecember8Groups } from './live-reactions-2026-12-08.ts'
 import { liveDecember9Groups } from './live-reactions-2026-12-09.ts'
 import { liveDecember10Groups } from './live-reactions-2026-12-10.ts'
+import { liveDecember11Groups } from './live-reactions-2026-12-11.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -86,6 +87,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-11', date: '2026-12-11', title: 'ドラえもん「よかん虫」',
+    description: '2026年12月11日（日本时间）整理的直播条反，接续12月10日的课堂笔记。依据8张截图（IMG_3619—IMG_3626），从「工事を請け負う」开始整理；前一期已收录的「前触れ」至「誘いを断ったようなものだ」不重复添加。合并同一期截图的重叠内容，以及笔记和汉字挑战中重复的「日が沈むのを見守る」，保留5道汉字题的原始题干与答案。重点辨析克服困难的复合动词、立て替える、～ざるを得ない、結構的不同语义、尽可能的三种说法，以及「考えるんだ／考えるんじゃない」的语气。本期为连续笔记，沿用「よかん虫」篇名和前一期17张中日漫画原图；截图没有提供新的漫画篇名或原图。原笔记、汉字题和原创学习例句分别标注，不把课堂扩展表达称为漫画原句，也不将汉字挑战认定为JLPT真题。',
+    countLabel: liveUnitCountLabel(liveDecember11Groups), groups: liveDecember11Groups,
+    manga: yokanManga,
+  },
   {
     id: '2026-12-10', date: '2026-12-10', title: 'ドラえもん「よかん虫」',
     description: '2026年12月10日（日本时间）直播条反。依据两张手机笔记截图IMG_3596.webp、IMG_3599.webp，按笔记顺序合并重叠内容，保留课堂速记。漫画篇名由第363页的道具名及第361页的「虫の知らせ」「前ぶれ」「あきれたもんだ」等内容确认。重点学习拟态词、どう系列、～でもしない限り、～さえすれば、五感与身体感觉的「がする」、征兆和口语缩略。附17张原图：彩色中文封面1张，大全集第5卷第361—368页中文彩色与日文黑白各8张。日文标题页未提供。原笔记、漫画中可核实的用语及原创学习例句分别标注，不统一标为N1，也不重复展示原笔记引用。',
