@@ -108,7 +108,31 @@
 }
 .supplementary-copy { min-width: 0; max-inline-size: 72ch; overflow-wrap: anywhere; }
 .supplementary-copy h3 { margin: 0 0 6px; font-size: clamp(1.065rem, 2.1vw, 1.25rem); line-height: 1.55; }
-.supplementary-copy p { margin: 0; font-size: .975rem; line-height: 1.85; white-space: pre-line; }
+.supplementary-copy p {
+  display: grid;
+  grid-template-columns: 1.65rem minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0;
+  font-size: .975rem;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+.supplementary-copy p > .spoken-sentence { grid-column: 1 / -1; }
+.supplementary-copy p > .spoken-sentence:not(.has-audio):has(.supplementary-source-id) { display: none; }
+.supplementary-copy p > .spoken-sentence:has(.supplementary-option-number) { grid-column: 1; }
+.supplementary-copy p > .spoken-sentence:has(.supplementary-option-number) + .spoken-sentence { grid-column: 2; }
+.supplementary-option-number {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text-soft);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1;
+}
 @media (max-width: 540px) {
   .supplementary-header { align-items: start; }
   .supplementary-icon { inline-size: 36px; block-size: 36px; border-radius: 10px; }

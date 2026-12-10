@@ -1,6 +1,6 @@
 import { Icon, ProgressRing, SectionHeader } from '../components/StudyUI'
 import { AudioButton, SentenceAudio } from '../components/AudioButton'
-import type { ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import type { LessonPageProps } from './types'
 import type { BrowserHistoryItem } from '../lib/lessonDataTypes'
 import type { ReviewFocus } from '../lib/archive'
@@ -13,6 +13,11 @@ const reviewCategory: Record<ReviewFocus['type'], string> = {
 
 export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today, progressValue, practiceNavigation, practiceQuestionCount, practiceCount, reviewCount, reviewFocus }: LessonPageProps & { isLatest: boolean; historyEntry?: BrowserHistoryItem; today: string; progressValue: number; practiceNavigation: ReactNode; practiceQuestionCount: number; practiceCount: (category: PracticeCategory) => number; reviewCount: number; reviewFocus: ReviewFocus[] }) {
   const plan = lessonPlanDay(lesson.date)
+  const renderReviewDetail = useCallback((sentence: string) => {
+    if (/^安定ID\s*[:：]\s*[a-z0-9-]+$/i.test(sentence)) return <span className="supplementary-source-id">{sentence}</span>
+    if (/^[1-4][.．]$/.test(sentence)) return <span className="supplementary-option-number">{sentence[0]}</span>
+    return highlight(sentence)
+  }, [highlight])
   return (
   <div className="page-enter">
     {!isLatest ? (
@@ -84,7 +89,7 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
               <span className="supplementary-category">{reviewCategory[item.type]}</span>
               <div className="supplementary-copy">
                 <h3><SentenceAudio text={item.title} renderText={highlight} japaneseOnly /></h3>
-                <p><SentenceAudio text={item.detail} renderText={highlight} japaneseOnly /></p>
+                <p><SentenceAudio text={item.detail} renderText={renderReviewDetail} japaneseOnly /></p>
               </div>
             </article>
           ))}
