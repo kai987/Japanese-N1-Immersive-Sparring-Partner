@@ -7,10 +7,19 @@ import { dateInfo, makeSourceRecord, verifySourceRecord, restoreSource, writeSou
 const original = '# Day 25 / 99｜2026年9月23日（水）\n\n## 学习安排\n完整正文。\n## 今日の錯題3問\n题目，不提前给答案。\n';
 const make = () => makeSourceRecord('2026-09-23', '2026-09-23T09:00:00+09:00', original);
 const request = () => ({ targetDate: '2026-09-23', sourceCommit: 'a'.repeat(40), sourceBlobSha: 'b'.repeat(40), snapshotSha256: 'c'.repeat(64), issueNumber: 40, totalDays: 40, daily: {lesson: {date: '2026-09-23', day: 25}} });
-test('plan has 99 days and no negative countdown in a new plan', () => {
+test('the first cycle remains intact and the new cycle counts only Tokyo weekdays', () => {
   assert.equal(dateInfo('2026-08-30').day, 1);
   assert.deepEqual(dateInfo('2026-12-06'), {date:'2026-12-06', day:99, daysRemaining:0, inPlan:true});
-  assert.equal(dateInfo('2026-12-07').inPlan, false);
+  assert.deepEqual(dateInfo('2026-12-07'), {date:'2026-12-07', day:1, daysRemaining:98, inPlan:true});
+  assert.equal(dateInfo('2026-12-11').day, 5);
+  assert.deepEqual(dateInfo('2026-12-12'), {date:'2026-12-12', day:null, daysRemaining:null, inPlan:false});
+  assert.equal(dateInfo('2026-12-13').inPlan, false);
+  assert.equal(dateInfo('2026-12-14').day, 6);
+  assert.deepEqual(dateInfo('2027-04-22'), {date:'2027-04-22', day:99, daysRemaining:0, inPlan:true});
+  assert.equal(dateInfo('2027-04-23').inPlan, false);
+  const monday = original.replace('Day 25', 'Day 6').replace('2026年9月23日', '2026年12月14日');
+  assert.equal(makeSourceRecord('2026-12-14', '2026-12-14T09:00:00+09:00', monday).day, 6);
+  assert.throws(() => makeSourceRecord('2026-12-12', '2026-12-12T09:00:00+09:00', monday), /scheduled N1 lesson day/);
   assert.throws(() => dateInfo('2026-02-30'));
   assert.throws(() => dateInfo('../../bad'));
 });

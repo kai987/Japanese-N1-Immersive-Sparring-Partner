@@ -15,7 +15,7 @@ const recordedLesson = lessons.find(lesson => recordedDates.has(lesson.date))!
 async function openRecordedLesson(page: Page, lesson = recordedLesson) {
   await page.goto('/')
   await page.locator('.date-dropdown-trigger').click()
-  await page.getByRole('option', { name: new RegExp(`^Day ${lesson.day}\\b`) }).click()
+  await page.getByRole('option').and(page.locator(`[data-lesson-date="${lesson.date}"]`)).click()
 }
 
 // Browser plugin not available. Verify real MP3 responses and actual media

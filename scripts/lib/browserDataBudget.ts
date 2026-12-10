@@ -1,16 +1,17 @@
 import { gzipSync } from 'node:zlib'
+import { lessonSearchMaxBytes } from '../../src/lib/searchIndexCodec.ts'
 
 type Chunk = { type: 'chunk'; fileName: string; code: string; isEntry: boolean; imports: string[]; modules: Record<string, unknown> }
 type Asset = { type: 'asset'; fileName: string; source: string | Uint8Array }
 type Bundle = Record<string, Chunk | Asset>
 
-// Allow the remaining 99-day plan and new notes to grow, while catching a return
+// Allow both study cycles and new notes to grow, while catching a return
 // to shipping every audio mapping or the uncompressed three-copy search index.
 export const browserDataBudget = {
   initialJavaScript: { bytes: 1_100_000, gzipBytes: 360_000 },
   // V3 shares original/normalized text losslessly; retain growth headroom
   // without allowing a regression to the larger V2 payload.
-  searchIndex: { bytes: 6_000_000, gzipBytes: 1_650_000 },
+  searchIndex: { bytes: lessonSearchMaxBytes, gzipBytes: 2_450_000 },
   noteSearchIndex: { bytes: 2_000_000, gzipBytes: 800_000 },
 } as const
 

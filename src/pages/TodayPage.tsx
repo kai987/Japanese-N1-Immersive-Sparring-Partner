@@ -1,13 +1,23 @@
-import { Icon, SectionHeader } from '../components/StudyUI'
-import { ProgressRing } from '../components/StudyUI'
+import { Icon, ProgressRing, SectionHeader } from '../components/StudyUI'
 import { AudioButton, SentenceAudio } from '../components/AudioButton'
-import type { ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import type { LessonPageProps } from './types'
 import type { BrowserHistoryItem } from '../lib/lessonDataTypes'
 import type { ReviewFocus } from '../lib/archive'
+import { lessonPlanDay } from '../lib/lessonCalendar'
 import type { PracticeCategory, SectionId } from '../types'
 
+const reviewCategory: Record<ReviewFocus['type'], string> = {
+  '词汇': '語彙', '語彙': '語彙', '文法': '文法', '读解': '読解', '読解': '読解',
+}
+
 export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today, progressValue, practiceNavigation, practiceQuestionCount, practiceCount, reviewCount, reviewFocus }: LessonPageProps & { isLatest: boolean; historyEntry?: BrowserHistoryItem; today: string; progressValue: number; practiceNavigation: ReactNode; practiceQuestionCount: number; practiceCount: (category: PracticeCategory) => number; reviewCount: number; reviewFocus: ReviewFocus[] }) {
+  const plan = lessonPlanDay(lesson.date)
+  const renderReviewDetail = useCallback((sentence: string) => {
+    if (/^安定ID\s*[:：]\s*[a-z0-9-]+$/i.test(sentence)) return <span className="supplementary-source-id">{sentence}</span>
+    if (/^[1-4][.．]$/.test(sentence)) return <span className="supplementary-option-number">{sentence[0]}</span>
+    return highlight(sentence)
+  }, [highlight])
   return (
   <div className="page-enter">
     {!isLatest ? (
@@ -22,7 +32,7 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
         <div className="day-label">{lesson.date === today ? '今日のテーマ' : `DAY ${lesson.day} · ARCHIVE`}</div>
         <div className="audio-heading"><h1>{highlight(lesson.title)}{lesson.issueNumber ? `（第${lesson.issueNumber}号）` : null}</h1><AudioButton text={lesson.title} /></div>
         <p>{highlight(lesson.subtitle)}</p>
-        {lesson.issueNumber && <small className="source-issue">IT/AI 日报第{lesson.issueNumber}号 · N1 学習計画 Day {lesson.day}（別の番号です）</small>}
+        {lesson.issueNumber && <small className="source-issue">IT/AI 日报第{lesson.issueNumber}号 · N1 学習計画 {plan && plan.cycle > 1 ? `第${plan.cycle}期 · ` : null}Day {lesson.day}（別の番号です）</small>}
         <div className="hero-actions">
           <button className="primary-btn" onClick={() => go('immersion')}>{isLatest ? '学習を始める' : 'この日の学習を開く'} <Icon name="arrow" size={17} /></button>
           <button className="text-btn" onClick={() => go('review')}>この日の復習を見る</button>
@@ -32,7 +42,7 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
     </section>
 
     <section className="summary-strip" aria-label="学習の概要">
-      <div><span>計画の進捗</span><strong>{lesson.day}<small> / 99</small></strong></div>
+      <div><span>{plan && plan.cycle > 1 ? `第${plan.cycle}期の進捗` : '計画の進捗'}</span><strong>{lesson.day}<small> / {plan?.totalDays ?? 99}</small></strong></div>
       <div><span>{lesson.practice ? '分類練習の目安' : '学習時間の目安'}</span><strong>{lesson.practice?.estimatedMinutes ?? lesson.estimatedMinutes}<small> min</small></strong></div>
       <div><span>この日の語彙</span><strong>{lesson.vocabulary.length}<small> 項目</small></strong></div>
       <div><span>この日の文法</span><strong>{lesson.grammar.length}<small> 項目</small></strong></div>
@@ -64,13 +74,28 @@ export function TodayPage({ lesson, highlight, go, isLatest, historyEntry, today
       <div className="focus-icon"><Icon name="target" size={21} /></div>
       <div><strong>{isLatest ? '今回の練習ポイント' : 'この日の復習方法'}</strong><p>意味を読むだけで終わらず、画面を閉じて自分の日本語で語句や文型を説明してみましょう。復習では苦手な項目を確認します。</p></div>
     </section>
-    {reviewFocus.length > 0 && <section className="supplementary-points" aria-label="補充知識">
-      <h2>補充知識・復習の観点</h2><p>教材の学習ポイントです。実際の誤答記録には含めません。</p>
-      {reviewFocus.map((item, index) => <article className="supplementary-point" id={`review-${index}`} tabIndex={-1} key={`${lesson.date}-${index}`}>
-        <h3><SentenceAudio text={item.title} renderText={highlight} japaneseOnly /></h3>
-        <p><SentenceAudio text={item.detail} renderText={highlight} japaneseOnly /></p>
-      </article>)}
-    </section>}
+    {reviewFocus.length > 0 && (
+      <section className="supplementary-points" aria-label="補充知識">
+        <header className="supplementary-header">
+          <div className="supplementary-icon"><Icon name="layers" size={24} /></div>
+          <div>
+            <h2>補充知識・復習の観点</h2>
+            <p>教材から押さえておきたいポイントです。誤答記録とは別に確認できます。</p>
+          </div>
+        </header>
+        <div className="supplementary-notes">
+          {reviewFocus.map((item, index) => (
+            <article className="supplementary-point" id={`review-${index}`} tabIndex={-1} key={`${lesson.date}-${index}`}>
+              <span className="supplementary-category">{reviewCategory[item.type]}</span>
+              <div className="supplementary-copy">
+                <h3><SentenceAudio text={item.title} renderText={highlight} japaneseOnly /></h3>
+                <p><SentenceAudio text={item.detail} renderText={renderReviewDetail} japaneseOnly /></p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
   )
 }

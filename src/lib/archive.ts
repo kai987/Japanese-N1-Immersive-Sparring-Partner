@@ -1,4 +1,5 @@
 import type { DailyLesson } from '../types.ts'
+import { lessonPlanDay } from './lessonCalendar.ts'
 import { isDate, isRecord } from './progress.ts'
 import { getAllLessonQuestions, validatePractice, validatePracticeQuestion } from './practice.ts'
 
@@ -15,8 +16,9 @@ function fields(value: unknown, names: string[], path: string): asserts value is
 export function validateLesson(input: unknown, path: string, datedIds = false): asserts input is DailyLesson {
   fields(input, ['date', 'title', 'subtitle'], path)
   requireValid(isDate(input.date), `${path}.date`, '有効な YYYY-MM-DD が必要です')
-  const expectedDay = (Date.parse(input.date) - Date.parse('2026-08-30')) / 86400000 + 1
-  requireValid(Number.isInteger(input.day) && input.day === expectedDay && expectedDay > 0 && expectedDay <= 99, `${path}.day`, `開始日からの日数（${expectedDay}）と一致する必要があります`)
+  const planDay = lessonPlanDay(input.date)
+  requireValid(planDay, `${path}.date`, '学習計画で指定された日付が必要です')
+  requireValid(input.day === planDay.day, `${path}.day`, `第${planDay.cycle}期の Day ${planDay.day} と一致する必要があります`)
   requireValid(typeof input.estimatedMinutes === 'number' && Number.isFinite(input.estimatedMinutes) && input.estimatedMinutes > 0, `${path}.estimatedMinutes`, '正の数が必要です')
   fields(input.immersion, ['title'], `${path}.immersion`)
   for (const name of ['paragraphs', 'translations', 'analysis']) requireValid(strings(input.immersion[name]), `${path}.immersion.${name}`, '空でない文字列配列が必要です')
