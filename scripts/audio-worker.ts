@@ -1,12 +1,12 @@
 import { spawn } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { closeSync, existsSync, fstatSync, fsyncSync, linkSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, fstatSync, fsyncSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
-import { ensureAudioUploaded, verifyExistingUpload } from './lib/audioUpload.ts'
+import { AUDIO_PUBLIC_BASE, ensureAudioUploaded, verifyExistingUpload } from './lib/audioUpload.ts'
 import { matchingUpload, mergeUploadedRecordings, type VerifiedUpload } from './lib/audioWorkerState.ts'
 import type { Manifest } from './validate-audio.ts'
 import type { AudioSources } from '../src/lib/audioSources.ts'
@@ -100,18 +100,57 @@ export function recoverableCheckpoint(path: string, fallback: Record<string, unk
     return fallback
   }
 }
-export function cleanupPublishedCache(work: string, manifest: Manifest) {
+/** Run under the worker lock after the publishing commit has passed Pages verification. */
+export async function cleanupPublishedCache(work: string, manifest: Manifest, sources: AudioSources, options: {
+  commit: string; trash: string; receipts: string; signal?: AbortSignal; verify?: typeof verifyExistingUpload
+}) {
   const path = join(work, 'morioki-normal')
-  if (!existsSync(path)) return
+  const directory = lstatSync(path, { throwIfNoEntry: false })
+  if (!directory) return { moved: 0 }
+  if (!directory.isDirectory() || !manifest.complete || !sources.complete || sources.providers.supabase !== AUDIO_PUBLIC_BASE
+    || !/^[a-f0-9]{40}$/.test(options.commit)) throw new Error('Cache cleanup requires the exact published audio snapshot')
+  const items: { id: string; name: string; sha256: string; bytes: number; dev: number; ino: number; mtimeMs: number }[] = []
   for (const name of readdirSync(path)) {
+    options.signal?.throwIfAborted()
     const id = /^([a-f0-9]{16})\.mp3$/.exec(name)?.[1]
-    const clip = id && manifest.clips[id]
-    if (!clip) continue
-    const bytes = readFileSync(join(path, name))
-    if (bytes.length !== clip.bytes || createHash('sha256').update(bytes).digest('hex') !== clip.sha256) continue
-    rmSync(join(path, name))
-    rmSync(join(path, `${id}.clip.json`), { force: true })
+    if (!id) continue
+    const clip = manifest.clips[id], hosted = sources.clips[id]
+    if (!clip || hosted?.provider !== 'supabase' || hosted.bytes !== clip.bytes || hosted.sha256 !== clip.sha256
+      || hosted.path !== `morioki-normal/${id}--${clip.sha256}.mp3`) continue
+    const file = join(path, name), stat = lstatSync(file)
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size !== clip.bytes
+      || createHash('sha256').update(readFileSync(file)).digest('hex') !== clip.sha256) continue
+    const remote = await (options.verify ?? verifyExistingUpload)({ id, bytes: clip.bytes, sha256: clip.sha256 }, { signal: options.signal })
+    if (!remote?.verified || remote.path !== hosted.path || remote.sha256 !== clip.sha256 || remote.bytes !== clip.bytes) {
+      throw new Error(`Verified public audio is unavailable; keep local cache: ${id}`)
+    }
+    items.push({ id, name, sha256: clip.sha256, bytes: clip.bytes, dev: stat.dev, ino: stat.ino, mtimeMs: stat.mtimeMs })
   }
+  if (items.length === 0) return { moved: 0 }
+  options.signal?.throwIfAborted()
+  const trash = lstatSync(options.trash)
+  if (!trash.isDirectory() || trash.dev !== directory.dev) throw new Error('Cache Trash must be a directory on the same volume')
+  const batch = mkdtempSync(join(options.trash, `N1-audio-${options.commit.slice(0, 8)}-`))
+  const receipt = join(options.receipts, `${basename(batch)}.json`)
+  const entries = items.map(item => ({ ...item, from: join(path, item.name), to: join(batch, item.name) }))
+  const record = { commit: options.commit, entries }
+  atomicJson(receipt, { ...record, status: 'planned', moved: 0 })
+  let moved = 0
+  try {
+    for (const item of entries) {
+      options.signal?.throwIfAborted()
+      const stat = lstatSync(item.from)
+      if (!stat.isFile() || stat.nlink !== 1 || stat.dev !== item.dev || stat.ino !== item.ino
+        || stat.size !== item.bytes || stat.mtimeMs !== item.mtimeMs || lstatSync(item.to, { throwIfNoEntry: false })) {
+        throw new Error(`Cache changed during cleanup; keep remaining files: ${item.id}`)
+      }
+      renameSync(item.from, item.to)
+      moved++
+    }
+  } finally {
+    atomicJson(receipt, { ...record, status: moved === entries.length ? 'trashed' : 'partial', moved })
+  }
+  return { moved, receipt }
 }
 async function freePort() {
   const server = createServer()
@@ -341,6 +380,20 @@ export async function audioWorker(repair?: AudioRepair) {
   let diagnostics = ''
   let usedEngine = false
   let claimed = false
+  const workerControl = async () => {
+    const control = join(root, 'control')
+    if (!existsSync(join(control, '.git'))) await atomicClone(repository, control, ['--single-branch', '--branch', 'main'])
+    return control
+  }
+  const finishPublication = async (commit: string, checkout: string) => {
+    phase('cleaning_cache', { releaseCommit: commit, lastVerifiedCommit: commit, pendingClips: 0, jobPending: true })
+    checkRunning()
+    const cacheCleanup = await cleanupPublishedCache(join(root, 'cache'),
+      readJson(join(checkout, 'public/audio/manifest.json')) as Manifest,
+      readJson(join(checkout, 'src/data/audio-sources.json')) as AudioSources,
+      { commit, trash: join(homedir(), '.Trash'), receipts: join(root, 'verification/cache-cleanup'), signal: abort.signal })
+    phase('complete', { jobPending: false, pendingClips: 0, releaseCommit: commit, lastVerifiedCommit: commit, lastError: null, failedPhase: null, cacheCleanup })
+  }
   const claim = (reason: string, stage = 'detected') => {
     checkRunning()
     // Called under the OS lock, before waiting for upstream audio or synthesis.
@@ -358,13 +411,15 @@ export async function audioWorker(repair?: AudioRepair) {
     if (!repair && state.releaseCommit && state.phase !== 'complete') {
       const pending = pendingDeploymentForMain(state, await remoteMain())
       if (pending) {
-        if (await verifyDeployment(pending)) phase('complete', { jobPending: false, lastVerifiedCommit: pending })
+        if (state.lastVerifiedCommit !== pending && !await verifyDeployment(pending)) return
+        const control = await workerControl()
+        if (await synchronizeWorkerControl(control) !== pending) throw new Error('awaiting_rebase: main advanced before cache cleanup')
+        await finishPublication(pending, control)
         return
       } else phase('reconciling', { releaseCommit: null, deployment: null })
     }
     phase('fetching', { lastError: null, attempt: Number(state.attempt ?? 0) + 1 })
-    const control = join(root, 'control')
-    if (!existsSync(join(control, '.git'))) await atomicClone(repository, control, ['--single-branch', '--branch', 'main'])
+    const control = await workerControl()
     const base = await synchronizeWorkerControl(control)
     phase('catalog', { baseCommit: base, releaseCommit: null, deployment: null })
     const attempts = join(root, 'attempts')
@@ -453,8 +508,7 @@ export async function audioWorker(repair?: AudioRepair) {
     }
     if (!await run('git', ['diff', '--name-only', '--', ...metadataPaths], attempt)) {
       if (state.lastVerifiedCommit !== base && !await verifyDeployment(base)) return
-      if (!repair) cleanupPublishedCache(work, published)
-      phase('complete', { jobPending: false, pendingClips: 0, releaseCommit: base, lastVerifiedCommit: base, lastError: null })
+      await finishPublication(base, attempt)
       return
     }
     phase('validating', { pendingClips: 0 })
@@ -513,10 +567,7 @@ export async function audioWorker(repair?: AudioRepair) {
     phase('pushing', { candidateCommit: commit })
     await run('git', ['-c', 'http.version=HTTP/1.1', '-c', 'http.postBuffer=16777216', 'push', 'origin', 'HEAD:main'], attempt)
     if (!await verifyDeployment(commit, join(attempt, 'dist'))) return
-    // All new bytes were remotely verified before commit, and the exact release
-    // passed Pages plus real playback tests. Only now remove generated MP3s.
-    if (!repair) cleanupPublishedCache(work, readJson(join(attempt, 'public/audio/manifest.json')) as Manifest)
-    phase('complete', { jobPending: false, pendingClips: 0, lastVerifiedCommit: commit, lastError: null })
+    await finishPublication(commit, attempt)
   } catch (error) {
     const windowEnded = !repair && (abort.signal.reason === 'audio_window_ended' || Date.now() >= windowDeadline)
     phase(windowEnded ? 'paused_window' : 'retry_pending', { failedPhase: state.phase, lastError: windowEnded ? 'Japan time audio window ended; verified progress retained' : error instanceof Error ? error.message : 'Audio worker failed', nextAttempt: claimed || windowEnded ? schedule.nextOpening.toISOString() : 'next 15-minute check inside the Japan time window' })

@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { atomicJson, cleanupPublishedCache, pendingDeploymentForMain, recoverableCheckpoint, synchronizeWorkerControl, verifyWorkerReleaseAssets, retainWorkerReleaseProof, waitForWorkerDeployment } from '../scripts/audio-worker.ts'
+import { AUDIO_PUBLIC_BASE } from '../scripts/lib/audioUpload.ts'
 import type { Manifest } from '../scripts/validate-audio.ts'
+import type { AudioSources } from '../src/lib/audioSources.ts'
 test('checkpoints replace complete JSON, and an interrupted temporary write does not corrupt prior state', () => {
   const root = mkdtempSync(join(tmpdir(), 'n1-audio-checkpoint-'))
   try {
@@ -132,18 +134,52 @@ test('a rerun that fails within the same window is left for the next eligible op
   assert.equal(runAttempt, 2)
 })
 
-test('cleanup removes only byte-verified published cache and retains unpublished candidates', () => {
+test('cleanup requires the public bytes, then trashes only exact single-link published MP3s', async () => {
   const root = mkdtempSync(join(tmpdir(), 'n1-audio-cleanup-'))
   try {
-    const path = join(root, 'morioki-normal')
+    const path = join(root, 'morioki-normal'), trash = join(root, 'Trash')
     mkdirSync(path)
-    const published = 'a'.repeat(16), pending = 'b'.repeat(16), bytes = Buffer.from('verified recording')
-    for (const id of [published, pending]) { writeFileSync(join(path, `${id}.mp3`), bytes); writeFileSync(join(path, `${id}.clip.json`), '{}') }
-    cleanupPublishedCache(root, { clips: { [published]: { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') } } } as unknown as Manifest)
-    assert.equal(existsSync(join(path, `${published}.mp3`)), false)
-    assert.equal(existsSync(join(path, `${published}.clip.json`)), false)
-    assert.equal(existsSync(join(path, `${pending}.mp3`)), true)
-    assert.equal(existsSync(join(path, `${pending}.clip.json`)), true)
+    mkdirSync(trash)
+    const published = 'a'.repeat(16), pending = 'b'.repeat(16), shared = 'c'.repeat(16)
+    const changed = 'd'.repeat(16), symlink = 'e'.repeat(16), reused = 'f'.repeat(16)
+    const bytes = Buffer.from('verified recording'), sha256 = createHash('sha256').update(bytes).digest('hex')
+    const mp3 = (id: string) => join(path, `${id}.mp3`)
+    for (const id of [published, pending, shared, reused]) writeFileSync(mp3(id), bytes)
+    writeFileSync(mp3(changed), Buffer.alloc(bytes.length))
+    writeFileSync(join(path, `${published}.clip.json`), '{}')
+    const evidence = join(root, 'evidence.mp3')
+    linkSync(mp3(shared), evidence)
+    symlinkSync(evidence, mp3(symlink))
+    const covered = [published, shared, changed, symlink, reused]
+    const manifest = { complete: true, clips: Object.fromEntries(covered.map(id => [id, { bytes: bytes.length, sha256 }])) } as unknown as Manifest
+    const sources = { complete: true, providers: { supabase: AUDIO_PUBLIC_BASE }, clips: Object.fromEntries(
+      covered.map(id => [id, { provider: id === reused ? 'daily' : 'supabase',
+        path: `morioki-normal/${id}--${sha256}.mp3`, bytes: bytes.length, sha256 }]),
+    ) } as unknown as AudioSources
+    const options = { commit: '1'.repeat(40), trash, receipts: join(root, 'verification') }
+    await assert.rejects(cleanupPublishedCache(root, manifest, sources, { ...options, verify: async () => null }), /keep local cache/)
+    assert.deepEqual(readdirSync(trash), [])
+    assert.deepEqual(readFileSync(mp3(published)), bytes)
+    const checked: string[] = []
+    const verify = async (clip: { id: string; sha256: string; bytes: number }) => {
+      checked.push(clip.id)
+      const path = sources.clips[clip.id].path
+      return { ...clip, path, url: AUDIO_PUBLIC_BASE + path, uploaded: false, verified: true as const, attempts: 1 }
+    }
+    const result = await cleanupPublishedCache(root, manifest, sources, { ...options, verify })
+    assert.deepEqual(checked, [published])
+    assert.equal(result.moved, 1)
+    const receipt = JSON.parse(readFileSync(result.receipt!, 'utf8'))
+    assert.equal(receipt.status, 'trashed')
+    assert.equal(receipt.commit, options.commit)
+    assert.equal(receipt.entries[0].from, mp3(published))
+    assert.deepEqual(readFileSync(receipt.entries[0].to), bytes)
+    assert.equal(existsSync(mp3(published)), false)
+    assert.equal(existsSync(join(path, `${published}.clip.json`)), true)
+    for (const id of [pending, shared, changed, symlink, reused]) assert.equal(existsSync(mp3(id)), true)
+    assert.deepEqual(readFileSync(evidence), bytes)
+    assert.deepEqual(await cleanupPublishedCache(root, manifest, sources, { ...options, verify }), { moved: 0 })
+    assert.deepEqual(checked, [published])
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
