@@ -239,4 +239,19 @@ export const mangaBooks = [
       }
     ]
   },
+  {
+    id: 'hakuryu-no-hoeru-yama',
+    title: '白竜のほえる山',
+    edition: 'T・Pぼん PART6（提供された日本語版）',
+    pages: [
+      { id: 'cover', label: '篇名页', alt: '「白竜のほえる山」篇名页', width: 1154, height: 1636 },
+      ...Array.from({ length: 21 }, (_, index) => ({
+        id: 'spread-' + String(index + 1).padStart(2, '0'),
+        label: `正文第${198 + index * 2}–${199 + index * 2}页`,
+        alt: `「白竜のほえる山」第 ${index + 2} 张双页图`,
+        width: 2308, height: 1636,
+      })),
+      { id: 'spread-22', label: '正文第240页（附展览宣传页）', alt: '「白竜のほえる山」正文末页及展览宣传页', width: 2308, height: 1636 },
+    ],
+  },
 ]
