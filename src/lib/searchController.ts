@@ -105,7 +105,7 @@ export class SearchController {
   private schedule() {
     if (this.running || !this.transport || !this.desired.query.trim()) return
     const { lessons, notes, resultKey, errorKey } = this.snapshot
-    if (lessons !== 'ready' && notes !== 'ready') return
+    // Bundled manga titles are usable while the fetched indexes are pending.
     const key = this.key()
     if (resultKey === key || errorKey === key) return
     const epoch = this.epoch

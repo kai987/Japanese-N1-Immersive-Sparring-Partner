@@ -5,11 +5,15 @@ import { reloadWithSearch } from '../lib/resourceRecovery'
 import { SearchHighlight } from './SearchHighlight'
 import { DictionaryLookup } from './DictionaryLookup'
 
-const resultKey = (result: ProjectSearchResult) => {
-  if (result.kind === 'lesson') return `lesson/${result.date}`
-  if (result.kind === 'compound') return `compound/${result.seriesId}`
-  return `live/${result.groupId}`
+const resultTarget = (result: ProjectSearchResult) => {
+  switch (result.kind) {
+    case 'lesson': return result.date
+    case 'compound': return result.seriesId
+    case 'live': return result.groupId
+    case 'manga': return result.bookId
+  }
 }
+const resultKey = (result: ProjectSearchResult) => `${result.kind}/${resultTarget(result)}`
 
 export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, onNavigateMatches }: {
   query: string; contentQuery: string
@@ -93,7 +97,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
             else if (results[selectedIndex < 0 ? 0 : selectedIndex]) choose(results[selectedIndex < 0 ? 0 : selectedIndex])
           }
         }}
-        placeholder="搜索全部教材、复合动词、直播笔记…" aria-label="全站搜索"
+        placeholder="搜索教材、笔记和漫画篇名…" aria-label="全站搜索"
         aria-controls={showResults ? 'project-search-results' : undefined} aria-expanded={!!showResults}
         aria-describedby="project-search-help" autoComplete="off" spellCheck={false} />
       {query ? <button className="daily-search-clear" onClick={clear} aria-label="検索をクリア">×</button> : <span className="daily-search-hint">⌘ K</span>}
@@ -107,10 +111,16 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
           const index = ++resultIndex
           return <button id={`project-search-result-${index}`} key={resultKey(result)}
             className={`daily-search-result ${index === selectedIndex ? 'is-selected' : ''}`} data-search-kind={result.kind} data-search-anchor={result.kind === 'lesson' ? result.anchor : undefined}
-            data-search-target={result.kind === 'compound' ? result.seriesId : result.kind === 'live' ? result.groupId : result.date}
+            data-search-target={resultTarget(result)}
             onMouseDown={event => event.preventDefault()} onClick={() => choose(result)}>
-            <span className="daily-search-date">{result.kind === 'compound' ? <><b>複合</b><small>シリーズ</small></> : <><b>{result.date.slice(5).replace('-', '/')}</b><small>{result.kind === 'lesson' ? `Day ${result.day}` : '直播'}</small></>}</span>
-            <span className="daily-search-body"><span className="daily-search-label"><SearchHighlight text={result.label} query={contentQuery} /></span><strong><SearchHighlight text={result.title} query={contentQuery} /></strong><small><SearchHighlight text={result.snippet} query={contentQuery} /></small></span>
+            <span className="daily-search-date">{result.kind === 'manga' ? <b>漫画</b> :
+              result.kind === 'compound' ? <><b>複合</b><small>シリーズ</small></> :
+                <><b>{result.date.slice(5).replace('-', '/')}</b><small>{result.kind === 'lesson' ? `Day ${result.day}` : '直播'}</small></>}</span>
+            <span className="daily-search-body">
+              {result.kind !== 'manga' ? <span className="daily-search-label"><SearchHighlight text={result.label} query={contentQuery} /></span> : null}
+              <strong lang={result.kind === 'manga' ? 'ja' : undefined}><SearchHighlight text={result.title} query={contentQuery} /></strong>
+              <small><SearchHighlight text={result.kind === 'manga' ? result.label : result.snippet} query={contentQuery} /></small>
+            </span>
             {result.kind === 'lesson' ? <span className="daily-search-count">{result.hits}か所</span> : null}
           </button>
         })}

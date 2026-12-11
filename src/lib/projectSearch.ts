@@ -3,6 +3,7 @@ import { RankingCache } from './rankingCache.ts'
 import type { DailyLesson, ReadingMode, SectionId } from '../types.ts'
 import type { CompoundVerbSeries } from '../data/compound-verbs.ts'
 import type { LiveUnit } from '../data/live-reaction-units.ts'
+import { mangaBooks } from '../data/manga-library.ts'
 import { liveGroupSearchFields } from './liveReactions.ts'
 import { firstSearchOffset, getSearchTerms, normalizeSearchText } from './searchHighlight.ts'
 import { practiceCategoryLabels, practiceKindLabels } from './practice.ts'
@@ -128,12 +129,14 @@ export const createLessonSearchIndex = (lessons: DailyLesson[], reviewFocusByDat
 
 export type CompoundSearchResult = { kind: 'compound'; seriesId: string; title: string; label: string; snippet: string }
 export type LiveSearchResult = { kind: 'live'; unitId: string; groupId: string; date: string; title: string; label: string; snippet: string }
-export type ProjectSearchResult = LessonSearchResult | CompoundSearchResult | LiveSearchResult
+export type MangaSearchResult = { kind: 'manga'; bookId: string; title: string; label: string; snippet: string }
+export type ProjectSearchResult = LessonSearchResult | CompoundSearchResult | LiveSearchResult | MangaSearchResult
 export interface SearchResultGroup { kind: ProjectSearchResult['kind']; label: string; results: ProjectSearchResult[]; total: number }
 export interface ProjectSearchOptions { /** null returns every match; omitted keeps four previews per category. */ limit?: number | null; notes?: ProjectNotesIndex }
 
 export interface PreparedField { text: string; normalized: string }
 const prepareFields = (fields: string[]): PreparedField[] => fields.map(text => ({ text, normalized: normalizeSearchText(text) }))
+const mangaTitles = mangaBooks.map(({ id, title, edition }) => ({ id, title, edition, fields: prepareFields([title]) }))
 const matchesFields = (query: PreparedQuery, fields: PreparedField[]) => query.terms.every(term => fields.some(field => field.normalized.includes(term)))
 const fieldScore = (query: PreparedQuery, fields: PreparedField[]) => {
   let best = 0
@@ -185,7 +188,12 @@ export function createProjectNotesIndex(compoundVerbSeries: CompoundVerbSeries[]
   return { compounds, live }
 }
 interface RankedNotes<T> { item: T; score: number }
-interface RankedResults { lessons: RankedLesson[]; compounds: RankedNotes<CompoundNoteIndex>[]; live: RankedNotes<LiveNoteIndex>[] }
+interface RankedResults {
+  lessons: RankedLesson[]
+  compounds: RankedNotes<CompoundNoteIndex>[]
+  live: RankedNotes<LiveNoteIndex>[]
+  manga: RankedNotes<(typeof mangaTitles)[number]>[]
+}
 const queryCache = new WeakMap<LessonSearchIndex, WeakMap<ProjectNotesIndex, RankingCache<RankedResults>>>()
 
 function rankProject(query: PreparedQuery, index: LessonSearchIndex, notes: ProjectNotesIndex): RankedResults {
@@ -196,7 +204,9 @@ function rankProject(query: PreparedQuery, index: LessonSearchIndex, notes: Proj
   const live = notes.live.filter(item => matchesFields(query, item.fields)).map(item => ({ item,
     score: fieldScore(query, item.words) * 4 || fieldScore(query, item.title) }))
     .sort((a, b) => b.score - a.score || b.item.unit.date.localeCompare(a.item.unit.date) || a.item.order - b.item.order)
-  return { lessons, compounds, live }
+  const manga = mangaTitles.filter(item => matchesFields(query, item.fields)).map(item => ({ item, score: fieldScore(query, item.fields) }))
+    .sort((a, b) => b.score - a.score)
+  return { lessons, compounds, live, manga }
 }
 
 /** Search each category independently; previews cannot hide older matches.
@@ -236,7 +246,7 @@ function searchWithCache(query: string, lessonIndex: LessonSearchIndex, notes: P
   let ranked = cache.get(query)
   if (!ranked) {
     ranked = rankProject(prepared, lessonIndex, notes)
-    cache.set(query, ranked, ranked.lessons.length + ranked.compounds.length + ranked.live.length)
+    cache.set(query, ranked, ranked.lessons.length + ranked.compounds.length + ranked.live.length + ranked.manga.length)
   }
   const take = <T,>(items: T[]) => limit === null ? items : items.slice(0, limit)
   const lessonResults: LessonSearchResult[] = take(ranked.lessons).map(({ lesson, best, hits, score }) => ({
@@ -252,9 +262,17 @@ function searchWithCache(query: string, lessonIndex: LessonSearchIndex, notes: P
     kind: 'live', unitId: unit.id, groupId: group.id, date: unit.date, title: group.title, label: unit.title,
     snippet: bestSnippet(fields, prepared),
   }))
-  return [
+  const mangaResults: MangaSearchResult[] = take(ranked.manga).map(({ item }) => ({
+    kind: 'manga', bookId: item.id, title: item.title, label: item.edition, snippet: item.title,
+  }))
+  const mangaGroup: SearchResultGroup = { kind: 'manga', label: '漫画专栏', results: mangaResults, total: ranked.manga.length }
+  const groups: SearchResultGroup[] = [
     { kind: 'lesson', label: '每日教材', results: lessonResults, total: ranked.lessons.length },
     { kind: 'compound', label: '复合动词', results: compoundResults, total: ranked.compounds.length },
     { kind: 'live', label: '直播笔记', results: liveResults, total: ranked.live.length },
-  ].filter(group => group.results.length) as SearchResultGroup[]
+  ]
+  // An exact title should open the manga on Enter, even when lessons quote it.
+  if (ranked.manga[0]?.score === 400) groups.unshift(mangaGroup)
+  else groups.push(mangaGroup)
+  return groups.filter(group => group.results.length)
 }

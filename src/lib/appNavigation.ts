@@ -23,6 +23,8 @@ function isMangaHash(hash: string) {
   return hash === '#manga' || hash.startsWith('#manga/')
 }
 
+export const mangaHref = (bookId: string, page = 1) => `#manga/${bookId}/${page}`
+
 /** One parser for a fresh tab, hash navigation, and browser back/forward. */
 export function parseAppNavigation(
   url: URL,

@@ -27,6 +27,7 @@ import { ResourceBoundary } from './components/ResourceBoundary'
 import { EmergencyBackupButton } from './components/EmergencyBackupButton'
 import { AudioScope } from './components/AudioScope'
 import { reloadWithSearch } from './lib/resourceRecovery'
+import { mangaHref } from './lib/appNavigation'
 import { useAppNavigation } from './hooks/useAppNavigation'
 import { TodayPage } from './pages/TodayPage'
 import { ImmersionPage } from './pages/ImmersionPage'
@@ -261,6 +262,12 @@ export default function App({storageNotice}: {storageNotice?: import('react').Re
       setCompoundOrigin(null)
       setSearchSelection(count => count + 1)
       setActive('compound-verbs')
+      setMobileNavOpen(false)
+    } else if (result.kind === 'manga') {
+      setLessonSearchTarget(null)
+      setLiveSearchTarget(null)
+      window.location.hash = mangaHref(result.bookId)
+      setActive('manga')
       setMobileNavOpen(false)
     } else {
       setLessonSearchTarget(null)

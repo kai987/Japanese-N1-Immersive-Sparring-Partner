@@ -5,6 +5,33 @@ import { mangaPrefetchDelay } from '../src/lib/mangaPrefetch.ts'
 import { coverThumbnailThreshold } from '../scripts/manga-thumbnail-plugin.ts'
 import { mangaBooks } from '../src/data/manga-library.ts'
 
+test('global search finds manga titles and opens the reader even when lesson and note indexes fail', async ({ page }) => {
+  await page.route(/\/assets\/n1-(?:note-)?search-index-.*\.json$/, route => route.fulfill({ status: 503 }))
+  await page.goto('/#manga')
+  const title = 'パーやん運送でアルバイト'
+  const search = page.getByRole('textbox', { name: '全站搜索' })
+  const matches = page.getByRole('region', { name: '教材の検索結果' }).getByRole('region', { name: '漫画专栏' })
+  await search.fill(title)
+  await expect(matches.getByRole('button').locator('mark')).toHaveText(title)
+  await search.press('Enter')
+  await expect(page).toHaveURL(/#manga\/payan-unso\/1$/)
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeFocused()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: '漫画专栏', exact: true })).toBeVisible()
+})
+
+test('mobile global search opens a partial manga title match from another section', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#live-reactions')
+  const search = page.getByRole('textbox', { name: '全站搜索' })
+  await search.fill('わりこみ ﾋﾞﾃﾞｵ')
+  const matches = page.getByRole('region', { name: '教材の検索結果' }).getByRole('region', { name: '漫画专栏' })
+  await matches.getByRole('button', { name: /わりこみビデオでテレビ出演/ }).click()
+  await expect(page).toHaveURL(/#manga\/warikomi-video\/1$/)
+  await expect(page.getByRole('heading', { name: 'わりこみビデオでテレビ出演', exact: true })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+})
+
 test('the library follows live notes and serves every registered story in order', async ({ page }) => {
   const requests: string[] = []
   page.on('request', request => { if (request.url().endsWith('.webp')) requests.push(request.url()) })

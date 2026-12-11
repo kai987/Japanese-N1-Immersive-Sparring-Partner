@@ -5,8 +5,21 @@ import { createLessonSearchIndex, searchProject } from './helpers/projectSearch.
 import { searchCompoundSeries } from '../src/lib/compoundVerbs.ts'
 import { liveUnits } from '../src/data/live-reaction-units.ts'
 import { getSearchRanges } from '../src/lib/searchHighlight.ts'
+import { mangaBooks } from '../src/data/manga-library.ts'
 
 const index = createLessonSearchIndex(validateContent().lessons, {})
+
+test('manga results search registered titles and rank exact matches ahead of study references', () => {
+  for (const book of mangaBooks) {
+    const groups = searchProject(book.title, index)
+    const result = groups[0].results[0]
+    assert.equal(groups[0].kind, 'manga')
+    assert.equal(result.kind === 'manga' && result.bookId, book.id)
+  }
+  const partial = searchProject('わりこみ ﾋﾞﾃﾞｵ', []).find(group => group.kind === 'manga')!
+  assert.equal(partial.results[0].kind === 'manga' && partial.results[0].bookId, 'warikomi-video')
+  assert.equal(searchProject('新装版6巻', []).some(group => group.kind === 'manga'), false)
+})
 
 test('project search gives lessons and compound series independent result budgets', () => {
   const groups = searchProject('間に合う', index)

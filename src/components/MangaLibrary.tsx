@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import thumbnails from 'virtual:manga-shelf-covers'
 import { mangaBooks } from '../data/manga-library'
+import { mangaHref } from '../lib/appNavigation'
 import { MangaReader } from './MangaReader'
 import '../manga-library.css'
 
@@ -8,7 +9,6 @@ const images = import.meta.glob<string>('../assets/manga-library/*/*.webp', {
   eager: true, query: '?url', import: 'default',
 })
 const imageUrl = (book: string, image: string) => images[`../assets/manga-library/${book}/${image}.webp`]
-const bookLink = (id: string, number = 1) => `#manga/${id}/${number}`
 const readHash = () => window.location.hash
 function subscribe(notify: () => void) {
   window.addEventListener('hashchange', notify)
@@ -45,7 +45,7 @@ export default function MangaLibrary() {
     </header>
     <MangaReader pages={book.pages} index={index} originalUrl={imageUrl(book.id, page.id)} eager
       nextUrl={book.pages[index + 1] ? imageUrl(book.id, book.pages[index + 1].id) : undefined}
-      onSelect={next => window.location.replace(bookLink(book.id, next + 1))} />
+      onSelect={next => window.location.replace(mangaHref(book.id, next + 1))} />
   </section>
 
   return <section className="manga-library" aria-labelledby="manga-shelf-title">
@@ -55,7 +55,7 @@ export default function MangaLibrary() {
     </header>
     {hash.startsWith('#manga/') && <p role="status">这条链接对应的作品或页码不存在，请从目录选择。</p>}
     <ul className="manga-shelf">{mangaBooks.map((item, index) => <li key={item.id}>
-      <a className="manga-book" href={bookLink(item.id)} aria-labelledby={'title-' + item.id}>
+      <a className="manga-book" href={mangaHref(item.id)} aria-labelledby={'title-' + item.id}>
         <div className="manga-cover"><ShelfCover original={imageUrl(item.id, 'cover')} thumbnail={thumbnails[item.id]} index={index} /></div>
         <div className="manga-book-info">
           <h2 id={'title-' + item.id} lang="ja">{item.title}</h2>
