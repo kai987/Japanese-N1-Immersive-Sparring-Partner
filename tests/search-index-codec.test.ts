@@ -6,7 +6,8 @@ import { createNoteSearchData, createCompoundCatalog } from '../scripts/lib/note
 import { compoundVerbSeries } from '../src/data/compound-verbs.ts'
 import { normalizeSearchText } from '../src/lib/searchHighlight.ts'
 import { createLessonSearchIndex, createProjectSearcher, searchProject, type LessonSearchIndex } from '../src/lib/projectSearch.ts'
-import { decodeLessonSearchIndex, decodeProjectNotesIndex, packLessonSearchIndex, packLessonSearchIndexV2, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
+import { applyLessonUpdate } from '../src/lib/noteSearchCache.ts'
+import { packLessonSearchRelease, decodeLessonSearchIndex, decodeProjectNotesIndex, packLessonSearchIndex, packLessonSearchIndexV2, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
 
 const data = createBrowserLessons()
 const index = createLessonSearchIndex(data.lessons, data.reviewFocusByDate)
@@ -117,4 +118,14 @@ test('session cache bounds survive broad and repeated full-corpus searches witho
   searcher.search('ない', empty, { notes })
   searcher.search('間に合う', index, { notes })
   assert.equal(searcher.stats().entries, 1, 'old partial-resource ranking cache is released')
+})
+
+test('daily updates restore the exact full index across the supported cache window', () => {
+  const { full, update } = packLessonSearchRelease(index)
+  assert.ok(update)
+  for (const gap of [1, update.lessons.length]) {
+    const base = packLessonSearchIndex(index.slice(gap))
+    assert.deepEqual(applyLessonUpdate(base, update), full)
+  }
+  assert.ok(gzipSync(JSON.stringify(update)).length < gzipSync(JSON.stringify(full)).length / 4)
 })

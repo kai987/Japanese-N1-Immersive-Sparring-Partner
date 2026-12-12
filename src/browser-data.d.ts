@@ -3,7 +3,7 @@ declare module 'virtual:n1-catalog' {
   export default catalog
 }
 declare module 'virtual:n1-data-assets' {
-  const assets: { lessons: Record<string, string>; searchIndex: string; searchIndexSha256: string; noteSearchIndex: string; noteSearchSha256: string; audioScopes: Record<string, string> }
+  const assets: { lessons: Record<string, string>; searchIndex: string; searchUpdate?: string; searchIndexSha256: string; noteSearchIndex: string; noteSearchSha256: string; audioScopes: Record<string, string> }
   export default assets
 }
 declare module 'virtual:n1-audio-client' {
@@ -18,4 +18,11 @@ declare module 'virtual:n1-compound-catalog' {
 declare module 'virtual:manga-shelf-covers' {
   const thumbnails: Record<string, string>
   export default thumbnails
+}
+
+declare module 'virtual:n1-live-catalog' {
+  type Unit = import('./data/live-reaction-units.ts').LiveUnit
+  export const liveUnits: Pick<Unit, 'id' | 'date' | 'title'>[]
+  export const liveCategories: typeof import('./data/live-reaction-units.ts').liveCategories
+  export const loaders: Record<string, () => Promise<Unit>>
 }

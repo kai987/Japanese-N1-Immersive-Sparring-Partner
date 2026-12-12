@@ -9,6 +9,7 @@ export interface VerifiedSearchAsset {
   label: string
   maxResponseBytes: number
   maxCacheBytes: number
+  update?: { url: string; apply: (previous: unknown, patch: unknown) => unknown }
 }
 
 export interface SearchAssetCache {
@@ -74,7 +75,33 @@ export async function loadVerifiedSearchAsset<T>(asset: VerifiedSearchAsset, dec
     }
   }
 
-  const result = await read(await runtime.fetch(address.href, { cache: 'no-cache' }), asset.maxResponseBytes)
+  // A patch is only a bandwidth optimization. Validate the reconstructed
+  // bytes against the same pinned digest as a full download before decoding.
+  async function tryUpdate() {
+    if (!asset.update || !cache || !digest) return
+    try {
+      const directory = new URL('.', address).href
+      const previous = [...await cache.keys()].reverse().find(request => {
+        const url = new URL(request.url)
+        return url.href !== address.href && new URL('.', url).href === directory && correctName(url)
+      })
+      if (!previous) return
+      const saved = await cache.match(previous.url)
+      if (!saved?.ok) return
+      const patch = await runtime.fetch(asset.update.url, { cache: 'no-cache' })
+      if (!patch.ok) return
+      const [base, delta] = await Promise.all([saved.arrayBuffer(), patch.arrayBuffer()])
+      if (base.byteLength > asset.maxCacheBytes || delta.byteLength > asset.maxResponseBytes) return
+      const parse = (data: ArrayBuffer) => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(data))
+      const merged = asset.update.apply(parse(base), parse(delta))
+      return await read(new Response(JSON.stringify(merged)), asset.maxResponseBytes)
+    } catch {
+      // Old codec, stale history, failed patch, or cache eviction.
+      return undefined
+    }
+  }
+
+  const result = await tryUpdate() ?? await read(await runtime.fetch(address.href, { cache: 'no-cache' }), asset.maxResponseBytes)
   if (cache && result.bytes.byteLength <= asset.maxCacheBytes) {
     try {
       await cache.put(address.href, new Response(result.bytes, { headers: { 'Content-Type': 'application/json' } }))

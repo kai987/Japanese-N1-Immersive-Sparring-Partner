@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createBrowserAudioScopes, createBrowserLessons, browserDataRoot } from './lib/browserData.ts'
+import { liveUnits, liveCategories } from '../src/data/live-reaction-units.ts'
 import { createLessonSearchIndex } from '../src/lib/projectSearch.ts'
-import { packLessonSearchIndex, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
+import { packLessonSearchRelease, packProjectNotesIndex } from '../src/lib/searchIndexCodec.ts'
 import { createCompoundCatalog, createNoteSearchData } from './lib/noteSearchData.ts'
 import { createReleaseManifest, releaseManifestName } from './lib/deploymentVerification.mjs'
 import { assertBrowserDataBudget } from './lib/browserDataBudget.ts'
@@ -15,14 +16,16 @@ const script = (value: unknown) => `export default ${JSON.stringify(value)};`
 
 export function browserDataPlugin(): Plugin {
   let data: ReturnType<typeof createBrowserLessons> | undefined
-  let searchIndex: ReturnType<typeof packLessonSearchIndex> | undefined
+  let searchIndex: ReturnType<typeof packLessonSearchRelease> | undefined
   let audio: ReturnType<typeof createBrowserAudioScopes> | undefined
   let notes: ReturnType<typeof packProjectNotesIndex> | undefined
+  let update: string | undefined
   let building = false
   let base = '/'
   let assets: { lessons: Record<string, string>; searchIndex: string; noteSearchIndex: string; audioScopes: Record<string, string> } | undefined
   const current = () => data ??= createBrowserLessons()
-  const currentIndex = () => searchIndex ??= packLessonSearchIndex(createLessonSearchIndex(current().lessons, current().reviewFocusByDate))
+  const searchRelease = () => searchIndex ??= packLessonSearchRelease(createLessonSearchIndex(current().lessons, current().reviewFocusByDate))
+  const currentIndex = () => searchRelease().full
   const currentAudio = () => audio ??= createBrowserAudioScopes()
   const currentNotes = () => notes ??= packProjectNotesIndex(createNoteSearchData())
   const lessonDigest = () => createHash('sha256').update(JSON.stringify(currentIndex())).digest('hex')
@@ -41,6 +44,8 @@ export function browserDataPlugin(): Plugin {
         // Data uses fetch instead of native JS imports: a failed request must be
         // retryable without reloading the app or losing the current search.
         const emit = (name: string, value: unknown) => this.emitFile({ type: 'asset', name, source: JSON.stringify(value) })
+        const patch = searchRelease().update
+        update = patch ? emit('n1-search-update.json', patch) : undefined
         assets = {
           lessons: Object.fromEntries(current().catalog.historyItems.map(({ date }) => [date, emit(`n1-lesson-${date}.json`, current().byDate[date])])),
           searchIndex: emit('n1-search-index.json', currentIndex()),
@@ -78,6 +83,19 @@ export function browserDataPlugin(): Plugin {
     load(id) {
       if (!id.startsWith(`\0${prefix}`)) return
       const name = id.slice(1)
+      if (name === `${prefix}live-catalog`) {
+        const catalog = liveUnits.map(({ id, date, title }) => ({ id, date, title }))
+        const loaders = liveUnits.map(({ id }) =>
+          `${JSON.stringify(id)}: () => import(${JSON.stringify(prefix + 'live-unit-' + id)}).then(m => m.default)`)
+        return `export const liveUnits = ${JSON.stringify(catalog)};
+          export const liveCategories = ${JSON.stringify(liveCategories)};
+          export const loaders = {${loaders.join(',')}};`
+      }
+      if (name.startsWith(prefix + 'live-unit-')) {
+        const unit = liveUnits.find(item => name === prefix + 'live-unit-' + item.id)
+        if (!unit) throw Error('Unknown live unit: ' + name)
+        return script(unit)
+      }
       if (name === `${prefix}catalog`) return script(current().catalog)
       if (name === `${prefix}audio-client`) return script(currentAudio().availability)
       if (name === `${prefix}compound-catalog`) return script(createCompoundCatalog())
@@ -88,7 +106,7 @@ export function browserDataPlugin(): Plugin {
         if (!assets) throw new Error('Verified learning data assets have not been generated')
         const fileUrl = (reference: string) => `import.meta.ROLLUP_FILE_URL_${reference}`
         const fileMap = (entries: Record<string, string>) => `{${Object.entries(entries).map(([key, reference]) => `${JSON.stringify(key)}:${fileUrl(reference)}`).join(',')}}`
-        return `export default {lessons:${fileMap(assets.lessons)},searchIndex:${fileUrl(assets.searchIndex)},searchIndexSha256:${JSON.stringify(lessonDigest())},noteSearchIndex:${fileUrl(assets.noteSearchIndex)},noteSearchSha256:${JSON.stringify(noteDigest())},audioScopes:${fileMap(assets.audioScopes)}};`
+        return `export default {lessons:${fileMap(assets.lessons)},searchIndex:${fileUrl(assets.searchIndex)},searchUpdate:${update ? fileUrl(update) : "undefined"},searchIndexSha256:${JSON.stringify(lessonDigest())},noteSearchIndex:${fileUrl(assets.noteSearchIndex)},noteSearchSha256:${JSON.stringify(noteDigest())},audioScopes:${fileMap(assets.audioScopes)}};`
       }
       throw new Error(`Unknown browser data module: ${name}`)
     },

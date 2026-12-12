@@ -93,3 +93,13 @@ test('wire size, cache size and schema checks remain independent; HTTP expiratio
   f.network('Not found', 404)
   await assert.rejects(loadVerifiedSearchAsset(asset, decode, f.runtime), isExpiredResource)
 })
+
+test('a mismatched incremental result falls back to verified full bytes', async () => {
+  const f = fixture()
+  await loadVerifiedSearchAsset(config('old', 1), decode, f.runtime)
+  const asset = { ...config('next', 2), update: { url: baseUrl + 'update.json', apply: () => ({ count: 3 }) } }
+  f.network(body(2))
+  assert.equal(await loadVerifiedSearchAsset(asset, decode, f.runtime), 2)
+  assert.equal(f.fetches(), 3)
+  assert.equal(await f.entries.get(asset.url)?.text(), body(2))
+})

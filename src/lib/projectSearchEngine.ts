@@ -4,7 +4,7 @@ import { isExpiredResource } from './resourceRecovery.ts'
 
 export type SearchResource = 'lessons' | 'notes'
 export type SearchResourceError = 'missing' | 'unavailable'
-export type SearchConfig = { lessonUrl: string; lessonSha256: string; noteUrl: string; noteSha256: string; persistentIndexes: boolean }
+export type SearchConfig = { lessonUrl: string; lessonUpdate?: string; lessonSha256: string; noteUrl: string; noteSha256: string; persistentIndexes: boolean }
 export type SearchCommand = { type: 'load'; resource: SearchResource } |
   { type: 'search'; query: string; limit: 4 | null; lessons: boolean; notes: boolean }
 export type SearchReply = { type: 'loaded' } | { type: 'results'; groups: SearchResultGroup[] } |
@@ -23,7 +23,7 @@ export function createProjectSearchEngine(config: SearchConfig) {
   let lessonRequest: Promise<void> | undefined
   let noteRequest: Promise<void> | undefined
 
-  const loadLessons = () => lessonRequest ??= loadVerifiedLessonSearch(config.lessonUrl, config.lessonSha256, config.persistentIndexes)
+  const loadLessons = () => lessonRequest ??= loadVerifiedLessonSearch(config.lessonUrl, config.lessonSha256, config.persistentIndexes, config.lessonUpdate)
     .then(value => { if (!closed) { lessons = value; searcher.clear() } }).catch(error => { lessonRequest = undefined; throw error })
   const loadNotes = () => noteRequest ??= loadVerifiedNoteSearch(config.noteUrl, config.noteSha256, config.persistentIndexes)
     .then(value => { if (!closed) { notes = value; searcher.clear() } }).catch(error => { noteRequest = undefined; throw error })

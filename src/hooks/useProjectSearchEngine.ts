@@ -8,6 +8,7 @@ const errorOf = (state: ResourceState): SearchResourceError | null => state === 
 export function useProjectSearchEngine(query: string, limit: 4 | null) {
   const [controller] = useState(() => {
     const config: SearchConfig = { lessonUrl: absolute(assets.searchIndex), noteUrl: absolute(assets.noteSearchIndex),
+      lessonUpdate: assets.searchUpdate && absolute(assets.searchUpdate),
       lessonSha256: assets.searchIndexSha256, noteSha256: assets.noteSearchSha256, persistentIndexes: import.meta.env.PROD }
     return new SearchController(config, onFailure => workerSearchTransport(
       new Worker(new URL('../workers/projectSearch.worker.ts', import.meta.url), { type: 'module' }), config, onFailure))

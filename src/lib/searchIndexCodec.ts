@@ -92,6 +92,10 @@ function applyNormalizedPatch(original: string, patch: unknown[]): string {
 /** V3 preserves both original and build-normalized strings exactly. Pair
  * deduplication also shares compact fields among identical search fragments. */
 export function packLessonSearchIndex(index: LessonSearchIndex): PackedLessonSearchIndexV3 {
+  return packLessonSearchRelease(index).full
+}
+
+export function packLessonSearchRelease(index: LessonSearchIndex) {
   const { strings, add } = stringTable()
   const texts: TextPair[] = []
   const pairs = new Map<string, Map<string, number>>()
@@ -115,10 +119,28 @@ export function packLessonSearchIndex(index: LessonSearchIndex): PackedLessonSea
     ids.set(normalized, id)
     return id
   }
-  const lessons: PackedLessonSearchIndexV3['lessons'] = index.map(({ lesson, chunks }) => [lesson.date, lesson.day, add(lesson.title),
-    chunks.map(chunk => [add(chunk.section), add(chunk.anchor), add(chunk.label), addPair(chunk.text, chunk.normalized), chunk.priority,
-      chunk.readingMode ? add(chunk.readingMode) : null])])
-  return { version: 3, strings, texts, lessons }
+  // Allocate dictionary IDs oldest first. Appending a new day then leaves
+  // historical rows stable while search still receives newest-first order.
+  const recentCount = 7
+  const lessons: PackedLessonSearchIndexV3['lessons'] = []
+  let keepStrings = 0, keepTexts = 0
+  for (let i = index.length - 1; i >= 0; i--) {
+    if (i === recentCount - 1) {
+      keepStrings = strings.length
+      keepTexts = texts.length
+    }
+    const { lesson, chunks } = index[i]
+    lessons.push([lesson.date, lesson.day, add(lesson.title), chunks.map(chunk => [
+      add(chunk.section), add(chunk.anchor), add(chunk.label), addPair(chunk.text, chunk.normalized),
+      chunk.priority, chunk.readingMode ? add(chunk.readingMode) : null,
+    ])])
+  }
+  const full: PackedLessonSearchIndexV3 = { version: 3, strings, texts, lessons: lessons.reverse() }
+  const update = index.length > recentCount ? {
+    version: 1, keepLessons: lessons.length - recentCount, keepStrings, keepTexts,
+    strings: strings.slice(keepStrings), texts: texts.slice(keepTexts), lessons: lessons.slice(0, recentCount),
+  } : undefined
+  return { full, update }
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)

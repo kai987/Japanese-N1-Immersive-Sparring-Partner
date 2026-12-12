@@ -4,7 +4,7 @@ import { compoundSeriesFromHash } from '../lib/compoundCatalog'
 import { appNavigationUrl, parseAppNavigation, type QuestionTarget } from '../lib/appNavigation'
 
 const lessonDates = new Set(historyItems.map(item => item.date))
-const readLocation = () => parseAppNavigation(new URL(window.location.href), lessonDates, latestLesson.date, compoundSeriesFromHash)
+export const readLocation = () => parseAppNavigation(new URL(window.location.href), lessonDates, latestLesson.date, compoundSeriesFromHash)
 
 export function useAppNavigation(onExternalNavigation: () => void) {
   const [initial] = useState(readLocation)

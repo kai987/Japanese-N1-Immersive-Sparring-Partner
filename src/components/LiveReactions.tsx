@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { getLiveMangaGalleries, liveCategories, liveUnits, liveUnitFromSearch, type LiveCategory } from '../data/live-reaction-units'
+import { memo, use, useCallback, useEffect, useRef, useState } from 'react'
+import type { LiveCategory, LiveUnit, LiveUnitGroup } from '../data/live-reaction-units'
+import { liveCategories, liveUnits, loaders } from 'virtual:n1-live-catalog'
+import { audioScopes } from '../lib/audioClient'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { decodeLiveProgress, initialLiveProgress, liveProgressKey, matchesLiveGroup, type LiveStatus } from '../lib/liveReactions'
 import { getVisibleLiveSource } from '../lib/liveSourcePresentation'
@@ -14,6 +16,24 @@ import { EmergencyBackupButton } from './EmergencyBackupButton'
 import '../live-reactions.css'
 import '../live-units.css'
 
+function currentUnitId() {
+  const id = new URLSearchParams(window.location.search).get('live-unit')
+  return liveUnits.find(item => item.id === id)?.id ?? liveUnits[0].id
+}
+
+// Suspense retries must see the same promise. Start audio metadata alongside
+// the unit so the reader can render even when audio is temporarily offline.
+const units = new Map<string, Promise<LiveUnit>>()
+function loadUnit(id: string) {
+  let request = units.get(id)
+  if (!request) {
+    request = loaders[id]()
+    units.set(id, request)
+    void audioScopes.load('live/' + id).catch(() => { /* AudioScope handles recovery */ })
+  }
+  return request
+}
+
 const statusFilters: { value: 'all' | LiveStatus; label: string }[] = [
   { value: 'all', label: '全部' }, { value: 'new', label: '未标记' },
   { value: 'review', label: '要復習' }, { value: 'mastered', label: '習得済み' },
@@ -23,7 +43,7 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
   query: string; composing: boolean; onClear: () => void
   searchTarget: (LiveSearchResult & { token: number }) | null; onTargetLocated: () => void
 }) {
-  const [unitId, setUnitId] = useState(() => liveUnitFromSearch(window.location.search).id)
+  const [unitId, setUnitId] = useState(() => searchTarget?.unitId ?? currentUnitId())
   const locatedTargetRef = useRef<number | null>(null)
   const highlight = useCallback((text: string) => <SearchHighlight text={text} query={query} />, [query])
   const [groupId, setGroupId] = useState('all')
@@ -31,8 +51,8 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
   const [filter, setFilter] = useState<'all' | LiveStatus>('all')
   const [progress, setProgress, storage] = useLocalStorage(liveProgressKey, initialLiveProgress, decodeLiveProgress)
   useEffect(() => { stopAudio() }, [unitId, groupId, category, filter, query])
-  const unit = liveUnits.find(item => item.id === unitId) ?? liveUnits[0]
-  const mangaGalleries = getLiveMangaGalleries(unit)
+  const unit = use(loadUnit(unitId))
+  const mangaGalleries = unit.manga ? [unit.manga].flat() : []
   const groups = unit.groups
   const entries = groups.reduce((sum, group) => sum + group.entries.length, 0)
   const mastered = groups.filter(group => progress.groups[group.id] === 'mastered').length
@@ -42,13 +62,13 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
     && matchesLiveGroup(group, query))
   const resetFilters = () => { onClear(); setGroupId('all'); setFilter('all'); setCategory('all') }
   const chooseUnit = (id: string) => { setUnitId(id); resetFilters() }
-  const toggleStatus = (id: string, next: LiveStatus) => setProgress(prev => ({ version: 1,
-    groups: { ...prev.groups, [id]: prev.groups[id] === next ? 'new' : next } }))
+  const toggleStatus = useCallback((id: string, next: LiveStatus) => setProgress(prev => ({ version: 1,
+    groups: { ...prev.groups, [id]: prev.groups[id] === next ? 'new' : next } })), [setProgress])
 
   useEffect(() => {
     const restoreLocation = () => {
       if (window.location.hash !== '#live-reactions') return
-      setUnitId(liveUnitFromSearch(window.location.search).id)
+      setUnitId(currentUnitId())
       setGroupId('all'); setCategory('all'); setFilter('all')
     }
     window.addEventListener('popstate', restoreLocation)
@@ -135,24 +155,35 @@ export default function LiveReactions({ query, composing, onClear, searchTarget,
       {visible.map(group => {
         const index = groups.indexOf(group)
         const status = progress.groups[group.id] ?? 'new'
-        const source = getVisibleLiveSource(group)
-        return <article className="live-group-card" key={group.id} data-live-group={group.id} data-category={group.category} aria-labelledby={`${group.id}-title`}>
-          <header className="live-group-heading"><span className="live-group-number">{String(index + 1).padStart(2, '0')}</span><div><h2 id={`${group.id}-title`}>{highlight(group.title)}</h2><p>{highlight(group.subtitle)}</p><span className="live-category-caption">{liveCategories.find(item => item.id === group.category)?.label}{group.supplement ? ' · 补充辨析' : ''}</span></div><span className="tag">{group.entries.length} 条</span></header>
-          {source ? <blockquote className="live-source-quote"><div>{source.kind === 'manga' ? `漫画原句 · ${source.label}` : source.label}</div><p lang="ja">{source.readAloud === false ? highlight(source.quote) : <SentenceAudio text={source.quote} renderText={highlight} />}</p><p lang="zh-CN">{highlight(source.translation)}</p></blockquote> : null}
-          <dl className="live-entries">{group.entries.map(item => <div className="live-entry" key={item.id}>
-            <dt><strong lang="ja">{highlight(item.expression)}</strong>{item.reading !== item.expression ? <span className="live-reading" lang="ja">{highlight(item.reading)}</span> : null}<AudioButton text={item.expression} speechText={item.reading} /></dt>
-            <dd><p lang="zh-CN">{highlight(item.meaning)}</p>{item.note ? <p className="live-entry-note" lang="zh-CN">{highlight(item.note)}</p> : null}</dd>
-          </div>)}</dl>
-          <div className="live-group-detail">
-            <div className="live-points"><h3>用法与辨析</h3>{group.points.map(point => <p key={point}>{highlight(point)}</p>)}</div>
-            <div className="live-examples"><h3>{group.source ? '学习例句 · 日中对照' : '例句 · 日中对照'}</h3>{group.examples.map(example => <div className="example-box" key={example.id}><p lang="ja"><SentenceAudio text={example.japanese} renderText={highlight} /></p><span lang="zh-CN">{highlight(example.chinese)}</span></div>)}</div>
-          </div>
-          <div className="live-card-footer"><span>{status === 'mastered' ? '已标记掌握' : status === 'review' ? '已加入本页复习' : '尚未标记'}</span><div className="status-actions" role="group" aria-label={`${group.title}的学习状态`}>
-            <button className={status === 'review' ? 'status-btn active review' : 'status-btn'} aria-pressed={status === 'review'} onClick={() => toggleStatus(group.id, 'review')}>要復習</button>
-            <button className={status === 'mastered' ? 'status-btn active mastered' : 'status-btn'} aria-pressed={status === 'mastered'} onClick={() => toggleStatus(group.id, 'mastered')}>習得済み</button>
-          </div></div>
-        </article>
+        return <LiveGroupCard key={group.id} group={group} index={index} status={status}
+          highlight={highlight} toggleStatus={toggleStatus} />
       })}
     </div>}
   </section></AudioScope>
 }
+
+const LiveGroupCard = memo(function LiveGroupCard({ group, index, status, highlight, toggleStatus }: {
+  group: LiveUnitGroup
+  index: number
+  status: LiveStatus
+  highlight: (text: string) => React.ReactNode
+  toggleStatus: (id: string, next: LiveStatus) => void
+}) {
+  const source = getVisibleLiveSource(group)
+  return <article className="live-group-card" data-live-group={group.id} data-category={group.category} aria-labelledby={`${group.id}-title`}>
+    <header className="live-group-heading"><span className="live-group-number">{String(index + 1).padStart(2, '0')}</span><div><h2 id={`${group.id}-title`}>{highlight(group.title)}</h2><p>{highlight(group.subtitle)}</p><span className="live-category-caption">{liveCategories.find(item => item.id === group.category)?.label}{group.supplement ? ' · 补充辨析' : ''}</span></div><span className="tag">{group.entries.length} 条</span></header>
+    {source ? <blockquote className="live-source-quote"><div>{source.kind === 'manga' ? `漫画原句 · ${source.label}` : source.label}</div><p lang="ja">{source.readAloud === false ? highlight(source.quote) : <SentenceAudio text={source.quote} renderText={highlight} />}</p><p lang="zh-CN">{highlight(source.translation)}</p></blockquote> : null}
+    <dl className="live-entries">{group.entries.map(item => <div className="live-entry" key={item.id}>
+      <dt><strong lang="ja">{highlight(item.expression)}</strong>{item.reading !== item.expression ? <span className="live-reading" lang="ja">{highlight(item.reading)}</span> : null}<AudioButton text={item.expression} speechText={item.reading} /></dt>
+      <dd><p lang="zh-CN">{highlight(item.meaning)}</p>{item.note ? <p className="live-entry-note" lang="zh-CN">{highlight(item.note)}</p> : null}</dd>
+    </div>)}</dl>
+    <div className="live-group-detail">
+      <div className="live-points"><h3>用法与辨析</h3>{group.points.map(point => <p key={point}>{highlight(point)}</p>)}</div>
+      <div className="live-examples"><h3>{group.source ? '学习例句 · 日中对照' : '例句 · 日中对照'}</h3>{group.examples.map(example => <div className="example-box" key={example.id}><p lang="ja"><SentenceAudio text={example.japanese} renderText={highlight} /></p><span lang="zh-CN">{highlight(example.chinese)}</span></div>)}</div>
+    </div>
+    <div className="live-card-footer"><span>{status === 'mastered' ? '已标记掌握' : status === 'review' ? '已加入本页复习' : '尚未标记'}</span><div className="status-actions" role="group" aria-label={`${group.title}的学习状态`}>
+      <button className={status === 'review' ? 'status-btn active review' : 'status-btn'} aria-pressed={status === 'review'} onClick={() => toggleStatus(group.id, 'review')}>要復習</button>
+      <button className={status === 'mastered' ? 'status-btn active mastered' : 'status-btn'} aria-pressed={status === 'mastered'} onClick={() => toggleStatus(group.id, 'mastered')}>習得済み</button>
+    </div></div>
+  </article>
+})
