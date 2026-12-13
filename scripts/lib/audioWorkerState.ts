@@ -72,7 +72,7 @@ export function mergeUploadedRecordings(catalog: Catalog, manifest: Manifest, in
     // records (including R2 reuse and retired content) retain their original values.
     nextManifest.clips[entry.id] = { ...structuredClone(candidate), ...structuredClone(entry) }
     nextIndex.clips[entry.id] = candidate.duration
-    nextSources.clips[entry.id] = { provider: 'supabase', path: uploaded.path, sha256: uploaded.sha256,
+    nextSources.clips[entry.id] = { provider: 'r2', path: uploaded.path, sha256: uploaded.sha256,
       bytes: uploaded.bytes, duration: candidate.duration }
     added++
   }
@@ -87,9 +87,9 @@ export function mergeUploadedRecordings(catalog: Catalog, manifest: Manifest, in
   nextSources.summary = {
     total: hosted.length,
     reused: hosted.filter(([, clip]) => clip.provider === 'daily').length,
-    uploads: hosted.filter(([, clip]) => clip.provider === 'supabase').length,
+    uploads: hosted.filter(([, clip]) => clip.provider === 'r2').length,
     savedBytes: hosted.filter(([, clip]) => clip.provider === 'daily').reduce((sum, [id]) => sum + nextManifest.clips[id].bytes, 0),
-    uploadBytes: hosted.filter(([, clip]) => clip.provider === 'supabase').reduce((sum, [, clip]) => sum + clip.bytes, 0),
+    uploadBytes: hosted.filter(([, clip]) => clip.provider === 'r2').reduce((sum, [, clip]) => sum + clip.bytes, 0),
   }
   if (added) {
     if (!Number.isFinite(Date.parse(now))) throw new Error('Audio verification time is invalid')

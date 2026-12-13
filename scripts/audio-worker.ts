@@ -107,7 +107,7 @@ export async function cleanupPublishedCache(work: string, manifest: Manifest, so
   const path = join(work, 'morioki-normal')
   const directory = lstatSync(path, { throwIfNoEntry: false })
   if (!directory) return { moved: 0 }
-  if (!directory.isDirectory() || !manifest.complete || !sources.complete || sources.providers.supabase !== AUDIO_PUBLIC_BASE
+  if (!directory.isDirectory() || !manifest.complete || !sources.complete || sources.providers.r2 !== AUDIO_PUBLIC_BASE
     || !/^[a-f0-9]{40}$/.test(options.commit)) throw new Error('Cache cleanup requires the exact published audio snapshot')
   const items: { id: string; name: string; sha256: string; bytes: number; dev: number; ino: number; mtimeMs: number }[] = []
   for (const name of readdirSync(path)) {
@@ -115,7 +115,7 @@ export async function cleanupPublishedCache(work: string, manifest: Manifest, so
     const id = /^([a-f0-9]{16})\.mp3$/.exec(name)?.[1]
     if (!id) continue
     const clip = manifest.clips[id], hosted = sources.clips[id]
-    if (!clip || hosted?.provider !== 'supabase' || hosted.bytes !== clip.bytes || hosted.sha256 !== clip.sha256
+    if (!clip || hosted?.provider !== 'r2' || hosted.bytes !== clip.bytes || hosted.sha256 !== clip.sha256
       || hosted.path !== `morioki-normal/${id}--${clip.sha256}.mp3`) continue
     const file = join(path, name), stat = lstatSync(file)
     if (!stat.isFile() || stat.nlink !== 1 || stat.size !== clip.bytes
@@ -484,7 +484,7 @@ export async function audioWorker(repair?: AudioRepair) {
         await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4', '--verified-uploads', reusePath], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: Math.min(20 * 60_000, windowDeadline - Date.now()) })
         candidate = readJson(candidatePath) as Manifest
       }
-      const helper = join(root, 'bin/n1-audio-keychain')
+      const helper = join(root, 'bin/n1-r2-keychain')
       let token: string | undefined
       const getToken = async () => token ??= await run(helper, ['get'])
       phase('uploading', { pendingClips: remaining.length })

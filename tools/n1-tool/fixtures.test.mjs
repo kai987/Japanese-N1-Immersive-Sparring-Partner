@@ -20,7 +20,7 @@ const ref = 'live/test/source/0'
 const entry = { id: audioId('𠮷野家😀 ｶﾞ'), text: normalizeAudioText('𠮷野家😀 ｶﾞ'), label: '語', references: [ref] }
 const clip = { ...entry, bytes: file.length, duration: 1, rms: 0.02, sha256: digest }
 const record = {
-  provider: 'supabase',
+  provider: 'r2',
   bytes: clip.bytes,
   duration: clip.duration,
   sha256: digest,
@@ -45,7 +45,7 @@ const fixtures = {
     complete: true,
     verifiedAt: '2026-11-22T00:00:00Z',
     sharedSource: { commit: 'a'.repeat(40) },
-    providers: { supabase: 'https://example.org/media/' },
+    providers: { r2: 'https://example.org/media/' },
     clips: { [entry.id]: record },
     summary: { total: 1, reused: 0, uploads: 1, savedBytes: 0, uploadBytes: file.length }
   }

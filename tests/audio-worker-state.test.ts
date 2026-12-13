@@ -20,10 +20,10 @@ function fixture() {
   const index: AudioIndex = { version: 1, voice: { ...audioVoice }, clips: Object.fromEntries(oldClips.map(item => [item.id, item.duration])) }
   const sources: AudioSources = { version: 1, voice: { ...audioVoice }, modelVersion: '1.0.0', complete: true, verifiedAt: oldTime,
     sharedSource: { repository: 'https://github.com/kai987/japan-it-ai-daily', commit: upstreamCommit },
-    providers: { daily: 'https://daily.example/', supabase: 'https://storage.example/storage/v1/object/public/n1-audio/' },
+    providers: { daily: 'https://daily.example/', r2: 'https://storage.example/' },
     summary: { total: 3, reused: 1, uploads: 2, savedBytes: 1024, uploadBytes: 2048 },
     clips: Object.fromEntries(oldClips.map(item => [item.id, {
-      provider: item.id === shared.id ? 'daily' as const : 'supabase' as const,
+      provider: item.id === shared.id ? 'daily' as const : 'r2' as const,
       path: item.id === shared.id ? `japanese/2026-10-18/example-01--${sha}.mp3` : `morioki-normal/${item.id}--${sha}.mp3`,
       bytes: item.id === shared.id ? 1536 : item.bytes, duration: item.duration, sha256: item.sha256,
     }])) }
@@ -37,7 +37,7 @@ test('audio worker merges a complete verified upload batch and recomputes counts
   const { catalog, manifest, index, sources, candidate, verified } = fixture()
   const before = structuredClone({ catalog, manifest, index, sources, candidate, verified })
   const result = mergeUploadedRecordings(catalog, manifest, index, sources, candidate, verified, now)
-  assert.deepEqual(result.sources.clips[added.id], { provider: 'supabase', path: verified[added.id].path,
+  assert.deepEqual(result.sources.clips[added.id], { provider: 'r2', path: verified[added.id].path,
     sha256: nextSha, bytes: 1024, duration: 1.25 })
   assert.deepEqual(result.manifest.clips[added.id], clip(added, nextSha))
   assert.equal(result.index.clips[added.id], 1.25)

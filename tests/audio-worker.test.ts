@@ -152,8 +152,8 @@ test('cleanup requires the public bytes, then trashes only exact single-link pub
     symlinkSync(evidence, mp3(symlink))
     const covered = [published, shared, changed, symlink, reused]
     const manifest = { complete: true, clips: Object.fromEntries(covered.map(id => [id, { bytes: bytes.length, sha256 }])) } as unknown as Manifest
-    const sources = { complete: true, providers: { supabase: AUDIO_PUBLIC_BASE }, clips: Object.fromEntries(
-      covered.map(id => [id, { provider: id === reused ? 'daily' : 'supabase',
+    const sources = { complete: true, providers: { r2: AUDIO_PUBLIC_BASE }, clips: Object.fromEntries(
+      covered.map(id => [id, { provider: id === reused ? 'daily' : 'r2',
         path: `morioki-normal/${id}--${sha256}.mp3`, bytes: bytes.length, sha256 }]),
     ) } as unknown as AudioSources
     const options = { commit: '1'.repeat(40), trash, receipts: join(root, 'verification') }

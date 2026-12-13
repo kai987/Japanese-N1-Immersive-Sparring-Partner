@@ -16,9 +16,9 @@ const manifest: Manifest = { version: 1, voice: audioVoice, engineVersion: '1.1.
 const index = { version: 1, voice: audioVoice, clips: { [old.id]: 1 } }
 const sources: AudioSources = { version: 1, voice: audioVoice, modelVersion: '1.0.0', complete: true, verifiedAt: now,
   sharedSource: { repository: 'https://github.com/kai987/japan-it-ai-daily', commit },
-  providers: { daily: 'https://example.com/', supabase: 'https://example.com/storage/' },
+  providers: { daily: 'https://example.com/', r2: 'https://example.com/storage/' },
   summary: { total: 1, reused: 0, uploads: 1, uploadBytes: 1024, savedBytes: 0 },
-  clips: { [old.id]: { provider: 'supabase', path: `morioki-normal/${old.id}--${sha}.mp3`, sha256: sha, bytes: 1024, duration: 1 } } }
+  clips: { [old.id]: { provider: 'r2', path: `morioki-normal/${old.id}--${sha}.mp3`, sha256: sha, bytes: 1024, duration: 1 } } }
 const catalog = { version: 1, voice: audioVoice, lessonDates: ['2026-10-19', '2026-10-18'], entries: [old, shared, unique] }
 const verified = { [shared.id]: { candidate: { text: shared.text, path: `japanese/2026-10-19/example-01--${sha}.mp3`, sha256: sha, manifest: 'manifest.json', date: '2026-10-19' }, bytes: 2048, duration: 2, rms: .1 } }
 
@@ -60,8 +60,8 @@ old = {**entry, 'sha256': 'a'*64, 'bytes': 1024}
 with tempfile.TemporaryDirectory() as directory:
     path = pathlib.Path(directory) / 'deleted.mp3'
     assert module.reusable_clip(entry, old, path, True, {'a': {'provider': 'daily'}})
-    assert module.reusable_clip(entry, old, path, True, {'a': {'provider': 'supabase', 'sha256': 'a'*64, 'bytes': 1024}})
-    assert not module.reusable_clip(entry, old, path, True, {'a': {'provider': 'supabase', 'sha256': 'b'*64, 'bytes': 1024}})
+    assert module.reusable_clip(entry, old, path, True, {'a': {'provider': 'r2', 'sha256': 'a'*64, 'bytes': 1024}})
+    assert not module.reusable_clip(entry, old, path, True, {'a': {'provider': 'r2', 'sha256': 'b'*64, 'bytes': 1024}})
     assert not module.reusable_clip(entry, old, path, False, {'a': {'provider': 'daily'}})
     assert not module.reusable_clip({**entry, 'text': '変更しました。'}, old, path, True, {'a': {'provider': 'daily'}})
     assert not module.reusable_clip(entry, old, path, True, {})

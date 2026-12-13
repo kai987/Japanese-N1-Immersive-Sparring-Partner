@@ -113,7 +113,7 @@ function scopedFixture(change?: (files: Record<string, string>, audioPath: strin
   })
   const audioPath = 'assets/n1-audio-lesson-2026-09-18-fixture.json'
   fixture.files[audioPath] = JSON.stringify({ version: 1, scope: 'lesson/2026-09-18', clips: {
-    ['a'.repeat(16)]: { provider: 'supabase', path: 'morioki-normal/clip.mp3', duration: 1.5 },
+    ['a'.repeat(16)]: { provider: 'r2', path: 'morioki-normal/clip.mp3', duration: 1.5 },
   } })
   change?.(fixture.files, audioPath)
   fixture.manifest = createReleaseManifest({ ...fixture.manifest,

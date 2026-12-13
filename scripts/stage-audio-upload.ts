@@ -13,7 +13,7 @@ let staged = 0
 for (const clip of plan.uploads) {
   if (!/^[a-f0-9]{16}$/.test(clip.id) || clip.path !== `morioki-normal/${clip.id}--${clip.sha256}.mp3` || !/^[a-f0-9]{64}$/.test(clip.sha256)) throw new Error('Unsafe or inconsistent audio upload path')
   const published = audioSources.complete && audioSources.clips[clip.id]
-  if (published && published.provider === 'supabase' && published.path === clip.path && published.sha256 === clip.sha256 && published.bytes === clip.bytes) continue
+  if (published && published.provider === 'r2' && published.path === clip.path && published.sha256 === clip.sha256 && published.bytes === clip.bytes) continue
   const source = new URL(`../public/audio/morioki-normal/${clip.id}.mp3`, import.meta.url)
   const bytes = readFileSync(source)
   if (bytes.length !== clip.bytes || createHash('sha256').update(bytes).digest('hex') !== clip.sha256) throw new Error(`Audio changed since the upload plan: ${clip.id}`)

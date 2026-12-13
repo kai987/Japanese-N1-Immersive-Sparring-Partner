@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { AUDIO_PUBLIC_BASE, AUDIO_UPLOAD_ENDPOINT } from '../scripts/lib/audioUpload.ts'
 import { dailyCandidates } from '../scripts/plan-audio-storage.ts'
 import { audioId, audioVoice } from '../src/lib/audioText.ts'
 import { audioPlaybackUrl, audioSources } from '../src/lib/audioSources.ts'
@@ -28,9 +29,18 @@ test('historical reviews and unsafe or unversioned paths are not guessed as reus
   assert.equal(dailyCandidates({ ...manifest, items: [{ ...manifest.items[0], word: '../vocab.mp3', exampleSha256: undefined }] }, source, '1.0.0').length, 0)
 })
 test('published playback URLs use the selected provider and remain independent of the Pages base path', () => {
-  for (const provider of ['daily', 'supabase'] as const) {
+  for (const provider of ['daily', 'r2'] as const) {
     const entry = Object.entries(audioSources.clips).find(([, clip]) => clip.provider === provider)
     assert.ok(entry)
     assert.equal(audioPlaybackUrl(entry[0], '/nested-site/'), new URL(entry[1].path, audioSources.providers[provider]).href)
+  }
+})
+
+test('playback and unattended uploads use the same N1 Worker, independent of the daily bucket', () => {
+  assert.equal(audioSources.providers.r2, AUDIO_PUBLIC_BASE)
+  assert.equal(AUDIO_UPLOAD_ENDPOINT, new URL('upload', AUDIO_PUBLIC_BASE).href)
+  assert.notEqual(audioSources.providers.daily, AUDIO_PUBLIC_BASE)
+  for (const [id, clip] of Object.entries(audioSources.clips)) {
+    if (clip.provider === 'r2') assert.equal(audioPlaybackUrl(id), AUDIO_PUBLIC_BASE + 'morioki-normal/' + id + '--' + clip.sha256 + '.mp3')
   }
 })

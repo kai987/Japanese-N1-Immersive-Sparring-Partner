@@ -71,7 +71,7 @@ test('an audio load failure offers retry and successfully reloads the same recor
   await expect(page.locator('.audio-play-error')).toHaveCount(0)
 })
 
-test('unique compound audio plays from Supabase while shared daily vocabulary uses R2', async ({ page }) => {
+test('unique compound audio plays from R2 while shared daily vocabulary uses R2', async ({ page }) => {
   // The IT snapshot can replace vocabulary cards in a previously recorded lesson.
   const fixture = lessons
     .filter(lesson => recordedDates.has(lesson.date))
@@ -85,8 +85,8 @@ test('unique compound audio plays from Supabase while shared daily vocabulary us
   const shared = await playRecording(page, sharedWord)
   expect(shared.source).toMatch(/^https:\/\/pub-[a-f0-9]+\.r2\.dev\//)
   await page.getByRole('navigation', { name: 'メインナビゲーション', exact: true }).getByRole('button', { name: '複合動詞', exact: true }).click()
-  const unique = await playRecording(page, page.locator('.compound-word-card .audio-play-button[data-audio-provider="supabase"]').first())
-  expect(unique.source).toMatch(/^https:\/\/flpmblfscgcbrprwwckz\.supabase\.co\/storage\/v1\/object\/public\/n1-audio\//)
+  const unique = await playRecording(page, page.locator('.compound-word-card .audio-play-button[data-audio-provider="r2"]').first())
+  expect(unique.source.startsWith('https://n1-audio-r2.kai987.workers.dev/morioki-normal/')).toBe(true)
 })
 
 test('short real playback remains provable after natural completion without reusing earlier clicks', async ({ page }) => {

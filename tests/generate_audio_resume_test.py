@@ -42,7 +42,7 @@ class GenerationResumeTests(unittest.TestCase):
         self.index = {'version': 1, 'voice': VOICE, 'clips': {ENTRY['id']: 1.5}}
         self.sources = {'complete': True, 'verifiedAt': '2026-10-18T00:00:00Z',
             'voice': VOICE, 'modelVersion': '1.0.0', 'clips': {
-                ENTRY['id']: {'provider': 'supabase', 'sha256': self.clip['sha256'], 'bytes': 1024}}}
+                ENTRY['id']: {'provider': 'r2', 'sha256': self.clip['sha256'], 'bytes': 1024}}}
         self.plan_path = self.root / 'frozen-plan.json'
         self.plan_path.write_text(json.dumps(PLAN), encoding='utf-8')
         self.published = {

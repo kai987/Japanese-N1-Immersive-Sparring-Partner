@@ -24,10 +24,10 @@ function fixture() {
   const index = { version: 1, voice: audioVoice, clips: { [oldLive.id]: 1, [oldCompound.id]: 1 } }
   const sources: AudioSources = { version: 1, voice: audioVoice, modelVersion: '1.0.0', complete: true, verifiedAt: before,
     sharedSource: { repository: 'https://github.com/kai987/japan-it-ai-daily', commit },
-    providers: { daily: 'https://daily.example/', supabase: 'https://storage.example/' },
+    providers: { daily: 'https://daily.example/', r2: 'https://storage.example/' },
     summary: { total: 2, reused: 0, uploads: 2, savedBytes: 0, uploadBytes: 2048 },
     clips: Object.fromEntries([oldLive, oldCompound].map(entry => [entry.id, {
-      provider: 'supabase' as const, path: `morioki-normal/${entry.id}--${sha}.mp3`, sha256: sha, bytes: 1024, duration: 1,
+      provider: 'r2' as const, path: `morioki-normal/${entry.id}--${sha}.mp3`, sha256: sha, bytes: 1024, duration: 1,
     }])) }
   const catalog = { version: 1, voice: audioVoice, lessonDates: ['2026-10-29'], entries: [oldLive, oldCompound, newLive] }
   const pending = { version: 1, voice: audioVoice, requiredClips: 3, pendingClips: 1, incompleteLessonDates: [], entries: [newLive] }

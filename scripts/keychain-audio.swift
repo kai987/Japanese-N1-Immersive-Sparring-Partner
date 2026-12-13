@@ -4,9 +4,9 @@ import Foundation
 import Security
 import CryptoKit
 
-private let service = "dev.kai987.n1-audio-upload.flpmblfscgcbrprwwckz"
+private let service = "dev.kai987.n1-audio-upload.r2"
 private let account = "n1-audio-worker"
-private let label = "N1 Audio Upload (n1-audio only)"
+private let label = "N1 R2 Upload (n1-audio only)"
 
 private struct HelperError: Error {
     let message: String

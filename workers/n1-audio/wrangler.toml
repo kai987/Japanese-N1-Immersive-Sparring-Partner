@@ -1,0 +1,9 @@
+name = "n1-audio-r2"
+main = "worker.mjs"
+compatibility_date = "2026-12-13"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "AUDIO"
+bucket_name = "n1-audio"

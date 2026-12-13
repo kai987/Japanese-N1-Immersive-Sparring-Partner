@@ -157,18 +157,15 @@ test('incorrect local bytes or SHA-256 never reach the upload endpoint', async t
   assert.equal(network.calls.length, 1)
 })
 
-test('only an explicit Storage not_found response permits upload after HTTP 400', async t => {
+test('HTTP 400 never authorizes a Worker upload, even with a legacy missing-object payload', async t => {
   const filename = await localAudio(t)
-  const network = scriptedFetch([
-    Response.json({ statusCode: '404', error: 'not_found', message: 'Object not found' }, { status: 400 }),
-    new Response('{}', { status: 200 }),
-    new Response(mp3),
-  ])
-  assert.equal((await ensureAudioUploaded(clip, filename, { fetch: network.fetch, getToken: async () => 'private-token' })).verified, true)
-  const rejected = scriptedFetch([Response.json({ message: 'not found', error: 'permission_denied' }, { status: 400 })])
-  await assert.rejects(ensureAudioUploaded(clip, filename, { fetch: rejected.fetch, getToken: async () => 'unused' }),
-    (error: unknown) => error instanceof AudioUploadError && error.status === 400 && !error.retryable)
-  assert.equal(rejected.calls.length, 1)
+  for (const error of ['not_found', 'permission_denied']) {
+    const network = scriptedFetch([Response.json({ statusCode: '404', error, message: 'Object not found' }, { status: 400 })])
+    await assert.rejects(ensureAudioUploaded(clip, filename, {
+      fetch: network.fetch, getToken: async () => assert.fail('Do not read a credential after a failed GET'),
+    }), (failure: unknown) => failure instanceof AudioUploadError && failure.status === 400 && !failure.retryable)
+    assert.equal(network.calls.length, 1)
+  }
 })
 
 test('unsafe identifiers, oversize objects and non-MP3 bytes fail before upload', async t => {

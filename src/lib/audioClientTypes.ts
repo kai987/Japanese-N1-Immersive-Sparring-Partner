@@ -1,11 +1,11 @@
 import { audioRelativePath } from './audioText.ts'
 
-export type ClientRecording = { provider: 'daily' | 'supabase' | 'local'; path: string; duration: number }
+export type ClientRecording = { provider: 'daily' | 'r2' | 'local'; path: string; duration: number }
 export interface ClientAudioIndex {
   version: 1
   complete: boolean
   verifiedAt?: string
-  providers: { daily: string; supabase: string }
+  providers: { daily: string; r2: string }
   clips: Record<string, ClientRecording>
   pendingClips: number
   pendingByLiveUnit: Record<string, number>

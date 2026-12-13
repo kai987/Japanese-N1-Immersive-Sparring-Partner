@@ -39,7 +39,7 @@ export function createBrowserAudio() {
   const sources = read('src/data/audio-sources.json')
   const index = read('src/data/audio-index.json')
   const pending = read('src/data/audio-pending.json')
-  const clips: Record<string, { provider: 'daily' | 'supabase' | 'local'; path: string; duration: number }> = {}
+  const clips: Record<string, { provider: 'daily' | 'r2' | 'local'; path: string; duration: number }> = {}
   for (const [id, duration] of Object.entries(index.clips)) {
     const recording = sources.complete ? sources.clips[id] : undefined
     clips[id] = recording ? { provider: recording.provider, path: recording.path, duration: recording.duration }

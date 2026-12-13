@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { AUDIO_PUBLIC_BASE } from './lib/audioUpload.ts'
 import { collectAudio } from './collect-audio.ts'
 import { audioId, audioRelativePath, audioVoice } from '../src/lib/audioText.ts'
 import { audioSources, type AudioSources } from '../src/lib/audioSources.ts'
@@ -13,6 +14,7 @@ export function validateAudioSources(manifest: Manifest, sources: AudioSources, 
   if (sources.version !== 1 || JSON.stringify(sources.voice) !== JSON.stringify(manifest.voice) || sources.modelVersion !== manifest.modelVersion) throw new Error('Hosted audio voice/model differs from the verified recordings')
   if (requirePublished && (!sources.complete || !sources.verifiedAt || !Number.isFinite(Date.parse(sources.verifiedAt)))) throw new Error('Hosted audio has not completed remote verification')
   if (!/^[a-f0-9]{40}$/.test(sources.sharedSource.commit)) throw new Error('Shared daily audio must reference an immutable source commit')
+  if (!sources.providers.daily || !sources.providers.r2) throw new Error('Missing daily or R2 audio base')
   for (const base of Object.values(sources.providers)) {
     const url = new URL(base)
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.endsWith('/')) throw new Error('Hosted audio must use public HTTPS base URLs without embedded credentials')
@@ -23,8 +25,8 @@ export function validateAudioSources(manifest: Manifest, sources: AudioSources, 
   for (const [id, recording] of clips) {
     const original = manifest.clips[id]
     if (!original || !/^[a-f0-9]{64}$/.test(recording.sha256) || !Number.isSafeInteger(recording.bytes) || recording.bytes < 512 || !Number.isFinite(recording.duration) || recording.duration < .12) throw new Error(`Invalid hosted audio metadata: ${id}`)
-    if (recording.provider === 'supabase') {
-      if (recording.path !== `morioki-normal/${id}--${original.sha256}.mp3` || recording.sha256 !== original.sha256 || recording.bytes !== original.bytes || recording.duration !== original.duration) throw new Error(`Supabase recording differs from the verified local file: ${id}`)
+    if (recording.provider === 'r2') {
+      if (recording.path !== `morioki-normal/${id}--${original.sha256}.mp3` || recording.sha256 !== original.sha256 || recording.bytes !== original.bytes || recording.duration !== original.duration) throw new Error(`R2 recording differs from the verified local file: ${id}`)
       uploads++; uploadBytes += recording.bytes
     } else if (recording.provider === 'daily') {
       if (!/^japanese\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9_-]+--[a-f0-9]{64}\.mp3$/.test(recording.path) || !recording.path.endsWith(`--${recording.sha256}.mp3`)) throw new Error(`Daily audio must use an immutable byte-hash URL: ${id}`)
@@ -44,7 +46,10 @@ export function validateAudio({ allowIncomplete = false, requireCurrent = false,
   if (manifest.complete !== (clips.length === manifest.expectedClips)) throw new Error('Audio completion metadata is inconsistent')
   if (!allowIncomplete && !manifest.complete) throw new Error(`Audio generation is incomplete: ${clips.length}/${manifest.expectedClips}`)
   if (Object.keys(index.clips).length !== clips.length) throw new Error('Client audio index and manifest differ')
-  if (audioSources.complete) validateAudioSources(manifest, audioSources)
+  if (audioSources.complete) {
+    validateAudioSources(manifest, audioSources)
+    if (audioSources.providers.r2 !== AUDIO_PUBLIC_BASE) throw new Error('N1 playback and upload destinations disagree')
+  }
   let bytes = 0
   for (const [id, clip] of clips) {
     if (!/^[0-9a-f]{16}$/.test(id) || clip.id !== id || audioId(clip.text) !== id) throw new Error(`Audio text/ID mismatch: ${id}`)

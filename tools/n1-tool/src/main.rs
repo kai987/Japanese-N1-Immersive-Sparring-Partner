@@ -282,7 +282,7 @@ fn validate_sources(m: &Manifest, s: &Sources) -> Result<()> {
                     .checked_add(clip.bytes)
                     .context("saved byte total overflow")?;
             }
-            "supabase" => {
+            "r2" => {
                 ensure!(
                     h.path == format!("morioki-normal/{id}--{}.mp3", clip.sha256)
                         && h.sha256 == clip.sha256

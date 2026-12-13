@@ -9,7 +9,7 @@
 - 発話・参照元・音量・長さ・SHA-256は `public/audio/manifest.json`、画面用索引は `src/data/audio-index.json`、公開先は `src/data/audio-sources.json`、未収録内容は `src/data/audio-pending.json` に記録します。
 - 音声のライセンスは `public/audio/morioki-license.txt` に収録しています。マニフェストとライセンスは保持します。
 
-通常ワーカーと前景修復は、正確な公開コミットのPages・再生検証後に、公開済みSupabaseオブジェクトを再取得してローカルMP3とサイズ・SHA-256を照合します。一致する単一リンクのワーカーキャッシュだけをmacOSのゴミ箱に移し、復元記録を `verification/cache-cleanup/` に残します。ハードリンク、未公開候補、サイドカー、進捗、アップロード証明、クラウドの音声は保持します。ゴミ箱を空にする処理はありません。
+通常ワーカーと前景修復は、正確な公開コミットのPages・再生検証後に、Workerで公開したR2オブジェクトを再取得してローカルMP3とサイズ・SHA-256を照合します。一致する単一リンクのワーカーキャッシュだけをmacOSのゴミ箱に移し、復元記録を `verification/cache-cleanup/` に残します。ハードリンク、未公開候補、サイドカー、進捗、アップロード証明、クラウドの音声は保持します。ゴミ箱を空にする処理はありません。
 
 ## 公開音声の検証
 
@@ -18,7 +18,7 @@
 npm run audio:validate
 # 新しい教材が処理待ちの間、既に公開されたスナップショットを検証
 npm run audio:validate -- --snapshot
-# R2とSupabase上の全公開音声のサイズ・SHA-256を検証
+# 日報用とN1用の両方のR2上の全公開音声のサイズ・SHA-256を検証
 npm run audio:validate:remote
 # 旧ローカルキャッシュのファイルも必須にして検証
 npm run audio:validate -- --local
@@ -47,15 +47,15 @@ npm run audio:generate
 # 日報リポジトリでfetchした固定コミットの索引と、公開音声の全バイトを照合
 npm run audio:dedupe -- --daily-repo /path/to/japan-it-ai-daily --ref FULL_SUCCESSFUL_R2_COMMIT --verify
 npm run audio:stage -- /tmp/n1-audio-storage-plan.json
-# 出力フォルダ内のMP3だけを Supabase n1-audio/morioki-normal/ にアップロード
+# 出力フォルダ内のMP3だけを Worker経由でR2の n1-audio/morioki-normal/ にアップロード
 # 全ファイルの公開バイトを検証した後にのみ、再生先索引を原子的に更新
 npm run audio:publish -- --plan /tmp/n1-audio-storage-plan.json
 npm run audio:validate:remote
 ```
 
-`FULL_SUCCESSFUL_R2_COMMIT` は実際に成功を検証した上流R2ワークフローの完全なコミットSHAに置き換えます。発話全文・話者・モデル・語速が一致する音声は既存R2ファイルを共有し、残りを既存Supabaseプロジェクトの公開 `n1-audio` バケットへ配置します。ファイル名にはバイト列のSHA-256を含めるため、日報側の再生成後も参照先は変わりません。既存の日報・面接音声は移動しません。
+`FULL_SUCCESSFUL_R2_COMMIT` は実際に成功を検証した上流R2ワークフローの完全なコミットSHAに置き換えます。発話全文・話者・モデル・語速が一致する音声は既存R2ファイルを共有し、残りをWorkerを通じて非公開のR2 `n1-audio` バケットへ配置します。ファイル名にはバイト列のSHA-256を含めるため、日報側の再生成後も参照先は変わりません。既存の日報・面接音声は移動しません。
 
-旧手動移行では管理画面からアップロードできますが、日次の自動処理は管理ログインを使いません。秘密キーをフロントエンドやリポジトリに保存せず、一般ユーザー向けのアップロード権限も追加しません。公開先の索引更新後は、通常の検証・ビルド・Pages・実際の再生まで確認します。
+N1音声は[専用Worker](../workers/n1-audio/README.md)に送ります。旧Supabaseの音声と認証情報は切り戻し用に保持し、通常の更新先には使いません。秘密キーをフロントエンドやリポジトリに保存せず、一般ユーザー向けのアップロード権限も追加しません。公開先の索引更新後は、通常の検証・ビルド・Pages・実際の再生まで確認します。
 
 ## 明示的な一回限りの音声修復
 

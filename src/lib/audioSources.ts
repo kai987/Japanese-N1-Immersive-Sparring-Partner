@@ -1,12 +1,12 @@
 import sources from '../data/audio-sources.json' with { type: 'json' }
 import { audioRelativePath } from './audioText.ts'
 
-export type HostedRecording = { provider: 'daily' | 'supabase'; path: string; sha256: string; bytes: number; duration: number }
+export type HostedRecording = { provider: 'daily' | 'r2'; path: string; sha256: string; bytes: number; duration: number }
 export type AudioSources = {
   version: number; complete: boolean; verifiedAt?: string
   voice: Record<string, string | number>; modelVersion: string
   sharedSource: { repository: string; commit: string }
-  providers: { daily: string; supabase: string }
+  providers: { daily: string; r2: string }
   summary: { total: number; reused: number; uploads: number; savedBytes: number; uploadBytes: number }
   clips: Record<string, HostedRecording>
 }

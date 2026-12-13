@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { setTimeout as delay } from 'node:timers/promises'
 
-export const AUDIO_UPLOAD_ENDPOINT = 'https://flpmblfscgcbrprwwckz.supabase.co/functions/v1/n1-audio-upload'
-export const AUDIO_PUBLIC_BASE = 'https://flpmblfscgcbrprwwckz.supabase.co/storage/v1/object/public/n1-audio/'
+export const AUDIO_PUBLIC_BASE = 'https://n1-audio-r2.kai987.workers.dev/'
+export const AUDIO_UPLOAD_ENDPOINT = new URL('upload', AUDIO_PUBLIC_BASE).href
 const MAX_AUDIO_BYTES = 1024 * 1024
 
 export interface UploadClip {
@@ -111,17 +111,6 @@ async function verifyOrUpload(clip: UploadClip, options: Omit<AudioUploadOptions
     if (response.status === 404) {
       await response.body?.cancel()
       return false
-    }
-    // Supabase Storage also represents an absent object as HTTP 400 with this explicit code.
-    if (response.status === 400) {
-      let missing = false
-      try {
-        const body: unknown = await response.json()
-        missing = !!body && typeof body === 'object'
-          && (('error' in body && body.error === 'not_found') || ('code' in body && body.code === 'not_found'))
-      } catch { /* A malformed or unrelated 400 must fail closed. */ }
-      if (missing) return false
-      throw httpError(400)
     }
     if (!response.ok) {
       await response.body?.cancel()

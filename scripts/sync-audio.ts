@@ -16,7 +16,7 @@ type VerifiedClip = { candidate: DailyCandidate; bytes: number; duration: number
 type Index = { version: number; voice: Manifest['voice']; clips: Record<string, number> }
 
 // Preserve verified recordings. A new lesson may be readable while its unique
-// sentences await local synthesis and a separately verified Supabase upload.
+// sentences await local synthesis and a separately verified R2 upload.
 export function mergeSharedAudio(catalog: Catalog, manifest: Manifest, index: Index, sources: AudioSources,
   verified: Record<string, VerifiedClip>, sourceCommit: string, now: string) {
   validateAudioSources(manifest, sources)
@@ -53,9 +53,9 @@ export function mergeSharedAudio(catalog: Catalog, manifest: Manifest, index: In
     nextSources.summary = {
       total: hosted.length,
       reused: hosted.filter(([, clip]) => clip.provider === 'daily').length,
-      uploads: hosted.filter(([, clip]) => clip.provider === 'supabase').length,
+      uploads: hosted.filter(([, clip]) => clip.provider === 'r2').length,
       savedBytes: hosted.filter(([, clip]) => clip.provider === 'daily').reduce((sum, [id]) => sum + nextManifest.clips[id].bytes, 0),
-      uploadBytes: hosted.filter(([, clip]) => clip.provider === 'supabase').reduce((sum, [, clip]) => sum + clip.bytes, 0),
+      uploadBytes: hosted.filter(([, clip]) => clip.provider === 'r2').reduce((sum, [, clip]) => sum + clip.bytes, 0),
     }
     for (const record of [nextManifest.clips, nextIndex.clips, nextSources.clips]) {
       const sorted = Object.entries(record).sort(([a], [b]) => a.localeCompare(b))

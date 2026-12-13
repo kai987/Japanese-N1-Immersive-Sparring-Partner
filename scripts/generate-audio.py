@@ -281,7 +281,7 @@ def main():
             old = cached.get('clips', {}).get(clip_id)
             if not old or proof.get('verified') is not True or proof.get('sha256') != old['sha256'] or proof.get('bytes') != old['bytes']:
                 raise RuntimeError(f'Verified upload no longer matches the cached recording: {clip_id}')
-            hosted_clips[clip_id] = {**proof, 'provider': 'supabase'}
+            hosted_clips[clip_id] = {**proof, 'provider': 'r2'}
     # An engine patch must not invalidate already verified speech made with the
     # same voice/model. A model change requires an explicit migration instead.
     same_model = previous.get('modelVersion') == actual['version']

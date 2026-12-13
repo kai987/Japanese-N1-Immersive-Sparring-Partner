@@ -1,3 +1,4 @@
+import { AUDIO_PUBLIC_BASE } from './lib/audioUpload.ts'
 import { readFileSync } from 'node:fs'
 import type { AudioSources, HostedRecording } from '../src/lib/audioSources.ts'
 import { saveManualAudioPublication, verifyManualAudioPublication } from './lib/manualAudioPublication.ts'
@@ -19,10 +20,10 @@ if (plan) {
     if (candidate.text !== manifest.clips[id]?.text) throw new Error(`Shared utterance differs from current content: ${id}`)
     clips[id] = { provider: 'daily', path: candidate.path, sha256: candidate.sha256, bytes: candidate.bytes, duration: candidate.duration }
   }
-  for (const clip of plan.uploads) clips[clip.id] = { provider: 'supabase', path: clip.path, sha256: clip.sha256, bytes: clip.bytes, duration: clip.duration }
+  for (const clip of plan.uploads) clips[clip.id] = { provider: 'r2', path: clip.path, sha256: clip.sha256, bytes: clip.bytes, duration: clip.duration }
   sources = { version: 1, complete: false, voice: manifest.voice, modelVersion: manifest.modelVersion,
     sharedSource: { repository: plan.sourceRepository, commit: plan.sourceCommit },
-    providers: { daily: plan.dailyBase, supabase: 'https://flpmblfscgcbrprwwckz.supabase.co/storage/v1/object/public/n1-audio/' },
+    providers: { daily: plan.dailyBase, r2: AUDIO_PUBLIC_BASE },
     summary: plan.summary, clips: Object.fromEntries(Object.entries(clips).sort(([a], [b]) => a.localeCompare(b))) }
 }
 const result = await verifyManualAudioPublication(manifest, sources, { publish, catalog: publish ? collectAudio() : undefined,

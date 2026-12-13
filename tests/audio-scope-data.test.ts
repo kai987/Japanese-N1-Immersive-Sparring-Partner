@@ -37,7 +37,7 @@ test('scope loaders request only selected metadata, share concurrent requests an
 })
 
 test('HTTP and invalid-payload failures clear the pending request so retry can recover', async () => {
-  const scope = 'compound/au', clip = { provider: 'supabase', path: 'morioki-normal/clip.mp3', duration: 1.5 }
+  const scope = 'compound/au', clip = { provider: 'r2', path: 'morioki-normal/clip.mp3', duration: 1.5 }
   const outcomes = [new Response('Unavailable', { status: 503 }),
     new Response(JSON.stringify({ version: 1, scope: 'compound/other', clips: {} })),
     new Response(JSON.stringify({ version: 1, scope, clips: { ['a'.repeat(16)]: { ...clip, duration: -1 } } })),

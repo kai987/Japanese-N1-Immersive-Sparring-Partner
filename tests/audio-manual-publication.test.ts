@@ -18,8 +18,8 @@ function fixture() {
     complete: true, expectedClips: 2, lessonDates: [], clips: { [old.id]: old, [added.id]: added }, nonLessonSnapshot: { [old.references[0]]: old.id } }
   const sources: AudioSources = { version: 1, voice: audioVoice, modelVersion: '1.0.0', complete: false,
     sharedSource: { repository: 'https://github.com/kai987/japan-it-ai-daily', commit: 'a'.repeat(40) },
-    providers: { daily: 'https://daily.example/', supabase: 'https://storage.example/' },
-    clips: Object.fromEntries([old, added].map(item => [item.id, { provider: 'supabase' as const, path: `morioki-normal/${item.id}--${sha256}.mp3`, sha256, bytes: data.length, duration: item.duration }])),
+    providers: { daily: 'https://daily.example/', r2: 'https://storage.example/' },
+    clips: Object.fromEntries([old, added].map(item => [item.id, { provider: 'r2' as const, path: `morioki-normal/${item.id}--${sha256}.mp3`, sha256, bytes: data.length, duration: item.duration }])),
     summary: { total: 2, reused: 0, uploads: 2, savedBytes: 0, uploadBytes: 2048 } }
   return { manifest, sources, old, added, data }
 }
