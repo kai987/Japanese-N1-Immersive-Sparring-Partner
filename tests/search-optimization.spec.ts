@@ -39,6 +39,10 @@ test('all matching notes are accessible with keyboard navigation on a narrow dar
     await expect(input).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   }
+  // Live rows can arrive before the lesson index. Wait for the expanded
+  // keyboard order and verify its last target before testing wrap-around.
+  await expect(results(page)).toHaveAttribute('aria-busy', 'false')
+  await expect(results(page).locator('.daily-search-result').last()).toHaveAttribute('data-search-target', target!)
   await input.press('ArrowUp')
   await expect(liveRows().last()).toHaveClass(/is-selected/)
   await input.press('Enter')
