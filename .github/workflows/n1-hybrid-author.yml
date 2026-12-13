@@ -1,0 +1,66 @@
+name: N1 hybrid author
+on:
+  push:
+    branches: [automation/n1-progress]
+    paths:
+      - '.github/n1-author/**'
+      - '.github/workflows/n1-hybrid-author.yml'
+      - 'runs/*/hybrid/start.json'
+      - 'runs/*/hybrid/resume-*.json'
+permissions:
+  contents: write
+concurrency:
+  group: n1-hybrid-author
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.repository == 'kai987/Japanese-N1-Immersive-Sparring-Partner' && github.ref == 'refs/heads/automation/n1-progress'
+    runs-on: ubuntu-24.04
+    environment: n1-api-author
+    timeout-minutes: 40
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          path: contract
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validate author and current project rules without any API credentials
+        run: |
+          set -euo pipefail
+          python3 -B .github/n1-author/test.py
+          node --check .github/n1-author/validate.mjs
+          cd contract
+          node --test scripts/n1-automation.test.mjs scripts/promote-n1-sources.test.mjs
+          npm run validate:content
+      - name: Identify single dated author intent
+        id: event
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t paths < <(git diff --name-only HEAD^ HEAD)
+          if [[ ${#paths[@]} == 1 && "${paths[0]}" =~ ^runs/[0-9]{4}-[0-9]{2}-[0-9]{2}/hybrid/(start|resume-[12])\.json$ ]]; then
+            echo "intent=${paths[0]}" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Code check only. No generation or source publication.'
+          fi
+      - name: Verify credential is configured without displaying it
+        env:
+          N1_OPENAI_API_KEY: ${{ secrets.N1_OPENAI_API_KEY }}
+        run: test -n "$N1_OPENAI_API_KEY"
+      - name: Generate and validate candidate with durable per-date accounting
+        if: steps.event.outputs.intent != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N1_OPENAI_API_KEY: ${{ secrets.N1_OPENAI_API_KEY }}
+          INTENT: ${{ steps.event.outputs.intent }}
+        run: python3 -B .github/n1-author/cloud.py "$INTENT"
