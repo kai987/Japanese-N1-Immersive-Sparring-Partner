@@ -1,7 +1,5 @@
 name: N1 weekday author dispatch
 on:
-  schedule:
-    - cron: '0 0 * * 1-5'
   workflow_dispatch:
     inputs:
       mode:
@@ -14,13 +12,13 @@ permissions:
   actions: write
 jobs:
   dispatch:
-    if: github.ref == 'refs/heads/main' && github.repository == 'kai987/Japanese-N1-Immersive-Sparring-Partner' && (github.event_name == 'workflow_dispatch' || vars.N1_AUTHOR_OWNER == 'standalone-v1')
+    if: github.ref == 'refs/heads/main' && github.repository == 'kai987/Japanese-N1-Immersive-Sparring-Partner' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - name: Hand off to existing branch-restricted N1 author
         env:
           GH_TOKEN: ${{ github.token }}
-          MODE: ${{ github.event_name == 'schedule' && 'live' || 'preview' }}
+          MODE: preview
         run: |
           set -eu
           day=$(TZ=Asia/Tokyo date +%F)

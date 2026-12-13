@@ -21,10 +21,10 @@ const githubRepository = 'kai987/Japanese-N1-Immersive-Sparring-Partner'
 const metadataPaths = ['public/audio/manifest.json', 'src/data/audio-index.json', 'src/data/audio-sources.json', 'src/data/audio-pending.json']
 const sourceRoot = fileURLToPath(new URL('../', import.meta.url))
 const abort = new AbortController()
-let windowDeadline = Infinity
-let deadlineReason = 'audio_window_ended'
+let repairDeadline = Infinity
+const deadlineReason = 'audio_repair_timeout'
 function checkRunning() {
-  if (Date.now() >= windowDeadline) abort.abort(deadlineReason)
+  if (Date.now() >= repairDeadline) abort.abort(deadlineReason)
   if (abort.signal.aborted) throw new Error('Worker interrupted; verified cache retained')
 }
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => abort.abort())
@@ -46,7 +46,7 @@ async function run(command: string, args: string[], cwd = sourceRoot, environmen
     const child = spawn(command, args, { cwd, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1', ...environment }, stdio: ['ignore', 'pipe', 'pipe'] })
     let forceStop: ReturnType<typeof setTimeout> | undefined
     const stop = () => { child.kill('SIGTERM'); forceStop ??= setTimeout(() => child.kill('SIGKILL'), 10_000) }
-    const timeout = setTimeout(stop, timeoutMs)
+    const timeout = timeoutMs > 0 ? setTimeout(stop, timeoutMs) : undefined
     let stdout = '', stderr = ''
     abort.signal.addEventListener('abort', stop, { once: true })
     child.stdout.on('data', data => { stdout += data; if (stdout.length > 8_000_000) child.kill('SIGTERM') })
@@ -56,7 +56,7 @@ async function run(command: string, args: string[], cwd = sourceRoot, environmen
       abort.signal.removeEventListener('abort', stop)
       clearTimeout(timeout)
       clearTimeout(forceStop)
-      if (abort.signal.aborted || Date.now() >= windowDeadline) reject(new Error('Worker interrupted; verified cache retained'))
+      if (abort.signal.aborted || Date.now() >= repairDeadline) reject(new Error('Worker interrupted; verified cache retained'))
       else if (code === 0) resolve(stdout.trim())
       else reject(new Error(`${basename(command)} failed (${code ?? 'terminated'}): ${stderr.slice(-2000) || stdout.slice(-2000)}`))
     })
@@ -311,14 +311,14 @@ export async function audioWorker(repair?: AudioRepair) {
   const root = resolve(at >= 0 ? args[at + 1] : join(homedir(), 'Library/Application Support/N1 Audio'))
   const regularSchedule = audioSchedule(new Date(), readAudioSchedule(root))
   // Explicit repair is a bounded foreground transaction, not a new calendar or latch reset.
-  const schedule = repair ? { ...regularSchedule, allowed: true, deadline: new Date(repair.deadline) } : regularSchedule
+  const schedule = repair ? { ...regularSchedule, allowed: true } : regularSchedule
   if (!schedule.allowed) {
     console.log(JSON.stringify({ phase: 'scheduled_pause', reason: schedule.reason, nextOpening: schedule.nextOpening.toISOString() }))
     return
   }
   const lockAt = args.indexOf('--lock-fd')
   if (lockAt < 0) {
-    const result = await run('python3', [join(sourceRoot, 'scripts/audio-worker-lock.py'), root, process.execPath, repair?.entrypoint ?? fileURLToPath(import.meta.url)], sourceRoot, repair ? { N1_AUDIO_REPAIR_CONFIG: JSON.stringify(repair) } : {}, schedule.deadline.getTime() - Date.now() + 30_000)
+    const result = await run('python3', [join(sourceRoot, 'scripts/audio-worker-lock.py'), root, process.execPath, repair?.entrypoint ?? fileURLToPath(import.meta.url)], sourceRoot, repair ? { N1_AUDIO_REPAIR_CONFIG: JSON.stringify(repair) } : {}, repair ? Math.max(1, repair.deadline - Date.now() + 30_000) : 0)
     if (result) console.log(result)
     return
   }
@@ -330,9 +330,8 @@ export async function audioWorker(repair?: AudioRepair) {
   delete process.env.N1_AUDIO_LOCK_FD
   delete process.env.N1_AUDIO_LOCK_OWNER
   const release = () => closeSync(lock)
-  windowDeadline = schedule.deadline.getTime()
-  deadlineReason = repair ? 'audio_repair_timeout' : 'audio_window_ended'
-  const deadlineTimer = setTimeout(() => abort.abort(deadlineReason), Math.max(0, windowDeadline - Date.now()))
+  repairDeadline = repair?.deadline ?? Infinity
+  const deadlineTimer = repair ? setTimeout(() => abort.abort(deadlineReason), Math.max(0, repairDeadline - Date.now())) : undefined
   const statePath = join(root, 'progress.json')
   let state: Record<string, unknown> = recoverableCheckpoint(statePath, { version: 1 })
   const phase = (value: string, fields: Record<string, unknown> = {}) => {
@@ -353,26 +352,22 @@ export async function audioWorker(repair?: AudioRepair) {
     const requireCurrentMain = async () => {
       if (await remoteMain() !== commit) throw new Error('awaiting_rebase: main advanced before deployment')
     }
-    try {
-      const verified = await waitForWorkerDeployment(checkpoint, {
-        listRuns: async () => JSON.parse(await run('gh', ['api', path, '--jq',
-          '[.workflow_runs[] | {id, head_sha, status, conclusion, run_attempt}]'])),
-        save: deployment => phase('awaiting_deploy', { deployment }),
-        verify: id => verifyWorkerReleaseAssets(id, localDist, { retainedProof: retainedWorkerReleasePath(join(root, 'verification'), commit) }),
-        dispatch: async () => {
-          await requireCurrentMain()
-          await run('gh', ['workflow', 'run', 'deploy-pages.yml', '--repo', githubRepository, '--ref', 'main'])
-        },
-        rerun: async id => {
-          await requireCurrentMain()
-          await run('gh', ['run', 'rerun', String(id), '--repo', githubRepository])
-        },
-        wait: () => delay(15000, undefined, { signal: abort.signal }),
-      }, retryRunId)
-      if (verified) return true
-    } catch (error) {
-      if (repair || !(abort.signal.reason === 'audio_window_ended' || Date.now() >= windowDeadline)) throw error
-    }
+    const verified = await waitForWorkerDeployment(checkpoint, {
+      listRuns: async () => JSON.parse(await run('gh', ['api', path, '--jq',
+        '[.workflow_runs[] | {id, head_sha, status, conclusion, run_attempt}]'])),
+      save: deployment => phase('awaiting_deploy', { deployment }),
+      verify: id => verifyWorkerReleaseAssets(id, localDist, { retainedProof: retainedWorkerReleasePath(join(root, 'verification'), commit) }),
+      dispatch: async () => {
+        await requireCurrentMain()
+        await run('gh', ['workflow', 'run', 'deploy-pages.yml', '--repo', githubRepository, '--ref', 'main'])
+      },
+      rerun: async id => {
+        await requireCurrentMain()
+        await run('gh', ['run', 'rerun', String(id), '--repo', githubRepository])
+      },
+      wait: () => delay(15000, undefined, { signal: abort.signal }),
+    }, retryRunId)
+    if (verified) return true
     if (repair) process.exitCode = 1
     return false
   }
@@ -481,7 +476,7 @@ export async function audioWorker(repair?: AudioRepair) {
         usedEngine = true
         const reusePath = join(diagnostics, 'generation-reuse.json')
         atomicJson(reusePath, verified)
-        await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4', '--verified-uploads', reusePath], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: Math.min(20 * 60_000, windowDeadline - Date.now()) })
+        await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4', '--verified-uploads', reusePath], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: Math.min(20 * 60_000, repairDeadline - Date.now()) })
         candidate = readJson(candidatePath) as Manifest
       }
       const helper = join(root, 'bin/n1-r2-keychain')
@@ -525,7 +520,7 @@ export async function audioWorker(repair?: AudioRepair) {
     symlinkSync(join(dependencies, 'node_modules'), join(attempt, 'node_modules'), 'dir')
     const validate = (name: string, command: string, args: string[]) => runAudioValidation(command, args, {
       cwd: attempt, directory: join(diagnostics, name), signal: abort.signal,
-      timeoutMs: Math.min(20 * 60_000, windowDeadline - Date.now()),
+      timeoutMs: Math.min(20 * 60_000, repairDeadline - Date.now()),
     })
     phase('validating', { validationDirectory: diagnostics })
     await validate('audio', process.execPath, ['scripts/validate-audio.ts'])
@@ -541,7 +536,7 @@ export async function audioWorker(repair?: AudioRepair) {
       : playwright
     await runAudioValidation(browserCommand, browserArgs, {
       cwd: attempt, directory: join(diagnostics, 'e2e'), signal: abort.signal,
-      timeoutMs: Math.min(45 * 60_000, windowDeadline - Date.now()),
+      timeoutMs: Math.min(45 * 60_000, repairDeadline - Date.now()),
       // Playwright handles SIGINT by closing its own preview process group.
       interruptSignal: 'SIGINT',
       env: {
@@ -569,9 +564,9 @@ export async function audioWorker(repair?: AudioRepair) {
     if (!await verifyDeployment(commit, join(attempt, 'dist'))) return
     await finishPublication(commit, attempt)
   } catch (error) {
-    const windowEnded = !repair && (abort.signal.reason === 'audio_window_ended' || Date.now() >= windowDeadline)
-    phase(windowEnded ? 'paused_window' : 'retry_pending', { failedPhase: state.phase, lastError: windowEnded ? 'Japan time audio window ended; verified progress retained' : error instanceof Error ? error.message : 'Audio worker failed', nextAttempt: claimed || windowEnded ? schedule.nextOpening.toISOString() : 'next 15-minute check inside the Japan time window' })
-    if (!windowEnded) process.exitCode = 1
+    phase('retry_pending', { failedPhase: state.phase, lastError: error instanceof Error ? error.message : 'Audio worker failed',
+      nextAttempt: claimed ? schedule.nextOpening.toISOString() : 'daily coordinator' })
+    process.exitCode = 1
   } finally {
     clearTimeout(deadlineTimer)
     if (usedEngine) {

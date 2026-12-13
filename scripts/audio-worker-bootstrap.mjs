@@ -15,9 +15,8 @@ if (!schedule.allowed) {
 }
 mkdirSync(root, { recursive: true, mode: 0o700 })
 function run(command, args, cwd = root, capture = true) {
-  const remaining = schedule.deadline.getTime() - Date.now()
-  if (remaining <= 0) throw new Error('Audio window ended; resume next day')
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: capture ? Math.min(30 * 60_000, remaining) : remaining + 30_000,
+  // Keep bounded Git commands. The worker has separate operation timeouts.
+  const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: capture ? 30 * 60_000 : undefined,
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1' }, stdio: capture ? 'pipe' : 'inherit' })
   if (result.error || result.status !== 0) throw new Error(`${command} failed (${result.status ?? 'unavailable'})`)
   return result.stdout?.trim() ?? ''
@@ -39,6 +38,7 @@ try {
   run('git', ['merge', '--ff-only', main], control)
   if (run('git', ['rev-parse', 'HEAD'], control) !== main || run('git', ['symbolic-ref', '--short', 'HEAD'], control) !== 'main'
     || run('git', ['status', '--porcelain'], control)) throw new Error('Control checkout does not match fetched main; preserving it for inspection')
+  console.log(JSON.stringify({ phase: 'worker_start', main, at: new Date().toISOString(), date: schedule.date }))
   run(process.execPath, [join(control, 'scripts/audio-worker.ts'), '--state-dir', root], control, false)
 } catch (error) {
   console.error(JSON.stringify({ time: new Date().toISOString(), phase: 'bootstrap_retry_pending', error: error.message }))
