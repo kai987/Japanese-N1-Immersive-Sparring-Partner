@@ -1,0 +1,27 @@
+name: N1 weekday author dispatch
+on:
+  schedule:
+    - cron: '0 0 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check environment without billing
+        type: choice
+        options: [preview]
+        default: preview
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main' && github.repository == 'kai987/Japanese-N1-Immersive-Sparring-Partner' && (github.event_name == 'workflow_dispatch' || vars.N1_AUTHOR_OWNER == 'standalone-v1')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Hand off to existing branch-restricted N1 author
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event_name == 'schedule' && 'live' || 'preview' }}
+        run: |
+          set -eu
+          day=$(TZ=Asia/Tokyo date +%F)
+          gh workflow run n1-hybrid-author.yml -R "$GITHUB_REPOSITORY" --ref automation/n1-progress -f mode="$MODE" -f day="$day"
