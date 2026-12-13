@@ -148,13 +148,13 @@ def validate(contract,ctx,draft,temp):
     require(check['sourceSha256']==digest(source.encode()),'Source bytes changed')
     return {**draft,'checks':check,'markdown':source}
 
-def run(date,contract,event_path):
+def run(date,contract,event_path,scheduled=False):
     require(os.environ['GITHUB_REPOSITORY']==REPO and os.environ['GITHUB_REF']=='refs/heads/'+BRANCH,'Wrong branch')
     remote=Remote(date)
     files=remote.inventory(BRANCH)
     start=remote.prefix+'hybrid/start.json'
-    require(start in files and files[event_path]==subprocess.check_output(
-        ['git','rev-parse','HEAD:'+event_path],text=True).strip(),'Trigger moved')
+    require(start in files and ((scheduled and event_path==start and os.environ.get('OWNER')=='standalone-v1') or files[event_path]==subprocess.check_output(
+        ['git','rev-parse','HEAD:'+event_path],text=True).strip()),'Trigger moved')
     remote.start=files[start]
     remote.policy=digest_policy= subprocess.check_output(['git','rev-parse','HEAD:docs/automation/policy.json'],cwd=contract,text=True).strip()
     intent=remote.read(remote.start)
