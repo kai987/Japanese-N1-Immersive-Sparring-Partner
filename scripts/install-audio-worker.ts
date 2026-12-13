@@ -40,8 +40,6 @@ const plist = `<?xml version="1.0" encoding="UTF-8"?>
 <key>ProgramArguments</key><array><string>${escape(process.execPath)}</string><string>${escape(bootstrap)}</string></array>
 <key>WorkingDirectory</key><string>${escape(root)}</string>
 <key>EnvironmentVariables</key><dict><key>PATH</key><string>${escape(path)}</string></dict>
-<key>StartCalendarInterval</key><array>${AUDIO_CHECK_TIMES.map(time => `<dict><key>Hour</key><integer>${time.hour}</integer><key>Minute</key><integer>${time.minute}</integer></dict>`).join('')}</array>
-<key>RunAtLoad</key><true/>
 <key>ExitTimeOut</key><integer>30</integer>
 <key>ProcessType</key><string>Background</string>
 <key>Nice</key><integer>10</integer>
@@ -59,7 +57,7 @@ atomicInstallation()
 execFileSync('/bin/launchctl', ['bootstrap', domain, agentPath], { stdio: 'inherit' })
 function atomicInstallation() {
   writeFileSync(marker, JSON.stringify({ application: 'kai987/n1-audio-worker', installedAt: new Date().toISOString(),
-    node: process.execPath, timeZone: AUDIO_TIME_ZONE, checkTimes: AUDIO_CHECK_TIMES, stopAfterDetection: true, credentialSha256: credential.sha256,
+    node: process.execPath, timeZone: AUDIO_TIME_ZONE, checkTimes: AUDIO_CHECK_TIMES, trigger: 'daily-coordinator', stopAfterDetection: true, credentialSha256: credential.sha256,
     helperSourceSha256: createHash('sha256').update(readFileSync(join(source, 'scripts/keychain-audio.swift'))).digest('hex') }, null, 2) + '\n', { mode: 0o600 })
 }
-console.log(JSON.stringify({ installed: true, label, timeZone: AUDIO_TIME_ZONE, window: '11:10–13:10', intervalMinutes: 15, stopAfterDetection: true, progress: join(root, 'progress.json'), browserRequired: false }))
+console.log(JSON.stringify({ installed: true, label, timeZone: AUDIO_TIME_ZONE, trigger: 'daily-coordinator', stopAfterDetection: true, progress: join(root, 'progress.json'), browserRequired: false }))
