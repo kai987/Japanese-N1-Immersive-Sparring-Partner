@@ -17,6 +17,7 @@ import { liveDecember8Groups } from './live-reactions-2026-12-08.ts'
 import { liveDecember9Groups } from './live-reactions-2026-12-09.ts'
 import { liveDecember10Groups } from './live-reactions-2026-12-10.ts'
 import { liveDecember11Groups } from './live-reactions-2026-12-11.ts'
+import { liveDecember13Groups } from './live-reactions-2026-12-13.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -87,6 +88,11 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-13', date: '2026-12-13', title: 'ながら・果たす・天気と口語表現',
+    description: '2026年12月13日的「ライブ条反」。依据6张连续手机笔记截图（IMG_3643、3645、3651、3652、3653、3654，标题明确为26-12-13），按记录顺序合并重叠表达，最后追加用户指定的「巻き添えを食う」。「狭いながら」与完整例句、「はたして～だろうか」与完整句、「頂上に辿り着く／辿り着ける」分别合并，保留原始笔记和可能形辨析。本期重点为逆接ながらも・つつ、果たす、雨相关词汇及意向形让步。截图未显示可确认的漫画篇名或提供漫画原图，暂不绑定漫画；原创例句与笔记原文分别标注，不统一标为N1。',
+    countLabel: liveUnitCountLabel(liveDecember13Groups), groups: liveDecember13Groups,
+  },
   {
     id: '2026-12-11', date: '2026-12-11', title: 'ドラえもん「よかん虫」',
     description: '2026年12月11日（日本时间）整理的直播条反，接续12月10日的课堂笔记。依据8张截图（IMG_3619—IMG_3626），从「工事を請け負う」开始整理；前一期已收录的「前触れ」至「誘いを断ったようなものだ」不重复添加。合并同一期截图的重叠内容，以及笔记和汉字挑战中重复的「日が沈むのを見守る」，保留5道汉字题的原始题干与答案。重点辨析克服困难的复合动词、立て替える、～ざるを得ない、結構的不同语义、尽可能的三种说法，以及「考えるんだ／考えるんじゃない」的语气。本期为连续笔记，沿用「よかん虫」篇名和前一期17张中日漫画原图；截图没有提供新的漫画篇名或原图。原笔记、汉字题和原创学习例句分别标注，不把课堂扩展表达称为漫画原句，也不将汉字挑战认定为JLPT真题。',

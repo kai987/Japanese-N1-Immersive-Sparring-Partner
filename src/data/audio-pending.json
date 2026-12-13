@@ -10,8 +10,513 @@
     "sampleRate": 24000,
     "codec": "mp3-64k"
   },
-  "requiredClips": 13370,
-  "pendingClips": 0,
+  "requiredClips": 13433,
+  "pendingClips": 63,
   "incompleteLessonDates": [],
-  "entries": []
+  "entries": [
+    {
+      "id": "dfd44ba4af894c38",
+      "text": "こないだ",
+      "label": "こないだ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-recent/entry/live-2026-12-13-entry-recent-casual"
+      ]
+    },
+    {
+      "id": "0220cbbdf7094d39",
+      "text": "この間、大学の友人と京都駅で会った。",
+      "label": "この間、大学の友人と京都駅で会った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-recent/example/live-2026-12-13-example-recent-recent/0"
+      ]
+    },
+    {
+      "id": "a9db295605faf542",
+      "text": "こないだ話した件、覚えてる?",
+      "label": "こないだ話した件、覚えてる？",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-recent/example/live-2026-12-13-example-recent-casual/0"
+      ]
+    },
+    {
+      "id": "5fc05456d48285b2",
+      "text": "かえさなくちゃ",
+      "label": "返さなくちゃ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-obligation/entry/live-2026-12-13-entry-obligation-return"
+      ]
+    },
+    {
+      "id": "d497a9445e004688",
+      "text": "借りた本を明日までに返さなくちゃ。",
+      "label": "借りた本を明日までに返さなくちゃ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-obligation/example/live-2026-12-13-example-obligation-return/0"
+      ]
+    },
+    {
+      "id": "3c6c627cc72225e0",
+      "text": "ながらも",
+      "label": "～ながらも",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-pattern"
+      ]
+    },
+    {
+      "id": "327334f877d2d854",
+      "text": "せまいながらもかわいいわがや",
+      "label": "狭いながらもかわいい我が家",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-home"
+      ]
+    },
+    {
+      "id": "956845a3d1f625d7",
+      "text": "ざんねんながら",
+      "label": "残念ながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-regret"
+      ]
+    },
+    {
+      "id": "c96eb4d0b977db3c",
+      "text": "びじんながら",
+      "label": "美人ながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-beauty"
+      ]
+    },
+    {
+      "id": "e21f498552f46469",
+      "text": "不安を感じながらも、新しい仕事に挑戦した。",
+      "label": "不安を感じながらも、新しい仕事に挑戦した。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-pattern/0"
+      ]
+    },
+    {
+      "id": "592a06054654f121",
+      "text": "狭いながらも、落ち着ける我が家が好きだ。",
+      "label": "狭いながらも、落ち着ける我が家が好きだ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-home/0"
+      ]
+    },
+    {
+      "id": "476efda6ed4d7a02",
+      "text": "残念ながら、今回は参加できません。",
+      "label": "残念ながら、今回は参加できません。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-regret/0"
+      ]
+    },
+    {
+      "id": "de726be93e67dd45",
+      "text": "彼女は美人ながら、容姿だけで評価されることを好まない。",
+      "label": "彼女は美人ながら、容姿だけで評価されることを好まない。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-beauty/0"
+      ]
+    },
+    {
+      "id": "19a622f781b10d6b",
+      "text": "えーになりながら",
+      "label": "Aになりながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-become"
+      ]
+    },
+    {
+      "id": "431ebd7fecec4e13",
+      "text": "えーとしりながら",
+      "label": "Aと知りながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-know"
+      ]
+    },
+    {
+      "id": "b40c8bc6aa32c4b2",
+      "text": "えーとおもいながら",
+      "label": "Aと思いながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-think"
+      ]
+    },
+    {
+      "id": "6e5191927242497e",
+      "text": "えーとしりつつ",
+      "label": "Aと知りつつ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-know-tsutsu"
+      ]
+    },
+    {
+      "id": "d5a6b885784201c9",
+      "text": "責任者になりながら、必要な報告を怠っていた。",
+      "label": "責任者になりながら、必要な報告を怠っていた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-become/0"
+      ]
+    },
+    {
+      "id": "025f9d50b23f740c",
+      "text": "危険だと知りながら、無理をしてしまった。",
+      "label": "危険だと知りながら、無理をしてしまった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-know/0"
+      ]
+    },
+    {
+      "id": "db39a6e9bb8c6945",
+      "text": "難しいと思いながらも、最後まで諦めなかった。",
+      "label": "難しいと思いながらも、最後まで諦めなかった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-think/0"
+      ]
+    },
+    {
+      "id": "c72dd38329b2fa4f",
+      "text": "問題があると知りつつ、対応を先延ばしにしていた。",
+      "label": "問題があると知りつつ、対応を先延ばしにしていた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-know-tsutsu/0"
+      ]
+    },
+    {
+      "id": "ffab98095dd3d795",
+      "text": "とおもった",
+      "label": "～と思った",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/entry/live-2026-12-13-entry-thought-thought"
+      ]
+    },
+    {
+      "id": "1ba984b85ade5304",
+      "text": "とはおもわなかった",
+      "label": "～とは思わなかった",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/entry/live-2026-12-13-entry-thought-unexpected"
+      ]
+    },
+    {
+      "id": "f62bf984ad6cb420",
+      "text": "最初は簡単に直せると思った。",
+      "label": "最初は簡単に直せると思った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/example/live-2026-12-13-example-thought-thought/0"
+      ]
+    },
+    {
+      "id": "ad445756aef1bfda",
+      "text": "こんなに時間がかかるとは思わなかった。",
+      "label": "こんなに時間がかかるとは思わなかった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/example/live-2026-12-13-example-thought-unexpected/0"
+      ]
+    },
+    {
+      "id": "6ffee2bdf86d4a29",
+      "text": "はなしがうますぎる",
+      "label": "話がうますぎる",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-too-good/entry/live-2026-12-13-entry-too-good-deal"
+      ]
+    },
+    {
+      "id": "49f49f7b13ca6587",
+      "text": "何もしなくてももうかるなんて、話がうますぎる。",
+      "label": "何もしなくてももうかるなんて、話がうますぎる。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-too-good/example/live-2026-12-13-example-too-good-deal/0"
+      ]
+    },
+    {
+      "id": "e2ab48d598dd2e81",
+      "text": "ろくでもないことがおきそう",
+      "label": "ろくでもないことが起きそう",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/entry/live-2026-12-13-entry-no-good-bad-event"
+      ]
+    },
+    {
+      "id": "91383fcd74a9a3b1",
+      "text": "そんな怪しい話に乗っても、ろくなことはないよ。",
+      "label": "そんな怪しい話に乗っても、ろくなことはないよ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-no-good/0"
+      ]
+    },
+    {
+      "id": "795b5f3cb5363560",
+      "text": "嫌な予感がする。",
+      "label": "嫌な予感がする。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-bad-event/0"
+      ]
+    },
+    {
+      "id": "06fe8466c1b0dc9a",
+      "text": "ろくでもないことが起きそうだ。",
+      "label": "ろくでもないことが起きそうだ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-bad-event/1"
+      ]
+    },
+    {
+      "id": "4fc22bfeea764dba",
+      "text": "おできをつぶす",
+      "label": "おデキを潰す",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-boil/entry/live-2026-12-13-entry-boil-crush"
+      ]
+    },
+    {
+      "id": "1fa1751f1602e933",
+      "text": "おできを無理に潰さないようにと言われた。",
+      "label": "おできを無理に潰さないようにと言われた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-boil/example/live-2026-12-13-example-boil-crush/0"
+      ]
+    },
+    {
+      "id": "33d80f1211f9a52e",
+      "text": "やくわりをはたす",
+      "label": "役割を果たす",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-role"
+      ]
+    },
+    {
+      "id": "f189506cb1be2b30",
+      "text": "もくてきをはたす",
+      "label": "目的を果たす",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-purpose"
+      ]
+    },
+    {
+      "id": "99f449f9ce91669d",
+      "text": "えねるぎーをつかいはたす",
+      "label": "エネルギーを使い果たす",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-exhaust"
+      ]
+    },
+    {
+      "id": "0a26d45c4ceb7f98",
+      "text": "このシステムは情報共有に重要な役割を果たしている。",
+      "label": "このシステムは情報共有に重要な役割を果たしている。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-role/0"
+      ]
+    },
+    {
+      "id": "a293d1dfd54c872b",
+      "text": "何度も試行錯誤して、ようやく目的を果たした。",
+      "label": "何度も試行錯誤して、ようやく目的を果たした。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-purpose/0"
+      ]
+    },
+    {
+      "id": "d446aa53d383b82f",
+      "text": "長時間の作業でエネルギーを使い果たした。",
+      "label": "長時間の作業でエネルギーを使い果たした。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-exhaust/0"
+      ]
+    },
+    {
+      "id": "0f064963b2dd5ad7",
+      "text": "はたしてかえりつけるだろうか",
+      "label": "はたして帰りつけるだろうか",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-question/entry/live-2026-12-13-entry-question-wonder"
+      ]
+    },
+    {
+      "id": "0e99e4837132155f",
+      "text": "こんなに道が混んでいて、はたして時間どおりに帰りつけるだろうか。",
+      "label": "こんなに道が混んでいて、はたして時間どおりに帰りつけるだろうか。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-question/example/live-2026-12-13-example-question-wonder/0"
+      ]
+    },
+    {
+      "id": "c6649e82dbd4785e",
+      "text": "ちょうじょうにたどりつく",
+      "label": "頂上に辿り着く",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-arrival/entry/live-2026-12-13-entry-arrival-arrive"
+      ]
+    },
+    {
+      "id": "9d3ee34cfd196320",
+      "text": "長い山道を歩いて、ようやく頂上に辿り着いた。",
+      "label": "長い山道を歩いて、ようやく頂上に辿り着いた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-arrival/example/live-2026-12-13-example-arrival-arrive/0"
+      ]
+    },
+    {
+      "id": "0d9db71b5c5dcb2f",
+      "text": "日が暮れる前に頂上に辿り着けるだろうか。",
+      "label": "日が暮れる前に頂上に辿り着けるだろうか。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-arrival/example/live-2026-12-13-example-arrival-potential/0"
+      ]
+    },
+    {
+      "id": "3b4ccd02076b6fa6",
+      "text": "よけいなことをかんがえる",
+      "label": "余計なことを考える",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-extra/entry/live-2026-12-13-entry-extra-extra"
+      ]
+    },
+    {
+      "id": "9d8c8ded137dd7a9",
+      "text": "余計なことを考えず、目の前の課題に集中しよう。",
+      "label": "余計なことを考えず、目の前の課題に集中しよう。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-extra/example/live-2026-12-13-example-extra-extra/0"
+      ]
+    },
+    {
+      "id": "04a1245e9080418a",
+      "text": "どしゃぶり",
+      "label": "どしゃぶり",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-downpour"
+      ]
+    },
+    {
+      "id": "a10e6ccde69387a1",
+      "text": "どしゃくずれ",
+      "label": "土砂崩れ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-landslide"
+      ]
+    },
+    {
+      "id": "d32fb0f40f4042f8",
+      "text": "おおあめ",
+      "label": "大雨",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-heavy"
+      ]
+    },
+    {
+      "id": "8a901824693c0a68",
+      "text": "こさめ",
+      "label": "小雨",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-light"
+      ]
+    },
+    {
+      "id": "507b62cf1074ca2b",
+      "text": "ゆうだちにあう",
+      "label": "夕立に遭う",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-shower"
+      ]
+    },
+    {
+      "id": "45071fb25af852e6",
+      "text": "帰り道で突然どしゃぶりになった。",
+      "label": "帰り道で突然どしゃぶりになった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-downpour/0"
+      ]
+    },
+    {
+      "id": "b2d18c8c5fc6d3b0",
+      "text": "大雨の影響で土砂崩れが発生した。",
+      "label": "大雨の影響で土砂崩れが発生した。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-landslide/0"
+      ]
+    },
+    {
+      "id": "11ec80aa6a5669ce",
+      "text": "明日は大雨になる可能性がある。",
+      "label": "明日は大雨になる可能性がある。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-heavy/0"
+      ]
+    },
+    {
+      "id": "96984aaa959bdbde",
+      "text": "小雨の中、駅まで歩いた。",
+      "label": "小雨の中、駅まで歩いた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-light/0"
+      ]
+    },
+    {
+      "id": "aaf7c1f52bc04a81",
+      "text": "散歩の途中で夕立に遭った。",
+      "label": "散歩の途中で夕立に遭った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-shower/0"
+      ]
+    },
+    {
+      "id": "fab08cf9e9c85575",
+      "text": "なにをしようと",
+      "label": "何をしようと",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/entry/live-2026-12-13-entry-regardless-whatever"
+      ]
+    },
+    {
+      "id": "195c5ace27bf1982",
+      "text": "なにをたべようが",
+      "label": "何を食べようが",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/entry/live-2026-12-13-entry-regardless-whatever-eat"
+      ]
+    },
+    {
+      "id": "b4d88f2af49cf586",
+      "text": "周りの人が何をしようと、自分の方針は変えない。",
+      "label": "周りの人が何をしようと、自分の方針は変えない。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/example/live-2026-12-13-example-regardless-whatever/0"
+      ]
+    },
+    {
+      "id": "105d53327d31fef6",
+      "text": "何を食べようが、食べすぎには気をつけたほうがいい。",
+      "label": "何を食べようが、食べすぎには気をつけたほうがいい。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/example/live-2026-12-13-example-regardless-whatever-eat/0"
+      ]
+    },
+    {
+      "id": "0b3670b9794fa05d",
+      "text": "まきぞえをくう",
+      "label": "巻き添えを食う",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-collateral/entry/live-2026-12-13-entry-collateral-collateral"
+      ]
+    },
+    {
+      "id": "453170279fe70a83",
+      "text": "二人のけんかの巻き添えを食って、私まで先生に叱られた。",
+      "label": "二人のけんかの巻き添えを食って、私まで先生に叱られた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-collateral/example/live-2026-12-13-example-collateral-collateral/0"
+      ]
+    },
+    {
+      "id": "6d0253118d7728bd",
+      "text": "一つのサービスの障害で、ほかのシステムも巻き添えを食った。",
+      "label": "一つのサービスの障害で、ほかのシステムも巻き添えを食った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-collateral/example/live-2026-12-13-example-collateral-it/0"
+      ]
+    }
+  ]
 }
