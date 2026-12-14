@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+import type { ReleaseManifest } from './lib/deploymentVerification.mjs'
 import { spawn } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { closeSync, existsSync, fstatSync, fsyncSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -239,6 +241,64 @@ export async function verifyWorkerReleaseAssets(runId: number, localDist?: strin
 type PagesRun = { id: number; head_sha: string; status: string; conclusion: string | null; run_attempt: number }
 type DeploymentCheckpoint = { commit: string; runId?: number; dispatchRequested?: boolean; retryRequestedFor?: number }
 
+// The recording process includes cold startup and graceful app shutdown.
+// Keep the operation bounded without applying a small batch's clock to a backlog.
+export function generationTimeoutMs(pending: number, remainingMs = Infinity) {
+  if (!Number.isSafeInteger(pending) || pending < 1 || !(remainingMs > 0)) throw new Error('Invalid recording budget')
+  return Math.min(remainingMs, 100 * 60_000, Math.max(20 * 60_000, 5 * 60_000 + pending * 15_000))
+}
+
+export function assertSameAudioRelease(candidate: Uint8Array, deployed: Uint8Array) {
+  // Vite hashes and the local thumbnail encoder can differ between Mac and CI.
+  // Only these generated paths may vary. The actual public bytes of every
+  // file, including these assets, must match the exact successful Pages run.
+  function comparable(data: Uint8Array) {
+    const { files, entryPoints, ...metadata } = JSON.parse(Buffer.from(data).toString('utf8')) as ReleaseManifest
+    // A local build can fall back to full-size covers. CI additionally emits
+    // thumbnails. The deployed thumbnails remain in the public byte check.
+    const required = Object.keys(files).filter(k => !/^assets\/manga-thumb-[a-z0-9-]+-[\w-]{8}\.webp$/.test(k))
+    const logical = (name: string) => name.replace(/^(assets\/[\w-]+)-[\w-]{8}\.js$/, '$1.js')
+    const fixed = required.filter(k => k !== 'index.html' && logical(k) === k).map(k => [k, files[k]])
+    return { metadata, fixed: Object.fromEntries(fixed), paths: required.map(logical).sort(), entries: entryPoints.map(logical).sort() }
+  }
+  if (!isDeepStrictEqual(comparable(candidate), comparable(deployed))) {
+    throw new Error('Candidate and Pages lesson, search, audio or asset inventory mismatch')
+  }
+}
+
+type AudioPagesRun = PagesRun & { path: string; head_branch: string }
+export function checkAudioPagesRun(row: AudioPagesRun, id: number, commit: string) {
+  if (row.id !== id || row.head_sha !== commit || row.head_branch !== 'main' ||
+      row.path !== '.github/workflows/deploy-pages.yml' || row.status !== 'completed' ||
+      row.conclusion !== 'success' || !Number.isSafeInteger(row.run_attempt) || row.run_attempt < 1) {
+    throw new Error('Unverified audio Pages run')
+  }
+  return row.run_attempt
+}
+
+export async function verifyAudioPagesRun(id: number, commit: string, directory: string, localDist?: string) {
+  const inspect = async () => checkAudioPagesRun(JSON.parse(await run('gh', ['api',
+    `repos/${githubRepository}/actions/runs/${id}`, '--jq',
+    '{id,run_attempt,path,head_sha,head_branch,status,conclusion}'])), id, commit)
+  const attempt = await inspect()
+  const local = retainedWorkerReleasePath(directory, commit)
+  const candidate = localDist ? readFileSync(join(localDist, releaseManifestName))
+    : existsSync(local) ? readFileSync(local) : undefined
+  if (candidate && existsSync(local) && !candidate.equals(readFileSync(local))) throw new Error('Candidate changed since push')
+  const archive = join(directory, 'pages', String(id), String(attempt))
+  return verifyWorkerReleaseAssets(id, undefined, {
+    retainedProof: retainedWorkerReleasePath(archive, commit),
+    verify: async options => {
+      const bytes = Buffer.from(options.expectedManifest)
+      if (candidate) assertSameAudioRelease(candidate, bytes)
+      const result = await verifyPublishedRelease(options)
+      if (await inspect() !== attempt) throw new Error('Pages attempt changed during verification')
+      retainWorkerReleaseProof(archive, commit, bytes)
+      return result
+    },
+  })
+}
+
 export async function waitForWorkerDeployment(
   initial: DeploymentCheckpoint,
   operations: {
@@ -356,7 +416,11 @@ export async function audioWorker(repair?: AudioRepair) {
       listRuns: async () => JSON.parse(await run('gh', ['api', path, '--jq',
         '[.workflow_runs[] | {id, head_sha, status, conclusion, run_attempt}]'])),
       save: deployment => phase('awaiting_deploy', { deployment }),
-      verify: id => verifyWorkerReleaseAssets(id, localDist, { retainedProof: retainedWorkerReleasePath(join(root, 'verification'), commit) }),
+      verify: async id => {
+        await requireCurrentMain()
+        await verifyAudioPagesRun(id, commit, join(root, 'verification'), localDist)
+        await requireCurrentMain()
+      },
       dispatch: async () => {
         await requireCurrentMain()
         await run('gh', ['workflow', 'run', 'deploy-pages.yml', '--repo', githubRepository, '--ref', 'main'])
@@ -476,7 +540,7 @@ export async function audioWorker(repair?: AudioRepair) {
         usedEngine = true
         const reusePath = join(diagnostics, 'generation-reuse.json')
         atomicJson(reusePath, verified)
-        await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4', '--verified-uploads', reusePath], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: Math.min(20 * 60_000, repairDeadline - Date.now()) })
+        await runAudioValidation('python3', [join(sourceRoot, 'scripts/aivis-session.py'), '--', 'python3', 'scripts/generate-audio.py', '--plan', planPath, '--work-dir', work, '--workers', '4', '--verified-uploads', reusePath], { cwd: attempt, directory: join(diagnostics, 'generation'), signal: abort.signal, timeoutMs: generationTimeoutMs(remaining.length, repairDeadline - Date.now()) })
         candidate = readJson(candidatePath) as Manifest
       }
       const helper = join(root, 'bin/n1-r2-keychain')
