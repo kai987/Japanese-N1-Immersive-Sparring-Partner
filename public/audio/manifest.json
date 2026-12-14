@@ -12,8 +12,9 @@
   },
   "engineVersion": "1.1.0-dev",
   "modelVersion": "1.0.0",
-  "generatedAt": "2026-12-14T02:51:41.447Z",
+  "generatedAt": "2026-12-14T03:22:28.267Z",
   "lessonDates": [
+    "2026-12-14",
     "2026-12-11",
     "2026-12-10",
     "2026-12-09",
@@ -119,7 +120,7 @@
     "2026-08-31",
     "2026-08-30"
   ],
-  "expectedClips": 14269,
+  "expectedClips": 14487,
   "complete": true,
   "clips": {
     "000508138c45e52f": {
@@ -1617,6 +1618,18 @@
       "sha256": "d8b7a3f79ffda090be7f69147a9ef81ab78a8fae510c21dead7c1ec757680959",
       "rms": 0.200931
     },
+    "0220cbbdf7094d39": {
+      "id": "0220cbbdf7094d39",
+      "text": "この間、大学の友人と京都駅で会った。",
+      "label": "この間、大学の友人と京都駅で会った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-recent/example/live-2026-12-13-example-recent-recent/0"
+      ],
+      "duration": 3.647,
+      "bytes": 29805,
+      "sha256": "e239d6c0a516d78cdbd66be9ff8b8cbda622362e4c7351d16885691ad4cb230f",
+      "rms": 0.17804
+    },
     "022aacb85ade2e0c": {
       "id": "022aacb85ade2e0c",
       "text": "対立をなくすことより、次に確かめることを共有するのが、話し合いの一歩である。",
@@ -1763,6 +1776,18 @@
       "bytes": 15597,
       "sha256": "646db8358ebb12936e56f82a29cad1ece93c1118d0ebaa8bec9ee31792770acd",
       "rms": 0.174401
+    },
+    "025f9d50b23f740c": {
+      "id": "025f9d50b23f740c",
+      "text": "危険だと知りながら、無理をしてしまった。",
+      "label": "危険だと知りながら、無理をしてしまった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-know/0"
+      ],
+      "duration": 3.217,
+      "bytes": 26349,
+      "sha256": "9b1fc4f4f885c1ae632b1199a31ec36597f24a5355793ddf1732708f8f196589",
+      "rms": 0.129102
     },
     "0265ae5c46bbab48": {
       "id": "0265ae5c46bbab48",
@@ -2327,6 +2352,19 @@
       "sha256": "917c16ef2aebeb770e1c32a883ac2686a9c3ad3498f244af1780ccef76182f6c",
       "rms": 0.188232
     },
+    "033033fc40dd6038": {
+      "id": "033033fc40dd6038",
+      "text": "一方、以前は子どもを乗せて裏道を遠回りしていたという女性は、駅までの道がようやく自分にも開かれた気がすると話す。",
+      "label": "一方、以前は子どもを乗せて裏道を遠回りしていたという女性は、駅までの道がようやく自分にも開かれた気がすると話す。",
+      "references": [
+        "lesson/2026-12-14/immersion/1/0",
+        "lesson/2026-12-14/reading/1/0"
+      ],
+      "duration": 9.614,
+      "bytes": 77421,
+      "sha256": "31f9a9161bdd159d3cb5c27416184b093bbdf30d83ec952185b56f7bc8e30048",
+      "rms": 0.142097
+    },
     "0330640fbb1d6263": {
       "id": "0330640fbb1d6263",
       "text": "に至るまで",
@@ -2549,6 +2587,18 @@
       "bytes": 15021,
       "sha256": "fa7ea11996fca7272cc222469a6d77fd3795b6c91a49c22709b448a943a25e05",
       "rms": 0.182452
+    },
+    "037b8f1e3835312a": {
+      "id": "037b8f1e3835312a",
+      "text": "サンプルに付属する設定ファイル",
+      "label": "サンプルに付属する設定ファイル",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-3a0b12f0/collocation/1"
+      ],
+      "duration": 2.672,
+      "bytes": 21933,
+      "sha256": "988a641fa371ad9ab48b86f1c7958ad909d49bb7dfa0e8ee20a6abe34b079a35",
+      "rms": 0.149196
     },
     "0384485fd35ae21b": {
       "id": "0384485fd35ae21b",
@@ -3434,6 +3484,18 @@
       "sha256": "736a32ae6b120757f9450535b9d28afc00b8db2487de5b31b1fc1737144e6fbf",
       "rms": 0.135996
     },
+    "04a1245e9080418a": {
+      "id": "04a1245e9080418a",
+      "text": "どしゃぶり",
+      "label": "どしゃぶり",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-downpour"
+      ],
+      "duration": 1.255,
+      "bytes": 10605,
+      "sha256": "6f2de834a1aebb806bf79ee37fcdc495d12f9d4ea7e187d89721158f20273294",
+      "rms": 0.168161
+    },
     "04a36e999895a1ed": {
       "id": "04a36e999895a1ed",
       "text": "むりやり",
@@ -3546,6 +3608,19 @@
       "bytes": 15213,
       "sha256": "2817c5d1b6c4e295eb241f8547fe16dbafac96427849daeeadfd50dc78c8a894",
       "rms": 0.15307
+    },
+    "04bb373b6781b877": {
+      "id": "04bb373b6781b877",
+      "text": "鉢をどこに置くかを決める前に、通りから姿を消した客と、そこに初めて姿を現した人の双方に、道の使い方が変わって何を諦めずに済むようになったか、あるいは何を諦めたかを尋ねてはどうか。",
+      "label": "鉢をどこに置くかを決める前に、通りから姿を消した客と、そこに初めて姿を現した人の双方に、道の使い方が変わって何を諦めずに済むようになったか、あるいは何を諦めたかを尋ねてはどうか。",
+      "references": [
+        "lesson/2026-12-14/immersion/2/2",
+        "lesson/2026-12-14/reading/2/2"
+      ],
+      "duration": 15.372,
+      "bytes": 123501,
+      "sha256": "5652c093e73f4ac574debc1e0c506fa91b7d13512fc236032ce9c421fc325b55",
+      "rms": 0.120375
     },
     "04df2e277f9ea66b": {
       "id": "04df2e277f9ea66b",
@@ -5143,6 +5218,18 @@
       "bytes": 37869,
       "sha256": "2571da76e465057c92f358002ca6b67d66de5728f37fdaaa5bda94fb3eb51fe6",
       "rms": 0.111624
+    },
+    "06fe8466c1b0dc9a": {
+      "id": "06fe8466c1b0dc9a",
+      "text": "ろくでもないことが起きそうだ。",
+      "label": "ろくでもないことが起きそうだ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-bad-event/1"
+      ],
+      "duration": 2.451,
+      "bytes": 20205,
+      "sha256": "20746967de6bd4d1dd89fa79ff99879f70b58d1146f2001654f505e3810df3ca",
+      "rms": 0.149214
     },
     "0702d61d97669f81": {
       "id": "0702d61d97669f81",
@@ -7093,6 +7180,18 @@
       "sha256": "a6e675211068484549711b008c71e74a9b6b95f081d1aec2389a666098e31cbd",
       "rms": 0.125864
     },
+    "091a6bc55204e6c9": {
+      "id": "091a6bc55204e6c9",
+      "text": "商店側への理解の促進を優先せず、双方の事情を聞くことを提案している。",
+      "label": "商店側への理解の促進を優先せず、双方の事情を聞くことを提案している。",
+      "references": [
+        "lesson/2026-12-14/option-note/3/0"
+      ],
+      "duration": 5.934,
+      "bytes": 48045,
+      "sha256": "c7426e0b0024b811120ce3b46db3f495dec4608cfcbcea1a3167ccf7b4a487e7",
+      "rms": 0.123039
+    },
     "091bcc2924016e25": {
       "id": "091bcc2924016e25",
       "text": "丸括弧を使う",
@@ -7795,6 +7894,18 @@
       "bytes": 13101,
       "sha256": "8c070d3694ee141336d4b154380b32833d689c79916dc2cabdc353286e031bf3",
       "rms": 0.125393
+    },
+    "0a26d45c4ceb7f98": {
+      "id": "0a26d45c4ceb7f98",
+      "text": "このシステムは情報共有に重要な役割を果たしている。",
+      "label": "このシステムは情報共有に重要な役割を果たしている。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-role/0"
+      ],
+      "duration": 4.701,
+      "bytes": 38061,
+      "sha256": "57c2e0c9a0682107290845ee3eb6ea53a76e5a8e0637aa065dc10f2a3347d0bb",
+      "rms": 0.121705
     },
     "0a281d9888a0b564": {
       "id": "0a281d9888a0b564",
@@ -8565,6 +8676,18 @@
       "duration": 5.784,
       "rms": 0.167397,
       "sha256": "9e27d7e7d265cf23e035408275cc75dfceb5286a4f8d7b3e7bcf819f72b289e0"
+    },
+    "0b3670b9794fa05d": {
+      "id": "0b3670b9794fa05d",
+      "text": "まきぞえをくう",
+      "label": "巻き添えを食う",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-collateral/entry/live-2026-12-13-entry-collateral-collateral"
+      ],
+      "duration": 1.522,
+      "bytes": 12717,
+      "sha256": "0bc9cb570029e2a3176eba3bf3f1337e8f1da46b1b1ea3db58cf01aba3505b02",
+      "rms": 0.149793
     },
     "0b3d01fd610cbfd1": {
       "id": "0b3d01fd610cbfd1",
@@ -10251,6 +10374,18 @@
       "sha256": "82ff301fda510a262670b21cf9cb90e0e368469645a2c4d879aecd3c9792e150",
       "rms": 0.133474
     },
+    "0d9db71b5c5dcb2f": {
+      "id": "0d9db71b5c5dcb2f",
+      "text": "日が暮れる前に頂上に辿り着けるだろうか。",
+      "label": "日が暮れる前に頂上に辿り着けるだろうか。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-arrival/example/live-2026-12-13-example-arrival-potential/0"
+      ],
+      "duration": 3.484,
+      "bytes": 28461,
+      "sha256": "3b5195d0e1b7d5fcd1e5252a2a0fd0b06a73963c0c1438231755886390a7de5e",
+      "rms": 0.16108
+    },
     "0daa52ddacbf9441": {
       "id": "0daa52ddacbf9441",
       "text": "影響の度合い",
@@ -10488,6 +10623,18 @@
       "sha256": "1d9d586342068aee407c7549ccce38b65caaa4160849ef850a4c86611692a3ce",
       "rms": 0.118396
     },
+    "0dec31fd64e70d21": {
+      "id": "0dec31fd64e70d21",
+      "text": "冷蔵庫に飲み物を入れたので、今は飲み物が入っている。",
+      "label": "冷蔵庫に飲み物を入れたので、今は飲み物が入っている。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-fridge/example/live-2026-12-14-example-fridge-fridge/0"
+      ],
+      "duration": 4.598,
+      "bytes": 37293,
+      "sha256": "5c2d794b1e5316ebedda949877a145158c579677e37faaedf421c85756a18095",
+      "rms": 0.168362
+    },
     "0dec6d3104fae175": {
       "id": "0dec6d3104fae175",
       "text": "人の判断を常に正しいものとみなすのではなく、AIの提案と同じように、結果を振り返る対象とする必要がある。",
@@ -10524,6 +10671,18 @@
       "bytes": 11181,
       "sha256": "55aa1541fce8002b1849055de8f635c8df04d985edb4b41fcefab1957f7e6161",
       "rms": 0.129957
+    },
+    "0dfcec7e9a65d2b2": {
+      "id": "0dfcec7e9a65d2b2",
+      "text": "週末に友人を食事に誘った。",
+      "label": "週末に友人を食事に誘った。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-invitation/example/live-2026-12-14-example-invitation-invite/0"
+      ],
+      "duration": 2.846,
+      "bytes": 23277,
+      "sha256": "6b6b502857d56f1fd15602de3f6cacaf7e02d5b4c70918013e1f0c8ea5f44030",
+      "rms": 0.189111
     },
     "0e00f95067237ac4": {
       "id": "0e00f95067237ac4",
@@ -10995,6 +11154,18 @@
       "sha256": "4a1fe1ed7a62b5037d184692c623d8b3c9ce14a00c3c89078b9bb4e0aa666401",
       "rms": 0.176068
     },
+    "0e99e4837132155f": {
+      "id": "0e99e4837132155f",
+      "text": "こんなに道が混んでいて、はたして時間どおりに帰りつけるだろうか。",
+      "label": "こんなに道が混んでいて、はたして時間どおりに帰りつけるだろうか。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-question/example/live-2026-12-13-example-question-wonder/0"
+      ],
+      "duration": 4.878,
+      "bytes": 39597,
+      "sha256": "acd3ce42a13d4d11cca763d12979a29ddd3e48ee6aca671388eb3cc6e41059da",
+      "rms": 0.163229
+    },
     "0e9ae01631a07482": {
       "id": "0e9ae01631a07482",
       "text": "これは人の確認をなくす仕組みではなく、確認する場所と、その判断を保持する仕組みです。",
@@ -11106,6 +11277,18 @@
       "bytes": 68781,
       "sha256": "8f06ab1926617e4fb6f0dc74af4e5c1d900bf4a805996b1a01b92f7eec488533",
       "rms": 0.128212
+    },
+    "0eabcc902644d3d4": {
+      "id": "0eabcc902644d3d4",
+      "text": "ちょっとようすをみてくる",
+      "label": "ちょっと様子を見てくる",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-situation/entry/live-2026-12-14-entry-situation-check"
+      ],
+      "duration": 1.987,
+      "bytes": 16365,
+      "sha256": "3f8a589458e93c852a428a5c3c7c16f253f57e0e8d88f84d94039e8e1405cc70",
+      "rms": 0.146682
     },
     "0eae46dfa8c6c653": {
       "id": "0eae46dfa8c6c653",
@@ -11388,6 +11571,18 @@
       "bytes": 17325,
       "sha256": "cb9a42cc0a66325541e3b8845b517f14ef02513b752f05f7ffdf152f1434accf",
       "rms": 0.103344
+    },
+    "0f064963b2dd5ad7": {
+      "id": "0f064963b2dd5ad7",
+      "text": "はたしてかえりつけるだろうか",
+      "label": "はたして帰りつけるだろうか",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-question/entry/live-2026-12-13-entry-question-wonder"
+      ],
+      "duration": 2.428,
+      "bytes": 20013,
+      "sha256": "b25a7acb66c6187d6aaec3ed88c73e7c31746af520f09e78d3c44d5ae38bddf1",
+      "rms": 0.145168
     },
     "0f122bb96436b715": {
       "id": "0f122bb96436b715",
@@ -12393,6 +12588,18 @@
       "sha256": "7de188ceffb2c5dd92fe51843bc8da812501e92c71c403534964c9ce9502e8c1",
       "rms": 0.109084
     },
+    "105d53327d31fef6": {
+      "id": "105d53327d31fef6",
+      "text": "何を食べようが、食べすぎには気をつけたほうがいい。",
+      "label": "何を食べようが、食べすぎには気をつけたほうがいい。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/example/live-2026-12-13-example-regardless-whatever-eat/0"
+      ],
+      "duration": 3.867,
+      "bytes": 31533,
+      "sha256": "17bb0120292f379efe22c7cfad791e3272e6839d91a170e367d67ef246bc37a9",
+      "rms": 0.168399
+    },
     "10633cf5decedc29": {
       "id": "10633cf5decedc29",
       "text": "原稿では、AIを使えるようにしただけでは全体のリードタイムは大きく縮まず、仕様・レビュー・テスト・役割分担までAIを前提に再設計した後に待ち時間や手戻りが減ったと説明されています。",
@@ -13343,6 +13550,18 @@
       "bytes": 26733,
       "sha256": "f731b332c0ddd0e12b8ec711c354455442582fb1ca1f15ac82fb4de46e9e4bc5",
       "rms": 0.134944
+    },
+    "11ec80aa6a5669ce": {
+      "id": "11ec80aa6a5669ce",
+      "text": "明日は大雨になる可能性がある。",
+      "label": "明日は大雨になる可能性がある。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-heavy/0"
+      ],
+      "duration": 2.741,
+      "bytes": 22509,
+      "sha256": "b3ccd4ec07ec3a753bb595d3482567682c88e502f973a73fb8bcb58c83153276",
+      "rms": 0.146459
     },
     "11eecb6b34515d1f": {
       "id": "11eecb6b34515d1f",
@@ -15031,6 +15250,18 @@
       "sha256": "5b47d4b04ce35e33b822651dcdb7de39e783cd20c367bc2b7a4ba90038c643f2",
       "rms": 0.148074
     },
+    "14b6a398c93a934c": {
+      "id": "14b6a398c93a934c",
+      "text": "だいがくをでる",
+      "label": "大学を出る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-departure/entry/live-2026-12-14-entry-departure-graduate"
+      ],
+      "duration": 1.452,
+      "bytes": 12141,
+      "sha256": "b35b66365a09cf054dc867b659f9862dbdf39f918520dc08819792cc006bbc13",
+      "rms": 0.134269
+    },
     "14c201d011f0e9ec": {
       "id": "14c201d011f0e9ec",
       "text": "3 ばかりに",
@@ -16302,6 +16533,18 @@
       "sha256": "c642decd90cb9344432c4a969271ab3fd974350caca49dda63d760562e5dde5c",
       "rms": 0.195977
     },
+    "1680fcb6d6b9da82": {
+      "id": "1680fcb6d6b9da82",
+      "text": "うたがわれてめいわくしている",
+      "label": "疑われて迷惑している",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-trouble/entry/live-2026-12-14-entry-trouble-suspected"
+      ],
+      "duration": 2.346,
+      "bytes": 19245,
+      "sha256": "56212de04a005da20e3723eab1e81d87b3338cd0579bc2350749440d63a30255",
+      "rms": 0.144497
+    },
     "1686ff5fc79d9803": {
       "id": "1686ff5fc79d9803",
       "text": "新しい装置を導入したものの、稼働状況はまだ芳しくない。",
@@ -16842,6 +17085,18 @@
       "bytes": 14445,
       "sha256": "da436988433563fe906ecfd0c203555b1483366540f2167419277752f8da79dc",
       "rms": 0.15359
+    },
+    "175c63e62d1d5bb2": {
+      "id": "175c63e62d1d5bb2",
+      "text": "レビューに時間を割く",
+      "label": "レビューに時間を割く",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-4182b046/collocation/0"
+      ],
+      "duration": 1.975,
+      "bytes": 16365,
+      "sha256": "bdaa30421cac2f081ad91dcbfbee155682b29cbd25178996c0a0182ce6ac9bdb",
+      "rms": 0.144548
     },
     "175d089d112f10c9": {
       "id": "175d089d112f10c9",
@@ -18350,6 +18605,18 @@
       "sha256": "994d68e08120a761318feeded5243966e5799da32320aefd8c92f16c30edde54",
       "rms": 0.188608
     },
+    "195c5ace27bf1982": {
+      "id": "195c5ace27bf1982",
+      "text": "なにをたべようが",
+      "label": "何を食べようが",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/entry/live-2026-12-13-entry-regardless-whatever-eat"
+      ],
+      "duration": 1.685,
+      "bytes": 14061,
+      "sha256": "c8e10492bfec6938cc4f9cd32cbdb48365179fd827fa28a60871e6ea21efe820",
+      "rms": 0.179416
+    },
     "19639eee6c913a32": {
       "id": "19639eee6c913a32",
       "text": "検査を設計するときは、画面の結果だけでなく、途中で何が確認できたかを残します。",
@@ -18560,6 +18827,18 @@
       "bytes": 11181,
       "sha256": "42172e1fbcaaad5aab127b83035fb736eddfe3fb683801ec464b76025ec6613c",
       "rms": 0.128456
+    },
+    "19a622f781b10d6b": {
+      "id": "19a622f781b10d6b",
+      "text": "えーになりながら",
+      "label": "Aになりながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-become"
+      ],
+      "duration": 1.615,
+      "bytes": 13485,
+      "sha256": "ab17a848113479a3bd2106cd28e7dbfe4719a5463af538f39bbd6c24617a53e9",
+      "rms": 0.19843
     },
     "19a6762550c84a41": {
       "id": "19a6762550c84a41",
@@ -19591,6 +19870,18 @@
       "sha256": "499762f63c873f4459ba4f4b2bc9f5282a1a400df24f0d55a23191350fcd4626",
       "rms": 0.150789
     },
+    "1b1802abfed324ef": {
+      "id": "1b1802abfed324ef",
+      "text": "資料も機材も確認したし、準備はばっちりだ。",
+      "label": "資料も機材も確認したし、準備はばっちりだ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-ready/example/live-2026-12-14-example-ready-ready/0"
+      ],
+      "duration": 3.993,
+      "bytes": 32493,
+      "sha256": "33bf28f64014dc9133d8ecdef20546e1be2c62a62b97998b2d3f8a10c49c5ced",
+      "rms": 0.139999
+    },
     "1b1863a5d187e951": {
       "id": "1b1863a5d187e951",
       "text": "1 してくれたものだ 2 してくれるはずだ 3 しかねないようだ 4 するにすぎない",
@@ -20123,6 +20414,18 @@
       "sha256": "ed38b57c63487d23c2fb6e3e020cb8a3c7d12ffa2da66c4125b92ff65379981e",
       "rms": 0.120025
     },
+    "1ba984b85ade5304": {
+      "id": "1ba984b85ade5304",
+      "text": "とはおもわなかった",
+      "label": "～とは思わなかった",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/entry/live-2026-12-13-entry-thought-unexpected"
+      ],
+      "duration": 1.742,
+      "bytes": 14445,
+      "sha256": "4d4f414acf5c82b33d04770bc24e60396ed7f7f77240e0aeea96515fd461d296",
+      "rms": 0.1266
+    },
     "1bb209e2824cb3f6": {
       "id": "1bb209e2824cb3f6",
       "text": "手作業で調べていた画面を、変更のたびに撮影します。",
@@ -20437,6 +20740,19 @@
       "bytes": 16173,
       "sha256": "c9ecf39be0f34cc63d06a266e7ab0e05c61450a30da7ff877852ddb6c756d4cb",
       "rms": 0.118043
+    },
+    "1c1eb4844ab14938": {
+      "id": "1c1eb4844ab14938",
+      "text": "店主は、修理を頼みに来る客が車を止められなくなったと、鉢を見るたびにため息をつく。",
+      "label": "店主は、修理を頼みに来る客が車を止められなくなったと、鉢を見るたびにため息をつく。",
+      "references": [
+        "lesson/2026-12-14/immersion/0/2",
+        "lesson/2026-12-14/reading/0/2"
+      ],
+      "duration": 7.002,
+      "bytes": 56493,
+      "sha256": "8bda88e9654f2a54f8812185c9727bf5facd731044034c7a0eead5e6a99edec0",
+      "rms": 0.154856
     },
     "1c2e214468893568": {
       "id": "1c2e214468893568",
@@ -20770,6 +21086,18 @@
       "sha256": "f1cb04b2e4feae1ff0098de497293dbd4deb8e73f3d72fc5e6c9c9fa98cd5356",
       "rms": 0.157957
     },
+    "1cc760b595010879": {
+      "id": "1cc760b595010879",
+      "text": "事故を防ぐために、手順を見直した。",
+      "label": "事故を防ぐために、手順を見直した。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-kanji/example/live-2026-12-14-example-kanji-prevent/0"
+      ],
+      "duration": 3.02,
+      "bytes": 24621,
+      "sha256": "8cc797fd864872e1ac8c555a0de162c094ef3b3bd8911d7ef8dc07130798ece6",
+      "rms": 0.133361
+    },
     "1cd5bf0540dd64e1": {
       "id": "1cd5bf0540dd64e1",
       "text": "こうじゅつ",
@@ -20916,6 +21244,18 @@
       "bytes": 13677,
       "sha256": "3c67704622c9a4e24ca7a49da9d84c05d84a1d0cc021d6c26af0c7ed97960381",
       "rms": 0.163957
+    },
+    "1cfa34ae8c9b33c2": {
+      "id": "1cfa34ae8c9b33c2",
+      "text": "確認を忘れたのは君だろう。",
+      "label": "確認を忘れたのは君だろう。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-blame/example/live-2026-12-14-example-blame-blame/0"
+      ],
+      "duration": 2.602,
+      "bytes": 21357,
+      "sha256": "570ddedab13870aa0ebd90de3299e9ac44768a28ed392bd8143289f3b4ce2328",
+      "rms": 0.149794
     },
     "1cfdd7f2688b3e8e": {
       "id": "1cfdd7f2688b3e8e",
@@ -22944,6 +23284,18 @@
       "sha256": "2881a5c5d42437f58072a033c60058aa027f683ea2d51fef7b31493973415707",
       "rms": 0.152315
     },
+    "1fa1751f1602e933": {
+      "id": "1fa1751f1602e933",
+      "text": "おできを無理に潰さないようにと言われた。",
+      "label": "おできを無理に潰さないようにと言われた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-boil/example/live-2026-12-13-example-boil-crush/0"
+      ],
+      "duration": 3.194,
+      "bytes": 26157,
+      "sha256": "0cff18d0750bad6c70e064da175508505bfedcedef1aa8c58e37a049f2a73559",
+      "rms": 0.18753
+    },
     "1fa3f1a4f414b7b8": {
       "id": "1fa3f1a4f414b7b8",
       "text": "けんざいかする",
@@ -23415,6 +23767,18 @@
       "bytes": 9453,
       "sha256": "212a4fbbd5a121393548fc51ea000738cb2b08aab6a318261ecf7b69dcd494dc",
       "rms": 0.102137
+    },
+    "203023dc830771e8": {
+      "id": "203023dc830771e8",
+      "text": "自分の失敗に私まで巻き添えにしないで。",
+      "label": "自分の失敗に私まで巻き添えにしないで。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-collateral/example/live-2026-12-14-example-collateral-involve/0"
+      ],
+      "duration": 3.682,
+      "bytes": 29997,
+      "sha256": "63d97ba68c04a61567bf2f233541a720edf6196a172fd0c4eedb1e3f998fb9f6",
+      "rms": 0.140794
     },
     "20316ad8fae321f4": {
       "id": "20316ad8fae321f4",
@@ -25231,6 +25595,18 @@
       "sha256": "9f021b7b64058d807b5a0a73e19bb9384d4ac8dc7d2fdef7305ec6776ac33a9e",
       "rms": 0.117721
     },
+    "22ed9e0ddd4be3c1": {
+      "id": "22ed9e0ddd4be3c1",
+      "text": "企業と求職者のミスマッチを減らしたい。",
+      "label": "企業と求職者のミスマッチを減らしたい。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-mismatch/example/live-2026-12-14-example-mismatch-mismatch/0"
+      ],
+      "duration": 3.229,
+      "bytes": 26349,
+      "sha256": "1193ff1bcf6d1d4725921147e6f57559ad1061931d4b7a3cd3b5a7bab3cea5ed",
+      "rms": 0.13838
+    },
     "22f6450b4fdc335f": {
       "id": "22f6450b4fdc335f",
       "text": "ローカルとクラウドで中身が変わるBlockや、複数の経路を移動するコンテナのように、同じ呼び出しの背後で複数の仕組みが動くことがあります。",
@@ -25603,6 +25979,18 @@
       "bytes": 12717,
       "sha256": "3dd90769826b402ba8134bfbb07b0b46ac67dd4d5dab6c3c901116cfb1b0aed3",
       "rms": 0.107164
+    },
+    "2321a733b18f7757": {
+      "id": "2321a733b18f7757",
+      "text": "子供が怒る理由を落ち着いて聞いた。",
+      "label": "子供が怒る理由を落ち着いて聞いた。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-kanji/example/live-2026-12-14-example-kanji-anger/0"
+      ],
+      "duration": 2.869,
+      "bytes": 23469,
+      "sha256": "e945552e63edfaecfa6e8cb9942ff566af6efabc097a722772781b222de7f3dc",
+      "rms": 0.150617
     },
     "232372c5e9349fb1": {
       "id": "232372c5e9349fb1",
@@ -27109,6 +27497,18 @@
       "sha256": "9732a7526c43ee2f0851589b6aa141a82c7cb95ebbeff25fd2e922154e8fd81a",
       "rms": 0.205032
     },
+    "254cb846b7c88352": {
+      "id": "254cb846b7c88352",
+      "text": "わたしをまきぞえにする",
+      "label": "私を巻き添えにする",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-collateral/entry/live-2026-12-14-entry-collateral-involve"
+      ],
+      "duration": 2.022,
+      "bytes": 16749,
+      "sha256": "fae8083b5cef66db05ae2346f5aa0d56180e637c8670f9e817ba32e4041a840c",
+      "rms": 0.161301
+    },
     "254f9ba696c4724a": {
       "id": "254f9ba696c4724a",
       "text": "定常的な収集でも欠落を表示する必要があります。",
@@ -27951,6 +28351,18 @@
       "bytes": 54765,
       "sha256": "822cf43cf3deeb1c1447e0bea0c4c2ea306e0cd45f3aa14a944fcc93802f3e71",
       "rms": 0.157387
+    },
+    "26bdf34fd1b1a88b": {
+      "id": "26bdf34fd1b1a88b",
+      "text": "評価の強さを表す言葉",
+      "label": "評価の強さを表す言葉",
+      "references": [
+        "lesson/2026-12-14/review/0/title/0"
+      ],
+      "duration": 2.614,
+      "bytes": 21357,
+      "sha256": "c9ae2cda022a8c03ed405895bfa00b73fdf7c0396b49190d4ec6d7d806290a20",
+      "rms": 0.107131
     },
     "26bfef6b3f7544ff": {
       "id": "26bfef6b3f7544ff",
@@ -29787,6 +30199,18 @@
       "sha256": "495c67c0974ea5cda6b7c990822c4ed4d8c185068f3a301b7cab35f6fc82c797",
       "rms": 0.146579
     },
+    "29da87daeb59e2ae": {
+      "id": "29da87daeb59e2ae",
+      "text": "いけめん",
+      "label": "イケメン",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-looks/entry/live-2026-12-14-entry-looks-handsome"
+      ],
+      "duration": 1.116,
+      "bytes": 9453,
+      "sha256": "e3146b6f2a7c9984bacab49f6ebb7e5c0379d0a22c5d2a33d7e062ab09b49139",
+      "rms": 0.187507
+    },
     "29dc98c61f689bba": {
       "id": "29dc98c61f689bba",
       "text": "Docusignは、電子署名だけでなく、契約の準備、審査、承認、署名、データ活用までを一つの契約管理基盤として扱おうとしている。",
@@ -29959,6 +30383,18 @@
       "bytes": 25773,
       "sha256": "e01f6f87905827c888bc29f6c4c464abe3cc7ba8f96a68e22edeb7fa3fdee7eb",
       "rms": 0.12418
+    },
+    "2a3f959813c5dd04": {
+      "id": "2a3f959813c5dd04",
+      "text": "かっこいい",
+      "label": "かっこいい",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-looks/entry/live-2026-12-14-entry-looks-cool"
+      ],
+      "duration": 1.093,
+      "bytes": 9261,
+      "sha256": "aeaa34b977a0e2c99fc51608662574c1456c1804f226653eca254f236aa78651",
+      "rms": 0.149555
     },
     "2a4343978c04ebfb": {
       "id": "2a4343978c04ebfb",
@@ -31401,6 +31837,30 @@
       "sha256": "a5ea50e4a9acec7b840ba5676e54a39265327db0896c77202c28af4eed1d9d5e",
       "rms": 0.190689
     },
+    "2c392bbd28f6c9f9": {
+      "id": "2c392bbd28f6c9f9",
+      "text": "ローカルでは発行済みの JWT が満了まで有効なので、AWS にデプロイした環境でデータを取り直して確認しましょう。",
+      "label": "ローカルでは発行済みの JWT が満了まで有効なので、AWS にデプロイした環境でデータを取り直して確認しましょう。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-5c4ce4ff/evidence/0"
+      ],
+      "duration": 9.44,
+      "bytes": 76077,
+      "sha256": "d34433ecb9f15e2c904fece837cdba05f0b048d4178f3d85c834e7bee939f8ec",
+      "rms": 0.152149
+    },
+    "2c3aac25c092e119": {
+      "id": "2c3aac25c092e119",
+      "text": "必要な写真は撮った?",
+      "label": "必要な写真は撮った？",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-photo/example/live-2026-12-14-example-comic-photo-photo/0"
+      ],
+      "duration": 2.16,
+      "bytes": 17901,
+      "sha256": "fd322497150a2d071074d596db67ef65b9f86da1c9c5dec03aceb88a23e2b6bd",
+      "rms": 0.188595
+    },
     "2c3b1d271c6f8303": {
       "id": "2c3b1d271c6f8303",
       "text": "がんばらないと",
@@ -31506,6 +31966,18 @@
       "bytes": 76077,
       "sha256": "3cc31ebcbe5847a15f0eb5cff21176200537e9e8491df9e14a466b71c73f26aa",
       "rms": 0.115344
+    },
+    "2c55d5af9226ef7b": {
+      "id": "2c55d5af9226ef7b",
+      "text": "悪いことはしていないのに、こっちが迷惑している。",
+      "label": "悪いことはしていないのに、こっちが迷惑している。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-trouble/example/live-2026-12-14-example-trouble-suffer/0"
+      ],
+      "duration": 3.926,
+      "bytes": 31917,
+      "sha256": "01087d67a3bb4482eba3a4820925fe3d3248c8c67b3681cdd50050aece84cfe9",
+      "rms": 0.129176
     },
     "2c5bbb295b6728a5": {
       "id": "2c5bbb295b6728a5",
@@ -31618,6 +32090,18 @@
       "bytes": 12717,
       "sha256": "2a5e52afc1b91a3abe706e2facc3703447ce5f4d768014d7e4f79f5a6d4af86f",
       "rms": 0.145738
+    },
+    "2c7bc39c8524c850": {
+      "id": "2c7bc39c8524c850",
+      "text": "執筆時点の仕様",
+      "label": "執筆時点の仕様",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-3e763985/collocation/1"
+      ],
+      "duration": 1.859,
+      "bytes": 15405,
+      "sha256": "0adb5223e9ef6515416fad1c7e786bb296d916adcac969c9a1d4d8d4998f26e1",
+      "rms": 0.157031
     },
     "2c7fb5ded75f2972": {
       "id": "2c7fb5ded75f2972",
@@ -32593,6 +33077,18 @@
       "bytes": 53805,
       "sha256": "aef1f6f006e9bd894a8f2401784b9c77371302d87ef48c60ec1a27fc283d3314",
       "rms": 0.127215
+    },
+    "2d9ca025b7a3ca59": {
+      "id": "2d9ca025b7a3ca59",
+      "text": "本当にそそっかしいんだから。",
+      "label": "本当にそそっかしいんだから。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-careless/example/live-2026-12-14-example-careless-careless/1"
+      ],
+      "duration": 2.323,
+      "bytes": 19053,
+      "sha256": "f35d5349a1a769614b069d1e6dbeeea2077236e4a27eb413074e05b5385e5e2f",
+      "rms": 0.171058
     },
     "2d9fa5aae5f155ae": {
       "id": "2d9fa5aae5f155ae",
@@ -34798,6 +35294,18 @@
       "sha256": "1b76b2286bea72249111bab2ea6bcd682632147c547f3714ac2b5a172a2af257",
       "rms": 0.169322
     },
+    "3132fb5bfddaa7cf": {
+      "id": "3132fb5bfddaa7cf",
+      "text": "キャッシュというのは、一時的に保存したデータのことです。",
+      "label": "キャッシュというのは、一時的に保存したデータのことです。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-definition/example/live-2026-12-14-example-definition-definition/0"
+      ],
+      "duration": 4.18,
+      "bytes": 34029,
+      "sha256": "9c8b003f5a45b9bd53affd4190f9dee3d1236fdd3d1598054d2c5d4a03cb599b",
+      "rms": 0.172483
+    },
     "3136ee1c9c0ad1b0": {
       "id": "3136ee1c9c0ad1b0",
       "text": "また、AIに一次レビューやテスト生成を担当させ、人間は例外ケースや設計判断の確認に集中するよう役割を変更した。",
@@ -35500,6 +36008,18 @@
       "sha256": "54688efbf64f956cc86dad9b1f47e110f7a38e144af02913a3b4d5b97216f243",
       "rms": 0.139817
     },
+    "32443907b4dbe8eb": {
+      "id": "32443907b4dbe8eb",
+      "text": "通行帯の必要性を商店側に理解してもらうため、従来の道で自転車利用者が感じていた不便を広く知らせるのが先決だ。",
+      "label": "通行帯の必要性を商店側に理解してもらうため、従来の道で自転車利用者が感じていた不便を広く知らせるのが先決だ。",
+      "references": [
+        "lesson/2026-12-14/option/3/0"
+      ],
+      "duration": 9.8,
+      "bytes": 78957,
+      "sha256": "83559b8727295f355251611e7be9559ed00a97c32e16728ee562a0b3d2674c19",
+      "rms": 0.145639
+    },
     "3247b166d2ee4722": {
       "id": "3247b166d2ee4722",
       "text": "どうしたの",
@@ -35598,6 +36118,18 @@
       "bytes": 24813,
       "sha256": "44f27f196522db96cb24041009dbced053e29d379fd255facf7f3d8e9ec07ac7",
       "rms": 0.161565
+    },
+    "327334f877d2d854": {
+      "id": "327334f877d2d854",
+      "text": "せまいながらもかわいいわがや",
+      "label": "狭いながらもかわいい我が家",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-home"
+      ],
+      "duration": 2.556,
+      "bytes": 20973,
+      "sha256": "c775676be6ae34674c0d616de953e0c92ce1f22715aa32cd753696473e429afe",
+      "rms": 0.169875
     },
     "327b0016e6b228da": {
       "id": "327b0016e6b228da",
@@ -35940,6 +36472,18 @@
       "bytes": 19629,
       "sha256": "5219760d6c0a0eddf5e00b0625e3a87b92b7e5a95bc7601df47d1f943ef9d619",
       "rms": 0.128438
+    },
+    "32fb61c3a98c603f": {
+      "id": "32fb61c3a98c603f",
+      "text": "移行時は、ジョブごとにマシンを選べる利点に加えて、実行環境の違いや、ジョブからビルドの IAM ロールの認証情報を使えるおそれも確認しましょう。",
+      "label": "移行時は、ジョブごとにマシンを選べる利点に加えて、実行環境の違いや、ジョブからビルドの IAM ロールの認証情報を使えるおそれも確認しましょう。",
+      "references": [
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/evidence/0"
+      ],
+      "duration": 10.949,
+      "bytes": 88173,
+      "sha256": "a8545e6d22b40906d672e0b3752c55babc032cbbee004bc9977aab021fddd2c0",
+      "rms": 0.144969
     },
     "3305d2116e7ffc7d": {
       "id": "3305d2116e7ffc7d",
@@ -36427,6 +36971,18 @@
       "sha256": "7c30e78ce58bea1fd89069ee663371a7133cd49e2fdc53a5758b7fa8fd236621",
       "rms": 0.150506
     },
+    "33d80f1211f9a52e": {
+      "id": "33d80f1211f9a52e",
+      "text": "やくわりをはたす",
+      "label": "役割を果たす",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-role"
+      ],
+      "duration": 1.731,
+      "bytes": 14445,
+      "sha256": "68b80205a00b271d812e4c332a0d53696632a267589445208bc76f83e699b649",
+      "rms": 0.135051
+    },
     "33de0f8f3e3c08e3": {
       "id": "33de0f8f3e3c08e3",
       "text": "取得に間に合う",
@@ -36714,6 +37270,18 @@
       "bytes": 12909,
       "sha256": "16e9eba4079f033398ab30681ec9c315d0ddabc1d0a55fe87047ac3d35275b51",
       "rms": 0.15444
+    },
+    "345d7b21a0fc8ee5": {
+      "id": "345d7b21a0fc8ee5",
+      "text": "本当だと言うなら、証拠を見せろ。",
+      "label": "本当だと言うなら、証拠を見せろ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-evidence/example/live-2026-12-14-example-evidence-evidence/0"
+      ],
+      "duration": 2.834,
+      "bytes": 23277,
+      "sha256": "65acca32791fa66ea9122aeb115dad34629b88b8934a78de23f3de74895ec3bf",
+      "rms": 0.133604
     },
     "34613aaa7a2919b6": {
       "id": "34613aaa7a2919b6",
@@ -39325,6 +39893,18 @@
       "sha256": "d424c9bd3f2c228a064b86e94796549e80dd2079e722a7ee10d6978fcb3c5f75",
       "rms": 0.130064
     },
+    "386cfc43633a233f": {
+      "id": "386cfc43633a233f",
+      "text": "また、メインモデルは変えず、作業の難しさや進み具合に応じて推論の深さを示す effort を自動で調整します。",
+      "label": "また、メインモデルは変えず、作業の難しさや進み具合に応じて推論の深さを示す effort を自動で調整します。",
+      "references": [
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-4f13d335/evidence/0"
+      ],
+      "duration": 8.802,
+      "bytes": 70893,
+      "sha256": "c9e8dbf032f5eab4eba394f25072c28f2922c472a9e6ff3043714c51387a2019",
+      "rms": 0.142397
+    },
     "386e893ea2caf012": {
       "id": "386e893ea2caf012",
       "text": "高CostになりやすいTaskの傾向を分析します。",
@@ -39554,6 +40134,18 @@
       "bytes": 42093,
       "sha256": "1b7a1e9612f6099cf55f2a16754f5a35c04840fa8cf234c7a9684555c457fdcb",
       "rms": 0.184253
+    },
+    "38d230b37e1579ef": {
+      "id": "38d230b37e1579ef",
+      "text": "リリースの延期を決める",
+      "label": "リリースの延期を決める",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-4987f4b7/collocation/1"
+      ],
+      "duration": 2.056,
+      "bytes": 16941,
+      "sha256": "d22151bc26828efe9b2fc398991ebc14bb7ac2ab585a692d9a05a7bf9ab3a9f8",
+      "rms": 0.186919
     },
     "38d97905f1024379": {
       "id": "38d97905f1024379",
@@ -41266,6 +41858,18 @@
       "sha256": "5efa93528b03279362feffa1a50f9751035cad4056cb7d6a3a9edd99ad4d6aa0",
       "rms": 0.131786
     },
+    "3b4ccd02076b6fa6": {
+      "id": "3b4ccd02076b6fa6",
+      "text": "よけいなことをかんがえる",
+      "label": "余計なことを考える",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-extra/entry/live-2026-12-13-entry-extra-extra"
+      ],
+      "duration": 2.068,
+      "bytes": 17133,
+      "sha256": "9b3bc4381beca282b1f9c1cb05ea84d330bade99ce439d7ac74950dff90ac5f5",
+      "rms": 0.161295
+    },
     "3b4d4f6d95601ea1": {
       "id": "3b4d4f6d95601ea1",
       "text": "なれなくちゃいけない",
@@ -42004,6 +42608,18 @@
       "duration": 1.656,
       "rms": 0.124577,
       "sha256": "371a8b77a34521e4f9a5a9d54c55282c2890029ef7ee325bd468d8f73bb1d5ac"
+    },
+    "3c6c627cc72225e0": {
+      "id": "3c6c627cc72225e0",
+      "text": "ながらも",
+      "label": "～ながらも",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-pattern"
+      ],
+      "duration": 1.197,
+      "bytes": 10029,
+      "sha256": "fa4bc79bd5b8bcfc35e4717da8307fa8ac73dd74143556691344f67613f498f9",
+      "rms": 0.120476
     },
     "3c78fe3b0f4ccf5f": {
       "id": "3c78fe3b0f4ccf5f",
@@ -43993,6 +44609,18 @@
       "rms": 0.107021,
       "sha256": "a41d330d193cc5c5ee033128737fd0e147047719664db02ce1c7e5b2525bdfdb"
     },
+    "3f28fec087c9340c": {
+      "id": "3f28fec087c9340c",
+      "text": "付属のチェックリスト",
+      "label": "付属のチェックリスト",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-3a0b12f0/collocation/0"
+      ],
+      "duration": 1.952,
+      "bytes": 16173,
+      "sha256": "eb6e874bfa3def37d0d460966f225cc99b45850efabf14db1b8fd0acc851f875",
+      "rms": 0.157532
+    },
     "3f2a200ff101eebb": {
       "id": "3f2a200ff101eebb",
       "text": "検査を通す",
@@ -44303,6 +44931,18 @@
       "bytes": 14445,
       "sha256": "b367827f9f15c187b629a4e263278a5d523cd1305444bb23657e58927ffefc91",
       "rms": 0.178182
+    },
+    "3f84fb71a3629485": {
+      "id": "3f84fb71a3629485",
+      "text": "まず相手の様子を探ってから、話を切り出そう。",
+      "label": "まず相手の様子を探ってから、話を切り出そう。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-situation/example/live-2026-12-14-example-situation-probe/0"
+      ],
+      "duration": 3.856,
+      "bytes": 31341,
+      "sha256": "44e517dec979ce856ab316ab9db92f144071b2b16e82fae96b6ab0535d18776e",
+      "rms": 0.145207
     },
     "3f8c5eb335e7b0cf": {
       "id": "3f8c5eb335e7b0cf",
@@ -46192,6 +46832,18 @@
       "sha256": "31821e7ff8ba673b39aabb2465b82e391f1157a3945edb826296da1778edfed7",
       "rms": 0.129582
     },
+    "41e54a836fca33e7": {
+      "id": "41e54a836fca33e7",
+      "text": "ともだちをしんせつにみまもっていてあげて、こまったときにはたすけようというんだ",
+      "label": "友だちを親切に見守っていてあげて、こまったときには助けようというんだ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-intention/entry/live-2026-12-14-entry-comic-intention-intent"
+      ],
+      "duration": 5.609,
+      "bytes": 45357,
+      "sha256": "470d1a120dfa57297715686a3e01ce946396682b3f0d9df124bc32f745b7e5e0",
+      "rms": 0.13582
+    },
     "41e73fa917a6a315": {
       "id": "41e73fa917a6a315",
       "text": "今日の錯題 1|なくしては",
@@ -47043,6 +47695,18 @@
       "sha256": "ff7af8a86142fc16975acb6061fb426730f0e089d0d0980b5b93f92c0940b5f8",
       "rms": 0.149107
     },
+    "431ebd7fecec4e13": {
+      "id": "431ebd7fecec4e13",
+      "text": "えーとしりながら",
+      "label": "Aと知りながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-know"
+      ],
+      "duration": 1.627,
+      "bytes": 13485,
+      "sha256": "d62834644ddc18bfe6df1872831991794e4d1a3e2ccdd42aed815398d7c717f8",
+      "rms": 0.163394
+    },
     "432993d5766770c9": {
       "id": "432993d5766770c9",
       "text": "緻密に昼寝をして疲れを取った。",
@@ -47525,6 +48189,18 @@
       "sha256": "615a9cd1e6b79bc66e4e1a17750485a1370614489d26b28abe23564033b06b7b",
       "rms": 0.132097
     },
+    "43c8bc94eba800c8": {
+      "id": "43c8bc94eba800c8",
+      "text": "遇到「たところで」「からといって」「にせよ」时,先标出作者暂且承认的条件,再确认后半句否定或保留的究竟是什么。",
+      "label": "遇到「〜たところで」「〜からといって」「〜にせよ」时，先标出作者暂且承认的条件，再确认后半句否定或保留的究竟是什么。",
+      "references": [
+        "lesson/2026-12-14/review/1/detail/0"
+      ],
+      "duration": 9.196,
+      "bytes": 74157,
+      "sha256": "8af1cf7cf8f8511a09c6bcfa7714f3fd7317b2a6994abdb613a481d344c324d4",
+      "rms": 0.124935
+    },
     "43ca356cbd29ff80": {
       "id": "43ca356cbd29ff80",
       "text": "事故の頻発",
@@ -47850,6 +48526,18 @@
       "sha256": "6ac7199e93de9ca3f71cc7ac733a77e61ca3ff8d5153267fea5b33338f121502",
       "rms": 0.129187
     },
+    "444b1a223cdb7ac6": {
+      "id": "444b1a223cdb7ac6",
+      "text": "筆者は、以前の道路が公平だったとは限らず、裏道を遠回りしていた人の不便が見えていなかっただけだと指摘する。",
+      "label": "筆者は、以前の道路が公平だったとは限らず、裏道を遠回りしていた人の不便が見えていなかっただけだと指摘する。",
+      "references": [
+        "lesson/2026-12-14/explanation/0"
+      ],
+      "duration": 8.662,
+      "bytes": 69933,
+      "sha256": "eaf3b1f2e9d1ed9e067637736e4a3e3c74eab075a1ea8972cb2ee2286d69134c",
+      "rms": 0.143349
+    },
     "4451cd6f8d610303": {
       "id": "4451cd6f8d610303",
       "text": "毎週使っているうちに、新しい手順に慣れてきました。",
@@ -48118,6 +48806,18 @@
       "bytes": 20013,
       "sha256": "08b52ea9686a44dc97bc37a769d3c806f79ee3aa9881097379089e4f082e6c78",
       "rms": 0.166395
+    },
+    "449ce96b8353a9ef": {
+      "id": "449ce96b8353a9ef",
+      "text": "ふるさとに帰ると、ほっとする。",
+      "label": "ふるさとに帰ると、ほっとする。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-hometown/example/live-2026-12-14-example-hometown-furusato/0"
+      ],
+      "duration": 2.695,
+      "bytes": 22125,
+      "sha256": "638f02eef42c2d5ccb8b314cb0cb46d529ee1da928cb009f3ff2d2fdd225cbc2",
+      "rms": 0.101384
     },
     "44a9db8029ce7824": {
       "id": "44a9db8029ce7824",
@@ -48419,6 +49119,18 @@
       "sha256": "5974e6fe3b140fcde74353f57b232206024c0023383cd419cbb7bcfdf15289fc",
       "rms": 0.14761
     },
+    "44ee52e6df7fc132": {
+      "id": "44ee52e6df7fc132",
+      "text": "予定があったので、誘いを断った。",
+      "label": "予定があったので、誘いを断った。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-invitation/example/live-2026-12-14-example-invitation-decline/0"
+      ],
+      "duration": 2.973,
+      "bytes": 24237,
+      "sha256": "5f95f4289f092e14d9b7d581923538f0e691abfebca853121a2b4766ff37ab00",
+      "rms": 0.123179
+    },
     "44eefc0945a6da4d": {
       "id": "44eefc0945a6da4d",
       "text": "1 に限り 2 にもかかわらず 3 なくしては 4 に先立って",
@@ -48519,6 +49231,18 @@
       "bytes": 55917,
       "sha256": "c55cec16e32124ba83531397b74b9e38da3275e6b2871020e25a644b987efe3c",
       "rms": 0.145046
+    },
+    "45071fb25af852e6": {
+      "id": "45071fb25af852e6",
+      "text": "帰り道で突然どしゃぶりになった。",
+      "label": "帰り道で突然どしゃぶりになった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-downpour/0"
+      ],
+      "duration": 2.869,
+      "bytes": 23469,
+      "sha256": "72d047ca9e60fa2fb13cd578e752df2932b4f7bd6b8db50f538084a706a8d0f6",
+      "rms": 0.197703
     },
     "4509c1bce95fc0c0": {
       "id": "4509c1bce95fc0c0",
@@ -48689,6 +49413,18 @@
       "bytes": 28077,
       "sha256": "9d8bf21528795db193a3a2e9380f760b7b9faf0f067e1d8f4035614caedfb610",
       "rms": 0.129979
+    },
+    "453170279fe70a83": {
+      "id": "453170279fe70a83",
+      "text": "二人のけんかの巻き添えを食って、私まで先生に叱られた。",
+      "label": "二人のけんかの巻き添えを食って、私まで先生に叱られた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-collateral/example/live-2026-12-13-example-collateral-collateral/0"
+      ],
+      "duration": 4.68,
+      "bytes": 38061,
+      "sha256": "958d566365362c50224086b3896f12b2155355fde9701685d76c54acb83b939a",
+      "rms": 0.175456
     },
     "4531aa996e652cfd": {
       "id": "4531aa996e652cfd",
@@ -49434,6 +50170,18 @@
       "sha256": "09a590198c7cce189327227dcf71743da08d67789fc659e746f4260a3f47ac06",
       "rms": 0.155875
     },
+    "46482c431a8fa89f": {
+      "id": "46482c431a8fa89f",
+      "text": "駐車帯の復元を先行させるのではなく、従来の状態の公平性にも疑問を呈している。",
+      "label": "駐車帯の復元を先行させるのではなく、従来の状態の公平性にも疑問を呈している。",
+      "references": [
+        "lesson/2026-12-14/option-note/0/0"
+      ],
+      "duration": 6.77,
+      "bytes": 54765,
+      "sha256": "a612796518b93dd136667b5f51a77176551a2fd5cb49f97a001754a5ee8b9a1a",
+      "rms": 0.159109
+    },
     "464c747b78f344ef": {
       "id": "464c747b78f344ef",
       "text": "雑音がひどいため、この音声は一度聞いただけでは( )正確に書き起こせそうにない。",
@@ -49554,6 +50302,18 @@
       "bytes": 15213,
       "sha256": "3ae0464090b303b7acf3afce4690bac32065af6e01e649d7a2dd4f587abce3c3",
       "rms": 0.159515
+    },
+    "46826d253488cf31": {
+      "id": "46826d253488cf31",
+      "text": "いちど",
+      "label": "一度",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-once/entry/live-2026-12-14-entry-once-once"
+      ],
+      "duration": 1.139,
+      "bytes": 9645,
+      "sha256": "63e1c63835f417aad0e1e266af7eb0a7e37b80f25af3e134e97515450c8d0916",
+      "rms": 0.144728
     },
     "4682c2ab8c5d9dbf": {
       "id": "4682c2ab8c5d9dbf",
@@ -50332,6 +51092,18 @@
       "sha256": "f4ddee09597faf09db318c92097a26ec00438e50bdebf2d7d87e44e6d976d1ee",
       "rms": 0.187654
     },
+    "476efda6ed4d7a02": {
+      "id": "476efda6ed4d7a02",
+      "text": "残念ながら、今回は参加できません。",
+      "label": "残念ながら、今回は参加できません。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-regret/0"
+      ],
+      "duration": 3.205,
+      "bytes": 26157,
+      "sha256": "1c30a613655083fef7f3aff210e7d634ee33a6a69920711e911d7c47b755eaea",
+      "rms": 0.099319
+    },
     "4772b13d504c60c1": {
       "id": "4772b13d504c60c1",
       "text": "よはく",
@@ -50581,6 +51353,19 @@
       "sha256": "87e4c0ad848d86711c6c05cfcddcd67acdc143aed0f3e8259fc01b906e786258",
       "rms": 0.176631
     },
+    "47bc8c02114694d6": {
+      "id": "47bc8c02114694d6",
+      "text": "なるほど、通行帯を設けたところで、荷物の積み下ろしに適した場所が近くにないという商店側の事情まで消えるわけではない。",
+      "label": "なるほど、通行帯を設けたところで、荷物の積み下ろしに適した場所が近くにないという商店側の事情まで消えるわけではない。",
+      "references": [
+        "lesson/2026-12-14/immersion/1/1",
+        "lesson/2026-12-14/reading/1/1"
+      ],
+      "duration": 9.718,
+      "bytes": 78381,
+      "sha256": "5ef060dfd60efc2e2e7f417a5e4e02664dff75def3a222c7a07f225ba66cce1d",
+      "rms": 0.146114
+    },
     "47c322c65f91936a": {
       "id": "47c322c65f91936a",
       "text": "ちぢむ",
@@ -50666,6 +51451,18 @@
       "bytes": 67629,
       "sha256": "92add66a627f8c83a30acd6f5aad6fbe97a8b01faa8086cc4407f3fb9efc2380",
       "rms": 0.166768
+    },
+    "47d20b468f1c2cda": {
+      "id": "47d20b468f1c2cda",
+      "text": "ばっちりさ",
+      "label": "バッチリさ！",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-photo/entry/live-2026-12-14-entry-comic-photo-ready"
+      ],
+      "duration": 1.348,
+      "bytes": 11373,
+      "sha256": "b385f2f4b4d42eec8473a9be6362a4f411c2f1f94215b98fbd438e1cc5e01e58",
+      "rms": 0.125577
     },
     "47d6d7f8cdeb543c": {
       "id": "47d6d7f8cdeb543c",
@@ -52099,6 +52896,18 @@
       "bytes": 16365,
       "sha256": "266bfd85120b29a3199d396e199a7790ff81ed644c610fb995f6c074b97ccec1",
       "rms": 0.178389
+    },
+    "49f49f7b13ca6587": {
+      "id": "49f49f7b13ca6587",
+      "text": "何もしなくてももうかるなんて、話がうますぎる。",
+      "label": "何もしなくてももうかるなんて、話がうますぎる。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-too-good/example/live-2026-12-13-example-too-good-deal/0"
+      ],
+      "duration": 3.96,
+      "bytes": 32301,
+      "sha256": "2b38bdc0e71a136625f38f7acff42ecfbdbbee95b8a2ab6c91986ab84b5324ce",
+      "rms": 0.148053
     },
     "49f6df2606f98732": {
       "id": "49f6df2606f98732",
@@ -53710,6 +54519,18 @@
       "bytes": 40941,
       "sha256": "be65ba6d1406cbcba7e960def322fa95f9d510bf5774a3e2018ae9f5ff4692b8",
       "rms": 0.158026
+    },
+    "4ca09dd65c2a51ca": {
+      "id": "4ca09dd65c2a51ca",
+      "text": "面白そうだったので、友人の誘いに乗った。",
+      "label": "面白そうだったので、友人の誘いに乗った。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-invitation/example/live-2026-12-14-example-invitation-accept/0"
+      ],
+      "duration": 3.589,
+      "bytes": 29229,
+      "sha256": "2114d9df497edfde97325ab3d3764ea8e919626fdd5e70b655378c028ce4d45f",
+      "rms": 0.136115
     },
     "4ca4299deeed2d09": {
       "id": "4ca4299deeed2d09",
@@ -56372,6 +57193,18 @@
       "sha256": "5cb0163cd4406fc37f7b4b21495eeba250d5928d9d812bfd518c886e82167d5f",
       "rms": 0.134948
     },
+    "4fc22bfeea764dba": {
+      "id": "4fc22bfeea764dba",
+      "text": "おできをつぶす",
+      "label": "おデキを潰す",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-boil/entry/live-2026-12-13-entry-boil-crush"
+      ],
+      "duration": 1.615,
+      "bytes": 13485,
+      "sha256": "4bf7907e1459e604f0e17acff1259c93e50dbe45ed9bd8758f737d2cb61307cf",
+      "rms": 0.123896
+    },
     "4fc5e599af10c0fd": {
       "id": "4fc5e599af10c0fd",
       "text": "差が縮む",
@@ -56903,6 +57736,18 @@
       "sha256": "293dfc40ff4d66b7863950122d2c765fafb79f12b1fbab1149d563f5bf1e02b0",
       "rms": 0.14808
     },
+    "507b62cf1074ca2b": {
+      "id": "507b62cf1074ca2b",
+      "text": "ゆうだちにあう",
+      "label": "夕立に遭う",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-shower"
+      ],
+      "duration": 1.453,
+      "bytes": 12141,
+      "sha256": "c8f3d691d5094bb09f2a0a50a06a691d78c74b79b8172fb84cb204e553214da1",
+      "rms": 0.198715
+    },
     "5081edc5cf3b1b49": {
       "id": "5081edc5cf3b1b49",
       "text": "単に「共有済み」と表示するのではなく、「登録済み」「閲覧権限確認中」「データ更新待ち」「照合済み」といった異なる状態を区別すれば、利用者は次の作業を判断しやすくなる。",
@@ -56963,6 +57808,18 @@
       "bytes": 15597,
       "sha256": "758986a9d109a759ddbb4c9eb02d5b047b6e52a4b17f97ffc8862f75a49027b8",
       "rms": 0.152761
+    },
+    "508c19f7ab26283b": {
+      "id": "508c19f7ab26283b",
+      "text": "あそこをとおるこどもがみんなうたがわれてめいわくしてるんだ、やめろよな",
+      "label": "あそこを通る子どもがみんなうたがわれてめいわくしてるんだ、やめろよな。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-denial/entry/live-2026-12-14-entry-comic-denial-complaint"
+      ],
+      "duration": 5.179,
+      "bytes": 41901,
+      "sha256": "61bd537f9bff3e544680ef997e94991e21ef82d0a99edf8d58de6d378e70b4e4",
+      "rms": 0.161277
     },
     "508f1fdf7e986bbb": {
       "id": "508f1fdf7e986bbb",
@@ -57586,6 +58443,18 @@
       "sha256": "6db189042f572f9014d84e86953d34d1968ae0d7b5f6fba492823e1b14a0fac5",
       "rms": 0.136453
     },
+    "518f61631d77ec77": {
+      "id": "518f61631d77ec77",
+      "text": "どうもさっきからぼくのまわりをむしみたいなものがとびまわってるようなきが",
+      "label": "どうもさっきからぼくのまわりを虫みたいなものがとびまわってるような気が……",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-feeling/entry/live-2026-12-14-entry-comic-feeling-feeling"
+      ],
+      "duration": 5.179,
+      "bytes": 41901,
+      "sha256": "b0a27fcd8170a564dd313e5332e7ed10c1a0d13ae68b4e974f4367e6d6c76d82",
+      "rms": 0.141209
+    },
     "5190df16b8aeec32": {
       "id": "5190df16b8aeec32",
       "text": "ものか",
@@ -57823,6 +58692,18 @@
       "bytes": 31725,
       "sha256": "5c19ef6cc3ccd85d7f9aae6c16e09271c03165a8262a49748d39be4a8117099f",
       "rms": 0.100488
+    },
+    "51f7d6a2f8e1cfa6": {
+      "id": "51f7d6a2f8e1cfa6",
+      "text": "商店への影響が明らかになるまでは、以前の駐車帯を復元した上で、通行帯の設置場所を検討するのが妥当だ。",
+      "label": "商店への影響が明らかになるまでは、以前の駐車帯を復元した上で、通行帯の設置場所を検討するのが妥当だ。",
+      "references": [
+        "lesson/2026-12-14/option/0/0"
+      ],
+      "duration": 8.685,
+      "bytes": 69933,
+      "sha256": "964863ca26d3568e95723ec9086d4d93ac6afc6382203ef04e92ace3ed77bfff",
+      "rms": 0.135083
     },
     "51f88cff5b80480b": {
       "id": "51f88cff5b80480b",
@@ -60174,6 +61055,18 @@
       "sha256": "8b525af47ac783d35ebff6e86b4e747b7a88c40e86c3e03f16e45df160b30629",
       "rms": 0.17582
     },
+    "54d568843850e0f8": {
+      "id": "54d568843850e0f8",
+      "text": "通行台数の増加が地域にもたらす利益を見極めるには、自転車で訪れる人が商店でどれほど買い物をするかを調べるべきだ。",
+      "label": "通行台数の増加が地域にもたらす利益を見極めるには、自転車で訪れる人が商店でどれほど買い物をするかを調べるべきだ。",
+      "references": [
+        "lesson/2026-12-14/option/2/0"
+      ],
+      "duration": 9.951,
+      "bytes": 80109,
+      "sha256": "5b0c1371b0a4c37218599febe4a0e50ad122762a98b087ebc934384e3213ff2a",
+      "rms": 0.122713
+    },
     "54d8d0f730b6ebcb": {
       "id": "54d8d0f730b6ebcb",
       "text": "読む価値: 根拠の未取得と回答側の過度な慎重さを分けて説明でき、改善対象の見当違いを防げます。",
@@ -61435,6 +62328,18 @@
       "bytes": 12717,
       "sha256": "9027cc3a9196ea8d04520ee8e7556b1fdfbc28b8f6276a0a2628210b932ab272",
       "rms": 0.138905
+    },
+    "56c4c6083ebc02e4": {
+      "id": "56c4c6083ebc02e4",
+      "text": "宇宙ごみが地球の周りを漂っているように見える。",
+      "label": "宇宙ごみが地球の周りを漂っているように見える。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-orbit/example/live-2026-12-14-example-orbit-drift/0"
+      ],
+      "duration": 3.867,
+      "bytes": 31533,
+      "sha256": "7df7346f3a960a4e4b7d85920424ba695412518a29c1ed8dea6521d9ba019efc",
+      "rms": 0.19253
     },
     "56c6be8b5da417f7": {
       "id": "56c6be8b5da417f7",
@@ -63125,6 +64030,18 @@
       "sha256": "1420e44c249a8a04958a241ee8ae8970c1473649736ef0f042f2a6654da38c31",
       "rms": 0.104021
     },
+    "592a06054654f121": {
+      "id": "592a06054654f121",
+      "text": "狭いながらも、落ち着ける我が家が好きだ。",
+      "label": "狭いながらも、落ち着ける我が家が好きだ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-home/0"
+      ],
+      "duration": 3.473,
+      "bytes": 28269,
+      "sha256": "62f50a5f6c486c3c085d359c43e12613211c20e0a12520cd1567dd33f397ffe9",
+      "rms": 0.136577
+    },
     "594129105a9c286c": {
       "id": "594129105a9c286c",
       "text": "初期状態では重力と圧力がつり合うように、密度を決めます。",
@@ -64183,6 +65100,18 @@
       "sha256": "c5dd295df47070f845841849264462c0018242cde671cf343d5e81d6633f9f49",
       "rms": 0.199673
     },
+    "5ab0ecbb8af9a15f": {
+      "id": "5ab0ecbb8af9a15f",
+      "text": "課金時間はビルドまたはジョブごとに分単位で切り上げて計算します。",
+      "label": "課金時間はビルドまたはジョブごとに分単位で切り上げて計算します。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-387fb509/evidence/0"
+      ],
+      "duration": 5.493,
+      "bytes": 44397,
+      "sha256": "57029ed52487d9ce6e171db6297fc8b3888dab016840f66e071e2aa51e251917",
+      "rms": 0.171142
+    },
     "5ab927dc06597668": {
       "id": "5ab927dc06597668",
       "text": "データの量が増えたことと、必要な状況が十分に含まれていることとは、同じではないからである。",
@@ -64267,6 +65196,18 @@
       "bytes": 12141,
       "sha256": "6bbddb81ca01ca0459c64e1fb9eafa73acdf6b28757c4d9c403eae57ddcc1c3e",
       "rms": 0.125054
+    },
+    "5ad5027531cf0b01": {
+      "id": "5ad5027531cf0b01",
+      "text": "再現性の向上に取り組む",
+      "label": "再現性の向上に取り組む",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-1da2009e/collocation/1"
+      ],
+      "duration": 2.556,
+      "bytes": 20973,
+      "sha256": "982d1ac77b68d11310c89e0a4cc5764ceba1516646b979f2c21e8e5318c56df2",
+      "rms": 0.182927
     },
     "5ad920d9b7505c9d": {
       "id": "5ad920d9b7505c9d",
@@ -64393,6 +65334,18 @@
       "duration": 3.84,
       "rms": 0.104635,
       "sha256": "48b0d3764c7f9718655a2dc2038c66e970ab033f5859c651a35d17c5d7fab6af"
+    },
+    "5b114e0e464254e2": {
+      "id": "5b114e0e464254e2",
+      "text": "人を欺いて利益を得ることは許されない。",
+      "label": "人を欺いて利益を得ることは許されない。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-kanji/example/live-2026-12-14-example-kanji-deceive/0"
+      ],
+      "duration": 3.205,
+      "bytes": 26157,
+      "sha256": "cc5ed0437a16ec0dfc8b21a2f2cacd24543bd8888358cd1de2ab3d27753a09ca",
+      "rms": 0.131727
     },
     "5b11ab52cfb7792e": {
       "id": "5b11ab52cfb7792e",
@@ -67064,6 +68017,18 @@
       "sha256": "64373e81b00d8d1c0da3899825e94f47285280c704a0ac964e12df17ff37cfce",
       "rms": 0.120152
     },
+    "5e7b565117b02425": {
+      "id": "5e7b565117b02425",
+      "text": "困っている人を助ける姿がかっこいいと思った。",
+      "label": "困っている人を助ける姿がかっこいいと思った。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-looks/example/live-2026-12-14-example-looks-cool/0"
+      ],
+      "duration": 3.693,
+      "bytes": 29997,
+      "sha256": "8c7a83eb5c528db39ed7fec50c9871531deeb8cb11fe71471c401dce9e89ec23",
+      "rms": 0.105795
+    },
     "5e821f3c3287ec98": {
       "id": "5e821f3c3287ec98",
       "text": "AI分野は目まぐるしく変化しています。",
@@ -67855,6 +68820,18 @@
       "sha256": "2cfe7d07ff3ea11a27b81273da892516f23e4d3452bd41f7f1312936c3c29b28",
       "rms": 0.179228
     },
+    "5fc05456d48285b2": {
+      "id": "5fc05456d48285b2",
+      "text": "かえさなくちゃ",
+      "label": "返さなくちゃ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-obligation/entry/live-2026-12-13-entry-obligation-return"
+      ],
+      "duration": 1.499,
+      "bytes": 12525,
+      "sha256": "f38555227691074fea6302435915ab7ab6f76a5c83a8cd6cdc2d63d95f8c7a70",
+      "rms": 0.149337
+    },
     "5fc6f231fd79e715": {
       "id": "5fc6f231fd79e715",
       "text": "3|文法 Q28「くらいなら」・改编",
@@ -68089,6 +69066,18 @@
       "bytes": 12717,
       "sha256": "ed27214c852b09ae4ccbbe45c391629eedb81d58f37c3c1702389429c4b5dc46",
       "rms": 0.184395
+    },
+    "602f473050582e34": {
+      "id": "602f473050582e34",
+      "text": "ちきゅうのまわりをただよう",
+      "label": "地球の周りを漂う",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-orbit/entry/live-2026-12-14-entry-orbit-drift"
+      ],
+      "duration": 2.103,
+      "bytes": 17325,
+      "sha256": "c092812ecaf8ff4f317742b404c589bbbd0509ea2db4882a0891ebe1aff57afd",
+      "rms": 0.186213
     },
     "60309b8d76f2c259": {
       "id": "60309b8d76f2c259",
@@ -72844,6 +73833,19 @@
       "rms": 0.121683,
       "sha256": "7c7232a875116cc039952cf1a2feb7a8116897df76dfbcd6e887f14c42741fec"
     },
+    "66d6ef06ea19d06a": {
+      "id": "66d6ef06ea19d06a",
+      "text": "市が通過する自転車の台数を掲げて試みの成功をうたうのも、いささか気が早い。",
+      "label": "市が通過する自転車の台数を掲げて試みの成功をうたうのも、いささか気が早い。",
+      "references": [
+        "lesson/2026-12-14/immersion/1/2",
+        "lesson/2026-12-14/reading/1/2"
+      ],
+      "duration": 6.654,
+      "bytes": 53805,
+      "sha256": "2c34a056acd3ecc3557e698c905c25f800cf5eb29a99aa401dd9b788bbb60d83",
+      "rms": 0.142114
+    },
     "66d86e70608e28bc": {
       "id": "66d86e70608e28bc",
       "text": "この地域では新鮮な魚がたくさんとれる。",
@@ -74201,6 +75203,18 @@
       "sha256": "97d1b6b35c809aaac82335ee1a17c0f722b35f54642d6faeedc37b176efae1d1",
       "rms": 0.163674
     },
+    "68a1046d5347efe9": {
+      "id": "68a1046d5347efe9",
+      "text": "みすまっち",
+      "label": "ミスマッチ",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-mismatch/entry/live-2026-12-14-entry-mismatch-mismatch"
+      ],
+      "duration": 1.348,
+      "bytes": 11373,
+      "sha256": "2266b4af66eae9793967644ad769674a73d38f3deaf6b424c44b81a7f64563b6",
+      "rms": 0.149207
+    },
     "68a5343ff58dc613": {
       "id": "68a5343ff58dc613",
       "text": "Read-onlyのTaskでは、実行に不要なToolを最初から取り除きます。",
@@ -75143,6 +76157,18 @@
       "sha256": "c94c17a5f1df537a3d0a7843fe427bbea55f7c4a7dd2180359cf68fee5135e38",
       "rms": 0.140161
     },
+    "69d9cdd5aa23f7c9": {
+      "id": "69d9cdd5aa23f7c9",
+      "text": "譲歩と判断の範囲",
+      "label": "譲歩と判断の範囲",
+      "references": [
+        "lesson/2026-12-14/review/1/title/0"
+      ],
+      "duration": 1.998,
+      "bytes": 16557,
+      "sha256": "efcdf618cb4eddb61627606f5f3191ed885c4e330db5c1fa265f4d79c0f7f74f",
+      "rms": 0.138477
+    },
     "69df4fc7dc1ff413": {
       "id": "69df4fc7dc1ff413",
       "text": "ガミガミせっきょうする",
@@ -75754,6 +76780,18 @@
       "bytes": 74157,
       "sha256": "2133dfb7fac7c9b2a7041690bc31c5a794254f1a56962249e01f2c0d4b48161d",
       "rms": 0.134488
+    },
+    "6ab5f3d8a4ac1144": {
+      "id": "6ab5f3d8a4ac1144",
+      "text": "従来の見えにくい負担も踏まえ、変更による双方の行動の変化を重視している。",
+      "label": "従来の見えにくい負担も踏まえ、変更による双方の行動の変化を重視している。",
+      "references": [
+        "lesson/2026-12-14/option-note/1/0"
+      ],
+      "duration": 6.036,
+      "bytes": 48813,
+      "sha256": "921f2c755eba92fbe22bd6ddd42cda5bc789ced97bf53c69c971fde9754e117d",
+      "rms": 0.129072
     },
     "6ab7fc3ebb3aea32": {
       "id": "6ab7fc3ebb3aea32",
@@ -77956,6 +78994,18 @@
       "sha256": "a1bc3f2753ec18aa62d4add692cf3cc7af03b870d1ce2f46668be9d9f5fc4899",
       "rms": 0.140009
     },
+    "6d0253118d7728bd": {
+      "id": "6d0253118d7728bd",
+      "text": "一つのサービスの障害で、ほかのシステムも巻き添えを食った。",
+      "label": "一つのサービスの障害で、ほかのシステムも巻き添えを食った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-collateral/example/live-2026-12-13-example-collateral-it/0"
+      ],
+      "duration": 4.726,
+      "bytes": 38445,
+      "sha256": "77c0ff39ae0650bd2e97400e25e2e5a7e8e138e95900ba46db41a51a8e18ac17",
+      "rms": 0.131295
+    },
     "6d05aa5dc77c7739": {
       "id": "6d05aa5dc77c7739",
       "text": "関係者と合意する",
@@ -78257,6 +79307,18 @@
       "bytes": 47277,
       "sha256": "0cdf380fd5b72eb9c40004fd8326b0f0261301491126dad8c3a2c5656702b4ce",
       "rms": 0.155577
+    },
+    "6d85a8ba7d426cee": {
+      "id": "6d85a8ba7d426cee",
+      "text": "次の駅で電車を降りてください。",
+      "label": "次の駅で電車を降りてください。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-departure/example/live-2026-12-14-example-departure-alight/0"
+      ],
+      "duration": 2.625,
+      "bytes": 21549,
+      "sha256": "1694fab04bee60c72bdc60ac472c624b66c31b7f30c009001f9252b13cb72091",
+      "rms": 0.160036
     },
     "6d87e2ab6ff6dbdf": {
       "id": "6d87e2ab6ff6dbdf",
@@ -78774,6 +79836,18 @@
       "sha256": "c7774e6cb9a3becc5a28f253750fa5095a2574de7c861e937f45a74cd25dcaba",
       "rms": 0.14092
     },
+    "6e5191927242497e": {
+      "id": "6e5191927242497e",
+      "text": "えーとしりつつ",
+      "label": "Aと知りつつ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-know-tsutsu"
+      ],
+      "duration": 1.522,
+      "bytes": 12717,
+      "sha256": "4997c374ff0a9fe2c00f0e74e24855ea79f9ebe80cbe6c98153c81b9f6f5174a",
+      "rms": 0.166068
+    },
     "6e523a5186b80ae5": {
       "id": "6e523a5186b80ae5",
       "text": "認証基盤を統合する",
@@ -78785,6 +79859,18 @@
       "bytes": 17901,
       "sha256": "3f25838c109af05c5c61d09bf73ede1e4646ed6e1ddd2c22331c4f18bbe90728",
       "rms": 0.15158
+    },
+    "6e56f310165ee2f4": {
+      "id": "6e56f310165ee2f4",
+      "text": "別に君を責めようというんじゃないんだ。",
+      "label": "別に君を責めようというんじゃないんだ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-intention/example/live-2026-12-14-example-comic-intention-not-intent/0"
+      ],
+      "duration": 2.996,
+      "bytes": 24429,
+      "sha256": "c2095e65f5d52492660a4ac126efe09a1a29fbbcac7801263956f3b259c416d8",
+      "rms": 0.189065
     },
     "6e59a91b94cecc6f": {
       "id": "6e59a91b94cecc6f",
@@ -79028,6 +80114,18 @@
       "bytes": 29997,
       "sha256": "8a31fdb61c911e2f5a01d6924b9a9afd58b135f746f00fea4450ba1ff81e264f",
       "rms": 0.118635
+    },
+    "6ea8590c1f2752c0": {
+      "id": "6ea8590c1f2752c0",
+      "text": "今度同じミスをしたら、必ず報告してください。",
+      "label": "今度同じミスをしたら、必ず報告してください。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-denial/example/live-2026-12-14-example-comic-denial-warning/0"
+      ],
+      "duration": 4.006,
+      "bytes": 32685,
+      "sha256": "f935553c0b8f1a7d2aae51c7c785de880cc3eebcf49ec5649f114f8310a4bf8f",
+      "rms": 0.109838
     },
     "6eb5948f8d97fe63": {
       "id": "6eb5948f8d97fe63",
@@ -80232,6 +81330,18 @@
       "sha256": "241efa594428c6d65111c8cb2332a3cf2a17c7f84040a9006067d14b15496741",
       "rms": 0.139468
     },
+    "6ffee2bdf86d4a29": {
+      "id": "6ffee2bdf86d4a29",
+      "text": "はなしがうますぎる",
+      "label": "話がうますぎる",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-too-good/entry/live-2026-12-13-entry-too-good-deal"
+      ],
+      "duration": 1.754,
+      "bytes": 14637,
+      "sha256": "322f617e70759a3c5738081fc55bac47b553f5000a5364c2cf521ad5e2f92017",
+      "rms": 0.177109
+    },
     "7000c4a9a4675c9d": {
       "id": "7000c4a9a4675c9d",
       "text": "こんざつ",
@@ -80875,6 +81985,18 @@
       "bytes": 9645,
       "sha256": "6824bc6be9d66202863963aa52e3e91501253b1c138d14c75c058b4b7bb8f81a",
       "rms": 0.125048
+    },
+    "70d44a566870aaba": {
+      "id": "70d44a566870aaba",
+      "text": "れいぞうこにはあいすがたくさんはいっている",
+      "label": "冷蔵庫にはアイスがたくさん入っている",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-fridge/entry/live-2026-12-14-entry-fridge-fridge"
+      ],
+      "duration": 3.008,
+      "bytes": 24621,
+      "sha256": "9601b0b3fe948b2022d88d57c68ea15289c70ac8d05dff4242404e7b6c9fe8b4",
+      "rms": 0.161615
     },
     "70d6f6ec6938e3d0": {
       "id": "70d6f6ec6938e3d0",
@@ -81820,6 +82942,18 @@
       "duration": 5.448,
       "rms": 0.143023,
       "sha256": "9f9821836cb6ce05c0cada4c87a1fe860c7f8c960c4777e1afce0b94c32a079e"
+    },
+    "71f8e95180a56ab5": {
+      "id": "71f8e95180a56ab5",
+      "text": "困っている人がいたら、できる範囲で助けようと思う。",
+      "label": "困っている人がいたら、できる範囲で助けようと思う。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-intention/example/live-2026-12-14-example-comic-intention-intent/0"
+      ],
+      "duration": 3.774,
+      "bytes": 30765,
+      "sha256": "d492a4332bf0a03c485e36f1ca1364389ff063b636a0d366c53691b955abf895",
+      "rms": 0.12334
     },
     "71f9d5727186530e": {
       "id": "71f9d5727186530e",
@@ -83755,6 +84889,18 @@
       "sha256": "c16abf1401d47ce8892031681ff6b422d10f2d4a32fc3a1ed0b4284de8ca4462",
       "rms": 0.160314
     },
+    "74a5f36a4be7955e": {
+      "id": "74a5f36a4be7955e",
+      "text": "一度この方法を試してみよう。",
+      "label": "一度この方法を試してみよう。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-once/example/live-2026-12-14-example-once-once/0"
+      ],
+      "duration": 2.567,
+      "bytes": 21165,
+      "sha256": "551fdee03b0b9a55eb9fc21f9ec980fc09f2f7905f87cb8642d85971bc64c025",
+      "rms": 0.151514
+    },
     "74b0eb8ce5935198": {
       "id": "74b0eb8ce5935198",
       "text": "使いやすい画面さえ整えれば、公式案内や人の判断は必要なくなる。",
@@ -83886,6 +85032,18 @@
       "bytes": 18861,
       "sha256": "04f387dd6441b5bdab7f8a36c58d914a4292dda40f56e152799ee6d4c4fe0d33",
       "rms": 0.150684
+    },
+    "74c8301f50e04b4b": {
+      "id": "74c8301f50e04b4b",
+      "text": "外が騒がしいから、ちょっと様子を見てくる。",
+      "label": "外が騒がしいから、ちょっと様子を見てくる。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-situation/example/live-2026-12-14-example-situation-check/0"
+      ],
+      "duration": 3.461,
+      "bytes": 28269,
+      "sha256": "f7907de966a21c316dac679ad89e51e394274a71a7b4600541b5c34bc4e7f622",
+      "rms": 0.135302
     },
     "74cb24dc03647470": {
       "id": "74cb24dc03647470",
@@ -84899,6 +86057,18 @@
       "sha256": "0dff9299647652d4713d32d9230d15495e0077e9441b6ac28bfa08bd37998120",
       "rms": 0.132036
     },
+    "760d769f2b9ccef3": {
+      "id": "760d769f2b9ccef3",
+      "text": "応答時間の分布",
+      "label": "応答時間の分布",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-d602e64f/collocation/0"
+      ],
+      "duration": 1.859,
+      "bytes": 15405,
+      "sha256": "b3446c92645ec2b1bdbfbb45726cb1241651f0fb82a0fc0d4ebda03e970a1117",
+      "rms": 0.123627
+    },
     "7613ddf11a98caa5": {
       "id": "7613ddf11a98caa5",
       "text": "開発チームは字幕が付いた動画の数を成果として示したものの、編集担当者からは、数が増えたというだけで内容が正しく伝わっていると考えてよいのか、という疑問が出た。",
@@ -85276,6 +86446,18 @@
       "bytes": 54381,
       "sha256": "bfcefb26c46717851e92b4bf300bbf8817d8b658721f0c0a0702400877f6b20b",
       "rms": 0.138103
+    },
+    "769947a32cc822e7": {
+      "id": "769947a32cc822e7",
+      "text": "どうもさっきから誰かに見られているような気がする。",
+      "label": "どうもさっきから誰かに見られているような気がする。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-feeling/example/live-2026-12-14-example-comic-feeling-feeling/0"
+      ],
+      "duration": 3.728,
+      "bytes": 30381,
+      "sha256": "7680108292dbe686603e0d18784f5de74f5a5f5409032dccc1d57899fc3f1946",
+      "rms": 0.152796
     },
     "769f09427a0a57c6": {
       "id": "769f09427a0a57c6",
@@ -85819,6 +87001,18 @@
       "bytes": 13869,
       "sha256": "6a34466ada6a213d5d2df9bc911615917474302e9915bd059099051d30777ba7",
       "rms": 0.148733
+    },
+    "7783114a2b75f926": {
+      "id": "7783114a2b75f926",
+      "text": "端数を切り上げる",
+      "label": "端数を切り上げる",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-387fb509/collocation/2"
+      ],
+      "duration": 1.812,
+      "bytes": 15021,
+      "sha256": "4c746f0304518555d59ef83bc318013041622b6ce55a4f94793292d3a7a7150f",
+      "rms": 0.148705
     },
     "7785bfa82bb40ab4": {
       "id": "7785bfa82bb40ab4",
@@ -87290,6 +88484,18 @@
       "bytes": 46509,
       "sha256": "f8ed9f8878883f14c6631ebec994a4633b69f3d72c0b991af340e8270fb059fe",
       "rms": 0.118908
+    },
+    "795b5f3cb5363560": {
+      "id": "795b5f3cb5363560",
+      "text": "嫌な予感がする。",
+      "label": "嫌な予感がする。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-bad-event/0"
+      ],
+      "duration": 1.824,
+      "bytes": 15213,
+      "sha256": "a3c9925dab7925faa8d9dd2093d99c1fcabae5f74933d016e51fafce353dffea",
+      "rms": 0.152735
     },
     "795beea20eae77ee": {
       "id": "795beea20eae77ee",
@@ -89664,6 +90870,18 @@
       "sha256": "6ae6b30d4590eda90235382a185f532ebef43e798efef260eb07f0cbbd0ded49",
       "rms": 0.103709
     },
+    "7c95fa3ee7f7cdfa": {
+      "id": "7c95fa3ee7f7cdfa",
+      "text": "おこるかおもかわいらしい",
+      "label": "怒る顔もかわいらしい",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-kanji/entry/live-2026-12-14-entry-kanji-anger"
+      ],
+      "duration": 2.149,
+      "bytes": 17709,
+      "sha256": "4d2fc6a88700e0998a59f76f082d0a4dd0c837dc70750ed28ee7c4a515bc445f",
+      "rms": 0.125661
+    },
     "7c9b2b589bbceef4": {
       "id": "7c9b2b589bbceef4",
       "text": "1 一度速くなった設定なら、別の条件を試さず採用してよい。",
@@ -90720,6 +91938,18 @@
       "bytes": 9069,
       "sha256": "41274a92e960f0e576706791e294b6dde62c81628353a657c83eb50408609cb1",
       "rms": 0.119197
+    },
+    "7e20e07ffc2978a3": {
+      "id": "7e20e07ffc2978a3",
+      "text": "恋人探しサイトの利用規約を確認した。",
+      "label": "恋人探しサイトの利用規約を確認した。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-dating/example/live-2026-12-14-example-dating-site/0"
+      ],
+      "duration": 3.542,
+      "bytes": 28845,
+      "sha256": "dc771870a0a19e7d97cfe1806ab747212b4095015b0b2f6ad13d6e1cb553e46d",
+      "rms": 0.141723
     },
     "7e26725ad1cf5e5e": {
       "id": "7e26725ad1cf5e5e",
@@ -92555,6 +93785,18 @@
       "sha256": "f29677c8bf21301f68fb5938a71614a0b57ff2e888206461d31a6a62095e8b74",
       "rms": 0.163199
     },
+    "80717f716b4b7e1d": {
+      "id": "80717f716b4b7e1d",
+      "text": "連絡が遅れて相手に迷惑をかけてしまった。",
+      "label": "連絡が遅れて相手に迷惑をかけてしまった。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-trouble/example/live-2026-12-14-example-trouble-cause/0"
+      ],
+      "duration": 3.995,
+      "bytes": 32493,
+      "sha256": "118f82a89c13c78250b88a6fafa0a5d590463330730baa288cb707cf695675e2",
+      "rms": 0.154745
+    },
     "8071e37852dcc5dc": {
       "id": "8071e37852dcc5dc",
       "text": "すべての業務を一つのAIエージェントだけに任せるため。",
@@ -93615,6 +94857,18 @@
       "sha256": "911422b784b0087662de1dcebeb2dc1aba244181b60d16ad1496e046f75abad5",
       "rms": 0.163158
     },
+    "81cbf95127d6e35d": {
+      "id": "81cbf95127d6e35d",
+      "text": "従来の道路の使い方にも見えにくい負担があったことを踏まえ、変更によって生じた双方の行動の変化を判断材料にすべきだ。",
+      "label": "従来の道路の使い方にも見えにくい負担があったことを踏まえ、変更によって生じた双方の行動の変化を判断材料にすべきだ。",
+      "references": [
+        "lesson/2026-12-14/option/1/0"
+      ],
+      "duration": 9.286,
+      "bytes": 74925,
+      "sha256": "bc0e0b308cb786629b1aef8600095ab6aa250a3350cdb4bb46136d250282cc69",
+      "rms": 0.126459
+    },
     "81d185da90995bf6": {
       "id": "81d185da90995bf6",
       "text": "迷走を防ぐ",
@@ -94274,6 +95528,18 @@
       "duration": 4.296,
       "rms": 0.172,
       "sha256": "9f85275334355174198dd445924522dae493f8a58f6c6d2133aa1cdd45e39203"
+    },
+    "82b340b2b970b446": {
+      "id": "82b340b2b970b446",
+      "text": "久しぶりに故郷の風景を思い出した。",
+      "label": "久しぶりに故郷の風景を思い出した。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-hometown/example/live-2026-12-14-example-hometown-hometown/0"
+      ],
+      "duration": 3.206,
+      "bytes": 26157,
+      "sha256": "6ea607c27093be4ba7baf2b1c0e6f5ad4fe0e993d79caf63ef574b93d4a3f95d",
+      "rms": 0.126118
     },
     "82b39fda5c584606": {
       "id": "82b39fda5c584606",
@@ -95690,6 +96956,18 @@
       "sha256": "45a0774abbf9884085cd974643d34ed0deaaf42244c6e6c7fa0e6650853de1c3",
       "rms": 0.187305
     },
+    "8496382c82aa2190": {
+      "id": "8496382c82aa2190",
+      "text": "あいてにめいわくをかける",
+      "label": "相手に迷惑をかける",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-trouble/entry/live-2026-12-14-entry-trouble-cause"
+      ],
+      "duration": 2.091,
+      "bytes": 17325,
+      "sha256": "d3c3159457611498ade6a05023e81594b40cfba63cbbcca6f4f470ef6a6575b1",
+      "rms": 0.1598
+    },
     "849d94ffbd83b35b": {
       "id": "849d94ffbd83b35b",
       "text": "同じ報告を別の担当者がすでに修正していれば、古い下書きを送ることで新しい内容を上書きしかねない。",
@@ -95718,6 +96996,18 @@
       "bytes": 34221,
       "sha256": "62ee43ebb0ba14e300a7614c38656d01d6d24754cc29eca7117ba096ca8221e1",
       "rms": 0.163575
+    },
+    "84a96a5471601c68": {
+      "id": "84a96a5471601c68",
+      "text": "通行帯の設置によって通りから姿を消した客と、新たに通るようになった人の双方に、行動がどう変わったかを尋ねるべきだというのが主張である。",
+      "label": "通行帯の設置によって通りから姿を消した客と、新たに通るようになった人の双方に、行動がどう変わったかを尋ねるべきだというのが主張である。",
+      "references": [
+        "lesson/2026-12-14/explanation/2"
+      ],
+      "duration": 10.635,
+      "bytes": 85677,
+      "sha256": "e7990c58d33a4be8418a493a3df740d1c44fb0aa8bb502dfee97e010a6c13695",
+      "rms": 0.119581
     },
     "84ac706eb087c1fa": {
       "id": "84ac706eb087c1fa",
@@ -99364,6 +100654,18 @@
       "sha256": "8cde91645305c304c6d9fd130de42985a08ac800fba7634af036043f87f285bd",
       "rms": 0.130866
     },
+    "8a25d0134612137f": {
+      "id": "8a25d0134612137f",
+      "text": "ってのは",
+      "label": "～ってのは",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-definition/entry/live-2026-12-14-entry-definition-casual"
+      ],
+      "duration": 1.011,
+      "bytes": 8685,
+      "sha256": "615ccf40bfe1f9289aeda4475ed7048823c6d10fdea519c667adc561d04f0479",
+      "rms": 0.188434
+    },
     "8a260f3b77030b4f": {
       "id": "8a260f3b77030b4f",
       "text": "一度決めた役割分担を固定するのではなく、変更の経緯と実際の結果に照らして見直す。",
@@ -99518,6 +100820,19 @@
       "rms": 0.145751,
       "sha256": "7c8a06996c04ef301c7dbdec3bc5519faf91086df31a3599d70646d61b003fc0"
     },
+    "8a5c292a63fef76e": {
+      "id": "8a5c292a63fef76e",
+      "text": "午前七時半、駅前通りの時計店がシャッターを上げるころ、車道の端に並べられた黄色い鉢の間を、自転車が次々に通り抜けていく。",
+      "label": "午前七時半、駅前通りの時計店がシャッターを上げるころ、車道の端に並べられた黄色い鉢の間を、自転車が次々に通り抜けていく。",
+      "references": [
+        "lesson/2026-12-14/immersion/0/0",
+        "lesson/2026-12-14/reading/0/0"
+      ],
+      "duration": 10.508,
+      "bytes": 84525,
+      "sha256": "289c56c0f60cc9755356d44bf7e76c400085a085cbb1492a4b0828d485970afb",
+      "rms": 0.143033
+    },
     "8a5fb078666d1cac": {
       "id": "8a5fb078666d1cac",
       "text": "順位が逆転する",
@@ -99620,6 +100935,18 @@
       "sha256": "fdec6a2d4c007b39e774da20b1cc789f9999abfa1f4bafe3ecb79d852e613534",
       "rms": 0.137671
     },
+    "8a7b1ca22ce817de": {
+      "id": "8a7b1ca22ce817de",
+      "text": "作業を切り上げる",
+      "label": "作業を切り上げる",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-387fb509/collocation/0"
+      ],
+      "duration": 1.8,
+      "bytes": 15021,
+      "sha256": "ad066a4618cefe844dcda6308265c935a18f34fa808b950bb0c54e1107f281ce",
+      "rms": 0.155864
+    },
     "8a7e67e7ab7f29fb": {
       "id": "8a7e67e7ab7f29fb",
       "text": "体制を強化する",
@@ -99670,6 +100997,18 @@
       "bytes": 14445,
       "sha256": "e9fe9a5de3f6b9821ccbdfb544bd6a330e78be10541c1f7a820ad778a90ceb60",
       "rms": 0.167024
+    },
+    "8a901824693c0a68": {
+      "id": "8a901824693c0a68",
+      "text": "こさめ",
+      "label": "小雨",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-light"
+      ],
+      "duration": 1.139,
+      "bytes": 9645,
+      "sha256": "fa7c2da00ebf7ef7ee9b55abf626cae2ce3918bcf713bc68321cd15763abfe00",
+      "rms": 0.128063
     },
     "8a923de4d0453710": {
       "id": "8a923de4d0453710",
@@ -100934,6 +102273,18 @@
       "bytes": 147693,
       "sha256": "7ee9d02a6e92fb851b966b88bf4bfa297a9c1bedced8608a40816ab6f6c4bf51",
       "rms": 0.135365
+    },
+    "8c091474230301c8": {
+      "id": "8c091474230301c8",
+      "text": "確認はばっちりさ。",
+      "label": "確認はばっちりさ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-photo/example/live-2026-12-14-example-comic-photo-ready/0"
+      ],
+      "duration": 1.917,
+      "bytes": 15789,
+      "sha256": "4f21f0ad5dc0b22db35ba0566675763934353d97bbf4b5f0f2caee4172837d40",
+      "rms": 0.161695
     },
     "8c0bbe90357594a4": {
       "id": "8c0bbe90357594a4",
@@ -102290,6 +103641,18 @@
       "sha256": "23360a9c10e7dfdef8b11a4c2fa3b248ead9b797173a13249bfc79e7b9685e6c",
       "rms": 0.130857
     },
+    "8e0752846939e328": {
+      "id": "8e0752846939e328",
+      "text": "こいびとさがしさいと",
+      "label": "恋人探しサイト",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-dating/entry/live-2026-12-14-entry-dating-site"
+      ],
+      "duration": 1.882,
+      "bytes": 15597,
+      "sha256": "6c3be8ebb2cac313e0d44697c39d73db7eac8e264f5ca6f2b38533cf544ea285",
+      "rms": 0.118885
+    },
     "8e077e87b43dadbb": {
       "id": "8e077e87b43dadbb",
       "text": "通信を束ねる",
@@ -102575,6 +103938,19 @@
       "duration": 1.056,
       "rms": 0.098845,
       "sha256": "1f4c78319fdc71dee6a6177a908f3a4abe361c044793ac7eb359f823cc577c4c"
+    },
+    "8e732a212585893d": {
+      "id": "8e732a212585893d",
+      "text": "市が路上の駐車帯を自転車専用の通行帯に変える試みを始めて、ひと月になる。",
+      "label": "市が路上の駐車帯を自転車専用の通行帯に変える試みを始めて、ひと月になる。",
+      "references": [
+        "lesson/2026-12-14/immersion/0/1",
+        "lesson/2026-12-14/reading/0/1"
+      ],
+      "duration": 6.909,
+      "bytes": 55725,
+      "sha256": "a723d26ebcf6352f1a5dced5001b7dd54aed70e3f27b0d87c289ee47a0ef0eda",
+      "rms": 0.160704
     },
     "8e7462ec627972a0": {
       "id": "8e7462ec627972a0",
@@ -104330,6 +105706,18 @@
       "sha256": "02eb8e93fbb320ae99611806754ff00a066253f23efb1c1597ea2f83a40cc4ef",
       "rms": 0.168859
     },
+    "90da6f6ff3dc0e6b": {
+      "id": "90da6f6ff3dc0e6b",
+      "text": "MCP の Skills extension を使えば、サーバー側の skill を差し替える方法で更新できます。",
+      "label": "MCP の Skills extension を使えば、サーバー側の skill を差し替える方法で更新できます。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-fff0edf5/evidence/0"
+      ],
+      "duration": 6.7,
+      "bytes": 54189,
+      "sha256": "8ea28871e37287c472d63890448b651c330c6c41dccb7360ae717b4c624c592d",
+      "rms": 0.140136
+    },
     "90e43fa0a2f0fcdc": {
       "id": "90e43fa0a2f0fcdc",
       "text": "単独は三回、同時実行は60秒の測定です。",
@@ -104588,6 +105976,18 @@
       "bytes": 11373,
       "sha256": "6110c8245036bcba8d7ae9f350fe5b0faf9afe4c2699ab57adf8b2704422a568",
       "rms": 0.177565
+    },
+    "91383fcd74a9a3b1": {
+      "id": "91383fcd74a9a3b1",
+      "text": "そんな怪しい話に乗っても、ろくなことはないよ。",
+      "label": "そんな怪しい話に乗っても、ろくなことはないよ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-no-good/0"
+      ],
+      "duration": 3.717,
+      "bytes": 30189,
+      "sha256": "11215fa288f4e4dad4d1badb4911c0f336bce4a286c47ec308957808cb86d655",
+      "rms": 0.161649
     },
     "913e10265b5fbb0a": {
       "id": "913e10265b5fbb0a",
@@ -105066,6 +106466,18 @@
       "bytes": 32877,
       "sha256": "9acabba7029fd6d499210f28c449a035269475944730ad007328014a6850f166",
       "rms": 0.178312
+    },
+    "91e5dfde75959ec2": {
+      "id": "91e5dfde75959ec2",
+      "text": "でんしゃをおりる",
+      "label": "電車を降りる",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-departure/entry/live-2026-12-14-entry-departure-alight"
+      ],
+      "duration": 1.429,
+      "bytes": 11949,
+      "sha256": "31d5bb051bb0d6ee5460861ba6cb9291b3ee27b0025cf9ccba8e3fdd84dc6cd0",
+      "rms": 0.160806
     },
     "91e5e05a295edf5e": {
       "id": "91e5e05a295edf5e",
@@ -107041,6 +108453,18 @@
       "rms": 0.183675,
       "sha256": "b1aafb187aaf4dd3eab3352ac3fdeb974892aa0a5081b15abbfa2f21604e2470"
     },
+    "950882d5f3442d11": {
+      "id": "950882d5f3442d11",
+      "text": "複雑な処理を細分化して、テストしやすくした。",
+      "label": "複雑な処理を細分化して、テストしやすくした。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-subdivide/example/live-2026-12-14-example-subdivide-subdivide/0"
+      ],
+      "duration": 3.983,
+      "bytes": 32493,
+      "sha256": "d59955958696a634023554099fd0e1d7f3ef805679949483f8345243274b8ef5",
+      "rms": 0.12184
+    },
     "95177d806ed18494": {
       "id": "95177d806ed18494",
       "text": "情報の欠落",
@@ -107267,6 +108691,18 @@
       "bytes": 10989,
       "sha256": "377ec2066fe0c852447eefc92af08f271634969a4ac7e615f2ae9e0a34b526b9",
       "rms": 0.213316
+    },
+    "956845a3d1f625d7": {
+      "id": "956845a3d1f625d7",
+      "text": "ざんねんながら",
+      "label": "残念ながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-regret"
+      ],
+      "duration": 1.418,
+      "bytes": 11949,
+      "sha256": "36603d190cb25cbed1c042acd0e61a24eac0dee3c8fcbb7f41d1f4221b0d3c86",
+      "rms": 0.202942
     },
     "956878b77a1b1ed3": {
       "id": "956878b77a1b1ed3",
@@ -108249,6 +109685,18 @@
       "rms": 0.149323,
       "sha256": "007ae32055f322288970be2116431e32379a347e6a3235180a790924b7775c27"
     },
+    "96984aaa959bdbde": {
+      "id": "96984aaa959bdbde",
+      "text": "小雨の中、駅まで歩いた。",
+      "label": "小雨の中、駅まで歩いた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-light/0"
+      ],
+      "duration": 2.869,
+      "bytes": 23469,
+      "sha256": "9d72a68c7acc3a20083c7373654f967959ef04501345388c441ff3fd75359886",
+      "rms": 0.171091
+    },
     "96994124281472b0": {
       "id": "96994124281472b0",
       "text": "LastSyncTimeより前の書き込みが複製済みと案内されており、それより後の一部が既に届いていても矛盾しません。",
@@ -108637,6 +110085,18 @@
       "sha256": "c75840ed32ee37f4d5496a0bcc85d7df5fc99ff3dd1da636940939821abb244f",
       "rms": 0.158255
     },
+    "97599403825a5c5f": {
+      "id": "97599403825a5c5f",
+      "text": "問題が見つかったので、一旦作業を止めた。",
+      "label": "問題が見つかったので、一旦作業を止めた。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-once/example/live-2026-12-14-example-once-temporarily/0"
+      ],
+      "duration": 3.635,
+      "bytes": 29613,
+      "sha256": "83a9e9cb0b0ed09efa6a03213108861a9cd478e7ca1be82910e9fa2ec8a44c86",
+      "rms": 0.155449
+    },
     "9760b74c2e208e78": {
       "id": "9760b74c2e208e78",
       "text": "予定どおりに抜き打ちで定例会議を開いた。",
@@ -108739,6 +110199,18 @@
       "bytes": 13101,
       "sha256": "eb4de6cca4109da1c278938682831cdf5a628df86675bd445a7d3b7c732160aa",
       "rms": 0.148891
+    },
+    "977fb2687ed4d744": {
+      "id": "977fb2687ed4d744",
+      "text": "毎回まとめて圧縮したほうがお得とは限りません。",
+      "label": "> 毎回まとめて圧縮したほうがお得とは限りません。",
+      "references": [
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-ccec99c0/evidence/0"
+      ],
+      "duration": 3.879,
+      "bytes": 31533,
+      "sha256": "7af1177d1ecd250ed9e26e3052167f3022fdb6aa8c785767d1eda00221c7db31",
+      "rms": 0.149402
     },
     "9782339ad4f27d2e": {
       "id": "9782339ad4f27d2e",
@@ -109021,6 +110493,18 @@
       "bytes": 35373,
       "sha256": "82bc2b7795d87992d05dca356b5e19705edc45ec2bdb6515070572e6b1280517",
       "rms": 0.143366
+    },
+    "97e9c39aee47fbee": {
+      "id": "97e9c39aee47fbee",
+      "text": "そんな不公平なことをするもんか。",
+      "label": "そんな不公平なことをするもんか。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-denial/example/live-2026-12-14-example-comic-denial-deny/0"
+      ],
+      "duration": 2.613,
+      "bytes": 21357,
+      "sha256": "b1d787ee20fee210c18da3c5e649a199f2505b244b8845338cd2dba3c0d5bd27",
+      "rms": 0.147659
     },
     "97e9cf738382b61f": {
       "id": "97e9cf738382b61f",
@@ -110541,6 +112025,18 @@
       "sha256": "7951f3ff83b1f244e5cce297b625f1d477cee6c4267977d1ec477f968b63ec59",
       "rms": 0.169205
     },
+    "99f449f9ce91669d": {
+      "id": "99f449f9ce91669d",
+      "text": "えねるぎーをつかいはたす",
+      "label": "エネルギーを使い果たす",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-exhaust"
+      ],
+      "duration": 2.01,
+      "bytes": 16557,
+      "sha256": "13664d6d04e3f2bc41c1ee8e90fe949e129bb4800332eba4c6afb179f47a6fed",
+      "rms": 0.136009
+    },
     "99ff295c0c48c818": {
       "id": "99ff295c0c48c818",
       "text": "日本の企業面接へは、観測と判断をつなぐ説明として持ち込めます。",
@@ -110742,6 +112238,18 @@
       "bytes": 77805,
       "sha256": "f19f4f70afa20678e1c7fbdc8cabaac34a43bf27eb14eb07f35df38b7ceb459a",
       "rms": 0.132324
+    },
+    "9a484ff2fc48dbbe": {
+      "id": "9a484ff2fc48dbbe",
+      "text": "いったん",
+      "label": "一旦",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-once/entry/live-2026-12-14-entry-once-temporarily"
+      ],
+      "duration": 1.035,
+      "bytes": 8877,
+      "sha256": "553b6737ddc16a4a6c5f72d92946fdd2fa4fc1a6940a6f88f92b118e2cb869f5",
+      "rms": 0.106967
     },
     "9a4db7d6310b5542": {
       "id": "9a4db7d6310b5542",
@@ -111156,6 +112664,18 @@
       "sha256": "4a72a980d95b49ded32f3d0867eda7a442d28ee105c958d5dc07311fa6e461ec",
       "rms": 0.129472
     },
+    "9af993a30e394817": {
+      "id": "9af993a30e394817",
+      "text": "しょうこをみせろ",
+      "label": "証拠を見せろ",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-evidence/entry/live-2026-12-14-entry-evidence-evidence"
+      ],
+      "duration": 1.567,
+      "bytes": 13101,
+      "sha256": "d8deed8e183eb0d24ffffef5293c6941a5a8c5df7a8a0d66fec9c539190b521d",
+      "rms": 0.114417
+    },
     "9afc369a594b5ffe": {
       "id": "9afc369a594b5ffe",
       "text": "Chrome155と実験的なpi-durable 1.3.0での実装であり、汎用的な正確性やクラッシュ耐性を示した結果ではありません。",
@@ -111239,6 +112759,18 @@
       "bytes": 29805,
       "sha256": "682745a3509c29d42ad094239d90505c0cb4402efdd05e25283ea33bef4df7c0",
       "rms": 0.15228
+    },
+    "9b36540a229e6796": {
+      "id": "9b36540a229e6796",
+      "text": "わたしのせいにしないでよ",
+      "label": "私のせいにしないでよ",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-blame/entry/live-2026-12-14-entry-blame-blame"
+      ],
+      "duration": 2.138,
+      "bytes": 17709,
+      "sha256": "360fe8affee9980aeebe6368a5dfc4474b63eadaf2e0b3b64d7ac0951c7ce826",
+      "rms": 0.175818
     },
     "9b38cfb5e6a885c1": {
       "id": "9b38cfb5e6a885c1",
@@ -111615,6 +113147,18 @@
       "bytes": 34413,
       "sha256": "25f362b2d2bef01f421ffd90101801d0cccc91c2abda49e6623556cad25842fd",
       "rms": 0.168926
+    },
+    "9be31f2986233db5": {
+      "id": "9be31f2986233db5",
+      "text": "Opus 5.5 の 1 時間 TTL では書き込み単価が読み込みの 40 倍なので、直近だけを縮める場合でも、再書き込み費用と今後の読み込みで浮く費用を比べます。",
+      "label": "Opus 5.5 の 1 時間 TTL では書き込み単価が読み込みの 40 倍なので、直近だけを縮める場合でも、再書き込み費用と今後の読み込みで浮く費用を比べます。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-2ced9c05/evidence/0"
+      ],
+      "duration": 12.788,
+      "bytes": 102765,
+      "sha256": "251aff6d1fef058fe0f7e3c0b04c89b13d76b089f98a6793e904a23d5242573f",
+      "rms": 0.133865
     },
     "9be50cd41fbe6798": {
       "id": "9be50cd41fbe6798",
@@ -112496,6 +114040,18 @@
       "sha256": "93eb9f42935115d14cb73067047e46ac755fadee8a92a3c693aa55a56f3cf278",
       "rms": 0.159417
     },
+    "9d3ee34cfd196320": {
+      "id": "9d3ee34cfd196320",
+      "text": "長い山道を歩いて、ようやく頂上に辿り着いた。",
+      "label": "長い山道を歩いて、ようやく頂上に辿り着いた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-arrival/example/live-2026-12-13-example-arrival-arrive/0"
+      ],
+      "duration": 4.227,
+      "bytes": 34413,
+      "sha256": "c7ccfa912843486c01be0cfbb2a9f8b2c3e52788a5612969e01f45781a294e2f",
+      "rms": 0.134558
+    },
     "9d40c7158b15d991": {
       "id": "9d40c7158b15d991",
       "text": "そこまでおいこまれたか",
@@ -112750,6 +114306,18 @@
       "bytes": 60717,
       "sha256": "317ce2e9596e743f88e41fe72ad78ce776e3d75e986a6161769f0fd036230ba8",
       "rms": 0.133765
+    },
+    "9d8c8ded137dd7a9": {
+      "id": "9d8c8ded137dd7a9",
+      "text": "余計なことを考えず、目の前の課題に集中しよう。",
+      "label": "余計なことを考えず、目の前の課題に集中しよう。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-extra/example/live-2026-12-13-example-extra-extra/0"
+      ],
+      "duration": 4.215,
+      "bytes": 34221,
+      "sha256": "7e629c43c751581f29d3704962c22ac3a309ed1d186f7a89aa63510f39bcd440",
+      "rms": 0.140033
     },
     "9d8d52b3dfdde98f": {
       "id": "9d8d52b3dfdde98f",
@@ -113009,6 +114577,18 @@
       "duration": 4.68,
       "rms": 0.138382,
       "sha256": "8def4bb4e5131efc9309cf8fceff86d89c26afd3348c957f6489358b6eb34e57"
+    },
+    "9ddb2f8fadc0109b": {
+      "id": "9ddb2f8fadc0109b",
+      "text": "skill の一覧が変わったことを知らせる通知はなく、ttlMs が再取得の目安です。",
+      "label": "skill の一覧が変わったことを知らせる通知はなく、ttlMs が再取得の目安です。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-34ee265e/evidence/0"
+      ],
+      "duration": 5.748,
+      "bytes": 46509,
+      "sha256": "7af7e63999c0e96e705cfd2dca356b11000ee62e533af0a79e026054010341d0",
+      "rms": 0.159456
     },
     "9df5f4270bc0eedb": {
       "id": "9df5f4270bc0eedb",
@@ -114781,6 +116361,18 @@
       "sha256": "606ad8fbbe0998cb851913d5e4399eedd5c02ba629e9f4c5e5b8960cfae4a82e",
       "rms": 0.113617
     },
+    "a01490c7b4c65b4b": {
+      "id": "a01490c7b4c65b4b",
+      "text": "親は子供を学校に行かせる準備をした。",
+      "label": "親は子供を学校に行かせる準備をした。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-causative/example/live-2026-12-14-example-causative-send/0"
+      ],
+      "duration": 3.264,
+      "bytes": 26733,
+      "sha256": "64bd5f4e9633256a660ca7f7bd344c73a188348a263c1a73b51a4c2d95482956",
+      "rms": 0.161724
+    },
     "a0157fc06078c8cc": {
       "id": "a0157fc06078c8cc",
       "text": "小数を丸める",
@@ -115442,6 +117034,18 @@
       "sha256": "d8c2b3e87a77484e8a1ca4b1cc16e5785e8a90fb17978c2c28ffd7471b6de1ee",
       "rms": 0.119396
     },
+    "a0dcf8ca4d55180e": {
+      "id": "a0dcf8ca4d55180e",
+      "text": "というのは",
+      "label": "～というのは",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-definition/entry/live-2026-12-14-entry-definition-definition"
+      ],
+      "duration": 1.22,
+      "bytes": 10221,
+      "sha256": "e3bc26490aa4e97e2dde7aba8d816d9078f939110f0e38a96b4ab8625be62016",
+      "rms": 0.212256
+    },
     "a0ec48c521958461": {
       "id": "a0ec48c521958461",
       "text": "とは限らない",
@@ -115579,6 +117183,18 @@
       "bytes": 16173,
       "sha256": "cd932a093e75d51f751c7dfab16b7b25f2cc0bd79c6acc9c1832ab5e195aac03",
       "rms": 0.128098
+    },
+    "a10e6ccde69387a1": {
+      "id": "a10e6ccde69387a1",
+      "text": "どしゃくずれ",
+      "label": "土砂崩れ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-landslide"
+      ],
+      "duration": 1.371,
+      "bytes": 11565,
+      "sha256": "a0a6bca90bc1da397459ceb133c564046039b6de2da9c275f270a0a7e3ac0ada",
+      "rms": 0.140299
     },
     "a1195425204c8459": {
       "id": "a1195425204c8459",
@@ -116459,6 +118075,18 @@
       "sha256": "374b827605a09370aa4faeb3e975c8d8c89db5d6f306a91c48b7f597317059c2",
       "rms": 0.15217
     },
+    "a20b9f844bb11d60": {
+      "id": "a20b9f844bb11d60",
+      "text": "さそいをことわる",
+      "label": "誘いを断る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-invitation/entry/live-2026-12-14-entry-invitation-decline"
+      ],
+      "duration": 1.685,
+      "bytes": 14061,
+      "sha256": "aa6a40b9085dac6cd984fe513d3adfdffc43059a0606d305d040d3dcfa04e29a",
+      "rms": 0.132114
+    },
     "a20f464119755c1d": {
       "id": "a20f464119755c1d",
       "text": "S3のゲートウェイエンドポイントを使う経路はルートテーブルで決まり、タスクの送信ルールにもサービスのプレフィックスを許可する必要があります。",
@@ -116543,6 +118171,18 @@
       "bytes": 10413,
       "sha256": "517889fd5b85e69bf32dcb1eac3d227caebed55e8a489fb0f698c2b4a689e02f",
       "rms": 0.157453
+    },
+    "a235c16cbae15b18": {
+      "id": "a235c16cbae15b18",
+      "text": "ゆうじんをしょくじにさそう",
+      "label": "友人を食事に誘う",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-invitation/entry/live-2026-12-14-entry-invitation-invite"
+      ],
+      "duration": 2.056,
+      "bytes": 16941,
+      "sha256": "809e6d2805c3c05db8183c4154f59cd81e135c4f86b7f2330d20561625ef7eb3",
+      "rms": 0.184643
     },
     "a237b0aa47b15546": {
       "id": "a237b0aa47b15546",
@@ -116865,6 +118505,18 @@
       "bytes": 30573,
       "sha256": "e4482ec1df321024d43f5b095ec37300b1085511df5653c696cdecd39179b567",
       "rms": 0.148739
+    },
+    "a293d1dfd54c872b": {
+      "id": "a293d1dfd54c872b",
+      "text": "何度も試行錯誤して、ようやく目的を果たした。",
+      "label": "何度も試行錯誤して、ようやく目的を果たした。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-purpose/0"
+      ],
+      "duration": 4.006,
+      "bytes": 32685,
+      "sha256": "03768a206b8ab52888273a00adff07696ede8248264eacbfa57f7a6c35ebb0e7",
+      "rms": 0.142752
     },
     "a2aa541ca9511318": {
       "id": "a2aa541ca9511318",
@@ -122015,6 +123667,18 @@
       "sha256": "7d23632f1d1b8fb2cd318345f6cd4befc2aae4cd8727fe0abd5d67c3f1770ed1",
       "rms": 0.147884
     },
+    "a98d01b129599345": {
+      "id": "a98d01b129599345",
+      "text": "そんなみせ、にどといくもんか",
+      "label": "そんな店、二度と行くもんか",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-refusal/entry/live-2026-12-14-entry-refusal-refuse"
+      ],
+      "duration": 2.648,
+      "bytes": 21741,
+      "sha256": "9d9f22338d39dd7954a51a3ef54ee33333b1152ed6c84b0a1bbd4f5793dd38f4",
+      "rms": 0.165767
+    },
     "a98daa874747a63b": {
       "id": "a98daa874747a63b",
       "text": "2 指標は多ければ多いほどよい。",
@@ -122226,6 +123890,18 @@
       "bytes": 30381,
       "sha256": "0418d78d54ce2bb8b47828dd814f92803a9e4cf770f564751d8b2328badbffef",
       "rms": 0.144177
+    },
+    "a9db295605faf542": {
+      "id": "a9db295605faf542",
+      "text": "こないだ話した件、覚えてる?",
+      "label": "こないだ話した件、覚えてる？",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-recent/example/live-2026-12-13-example-recent-casual/0"
+      ],
+      "duration": 2.927,
+      "bytes": 24045,
+      "sha256": "629ce35981ecaa5a4b6d4e71e1e6cdac14b88c4412f9df940a9f6a439ef01b11",
+      "rms": 0.13827
     },
     "a9e23774001a77f8": {
       "id": "a9e23774001a77f8",
@@ -123038,6 +124714,18 @@
       "bytes": 17133,
       "sha256": "ced385703940ea2d2da48d81fb6998d17c86b6d14ca8012b40a90be2947618a4",
       "rms": 0.193741
+    },
+    "aaf7c1f52bc04a81": {
+      "id": "aaf7c1f52bc04a81",
+      "text": "散歩の途中で夕立に遭った。",
+      "label": "散歩の途中で夕立に遭った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-shower/0"
+      ],
+      "duration": 2.602,
+      "bytes": 21357,
+      "sha256": "087b8edf85361523ff5fba173a9306da2fe8c1a0bbcf63333570d1d741fc9944",
+      "rms": 0.169132
     },
     "ab02060e309b09aa": {
       "id": "ab02060e309b09aa",
@@ -123935,6 +125623,18 @@
       "sha256": "8de7c35be553bbe4881e7713ed3989d4909260c284fa0511b9a6cf3e9fcdd36f",
       "rms": 0.133254
     },
+    "ac677f2044ec90fc": {
+      "id": "ac677f2044ec90fc",
+      "text": "こきょう",
+      "label": "故郷",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-hometown/entry/live-2026-12-14-entry-hometown-hometown"
+      ],
+      "duration": 1.046,
+      "bytes": 8877,
+      "sha256": "c12e3a02602c021a0ffdda12d43f806394513eec5e6eff407363daaee59fa6e5",
+      "rms": 0.129383
+    },
     "ac6a294088c61264": {
       "id": "ac6a294088c61264",
       "text": "今日の錯題 Q5|並行処理の管理目的",
@@ -124488,6 +126188,18 @@
       "sha256": "3450f67ded0001e926cb1cf7361843673e4ed902ec6a915141a920a4f7c56243",
       "rms": 0.111615
     },
+    "ad445756aef1bfda": {
+      "id": "ad445756aef1bfda",
+      "text": "こんなに時間がかかるとは思わなかった。",
+      "label": "こんなに時間がかかるとは思わなかった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/example/live-2026-12-13-example-thought-unexpected/0"
+      ],
+      "duration": 3.066,
+      "bytes": 25005,
+      "sha256": "9aaeb088ac6f160aa5c9551ea286b1cc50a3e39a317fbff31b42ce994e9f22bf",
+      "rms": 0.178874
+    },
     "ad44a205a5e92321": {
       "id": "ad44a205a5e92321",
       "text": "ここでいうeffortは、モデルにどれほど深い推論を求めるかという設定です。",
@@ -124536,6 +126248,18 @@
       "bytes": 82605,
       "sha256": "e9d247f5a0429af9b763fad80c0f9195dfcb291d92044e69b702d6e3d90bc6bf",
       "rms": 0.131154
+    },
+    "ad64f3cc6e0f7638": {
+      "id": "ad64f3cc6e0f7638",
+      "text": "さいぶんかする",
+      "label": "細分化する",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-subdivide/entry/live-2026-12-14-entry-subdivide-subdivide"
+      ],
+      "duration": 1.522,
+      "bytes": 12717,
+      "sha256": "b1d5659f25c7dadf630559a3ee842109905d120d685f687355a619cf71cd56a4",
+      "rms": 0.156614
     },
     "ad7aa554bf545a28": {
       "id": "ad7aa554bf545a28",
@@ -127257,6 +128981,18 @@
       "rms": 0.119713,
       "sha256": "2914262f04d80708f78f0e08cd186712d25e6062f43b9171ab8eff1a06f2b44f"
     },
+    "b1243c423c56c87e": {
+      "id": "b1243c423c56c87e",
+      "text": "大学を出てから、東京で働き始めた。",
+      "label": "大学を出てから、東京で働き始めた。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-departure/example/live-2026-12-14-example-departure-graduate/0"
+      ],
+      "duration": 3.647,
+      "bytes": 29805,
+      "sha256": "ea8efe450725f43b0bd4f554e0cefdc570182591509fcc855bb2d0dae8a929f2",
+      "rms": 0.141261
+    },
     "b124cdd9aa8763a5": {
       "id": "b124cdd9aa8763a5",
       "text": "責任を引き受ける",
@@ -128465,6 +130201,18 @@
       "sha256": "3d8ae9791cc673ba822d472de5f9b330e8bce5ae64908486a24e0c434f523051",
       "rms": 0.153681
     },
+    "b2d18c8c5fc6d3b0": {
+      "id": "b2d18c8c5fc6d3b0",
+      "text": "大雨の影響で土砂崩れが発生した。",
+      "label": "大雨の影響で土砂崩れが発生した。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-landslide/0"
+      ],
+      "duration": 3.077,
+      "bytes": 25197,
+      "sha256": "49d3b2b95a77316844eb2089bb4a957ea405300e803bc071a72158a5e79cc7f6",
+      "rms": 0.153736
+    },
     "b2e13f462c092df2": {
       "id": "b2e13f462c092df2",
       "text": "明細を確認する",
@@ -129206,6 +130954,18 @@
       "sha256": "d4563ea1773767c97f77ec9f3b6bf95fb403810bf6d8acce6503188c5e8cfb5e",
       "rms": 0.174967
     },
+    "b3cba3f336a4cbe7": {
+      "id": "b3cba3f336a4cbe7",
+      "text": "意見の持ち主と論点の移動",
+      "label": "意見の持ち主と論点の移動",
+      "references": [
+        "lesson/2026-12-14/review/2/title/0"
+      ],
+      "duration": 2.752,
+      "bytes": 22509,
+      "sha256": "3e48249b72eb937217068ce03d9c5d633d45f003b0f0e61fe24788fecad0a12f",
+      "rms": 0.135355
+    },
     "b3ce2cf29fa987ce": {
       "id": "b3ce2cf29fa987ce",
       "text": "AIエージェントが大量の操作を行うと承認疲れが起き、人が内容を十分に確認せず許可する恐れがあります。",
@@ -129412,6 +131172,18 @@
       "bytes": 23277,
       "sha256": "e366d9442de238115a714f6d30e5c903468ddc605944f5a5ca309ce3d921eddc",
       "rms": 0.095784
+    },
+    "b40c8bc6aa32c4b2": {
+      "id": "b40c8bc6aa32c4b2",
+      "text": "えーとおもいながら",
+      "label": "Aと思いながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-think"
+      ],
+      "duration": 1.685,
+      "bytes": 14061,
+      "sha256": "499febb87d5cf9f2b839d4aa40c9e4af938df2a2f5753fce6e535e34e6587ed8",
+      "rms": 0.162993
     },
     "b40defc37756a52f": {
       "id": "b40defc37756a52f",
@@ -130036,6 +131808,18 @@
       "bytes": 63021,
       "sha256": "0d8024396a66ea622c4f953a3f57538cdffa8429801609ce69de1846f4416d32",
       "rms": 0.131759
+    },
+    "b4d88f2af49cf586": {
+      "id": "b4d88f2af49cf586",
+      "text": "周りの人が何をしようと、自分の方針は変えない。",
+      "label": "周りの人が何をしようと、自分の方針は変えない。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/example/live-2026-12-13-example-regardless-whatever/0"
+      ],
+      "duration": 4.088,
+      "bytes": 33261,
+      "sha256": "83658e98ace3ba3d2d2d8fb75e9fdb3db4fc2387e218cb89206b2374b1f4eb97",
+      "rms": 0.17056
     },
     "b4db543e119ae3d2": {
       "id": "b4db543e119ae3d2",
@@ -132692,6 +134476,18 @@
       "sha256": "861351c2de983729f54d25bf8b231e23292dbb506c56593fdff3f6d2921ecdee",
       "rms": 0.188395
     },
+    "b88d1abbca87138f": {
+      "id": "b88d1abbca87138f",
+      "text": "調査を切り上げる",
+      "label": "調査を切り上げる",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-387fb509/collocation/1"
+      ],
+      "duration": 1.801,
+      "bytes": 15021,
+      "sha256": "d80786e492d352bfecea3c8c89dae2bcaebd82fa7b7814ed4de5c3fd23f63687",
+      "rms": 0.128577
+    },
     "b88f6f705a3dac14": {
       "id": "b88f6f705a3dac14",
       "text": "体制を立て直す",
@@ -133288,6 +135084,18 @@
       "bytes": 53229,
       "sha256": "fe1e940c189c6ae7cff849ad13363b132ac2d482418c846f58a87bf98a69ff6a",
       "rms": 0.123273
+    },
+    "b94e3a9a88899aae": {
+      "id": "b94e3a9a88899aae",
+      "text": "なんだと、ぼくがそんなくだらないひきょうないたずらをするもんか",
+      "label": "なんだと、ぼくがそんなくだらないひきょうないたずらをするもんか。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-denial/entry/live-2026-12-14-entry-comic-denial-deny"
+      ],
+      "duration": 4.401,
+      "bytes": 35757,
+      "sha256": "4fdbd70355d952b0ba21373fd0429573163c32eee263725635fb93d2c7a4470c",
+      "rms": 0.169485
     },
     "b95b71c273297796": {
       "id": "b95b71c273297796",
@@ -134303,6 +136111,18 @@
       "bytes": 53421,
       "sha256": "c8b08162b19d60a6ba033bac92a60cf1e8299a0f00cc9e8ac12ffc6b6ff8e84a",
       "rms": 0.138685
+    },
+    "bae045dd50daa7a9": {
+      "id": "bae045dd50daa7a9",
+      "text": "留意「いささか」「筋違い」「先決」等词语所表达的评价程度和判断角度。",
+      "label": "留意「いささか」「筋違い」「先決」等词语所表达的评价程度和判断角度。",
+      "references": [
+        "lesson/2026-12-14/review/0/detail/0"
+      ],
+      "duration": 5.852,
+      "bytes": 47277,
+      "sha256": "5b35911e471d300ab103b6614cefdec9d7e04224169da2f175a141600b039b16",
+      "rms": 0.130543
     },
     "bae220f21c19348e": {
       "id": "bae220f21c19348e",
@@ -136046,6 +137866,18 @@
       "duration": 4.992,
       "rms": 0.10508,
       "sha256": "c126f4ebb9fe969dc7b36943aeaf86eb7af9a4556aef32024a86748a9897c003"
+    },
+    "bd90e8b8ca81ec9c": {
+      "id": "bd90e8b8ca81ec9c",
+      "text": "私のせいにしないでよ。",
+      "label": "私のせいにしないでよ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-blame/example/live-2026-12-14-example-blame-blame/1"
+      ],
+      "duration": 2.126,
+      "bytes": 17517,
+      "sha256": "f2fcac00f8f560cd86016885727684c176e7f749743ef34ececb252de3c6bb9b",
+      "rms": 0.150307
     },
     "bd91a4cdc1373ab1": {
       "id": "bd91a4cdc1373ab1",
@@ -137990,6 +139822,18 @@
       "sha256": "84d468e310e7cc26b47d0e2083a7f0023f44aa5b917890235e47c67f5fcfd5bb",
       "rms": 0.14283
     },
+    "c090ffcf49399d3b": {
+      "id": "c090ffcf49399d3b",
+      "text": "要約を原文と照合する",
+      "label": "要約を原文と照合する",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-c3130c2a/collocation/1"
+      ],
+      "duration": 2.463,
+      "bytes": 20205,
+      "sha256": "f56155ae7f2125fccda6f9718bbc6b3aecca6df31490d868decc2b10ffebe609",
+      "rms": 0.171075
+    },
     "c097aae9ab1e6015": {
       "id": "c097aae9ab1e6015",
       "text": "条件から外れる",
@@ -139185,6 +141029,18 @@
       "sha256": "cf8e19a8993ea29a407dffc92ef64c6ac1bb42aa3982d6c1c5670c16a6cab7a8",
       "rms": 0.171408
     },
+    "c248c28b2a03c6df": {
+      "id": "c248c28b2a03c6df",
+      "text": "こいびとをさがす",
+      "label": "恋人を探す",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-dating/entry/live-2026-12-14-entry-dating-search"
+      ],
+      "duration": 1.638,
+      "bytes": 13677,
+      "sha256": "a1020a11a6f599666447fe87a707eda973b112d59ba65a432522ccd8b7c0b374",
+      "rms": 0.133708
+    },
     "c24d336e6440bfca": {
       "id": "c24d336e6440bfca",
       "text": "ほしゅ",
@@ -139601,6 +141457,18 @@
       "sha256": "9c6c182589bd646d4c643c9281b295109ac0c0f672583c10ff05671e73896a21",
       "rms": 0.171738
     },
+    "c2c229d07f61b914": {
+      "id": "c2c229d07f61b914",
+      "text": "技術記事を執筆する",
+      "label": "技術記事を執筆する",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-3e763985/collocation/0"
+      ],
+      "duration": 2.091,
+      "bytes": 17325,
+      "sha256": "d7f273877ea99286518ab880e8df638f0f7f9b27d8a0f9ce7ef18d35e60702b3",
+      "rms": 0.154738
+    },
     "c2c41e8257724d26": {
       "id": "c2c41e8257724d26",
       "text": "移動距離だけを減らすのであれば近道を選べばよいものの、人とのすれ違いに時間がかかったり、特定の通路にロボットが集中したりすれば、結果として運行全体は遅くなり得る。",
@@ -139947,6 +141815,18 @@
       "bytes": 87597,
       "sha256": "2a9fe679495793fc28264539ccdbfabb2c8106f9b8b4657ee6454586cabb2cc1",
       "rms": 0.134977
+    },
+    "c3145735a71f6349": {
+      "id": "c3145735a71f6349",
+      "text": "あの俳優はイケメンだと評判だ。",
+      "label": "あの俳優はイケメンだと評判だ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-looks/example/live-2026-12-14-example-looks-handsome/0"
+      ],
+      "duration": 2.846,
+      "bytes": 23277,
+      "sha256": "5b712a80fedbdbc70f7fb1b3f6ff0d18f91b682a1586591a3fdb4876c106e012",
+      "rms": 0.166139
     },
     "c321ab277ab9153b": {
       "id": "c321ab277ab9153b",
@@ -140927,6 +142807,30 @@
       "sha256": "daae791aef35f101f573be8c73f5d8d508d899a93815d42392a6e675c1f7bd0f",
       "rms": 0.125271
     },
+    "c47b4d1479855fc0": {
+      "id": "c47b4d1479855fc0",
+      "text": "関係のない人まで疑われて迷惑している。",
+      "label": "関係のない人まで疑われて迷惑している。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-denial/example/live-2026-12-14-example-comic-denial-complaint/0"
+      ],
+      "duration": 3.542,
+      "bytes": 28845,
+      "sha256": "4cc8fc2e65a4ce8c957f5405be2b224dd8d078cc6c1082c4cdd2a549d181f15f",
+      "rms": 0.150807
+    },
+    "c487aef51632b4d1": {
+      "id": "c487aef51632b4d1",
+      "text": "性能改善に取り組む",
+      "label": "性能改善に取り組む",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-1da2009e/collocation/0"
+      ],
+      "duration": 2.3,
+      "bytes": 18861,
+      "sha256": "eb76e9dc4e820f2594979adb6c2d0e7220674a635d486e58a77dcf9a724dcd44",
+      "rms": 0.162725
+    },
     "c489aa752788f3b9": {
       "id": "c489aa752788f3b9",
       "text": "もっとも、記録が残っているだけで品質が保証されるわけでもない。",
@@ -141609,6 +143513,18 @@
       "rms": 0.112163,
       "sha256": "db357c6b1153bfb4cb0a68663f1d61e2e08d772fc32ea409004f8ed12b7588aa"
     },
+    "c5b41b875f0509bb": {
+      "id": "c5b41b875f0509bb",
+      "text": "進学のために故郷を離れた。",
+      "label": "進学のために故郷を離れた。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-hometown/example/live-2026-12-14-example-hometown-leave/0"
+      ],
+      "duration": 2.788,
+      "bytes": 22893,
+      "sha256": "39a474beaaae60c8647383d033182eb463d7a65c5a6b4d0577ffedf4e9f70ea3",
+      "rms": 0.169278
+    },
     "c5b4bcc440782f28": {
       "id": "c5b4bcc440782f28",
       "text": "2 更新履歴を緻密に分析し、原因を絞り込んだ。",
@@ -141995,6 +143911,20 @@
       "sha256": "db8edefb8a6022904f0200e3de823671189d4529c13eba04b57c782873c6f848",
       "rms": 0.195706
     },
+    "c64987905dfced24": {
+      "id": "c64987905dfced24",
+      "text": "道の使い方を決めるのは誰か",
+      "label": "道の使い方を決めるのは誰か",
+      "references": [
+        "lesson/2026-12-14/title",
+        "lesson/2026-12-14/immersion/title",
+        "lesson/2026-12-14/reading/title"
+      ],
+      "duration": 2.857,
+      "bytes": 23469,
+      "sha256": "750ea88d1fe8a6bfc8f9916a5ba0516882b5fac6aac20bb9e82f3f616573c23a",
+      "rms": 0.17025
+    },
     "c64b5877f00e106b": {
       "id": "c64b5877f00e106b",
       "text": "参加を促す",
@@ -142118,6 +144048,18 @@
       "bytes": 12909,
       "sha256": "7958a176fec66a9ede75dda7fc2eda5103e1e7a0106b5d505d794d207243b400",
       "rms": 0.160793
+    },
+    "c6649e82dbd4785e": {
+      "id": "c6649e82dbd4785e",
+      "text": "ちょうじょうにたどりつく",
+      "label": "頂上に辿り着く",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-arrival/entry/live-2026-12-13-entry-arrival-arrive"
+      ],
+      "duration": 1.917,
+      "bytes": 15789,
+      "sha256": "d2f11201f0bc1dca3dbdde2bbf156de33dce166916de0852e50b7bd88971ce1e",
+      "rms": 0.12427
     },
     "c664f8f6eac41372": {
       "id": "c664f8f6eac41372",
@@ -142874,6 +144816,18 @@
       "bytes": 98733,
       "sha256": "37ec7007a767471f1b089b98090a5767355246c2495d2c8677ea8e1a95348b36",
       "rms": 0.154387
+    },
+    "c72dd38329b2fa4f": {
+      "id": "c72dd38329b2fa4f",
+      "text": "問題があると知りつつ、対応を先延ばしにしていた。",
+      "label": "問題があると知りつつ、対応を先延ばしにしていた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-know-tsutsu/0"
+      ],
+      "duration": 4.065,
+      "bytes": 33069,
+      "sha256": "bb18c9250047bac825b5f7acd26489748eb3afffa8999b45d6111c9309f1c9ea",
+      "rms": 0.149163
     },
     "c730c65b6f6f6b17": {
       "id": "c730c65b6f6f6b17",
@@ -143646,6 +145600,18 @@
       "sha256": "326e967605002092d59e3609a01bee5b5fe7022aa0f3755e2de34c6b71d85980",
       "rms": 0.137491
     },
+    "c82f206f03d537eb": {
+      "id": "c82f206f03d537eb",
+      "text": "障害対応に人員を割く",
+      "label": "障害対応に人員を割く",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-4182b046/collocation/1"
+      ],
+      "duration": 2.358,
+      "bytes": 19437,
+      "sha256": "17333f97c214e4bb7cedb0688679b3a3b088cd096eef466e19dbc0749a54b190",
+      "rms": 0.142644
+    },
     "c831df7f754b6623": {
       "id": "c831df7f754b6623",
       "text": "新入社員としての心構えを学んだ。",
@@ -143864,6 +145830,18 @@
       "sha256": "e54eabfbf17792ca69a07e32844b63fa81a84c5f196d1178494edc51f10eca1a",
       "rms": 0.192399
     },
+    "c86be2f8d7c4d60c": {
+      "id": "c86be2f8d7c4d60c",
+      "text": "駅前通りの試みについて、筆者が最も言いたいことは何か。",
+      "label": "駅前通りの試みについて、筆者が最も言いたいことは何か。",
+      "references": [
+        "lesson/2026-12-14/question/0"
+      ],
+      "duration": 4.993,
+      "bytes": 40557,
+      "sha256": "348ea4b06da635e852ffdd9c886798987223d2f928d3a4b58217da5ee4d7c8f7",
+      "rms": 0.133055
+    },
     "c86d3bdb7c41119f": {
       "id": "c86d3bdb7c41119f",
       "text": "揺るぎない信頼を得るには、失敗した結果も伝える必要があります。",
@@ -143875,6 +145853,18 @@
       "duration": 5.136,
       "rms": 0.141106,
       "sha256": "f5ab5844f30b233e4235638177d72f70c10de38101586bdaeb279621e195af53"
+    },
+    "c87266c3d1bfc2bf": {
+      "id": "c87266c3d1bfc2bf",
+      "text": "こんどやったらあのおばさんにしゃしんをみせるから",
+      "label": "こんどやったらあのおばさんに写真を見せるから。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-denial/entry/live-2026-12-14-entry-comic-denial-warning"
+      ],
+      "duration": 3.17,
+      "bytes": 25965,
+      "sha256": "d25fb80d4114974bb36809fd34c9f2ed3cb31438e61a4ec9f2bcca77c497cd5a",
+      "rms": 0.149401
     },
     "c8729b7b9273949f": {
       "id": "c8729b7b9273949f",
@@ -144045,6 +146035,18 @@
       "bytes": 38253,
       "sha256": "065c782af69caa8f09bcdb372a371af663cde70138a61885e5de2d0f7fda76e7",
       "rms": 0.13336
+    },
+    "c8ada3b76a3b6f03": {
+      "id": "c8ada3b76a3b6f03",
+      "text": "何も知らないのに疑われて迷惑している。",
+      "label": "何も知らないのに疑われて迷惑している。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-trouble/example/live-2026-12-14-example-trouble-suspected/0"
+      ],
+      "duration": 3.426,
+      "bytes": 27885,
+      "sha256": "bb69135857ba6c06b9c17bfa1165536b7820b2671e4ea243ae3ffe0190dc8bff",
+      "rms": 0.155621
     },
     "c8bba5c7562ef03b": {
       "id": "c8bba5c7562ef03b",
@@ -144647,6 +146649,18 @@
       "bytes": 57069,
       "sha256": "36fdaba8c6dc49ee9c2a348d143c02b64d9596e714e4888858cf1e35aff765ce",
       "rms": 0.153068
+    },
+    "c96eb4d0b977db3c": {
+      "id": "c96eb4d0b977db3c",
+      "text": "びじんながら",
+      "label": "美人ながら",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-beauty"
+      ],
+      "duration": 1.371,
+      "bytes": 11565,
+      "sha256": "b636bccae423655f2570c4de2f0ce1eb3530fed572e8e9bdb73f32b6c464b681",
+      "rms": 0.17423
     },
     "c96ff10ed0337d42": {
       "id": "c96ff10ed0337d42",
@@ -146492,6 +148506,18 @@
       "sha256": "7df660b8ab48d517606267561fd5e4bf2b4c1e51b627a0391afad8fbca775249",
       "rms": 0.116433
     },
+    "cb94440183ed11e5": {
+      "id": "cb94440183ed11e5",
+      "text": "さそいにのる",
+      "label": "誘いに乗る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-invitation/entry/live-2026-12-14-entry-invitation-accept"
+      ],
+      "duration": 1.476,
+      "bytes": 12333,
+      "sha256": "dbde3d12d10885225f52c8181dfc14bb5262f4b1bfa24080dae2f78b94952506",
+      "rms": 0.167269
+    },
     "cba01c2554197d61": {
       "id": "cba01c2554197d61",
       "text": "1 に越したことはない 2 にほかならない 3 こともない 4 といったところだ",
@@ -147176,6 +149202,18 @@
       "bytes": 42477,
       "sha256": "d13f425f6fd231e82bb30f94787a50ec0e92b0841fcea336abfa141660fc32bf",
       "rms": 0.147834
+    },
+    "cc744102328008ae": {
+      "id": "cc744102328008ae",
+      "text": "こきょうをはなれる",
+      "label": "故郷を離れる",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-hometown/entry/live-2026-12-14-entry-hometown-leave"
+      ],
+      "duration": 1.627,
+      "bytes": 13485,
+      "sha256": "fe23923aace7c6460648a99e19e37fe8e2c935e3b57be039609c27fbd3d60df8",
+      "rms": 0.157272
     },
     "cc7cd79d11a454a1": {
       "id": "cc7cd79d11a454a1",
@@ -148541,6 +150579,18 @@
       "bytes": 15213,
       "sha256": "684b84e45d33381acdd85971fac28543896cca83e47372fe8241c8e97f393ac8",
       "rms": 0.165542
+    },
+    "ce932936725d52ba": {
+      "id": "ce932936725d52ba",
+      "text": "難易度別の分布を確認する",
+      "label": "難易度別の分布を確認する",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-d602e64f/collocation/1"
+      ],
+      "duration": 2.567,
+      "bytes": 21165,
+      "sha256": "b14c56e8c22fe5a6240fe9922e2854b662cb5ba20bd8b3ab98b40a9d7e3a2052",
+      "rms": 0.139204
     },
     "ce95afb586d07751": {
       "id": "ce95afb586d07751",
@@ -150451,6 +152501,18 @@
       "sha256": "1d2363b72e3743306af8eb08ee4a8fa98bc449655f458aa4e87c3822e49a412c",
       "rms": 0.141713
     },
+    "d187571f3b643613": {
+      "id": "d187571f3b643613",
+      "text": "一方で、商店側の負担も認めている。",
+      "label": "一方で、商店側の負担も認めている。",
+      "references": [
+        "lesson/2026-12-14/explanation/1"
+      ],
+      "duration": 3.426,
+      "bytes": 27885,
+      "sha256": "bc4e7f50c0d26a2e08da36b0988823d660551ae0c603b7e2de2ebf400569cb5d",
+      "rms": 0.154384
+    },
     "d18c8f5b8bfef3ef": {
       "id": "d18c8f5b8bfef3ef",
       "text": "くばる",
@@ -151579,6 +153641,18 @@
       "sha256": "79c1159330f9705d8b90cc05010ccdd96c2673e29dfb49d94ae10dc1f10489c7",
       "rms": 0.152963
     },
+    "d32fb0f40f4042f8": {
+      "id": "d32fb0f40f4042f8",
+      "text": "おおあめ",
+      "label": "大雨",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-heavy"
+      ],
+      "duration": 1.116,
+      "bytes": 9453,
+      "sha256": "c237d4cdfaadc678a8ad07a9957952c207fdeae05da3fe6a226fa34d9589600d",
+      "rms": 0.171093
+    },
     "d3372ff4d0193908": {
       "id": "d3372ff4d0193908",
       "text": "こどものくせに",
@@ -152466,6 +154540,18 @@
       "sha256": "9b280bc0978cca4433b991a81c89aa0e002562bb68c431e105ad5d19460fd60d",
       "rms": 0.144264
     },
+    "d446aa53d383b82f": {
+      "id": "d446aa53d383b82f",
+      "text": "長時間の作業でエネルギーを使い果たした。",
+      "label": "長時間の作業でエネルギーを使い果たした。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-exhaust/0"
+      ],
+      "duration": 3.357,
+      "bytes": 27309,
+      "sha256": "34d3beb8017770d02802bd92c41aa9f2ef37573e166b484e5ca602df7619e082",
+      "rms": 0.139272
+    },
     "d4558b81a351aa95": {
       "id": "d4558b81a351aa95",
       "text": "1 記憶が不完全なら、どんな状況でも必ず得をする。",
@@ -152563,6 +154649,30 @@
       "sha256": "b3528cedde77a97bb5ba1ea953f0e19ae592fa82b8d5d8b50e604acacd9485ad",
       "rms": 0.114395
     },
+    "d472a757f347edbb": {
+      "id": "d472a757f347edbb",
+      "text": "一方で、CodeBuild は分単価が約 17% 安くても、起動待ちを含む課金時間が増えました。",
+      "label": "一方で、CodeBuild は分単価が約 17% 安くても、起動待ちを含む課金時間が増えました。",
+      "references": [
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-73890ec9/evidence/0"
+      ],
+      "duration": 7.791,
+      "bytes": 62829,
+      "sha256": "e93727dece0d7c6b837f7306de3521b53a547563dc0cddc930f9d131a2624106",
+      "rms": 0.141809
+    },
+    "d47e418b1ca59b0f": {
+      "id": "d47e418b1ca59b0f",
+      "text": "てきをあざむく",
+      "label": "敵を欺く",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-kanji/entry/live-2026-12-14-entry-kanji-deceive"
+      ],
+      "duration": 1.627,
+      "bytes": 13485,
+      "sha256": "4eecbf64eafc4def86b4997a56328b9c8414f12204e15c395ca24d9097e8039e",
+      "rms": 0.152611
+    },
     "d47e74ad7670d639": {
       "id": "d47e74ad7670d639",
       "text": "とうよう",
@@ -152622,6 +154732,18 @@
       "duration": 4.968,
       "rms": 0.126264,
       "sha256": "6de27338f2974e4f0b7031161b89b6742abfc2bd0fb84eec3f78516dfc43de89"
+    },
+    "d497a9445e004688": {
+      "id": "d497a9445e004688",
+      "text": "借りた本を明日までに返さなくちゃ。",
+      "label": "借りた本を明日までに返さなくちゃ。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-obligation/example/live-2026-12-13-example-obligation-return/0"
+      ],
+      "duration": 2.881,
+      "bytes": 23661,
+      "sha256": "5086948348554825cd53c9d88dadbe4d05ae47decc2aa6738ca969ecb2a0082c",
+      "rms": 0.142538
     },
     "d49b84713119c1d5": {
       "id": "d49b84713119c1d5",
@@ -153329,6 +155451,18 @@
       "sha256": "86c1510ae1af9d6d326cff7ca23462e0193a1807f1374431232c3b95dc34a9db",
       "rms": 0.146244
     },
+    "d5a6b885784201c9": {
+      "id": "d5a6b885784201c9",
+      "text": "責任者になりながら、必要な報告を怠っていた。",
+      "label": "責任者になりながら、必要な報告を怠っていた。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-become/0"
+      ],
+      "duration": 4.204,
+      "bytes": 34221,
+      "sha256": "eebb038e3f69c15cba1550407e11ddc5a62f41b9212cfb692e299fbe87789f1e",
+      "rms": 0.145032
+    },
     "d5aa24d812526ecc": {
       "id": "d5aa24d812526ecc",
       "text": "ある企業では、社内向けのWebサービスを短期間で開発するため、外部のライブラリを積極的に採用してきた。",
@@ -153828,6 +155962,18 @@
       "bytes": 45741,
       "sha256": "56c6cef9020ee41e168bb140a00b24a0934a3ebfb1242520cc8ad84fba262929",
       "rms": 0.160489
+    },
+    "d645faf902a82f25": {
+      "id": "d645faf902a82f25",
+      "text": "また鍵を忘れたの?",
+      "label": "また鍵を忘れたの？",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-careless/example/live-2026-12-14-example-careless-careless/0"
+      ],
+      "duration": 2.184,
+      "bytes": 18093,
+      "sha256": "40fc50fa1bfcaf8e8bfce1843f23c1ddb32cd8fefba278c08d40f560e8a77eb6",
+      "rms": 0.168974
     },
     "d64c7aa5ea48db21": {
       "id": "d64c7aa5ea48db21",
@@ -154605,6 +156751,18 @@
       "sha256": "9f431e3ea4fb641b33a0f9b99a0e3f7d72d32484f6a47648394e5288284b3529",
       "rms": 0.160613
     },
+    "d75428e336a2b39f": {
+      "id": "d75428e336a2b39f",
+      "text": "原文を残す",
+      "label": "原文を残す",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-c3130c2a/collocation/0"
+      ],
+      "duration": 1.522,
+      "bytes": 12717,
+      "sha256": "1767070ae9d42b3eb2c9c0bc3be79288e9c20195bba73bed2fc7b3335e8f3403",
+      "rms": 0.170292
+    },
     "d75784a1a324220d": {
       "id": "d75784a1a324220d",
       "text": "時期が異なる",
@@ -154729,6 +156887,18 @@
       "bytes": 50157,
       "sha256": "6dc3e2444df21a0020c560f553eebceb3e2deb0fc1a093d4130a3e24a4e3e022",
       "rms": 0.148874
+    },
+    "d78c127449951490": {
+      "id": "d78c127449951490",
+      "text": "あいてのようすをさぐる",
+      "label": "相手の様子を探る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-situation/entry/live-2026-12-14-entry-situation-probe"
+      ],
+      "duration": 1.963,
+      "bytes": 16173,
+      "sha256": "417bb364028b2d6718eef3ce3d099a4740531726af78644a1feeae7f157e246e",
+      "rms": 0.188489
     },
     "d78dcdf898427704": {
       "id": "d78dcdf898427704",
@@ -155440,6 +157610,18 @@
       "bytes": 18861,
       "sha256": "5191b56374c5fb1b0a46bc0988805758f9ff2429d22fbb9ffea29c0434dd9cb4",
       "rms": 0.174541
+    },
+    "d88862bbb82a1de7": {
+      "id": "d88862bbb82a1de7",
+      "text": "べつにのぞきみしてわるいことしようというんじゃないんだ",
+      "label": "べつにのぞき見して悪いことしようというんじゃないんだ。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-intention/entry/live-2026-12-14-entry-comic-intention-not-intent"
+      ],
+      "duration": 3.704,
+      "bytes": 30189,
+      "sha256": "7f304512b3d066fe40e7ff5519a991ed4454c2728fafa2cdf517450f391a8e12",
+      "rms": 0.192144
     },
     "d88f7a48a485585c": {
       "id": "d88f7a48a485585c",
@@ -156378,6 +158560,18 @@
       "sha256": "9fd86a99835bf3f60860832d54b75858de145a31c988262fdfbed537c0bea30e",
       "rms": 0.151021
     },
+    "d9b60e3ff870361b": {
+      "id": "d9b60e3ff870361b",
+      "text": "例:「費用が下がったからといって、手続きが簡単になったとは限らない。」",
+      "label": "例：「費用が下がったからといって、手続きが簡単になったとは限らない。」",
+      "references": [
+        "lesson/2026-12-14/review/1/detail/1"
+      ],
+      "duration": 5.551,
+      "bytes": 44973,
+      "sha256": "d2471fa5efb6a9a2bd734d1e7f367d8170a8db649a54008f1ada1449b28d6f07",
+      "rms": 0.129703
+    },
     "d9b87f8e7f8cb68a": {
       "id": "d9b87f8e7f8cb68a",
       "text": "あんていした",
@@ -156477,6 +158671,18 @@
       "bytes": 32109,
       "sha256": "e50373e503e7e09859d06e9bd55c96f8744994087c027fc89a0d0d4cfda9c796",
       "rms": 0.139768
+    },
+    "d9d5b2659a437d59": {
+      "id": "d9d5b2659a437d59",
+      "text": "衛星で地表の変化を探る研究が進んでいる。",
+      "label": "衛星で地表の変化を探る研究が進んでいる。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-satellite-search/example/live-2026-12-14-example-satellite-search-probe/0"
+      ],
+      "duration": 3.809,
+      "bytes": 30957,
+      "sha256": "0bf8a221e50d444256086206b6012bf2e31effaecac04ffc0fefb80a4c076b91",
+      "rms": 0.157198
     },
     "d9d7a8f44b6a6548": {
       "id": "d9d7a8f44b6a6548",
@@ -157128,6 +159334,18 @@
       "sha256": "c4919e81a91946e8bcab9b8be5534cef6b86a83c59117e34892401ed269c3c30",
       "rms": 0.098066
     },
+    "daddcd2d31093e59": {
+      "id": "daddcd2d31093e59",
+      "text": "こどもをがっこうにいかせる",
+      "label": "子供を学校に行かせる",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-causative/entry/live-2026-12-14-entry-causative-send"
+      ],
+      "duration": 2.16,
+      "bytes": 17901,
+      "sha256": "49293d3379984c41daca93239866a7f842b29ce5df9fbd926e04783efe92cd69",
+      "rms": 0.157078
+    },
     "dade943b83e1f78f": {
       "id": "dade943b83e1f78f",
       "text": "検証には使い捨ての環境を用意しました。",
@@ -157444,6 +159662,18 @@
       "sha256": "f8aac101fac7920f1596997c9c0a22bfd9795771fda0c7fb8d96c81316d98092",
       "rms": 0.123057
     },
+    "db39a6e9bb8c6945": {
+      "id": "db39a6e9bb8c6945",
+      "text": "難しいと思いながらも、最後まで諦めなかった。",
+      "label": "難しいと思いながらも、最後まで諦めなかった。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-think/0"
+      ],
+      "duration": 4.146,
+      "bytes": 33645,
+      "sha256": "6e550f8e7fce388ae7a75c705ddaf6d8295e2292b3a698b58d798db92c7409c9",
+      "rms": 0.151265
+    },
     "db40aa0d1c0c7ef1": {
       "id": "db40aa0d1c0c7ef1",
       "text": "本文はAI編排の価値をModel数ではなく、責任・追跡・段階導入まで含めて捉えている。",
@@ -157680,6 +159910,18 @@
       "bytes": 81069,
       "sha256": "356b0bb9809342927f099c66288acd3f3a77675f335c9f506eeb3c01b122c15e",
       "rms": 0.151306
+    },
+    "db8d95a377405c0f": {
+      "id": "db8d95a377405c0f",
+      "text": "ちきゅうのまわりをまわる",
+      "label": "地球の周りを回る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-orbit/entry/live-2026-12-14-entry-orbit-orbit"
+      ],
+      "duration": 1.963,
+      "bytes": 16173,
+      "sha256": "4d3a0f73891e29dea48d5697c6a49a562fe2e0a78d9af614a5563a80b1e4270f",
+      "rms": 0.149284
     },
     "db93825ae230d77e": {
       "id": "db93825ae230d77e",
@@ -158139,6 +160381,18 @@
       "sha256": "490306e35b1670b899cf7318ef4b4c1ccfb7cdf20ea273df568bcdd354833117",
       "rms": 0.120142
     },
+    "dc46b9744d0ce4a0": {
+      "id": "dc46b9744d0ce4a0",
+      "text": "保存した状態を再利用する設計でも、変更に伴う費用や反映の遅れが問題になります。",
+      "label": "保存した状態を再利用する設計でも、変更に伴う費用や反映の遅れが問題になります。",
+      "references": [
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-f5fb9331/evidence/0"
+      ],
+      "duration": 7.025,
+      "bytes": 56685,
+      "sha256": "b4ac25017b54df1ac57d21c5c8cf67aa492491768e49cd3fc2b8de82c4b99809",
+      "rms": 0.172577
+    },
     "dc48494842c5beec": {
       "id": "dc48494842c5beec",
       "text": "引き渡した",
@@ -158425,6 +160679,18 @@
       "duration": 5.523,
       "rms": 0.129201,
       "sha256": "2c3d005d866125a325c30c2ccc54844298c04e079ee284ff4043c71f41e76760"
+    },
+    "dc950c4a19a81b56": {
+      "id": "dc950c4a19a81b56",
+      "text": "すいがいをふせぐくふうをする",
+      "label": "水害を防ぐ工夫をする",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-kanji/entry/live-2026-12-14-entry-kanji-prevent"
+      ],
+      "duration": 2.172,
+      "bytes": 17901,
+      "sha256": "d0a3e90c17ed11c7befa581b895ad7aab19a192e90476bf3569984454bac33f2",
+      "rms": 0.119823
     },
     "dc9b6afee9d9af72": {
       "id": "dc9b6afee9d9af72",
@@ -158964,6 +161230,18 @@
       "bytes": 12909,
       "sha256": "3f3f3b368dbe3242f3f449d0c7ff8558d3268f9b883f2d446fc67da2e1c5dc53",
       "rms": 0.120287
+    },
+    "dd633c9a679241be": {
+      "id": "dd633c9a679241be",
+      "text": "著者は実在しないユーザー名で擬似的なログイン失敗を発生させ、通知が届き、履歴に TRIGGERED が残ることを別途確認しました。",
+      "label": "著者は実在しないユーザー名で擬似的なログイン失敗を発生させ、通知が届き、履歴に TRIGGERED が残ることを別途確認しました。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-c72fdeb4/evidence/0"
+      ],
+      "duration": 10.239,
+      "bytes": 82413,
+      "sha256": "a4a3e36e5cfb11f9041f17f7a873f5ccebbef3b731ccab75d16ab88b8e10d7bd",
+      "rms": 0.14177
     },
     "dd6508592526948d": {
       "id": "dd6508592526948d",
@@ -160041,6 +162319,18 @@
       "sha256": "2bdcba86016b9037c86e5cbab899f1c6a32683e46a3a44dffb9ba017df02eed8",
       "rms": 0.129498
     },
+    "de726be93e67dd45": {
+      "id": "de726be93e67dd45",
+      "text": "彼女は美人ながら、容姿だけで評価されることを好まない。",
+      "label": "彼女は美人ながら、容姿だけで評価されることを好まない。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-beauty/0"
+      ],
+      "duration": 4.645,
+      "bytes": 37677,
+      "sha256": "f35739218dd98099b89eb67523caf82f40b4e657d91593b64e6a9713953746a0",
+      "rms": 0.115865
+    },
     "de782cfad182affe": {
       "id": "de782cfad182affe",
       "text": "もっとも、すべての項目に長い説明文を付ければ、画面がかえって読みにくくなるという懸念にも理由がある。",
@@ -160413,6 +162703,18 @@
       "bytes": 72813,
       "sha256": "1751f871e11afe8fccce81d35f8519af765e6075d6f45b86a61b33077d0fba5f",
       "rms": 0.128028
+    },
+    "ded8e57d952b0ed1": {
+      "id": "ded8e57d952b0ed1",
+      "text": "切り替え前の共用ウェアハウスの総消費から、切り替え後のウェアハウスの残存消費とサーバーレスアラートの消費を引いて、正味の削減量を求めてください。",
+      "label": "切り替え前の共用ウェアハウスの総消費から、切り替え後のウェアハウスの残存消費とサーバーレスアラートの消費を引いて、正味の削減量を求めてください。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-27f43c33/evidence/0"
+      ],
+      "duration": 10.67,
+      "bytes": 85869,
+      "sha256": "40292bf00fffc7af8c1929e13d9e416abef25cc9522f583af73d72b49144c2cb",
+      "rms": 0.147438
     },
     "dedba014d842f020": {
       "id": "dedba014d842f020",
@@ -161081,6 +163383,18 @@
       "sha256": "5697db39931327aa6adf09d5401bbd0725b03e2577a8d33130afe66a49ff9f7f",
       "rms": 0.153299
     },
+    "dfd44ba4af894c38": {
+      "id": "dfd44ba4af894c38",
+      "text": "こないだ",
+      "label": "こないだ",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-recent/entry/live-2026-12-13-entry-recent-casual"
+      ],
+      "duration": 1.128,
+      "bytes": 9645,
+      "sha256": "e8c346b9368842ebd6fe5abd657506b3983e6865e512fd6da868c371cb9ee8c5",
+      "rms": 0.151803
+    },
     "dfd8af6cc3f35538": {
       "id": "dfd8af6cc3f35538",
       "text": "会話と長期記憶の保存先を統合する前に、それぞれの管理責任を決めます。",
@@ -161581,6 +163895,18 @@
       "bytes": 15213,
       "sha256": "68aeb269fc481e673a057293db29970f72c2ab5f302f5505c0eca48f55237947",
       "rms": 0.177928
+    },
+    "e067e8fe18fdd00a": {
+      "id": "e067e8fe18fdd00a",
+      "text": "比如「議論が早い」与「議論するのはまだ早い」的评价对象并不相同。",
+      "label": "比如「議論が早い」与「議論するのはまだ早い」的评价对象并不相同。",
+      "references": [
+        "lesson/2026-12-14/review/0/detail/1"
+      ],
+      "duration": 5.516,
+      "bytes": 44589,
+      "sha256": "bcc43aa07e297ecfbd9e69f9357a384952cb91f937931e38b7686585ebcd1633",
+      "rms": 0.147246
     },
     "e068c69bf96074af": {
       "id": "e068c69bf96074af",
@@ -162200,6 +164526,19 @@
       "sha256": "8ed7fc7c6c9d8e2f374c42c00c0b474c80d860d89b8fe60c72e7524a571915ff",
       "rms": 0.149796
     },
+    "e16425a5fc2fd2d9": {
+      "id": "e16425a5fc2fd2d9",
+      "text": "これまで裏道を選んでいた人の不便は、駅前通りを眺めている限り、目に入らなかったにすぎない。",
+      "label": "これまで裏道を選んでいた人の不便は、駅前通りを眺めている限り、目に入らなかったにすぎない。",
+      "references": [
+        "lesson/2026-12-14/immersion/2/1",
+        "lesson/2026-12-14/reading/2/1"
+      ],
+      "duration": 7.478,
+      "bytes": 60333,
+      "sha256": "079b08bb1ada62da08cf0c2829b183afc033adc0966bc4846685f6444be44167",
+      "rms": 0.127682
+    },
     "e178effe82f27ba2": {
       "id": "e178effe82f27ba2",
       "text": "第三项正确:对应末段“どの範囲”“いつの情報”“何が未確認”,并覆盖前文的来源和依据追踪。",
@@ -162611,6 +164950,18 @@
       "sha256": "eac7c8c3a8a7e17e78eb35c8eee6fa2c4345ccbaf877d12abe8e309d9d072004",
       "rms": 0.13338
     },
+    "e21f498552f46469": {
+      "id": "e21f498552f46469",
+      "text": "不安を感じながらも、新しい仕事に挑戦した。",
+      "label": "不安を感じながらも、新しい仕事に挑戦した。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-pattern/0"
+      ],
+      "duration": 4.169,
+      "bytes": 33837,
+      "sha256": "441069ae21114fe2ea97060d1623dfd811926aa23f250e40642c2fe7c10abe39",
+      "rms": 0.140833
+    },
     "e220bbbca1a86880": {
       "id": "e220bbbca1a86880",
       "text": "図の名札を見れば、手順と辞書の置き場所を区別できます。",
@@ -162975,6 +165326,18 @@
       "bytes": 48237,
       "sha256": "8c7a77d07e27af3029eb264e49865ba933787dec18b88df76c6e06fd3f296080",
       "rms": 0.149606
+    },
+    "e2ab48d598dd2e81": {
+      "id": "e2ab48d598dd2e81",
+      "text": "ろくでもないことがおきそう",
+      "label": "ろくでもないことが起きそう",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-no-good/entry/live-2026-12-13-entry-no-good-bad-event"
+      ],
+      "duration": 2.207,
+      "bytes": 18285,
+      "sha256": "9183c6856df5cd822fe0444a702099286c532d442eab00ad7bbee59934e6fcef",
+      "rms": 0.155119
     },
     "e2aebdd2db41a5a6": {
       "id": "e2aebdd2db41a5a6",
@@ -163610,6 +165973,18 @@
       "bytes": 45741,
       "sha256": "93a3e0c78e9263a16836036de8ddfb07f17b5c0b8b82ba330114fecbfed02768",
       "rms": 0.149494
+    },
+    "e36cc048338ecf9c": {
+      "id": "e36cc048338ecf9c",
+      "text": "しゃしんはとった",
+      "label": "写真はとった？",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-comic-photo/entry/live-2026-12-14-entry-comic-photo-photo"
+      ],
+      "duration": 1.534,
+      "bytes": 12717,
+      "sha256": "a8eb20a035f7c8cb28f77a71c3e8b3a6beaa499a39a6c0b717ec19e8d21dbcff",
+      "rms": 0.139595
     },
     "e36ed2dfcade570b": {
       "id": "e36ed2dfcade570b",
@@ -168534,6 +170909,19 @@
       "rms": 0.122218,
       "sha256": "ec37be6d4f8a52d334bde17b5cb989d2431986f37075c8fdabb1ee53db7816f9"
     },
+    "ea5c0f11bef97e1d": {
+      "id": "ea5c0f11bef97e1d",
+      "text": "ただ、ここで鉢を撤去すれば元の公平な状態に戻るかのように語るのは妙だ。",
+      "label": "ただ、ここで鉢を撤去すれば元の公平な状態に戻るかのように語るのは妙だ。",
+      "references": [
+        "lesson/2026-12-14/immersion/2/0",
+        "lesson/2026-12-14/reading/2/0"
+      ],
+      "duration": 6.131,
+      "bytes": 49581,
+      "sha256": "22df0959dcd16cbd07a58a6e0e8a810131f914ff32e0bd0a144b3f82937d50bf",
+      "rms": 0.127814
+    },
     "ea5edc0b74b920a7": {
       "id": "ea5edc0b74b920a7",
       "text": "現場の困り事から着想を得て、小さな試作を作りました。",
@@ -168860,6 +171248,18 @@
       "bytes": 60717,
       "sha256": "91af14435638c1a84506225f955b7631c45ee8ad87d2b523f69f798263456039",
       "rms": 0.130198
+    },
+    "eac0bd1b943a99df": {
+      "id": "eac0bd1b943a99df",
+      "text": "料金導入を延期する",
+      "label": "料金導入を延期する",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-4987f4b7/collocation/0"
+      ],
+      "duration": 2.184,
+      "bytes": 18093,
+      "sha256": "964504f3d9d51cff53091f78a4c5d9965114e9fb0d3369c738abee674e765b20",
+      "rms": 0.179562
     },
     "eac2aea79d1ca093": {
       "id": "eac2aea79d1ca093",
@@ -169355,6 +171755,18 @@
       "bytes": 14637,
       "sha256": "a1f1f6f15819fa837e8c2100a31e68ebc816194cc3cb4d44166946a6a65c9e1a",
       "rms": 0.156294
+    },
+    "eb6abb281f90638c": {
+      "id": "eb6abb281f90638c",
+      "text": "ちょうしにのる",
+      "label": "調子に乗る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-carried-away/entry/live-2026-12-14-entry-carried-away-excess"
+      ],
+      "duration": 1.371,
+      "bytes": 11565,
+      "sha256": "3bec037ef3691aa8cc7545d88db2c6c2f09438f4b1a67de57996ea86e528dae9",
+      "rms": 0.129449
     },
     "eb751266122bf982": {
       "id": "eb751266122bf982",
@@ -170572,6 +172984,18 @@
       "bytes": 13869,
       "sha256": "6412456f01ab3e4074771dcda5b43d5c08fcd8f7838bfc7aebda524849d7bdef",
       "rms": 0.143582
+    },
+    "ed79a2c1e338effd": {
+      "id": "ed79a2c1e338effd",
+      "text": "著者は個人プランでログインした Claude Code 2.1.340 から、S3 に置いた見本の skill 1 個を MCP サーバー経由で読み込みました。",
+      "label": "著者は個人プランでログインした Claude Code 2.1.340 から、S3 に置いた見本の skill 1 個を MCP サーバー経由で読み込みました。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-a623d5ec/evidence/0"
+      ],
+      "duration": 10.729,
+      "bytes": 86445,
+      "sha256": "dcb7843dc99ef7640f2b6b1f47e5e99efe7ef4dee6283f3f4e0d43c650c4c50c",
+      "rms": 0.169558
     },
     "ed7a38900f745f3c": {
       "id": "ed7a38900f745f3c",
@@ -172270,6 +174694,18 @@
       "sha256": "3e8c5727d3141dfbadea6248c21b073f5266b6c02a4a9a17efeea872e17edcc9",
       "rms": 0.148351
     },
+    "efa4c05c8dfd5d90": {
+      "id": "efa4c05c8dfd5d90",
+      "text": "人工衛星は地球の周りを回っている。",
+      "label": "人工衛星は地球の周りを回っている。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-orbit/example/live-2026-12-14-example-orbit-orbit/0"
+      ],
+      "duration": 3.264,
+      "bytes": 26733,
+      "sha256": "085451c2593a3e46e2dbd1c73f8a81ae4e6d890b6f9d4e1ab900b9adcedaaf6d",
+      "rms": 0.150339
+    },
     "efa5dc0bdf17a047": {
       "id": "efa5dc0bdf17a047",
       "text": "また、取引先の担当者が交代した場合には、以前の担当者の権限を取り消す手順を定めた。",
@@ -172823,6 +175259,19 @@
       "sha256": "959b6be281ac1b6f782690019b3b596ff9c4c6ff601931249b6bcd7c99287704",
       "rms": 0.124839
     },
+    "f0675bcc77c71d70": {
+      "id": "f0675bcc77c71d70",
+      "text": "プラグインでチームの手順を配る場合、変更のたびに新版を配布し、利用者にも更新してもらう必要があります。",
+      "label": "プラグインでチームの手順を配る場合、変更のたびに新版を配布し、利用者にも更新してもらう必要があります。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-eb020ea9/evidence/0",
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-3de2e8c3/evidence/0"
+      ],
+      "duration": 8.035,
+      "bytes": 64749,
+      "sha256": "939c264e3522fbef0aaaf06f657db019f6566d2cda983f12d6f493ab3d66f9e4",
+      "rms": 0.177691
+    },
     "f068d0035a82506f": {
       "id": "f068d0035a82506f",
       "text": "短い動画は諦めて、操作の順序を五枚の画像で示しました。",
@@ -173047,6 +175496,18 @@
       "bytes": 32685,
       "sha256": "399db6a188934a8227fc49377e666f3b0c8be092c83c0c7f3c287e8c83008ffd",
       "rms": 0.150392
+    },
+    "f096decf8055eeeb": {
+      "id": "f096decf8055eeeb",
+      "text": "えいせいでさぐる",
+      "label": "衛星で探る",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-satellite-search/entry/live-2026-12-14-entry-satellite-search-probe"
+      ],
+      "duration": 1.534,
+      "bytes": 12717,
+      "sha256": "2fb3d2e0c439b647fca25c5b8fbafddf4d509d92ccedb7fa3174f3d5c48a6cdd",
+      "rms": 0.174532
     },
     "f097d7d92e44ffd5": {
       "id": "f097d7d92e44ffd5",
@@ -173313,6 +175774,30 @@
       "bytes": 45933,
       "sha256": "2f1a2d504309a6b764b077c1fcd348442b9222349119a9eb13fd8350018ce017",
       "rms": 0.15236
+    },
+    "f0f595b29842ac7e": {
+      "id": "f0f595b29842ac7e",
+      "text": "じゅんびばっちり",
+      "label": "準備バッチリ",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-ready/entry/live-2026-12-14-entry-ready-ready"
+      ],
+      "duration": 1.511,
+      "bytes": 12717,
+      "sha256": "063418a1157776586f99cada7930c8c9dc6002711519637fe05efd44352e383a",
+      "rms": 0.137733
+    },
+    "f0f7665cae10b740": {
+      "id": "f0f7665cae10b740",
+      "text": "自転車利用者の購買額ではなく、道路の変更で何を諦めたかなどを問うている。",
+      "label": "自転車利用者の購買額ではなく、道路の変更で何を諦めたかなどを問うている。",
+      "references": [
+        "lesson/2026-12-14/option-note/2/0"
+      ],
+      "duration": 6.256,
+      "bytes": 50541,
+      "sha256": "0b29f3cc1a51dee2a0525eab3ecd48a26f393668a6d65e7a721eb830c800d024",
+      "rms": 0.129187
     },
     "f0f7d69163288f7d": {
       "id": "f0f7d69163288f7d",
@@ -173748,6 +176233,18 @@
       "bytes": 58989,
       "sha256": "aaf5c49bd5ad4d7d18b22060539270e450201febb158973f8ca269e87e331bd5",
       "rms": 0.155776
+    },
+    "f189506cb1be2b30": {
+      "id": "f189506cb1be2b30",
+      "text": "もくてきをはたす",
+      "label": "目的を果たす",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-purpose"
+      ],
+      "duration": 1.72,
+      "bytes": 14253,
+      "sha256": "5f3a63af53dc3ca0057916becd5a936a4fc3459d987bc8c350ff5d4d9dd66949",
+      "rms": 0.127292
     },
     "f189b3a182f585ad": {
       "id": "f189b3a182f585ad",
@@ -174557,6 +177054,18 @@
       "bytes": 59949,
       "sha256": "95807d81090643673bdbad7389d79e88d056196200d89f61dc27b2f682e76520",
       "rms": 0.14528
+    },
+    "f2efac38619c8574": {
+      "id": "f2efac38619c8574",
+      "text": "少し成功したからといって、調子に乗ってはいけない。",
+      "label": "少し成功したからといって、調子に乗ってはいけない。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-carried-away/example/live-2026-12-14-example-carried-away-excess/0"
+      ],
+      "duration": 4.03,
+      "bytes": 32685,
+      "sha256": "d0acd94d0f6796e63a8c50708b869015c07b87ad5c201dd709d83fd1ce18e220",
+      "rms": 0.113348
     },
     "f2f16cfcecadb438": {
       "id": "f2f16cfcecadb438",
@@ -176591,6 +179100,18 @@
       "rms": 0.118631,
       "sha256": "b982902ba5544e3c0b11b5d6c1cce9a1b916e7d3ce3d9b16d465b4bed9b9a3ea"
     },
+    "f62bf984ad6cb420": {
+      "id": "f62bf984ad6cb420",
+      "text": "最初は簡単に直せると思った。",
+      "label": "最初は簡単に直せると思った。",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/example/live-2026-12-13-example-thought-thought/0"
+      ],
+      "duration": 2.695,
+      "bytes": 22125,
+      "sha256": "3e80c8716c32fdc477469bf821ce44130d0e80092edf1f004ba99a3f08e3d1ac",
+      "rms": 0.193221
+    },
     "f62f54519e7755ad": {
       "id": "f62f54519e7755ad",
       "text": "同じ入力に対する結果を並べて、差を確認します。",
@@ -178141,6 +180662,30 @@
       "sha256": "3c91d0dbebc336207c6a27c17548ef545b1eda399055405c4e0f4ea63cf8eec9",
       "rms": 0.127068
     },
+    "f8ccbcf988016d05": {
+      "id": "f8ccbcf988016d05",
+      "text": "あんなひどい対応をする店には二度と行くもんか。",
+      "label": "あんなひどい対応をする店には二度と行くもんか。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-refusal/example/live-2026-12-14-example-refusal-refuse/0"
+      ],
+      "duration": 3.542,
+      "bytes": 28845,
+      "sha256": "8be8b5bc767a47287d7ab5b2774940095cf2c482a5f6ae3873bc8ef482c489cd",
+      "rms": 0.208158
+    },
+    "f8d17c992eac4925": {
+      "id": "f8d17c992eac4925",
+      "text": "こっちがめいわくしている",
+      "label": "こっちが迷惑している",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-trouble/entry/live-2026-12-14-entry-trouble-suffer"
+      ],
+      "duration": 2.021,
+      "bytes": 16749,
+      "sha256": "a38ebf4a14fb5bb1bd1e9b307796fd98666b6c51d7d31c8b4ed66025e4ea7273",
+      "rms": 0.153072
+    },
     "f8d1a42ec4294bc2": {
       "id": "f8d1a42ec4294bc2",
       "text": "後で公開日が変更されたとき、「最終版」というファイル名だけが残っていたら、受け取った人はそれがいつの最終版なのか判断できない。",
@@ -178391,6 +180936,18 @@
       "sha256": "87dffb55009c459b127201d3824a1349b79e2490db16614a2796f9373c093cfd",
       "rms": 0.094785
     },
+    "f914c49f4a70abeb": {
+      "id": "f914c49f4a70abeb",
+      "text": "切り替え前の共用ウェアハウス全体の消費から、切り替え後に残ったウェアハウスの消費とサーバーレスアラートの消費を差し引くと、削減量は 1 日あたり約 6.46.5 クレジットでした。",
+      "label": "切り替え前の共用ウェアハウス全体の消費から、切り替え後に残ったウェアハウスの消費とサーバーレスアラートの消費を差し引くと、削減量は 1 日あたり約 6.4〜6.5 クレジットでした。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-7bf9ee10/evidence/0"
+      ],
+      "duration": 13.724,
+      "bytes": 110253,
+      "sha256": "fae5d12edf7018f2433b2bc00837a3beb6181b330418fd8e125036a54dcde14b",
+      "rms": 0.128387
+    },
     "f914d3c3c23804c7": {
       "id": "f914d3c3c23804c7",
       "text": "管轄」の読み方として最も適切なものを選びなさい。",
@@ -178600,6 +181157,19 @@
       "duration": 4.028,
       "rms": 0.165814,
       "sha256": "7e9947e3443ac24112c98a60b470f9d22cc2731308dce3d7f538912e29358d06"
+    },
+    "f95421f40beb87a0": {
+      "id": "f95421f40beb87a0",
+      "text": "記事によると、ローカルのバックエンドは、取り消し後も発行済み JWT が満了するまで受け付けます。",
+      "label": "記事によると、ローカルのバックエンドは、取り消し後も発行済み JWT が満了するまで受け付けます。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-452d7151/evidence/0",
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-625f95e7/evidence/0"
+      ],
+      "duration": 7.69,
+      "bytes": 62061,
+      "sha256": "109a81ab10fb329f984278aedd168240e0792f3dc8aab411e1ad2e3dee6ae27c",
+      "rms": 0.149825
     },
     "f95b56d09a48bb34": {
       "id": "f95b56d09a48bb34",
@@ -179229,6 +181799,19 @@
       "sha256": "15abae9c0ceda93126bfb19a4e568185dafd573878b9357b5ef9e7e84e7a0764",
       "rms": 0.165868
     },
+    "fa282941a0b613ed": {
+      "id": "fa282941a0b613ed",
+      "text": "著者の mod は不要なツール結果を切り詰めつつ、同じコマンドの繰り返しを防ぐために呼び出しの記録は残します。",
+      "label": "著者の mod は不要なツール結果を切り詰めつつ、同じコマンドの繰り返しを防ぐために呼び出しの記録は残します。",
+      "references": [
+        "lesson/2026-12-14/vocabulary/2026-12-14-v-study-daa9a84d/evidence/0",
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-356b3c79/evidence/0"
+      ],
+      "duration": 8.602,
+      "bytes": 69357,
+      "sha256": "753144446ae8de13b8d502c6caef0ba888f9f6261ce4c65a31827f91809a1e41",
+      "rms": 0.143881
+    },
     "fa2bdd8f12d8c60b": {
       "id": "fa2bdd8f12d8c60b",
       "text": "上限ぎりぎり",
@@ -179536,6 +182119,18 @@
       "sha256": "0b14c51d7188c034586b47cbd24095e9fdfab4815506b5081f3dbbc86cace921",
       "rms": 0.117131
     },
+    "fa8d0e2ef8fed82a": {
+      "id": "fa8d0e2ef8fed82a",
+      "text": "真剣に恋人を探している人もいる。",
+      "label": "真剣に恋人を探している人もいる。",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-dating/example/live-2026-12-14-example-dating-search/0"
+      ],
+      "duration": 3.008,
+      "bytes": 24621,
+      "sha256": "d609fd9cb6311b9631b2d4f90b4e3263c8307d153ff9612a4bac397e3ba7d62c",
+      "rms": 0.18427
+    },
     "fa8e23e569195089": {
       "id": "fa8e23e569195089",
       "text": "普段から確認する",
@@ -179658,6 +182253,18 @@
       "bytes": 26733,
       "sha256": "ab7754d0dcb2d9303cef83ce50c2daebb2789ff723fc691013d034d0e7a8d02b",
       "rms": 0.162094
+    },
+    "fab08cf9e9c85575": {
+      "id": "fab08cf9e9c85575",
+      "text": "なにをしようと",
+      "label": "何をしようと",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-regardless/entry/live-2026-12-13-entry-regardless-whatever"
+      ],
+      "duration": 1.615,
+      "bytes": 13485,
+      "sha256": "9114a1628b4b6c2bac37bbc0dab965f8bc5cf8243e8dc4ec77066346a3579a24",
+      "rms": 0.207835
     },
     "fab0c9e9982521f5": {
       "id": "fab0c9e9982521f5",
@@ -181328,6 +183935,18 @@
       "bytes": 15597,
       "sha256": "5e26039c26a19a29f0f81c50a05b29e3f770ae82728469383ac7020c0daffb91",
       "rms": 0.191977
+    },
+    "fd3e23c00b4b68f4": {
+      "id": "fd3e23c00b4b68f4",
+      "text": "責任を取るってのは、どういうことだと思う?",
+      "label": "責任を取るってのは、どういうことだと思う？",
+      "references": [
+        "live/2026-12-14/live-2026-12-14-definition/example/live-2026-12-14-example-definition-casual/0"
+      ],
+      "duration": 3.588,
+      "bytes": 29229,
+      "sha256": "eb3304ef52248031a9ea573527c9542b32252d0f2a46466ae3e4a5fb6573bd10",
+      "rms": 0.170255
     },
     "fd3e522f4a58ae23": {
       "id": "fd3e522f4a58ae23",
@@ -183153,6 +185772,18 @@
       "bytes": 57069,
       "sha256": "8f360080c842d70ff51961a74d51c53b43a4cd6d3ce02d5b499df765497203eb",
       "rms": 0.145679
+    },
+    "ffab98095dd3d795": {
+      "id": "ffab98095dd3d795",
+      "text": "とおもった",
+      "label": "～と思った",
+      "references": [
+        "live/2026-12-13/live-2026-12-13-thought/entry/live-2026-12-13-entry-thought-thought"
+      ],
+      "duration": 1.244,
+      "bytes": 10413,
+      "sha256": "bfb1cd3529e9a8b2e8e80e6b5c59336ac81ccf4fa580fd4e38dd9a4e4fbf6283",
+      "rms": 0.145556
     },
     "ffafb06de1705d31": {
       "id": "ffafb06de1705d31",
@@ -185774,8 +188405,163 @@
     "live/2026-12-11/live-2026-12-11-watch/entry/live-2026-12-11-entry-watch-sunset": "540aa67c58553a10",
     "live/2026-12-11/live-2026-12-11-watch/example/live-2026-12-11-example-watch-children/0": "7a13965b1c04fb57",
     "live/2026-12-11/live-2026-12-11-watch/example/live-2026-12-11-example-watch-sunset/0": "139f9b9562650531",
+    "live/2026-12-13/live-2026-12-13-arrival/entry/live-2026-12-13-entry-arrival-arrive": "c6649e82dbd4785e",
+    "live/2026-12-13/live-2026-12-13-arrival/example/live-2026-12-13-example-arrival-arrive/0": "9d3ee34cfd196320",
+    "live/2026-12-13/live-2026-12-13-arrival/example/live-2026-12-13-example-arrival-potential/0": "0d9db71b5c5dcb2f",
+    "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-become": "19a622f781b10d6b",
+    "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-know": "431ebd7fecec4e13",
+    "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-know-tsutsu": "6e5191927242497e",
+    "live/2026-12-13/live-2026-12-13-awareness/entry/live-2026-12-13-entry-awareness-think": "b40c8bc6aa32c4b2",
+    "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-become/0": "d5a6b885784201c9",
+    "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-know-tsutsu/0": "c72dd38329b2fa4f",
+    "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-know/0": "025f9d50b23f740c",
+    "live/2026-12-13/live-2026-12-13-awareness/example/live-2026-12-13-example-awareness-think/0": "db39a6e9bb8c6945",
+    "live/2026-12-13/live-2026-12-13-boil/entry/live-2026-12-13-entry-boil-crush": "4fc22bfeea764dba",
+    "live/2026-12-13/live-2026-12-13-boil/example/live-2026-12-13-example-boil-crush/0": "1fa1751f1602e933",
+    "live/2026-12-13/live-2026-12-13-collateral/entry/live-2026-12-13-entry-collateral-collateral": "0b3670b9794fa05d",
+    "live/2026-12-13/live-2026-12-13-collateral/example/live-2026-12-13-example-collateral-collateral/0": "453170279fe70a83",
+    "live/2026-12-13/live-2026-12-13-collateral/example/live-2026-12-13-example-collateral-it/0": "6d0253118d7728bd",
+    "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-beauty": "c96eb4d0b977db3c",
+    "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-home": "327334f877d2d854",
+    "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-pattern": "3c6c627cc72225e0",
+    "live/2026-12-13/live-2026-12-13-concession/entry/live-2026-12-13-entry-concession-regret": "956845a3d1f625d7",
+    "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-beauty/0": "de726be93e67dd45",
+    "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-home/0": "592a06054654f121",
+    "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-pattern/0": "e21f498552f46469",
+    "live/2026-12-13/live-2026-12-13-concession/example/live-2026-12-13-example-concession-regret/0": "476efda6ed4d7a02",
+    "live/2026-12-13/live-2026-12-13-extra/entry/live-2026-12-13-entry-extra-extra": "3b4ccd02076b6fa6",
+    "live/2026-12-13/live-2026-12-13-extra/example/live-2026-12-13-example-extra-extra/0": "9d8c8ded137dd7a9",
+    "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-exhaust": "99f449f9ce91669d",
+    "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-purpose": "f189506cb1be2b30",
+    "live/2026-12-13/live-2026-12-13-fulfill/entry/live-2026-12-13-entry-fulfill-role": "33d80f1211f9a52e",
+    "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-exhaust/0": "d446aa53d383b82f",
+    "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-purpose/0": "a293d1dfd54c872b",
+    "live/2026-12-13/live-2026-12-13-fulfill/example/live-2026-12-13-example-fulfill-role/0": "0a26d45c4ceb7f98",
+    "live/2026-12-13/live-2026-12-13-no-good/entry/live-2026-12-13-entry-no-good-bad-event": "e2ab48d598dd2e81",
     "live/2026-12-13/live-2026-12-13-no-good/entry/live-2026-12-13-entry-no-good-no-good": "7a2b109ddbcaf1f1",
+    "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-bad-event/0": "795b5f3cb5363560",
+    "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-bad-event/1": "06fe8466c1b0dc9a",
+    "live/2026-12-13/live-2026-12-13-no-good/example/live-2026-12-13-example-no-good-no-good/0": "91383fcd74a9a3b1",
+    "live/2026-12-13/live-2026-12-13-obligation/entry/live-2026-12-13-entry-obligation-return": "5fc05456d48285b2",
+    "live/2026-12-13/live-2026-12-13-obligation/example/live-2026-12-13-example-obligation-return/0": "d497a9445e004688",
+    "live/2026-12-13/live-2026-12-13-question/entry/live-2026-12-13-entry-question-wonder": "0f064963b2dd5ad7",
+    "live/2026-12-13/live-2026-12-13-question/example/live-2026-12-13-example-question-wonder/0": "0e99e4837132155f",
+    "live/2026-12-13/live-2026-12-13-recent/entry/live-2026-12-13-entry-recent-casual": "dfd44ba4af894c38",
     "live/2026-12-13/live-2026-12-13-recent/entry/live-2026-12-13-entry-recent-recent": "882c677e5b7b2a72",
-    "live/2026-12-14/live-2026-12-14-careless/entry/live-2026-12-14-entry-careless-careless": "44b2c941ac68f215"
+    "live/2026-12-13/live-2026-12-13-recent/example/live-2026-12-13-example-recent-casual/0": "a9db295605faf542",
+    "live/2026-12-13/live-2026-12-13-recent/example/live-2026-12-13-example-recent-recent/0": "0220cbbdf7094d39",
+    "live/2026-12-13/live-2026-12-13-regardless/entry/live-2026-12-13-entry-regardless-whatever": "fab08cf9e9c85575",
+    "live/2026-12-13/live-2026-12-13-regardless/entry/live-2026-12-13-entry-regardless-whatever-eat": "195c5ace27bf1982",
+    "live/2026-12-13/live-2026-12-13-regardless/example/live-2026-12-13-example-regardless-whatever-eat/0": "105d53327d31fef6",
+    "live/2026-12-13/live-2026-12-13-regardless/example/live-2026-12-13-example-regardless-whatever/0": "b4d88f2af49cf586",
+    "live/2026-12-13/live-2026-12-13-thought/entry/live-2026-12-13-entry-thought-thought": "ffab98095dd3d795",
+    "live/2026-12-13/live-2026-12-13-thought/entry/live-2026-12-13-entry-thought-unexpected": "1ba984b85ade5304",
+    "live/2026-12-13/live-2026-12-13-thought/example/live-2026-12-13-example-thought-thought/0": "f62bf984ad6cb420",
+    "live/2026-12-13/live-2026-12-13-thought/example/live-2026-12-13-example-thought-unexpected/0": "ad445756aef1bfda",
+    "live/2026-12-13/live-2026-12-13-too-good/entry/live-2026-12-13-entry-too-good-deal": "6ffee2bdf86d4a29",
+    "live/2026-12-13/live-2026-12-13-too-good/example/live-2026-12-13-example-too-good-deal/0": "49f49f7b13ca6587",
+    "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-downpour": "04a1245e9080418a",
+    "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-heavy": "d32fb0f40f4042f8",
+    "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-landslide": "a10e6ccde69387a1",
+    "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-light": "8a901824693c0a68",
+    "live/2026-12-13/live-2026-12-13-weather/entry/live-2026-12-13-entry-weather-shower": "507b62cf1074ca2b",
+    "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-downpour/0": "45071fb25af852e6",
+    "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-heavy/0": "11ec80aa6a5669ce",
+    "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-landslide/0": "b2d18c8c5fc6d3b0",
+    "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-light/0": "96984aaa959bdbde",
+    "live/2026-12-13/live-2026-12-13-weather/example/live-2026-12-13-example-weather-shower/0": "aaf7c1f52bc04a81",
+    "live/2026-12-14/live-2026-12-14-blame/entry/live-2026-12-14-entry-blame-blame": "9b36540a229e6796",
+    "live/2026-12-14/live-2026-12-14-blame/example/live-2026-12-14-example-blame-blame/0": "1cfa34ae8c9b33c2",
+    "live/2026-12-14/live-2026-12-14-blame/example/live-2026-12-14-example-blame-blame/1": "bd90e8b8ca81ec9c",
+    "live/2026-12-14/live-2026-12-14-careless/entry/live-2026-12-14-entry-careless-careless": "44b2c941ac68f215",
+    "live/2026-12-14/live-2026-12-14-careless/example/live-2026-12-14-example-careless-careless/0": "d645faf902a82f25",
+    "live/2026-12-14/live-2026-12-14-careless/example/live-2026-12-14-example-careless-careless/1": "2d9ca025b7a3ca59",
+    "live/2026-12-14/live-2026-12-14-carried-away/entry/live-2026-12-14-entry-carried-away-excess": "eb6abb281f90638c",
+    "live/2026-12-14/live-2026-12-14-carried-away/example/live-2026-12-14-example-carried-away-excess/0": "f2efac38619c8574",
+    "live/2026-12-14/live-2026-12-14-causative/entry/live-2026-12-14-entry-causative-send": "daddcd2d31093e59",
+    "live/2026-12-14/live-2026-12-14-causative/example/live-2026-12-14-example-causative-send/0": "a01490c7b4c65b4b",
+    "live/2026-12-14/live-2026-12-14-collateral/entry/live-2026-12-14-entry-collateral-involve": "254cb846b7c88352",
+    "live/2026-12-14/live-2026-12-14-collateral/example/live-2026-12-14-example-collateral-involve/0": "203023dc830771e8",
+    "live/2026-12-14/live-2026-12-14-comic-denial/entry/live-2026-12-14-entry-comic-denial-complaint": "508c19f7ab26283b",
+    "live/2026-12-14/live-2026-12-14-comic-denial/entry/live-2026-12-14-entry-comic-denial-deny": "b94e3a9a88899aae",
+    "live/2026-12-14/live-2026-12-14-comic-denial/entry/live-2026-12-14-entry-comic-denial-warning": "c87266c3d1bfc2bf",
+    "live/2026-12-14/live-2026-12-14-comic-denial/example/live-2026-12-14-example-comic-denial-complaint/0": "c47b4d1479855fc0",
+    "live/2026-12-14/live-2026-12-14-comic-denial/example/live-2026-12-14-example-comic-denial-deny/0": "97e9c39aee47fbee",
+    "live/2026-12-14/live-2026-12-14-comic-denial/example/live-2026-12-14-example-comic-denial-warning/0": "6ea8590c1f2752c0",
+    "live/2026-12-14/live-2026-12-14-comic-feeling/entry/live-2026-12-14-entry-comic-feeling-feeling": "518f61631d77ec77",
+    "live/2026-12-14/live-2026-12-14-comic-feeling/example/live-2026-12-14-example-comic-feeling-feeling/0": "769947a32cc822e7",
+    "live/2026-12-14/live-2026-12-14-comic-intention/entry/live-2026-12-14-entry-comic-intention-intent": "41e54a836fca33e7",
+    "live/2026-12-14/live-2026-12-14-comic-intention/entry/live-2026-12-14-entry-comic-intention-not-intent": "d88862bbb82a1de7",
+    "live/2026-12-14/live-2026-12-14-comic-intention/example/live-2026-12-14-example-comic-intention-intent/0": "71f8e95180a56ab5",
+    "live/2026-12-14/live-2026-12-14-comic-intention/example/live-2026-12-14-example-comic-intention-not-intent/0": "6e56f310165ee2f4",
+    "live/2026-12-14/live-2026-12-14-comic-photo/entry/live-2026-12-14-entry-comic-photo-photo": "e36cc048338ecf9c",
+    "live/2026-12-14/live-2026-12-14-comic-photo/entry/live-2026-12-14-entry-comic-photo-ready": "47d20b468f1c2cda",
+    "live/2026-12-14/live-2026-12-14-comic-photo/example/live-2026-12-14-example-comic-photo-photo/0": "2c3aac25c092e119",
+    "live/2026-12-14/live-2026-12-14-comic-photo/example/live-2026-12-14-example-comic-photo-ready/0": "8c091474230301c8",
+    "live/2026-12-14/live-2026-12-14-dating/entry/live-2026-12-14-entry-dating-search": "c248c28b2a03c6df",
+    "live/2026-12-14/live-2026-12-14-dating/entry/live-2026-12-14-entry-dating-site": "8e0752846939e328",
+    "live/2026-12-14/live-2026-12-14-dating/example/live-2026-12-14-example-dating-search/0": "fa8d0e2ef8fed82a",
+    "live/2026-12-14/live-2026-12-14-dating/example/live-2026-12-14-example-dating-site/0": "7e20e07ffc2978a3",
+    "live/2026-12-14/live-2026-12-14-definition/entry/live-2026-12-14-entry-definition-casual": "8a25d0134612137f",
+    "live/2026-12-14/live-2026-12-14-definition/entry/live-2026-12-14-entry-definition-definition": "a0dcf8ca4d55180e",
+    "live/2026-12-14/live-2026-12-14-definition/example/live-2026-12-14-example-definition-casual/0": "fd3e23c00b4b68f4",
+    "live/2026-12-14/live-2026-12-14-definition/example/live-2026-12-14-example-definition-definition/0": "3132fb5bfddaa7cf",
+    "live/2026-12-14/live-2026-12-14-departure/entry/live-2026-12-14-entry-departure-alight": "91e5dfde75959ec2",
+    "live/2026-12-14/live-2026-12-14-departure/entry/live-2026-12-14-entry-departure-graduate": "14b6a398c93a934c",
+    "live/2026-12-14/live-2026-12-14-departure/example/live-2026-12-14-example-departure-alight/0": "6d85a8ba7d426cee",
+    "live/2026-12-14/live-2026-12-14-departure/example/live-2026-12-14-example-departure-graduate/0": "b1243c423c56c87e",
+    "live/2026-12-14/live-2026-12-14-evidence/entry/live-2026-12-14-entry-evidence-evidence": "9af993a30e394817",
+    "live/2026-12-14/live-2026-12-14-evidence/example/live-2026-12-14-example-evidence-evidence/0": "345d7b21a0fc8ee5",
+    "live/2026-12-14/live-2026-12-14-fridge/entry/live-2026-12-14-entry-fridge-fridge": "70d44a566870aaba",
+    "live/2026-12-14/live-2026-12-14-fridge/example/live-2026-12-14-example-fridge-fridge/0": "0dec31fd64e70d21",
+    "live/2026-12-14/live-2026-12-14-hometown/entry/live-2026-12-14-entry-hometown-hometown": "ac677f2044ec90fc",
+    "live/2026-12-14/live-2026-12-14-hometown/entry/live-2026-12-14-entry-hometown-leave": "cc744102328008ae",
+    "live/2026-12-14/live-2026-12-14-hometown/example/live-2026-12-14-example-hometown-furusato/0": "449ce96b8353a9ef",
+    "live/2026-12-14/live-2026-12-14-hometown/example/live-2026-12-14-example-hometown-hometown/0": "82b340b2b970b446",
+    "live/2026-12-14/live-2026-12-14-hometown/example/live-2026-12-14-example-hometown-leave/0": "c5b41b875f0509bb",
+    "live/2026-12-14/live-2026-12-14-invitation/entry/live-2026-12-14-entry-invitation-accept": "cb94440183ed11e5",
+    "live/2026-12-14/live-2026-12-14-invitation/entry/live-2026-12-14-entry-invitation-decline": "a20b9f844bb11d60",
+    "live/2026-12-14/live-2026-12-14-invitation/entry/live-2026-12-14-entry-invitation-invite": "a235c16cbae15b18",
+    "live/2026-12-14/live-2026-12-14-invitation/example/live-2026-12-14-example-invitation-accept/0": "4ca09dd65c2a51ca",
+    "live/2026-12-14/live-2026-12-14-invitation/example/live-2026-12-14-example-invitation-decline/0": "44ee52e6df7fc132",
+    "live/2026-12-14/live-2026-12-14-invitation/example/live-2026-12-14-example-invitation-invite/0": "0dfcec7e9a65d2b2",
+    "live/2026-12-14/live-2026-12-14-kanji/entry/live-2026-12-14-entry-kanji-anger": "7c95fa3ee7f7cdfa",
+    "live/2026-12-14/live-2026-12-14-kanji/entry/live-2026-12-14-entry-kanji-deceive": "d47e418b1ca59b0f",
+    "live/2026-12-14/live-2026-12-14-kanji/entry/live-2026-12-14-entry-kanji-prevent": "dc950c4a19a81b56",
+    "live/2026-12-14/live-2026-12-14-kanji/example/live-2026-12-14-example-kanji-anger/0": "2321a733b18f7757",
+    "live/2026-12-14/live-2026-12-14-kanji/example/live-2026-12-14-example-kanji-deceive/0": "5b114e0e464254e2",
+    "live/2026-12-14/live-2026-12-14-kanji/example/live-2026-12-14-example-kanji-prevent/0": "1cc760b595010879",
+    "live/2026-12-14/live-2026-12-14-looks/entry/live-2026-12-14-entry-looks-cool": "2a3f959813c5dd04",
+    "live/2026-12-14/live-2026-12-14-looks/entry/live-2026-12-14-entry-looks-handsome": "29da87daeb59e2ae",
+    "live/2026-12-14/live-2026-12-14-looks/example/live-2026-12-14-example-looks-cool/0": "5e7b565117b02425",
+    "live/2026-12-14/live-2026-12-14-looks/example/live-2026-12-14-example-looks-handsome/0": "c3145735a71f6349",
+    "live/2026-12-14/live-2026-12-14-mismatch/entry/live-2026-12-14-entry-mismatch-mismatch": "68a1046d5347efe9",
+    "live/2026-12-14/live-2026-12-14-mismatch/example/live-2026-12-14-example-mismatch-mismatch/0": "22ed9e0ddd4be3c1",
+    "live/2026-12-14/live-2026-12-14-once/entry/live-2026-12-14-entry-once-once": "46826d253488cf31",
+    "live/2026-12-14/live-2026-12-14-once/entry/live-2026-12-14-entry-once-temporarily": "9a484ff2fc48dbbe",
+    "live/2026-12-14/live-2026-12-14-once/example/live-2026-12-14-example-once-once/0": "74a5f36a4be7955e",
+    "live/2026-12-14/live-2026-12-14-once/example/live-2026-12-14-example-once-temporarily/0": "97599403825a5c5f",
+    "live/2026-12-14/live-2026-12-14-orbit/entry/live-2026-12-14-entry-orbit-drift": "602f473050582e34",
+    "live/2026-12-14/live-2026-12-14-orbit/entry/live-2026-12-14-entry-orbit-orbit": "db8d95a377405c0f",
+    "live/2026-12-14/live-2026-12-14-orbit/example/live-2026-12-14-example-orbit-drift/0": "56c4c6083ebc02e4",
+    "live/2026-12-14/live-2026-12-14-orbit/example/live-2026-12-14-example-orbit-orbit/0": "efa4c05c8dfd5d90",
+    "live/2026-12-14/live-2026-12-14-ready/entry/live-2026-12-14-entry-ready-ready": "f0f595b29842ac7e",
+    "live/2026-12-14/live-2026-12-14-ready/example/live-2026-12-14-example-ready-ready/0": "1b1802abfed324ef",
+    "live/2026-12-14/live-2026-12-14-refusal/entry/live-2026-12-14-entry-refusal-refuse": "a98d01b129599345",
+    "live/2026-12-14/live-2026-12-14-refusal/example/live-2026-12-14-example-refusal-refuse/0": "f8ccbcf988016d05",
+    "live/2026-12-14/live-2026-12-14-satellite-search/entry/live-2026-12-14-entry-satellite-search-probe": "f096decf8055eeeb",
+    "live/2026-12-14/live-2026-12-14-satellite-search/example/live-2026-12-14-example-satellite-search-probe/0": "d9d5b2659a437d59",
+    "live/2026-12-14/live-2026-12-14-situation/entry/live-2026-12-14-entry-situation-check": "0eabcc902644d3d4",
+    "live/2026-12-14/live-2026-12-14-situation/entry/live-2026-12-14-entry-situation-probe": "d78c127449951490",
+    "live/2026-12-14/live-2026-12-14-situation/example/live-2026-12-14-example-situation-check/0": "74c8301f50e04b4b",
+    "live/2026-12-14/live-2026-12-14-situation/example/live-2026-12-14-example-situation-probe/0": "3f84fb71a3629485",
+    "live/2026-12-14/live-2026-12-14-subdivide/entry/live-2026-12-14-entry-subdivide-subdivide": "ad64f3cc6e0f7638",
+    "live/2026-12-14/live-2026-12-14-subdivide/example/live-2026-12-14-example-subdivide-subdivide/0": "950882d5f3442d11",
+    "live/2026-12-14/live-2026-12-14-trouble/entry/live-2026-12-14-entry-trouble-cause": "8496382c82aa2190",
+    "live/2026-12-14/live-2026-12-14-trouble/entry/live-2026-12-14-entry-trouble-suffer": "f8d17c992eac4925",
+    "live/2026-12-14/live-2026-12-14-trouble/entry/live-2026-12-14-entry-trouble-suspected": "1680fcb6d6b9da82",
+    "live/2026-12-14/live-2026-12-14-trouble/example/live-2026-12-14-example-trouble-cause/0": "80717f716b4b7e1d",
+    "live/2026-12-14/live-2026-12-14-trouble/example/live-2026-12-14-example-trouble-suffer/0": "2c55d5af9226ef7b",
+    "live/2026-12-14/live-2026-12-14-trouble/example/live-2026-12-14-example-trouble-suspected/0": "c8ada3b76a3b6f03"
   }
 }
