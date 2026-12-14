@@ -63,7 +63,7 @@ def output_paths(work_directory=None):
 def validate_plan(plan):
     expected_voice = {'engine': 'AivisSpeech', 'name': 'morioki', 'style': 'ノーマル',
         'styleId': 497929760, 'speakerUuid': '396a746d-742f-4e43-b722-1182a7fab9af',
-        'speed': 1, 'sampleRate': 24000, 'codec': 'mp3-64k'}
+        'speed': 1, 'sampleRate': 44100, 'codec': 'mp3-96k'}
     if plan.get('voice') != expected_voice or not isinstance(plan.get('entries'), list):
         raise ValueError('The audio plan must use the configured morioki / ノーマル (497929760) voice.')
     seen = set()
@@ -326,8 +326,8 @@ def main():
                 query.update(speedScale=voice['speed'], outputSamplingRate=voice['sampleRate'], outputStereo=False)
                 data = request(engine, '/synthesis', {'speaker': voice['styleId']}, body=query)
                 with wave.open(io.BytesIO(data), 'rb') as wav:
-                    if wav.getsampwidth() != 2 or wav.getnchannels() != 1:
-                        raise ValueError('Expected mono 16-bit PCM from AivisSpeech')
+                    if wav.getsampwidth() != 2 or wav.getnchannels() != 1 or wav.getframerate() != voice['sampleRate']:
+                        raise ValueError('Expected 44100 Hz mono 16-bit PCM from AivisSpeech')
                     samples = array.array('h', wav.readframes(wav.getnframes()))
                     if sys.byteorder == 'big': samples.byteswap()
                     duration = len(samples) / wav.getframerate()
@@ -336,8 +336,13 @@ def main():
                         raise ValueError(f'Silent or empty recording: duration={duration}, RMS={rms}')
                 target = output / f"{entry['id']}.mp3"
                 temporary = target.with_suffix('.partial.mp3')
-                subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', 'pipe:0', '-map_metadata', '-1', '-ac', '1', '-ar', str(voice['sampleRate']), '-c:a', 'libmp3lame', '-b:a', '64k', str(temporary)], input=data, check=True, capture_output=True)
-                measured = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', str(temporary)]))
+                subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', 'pipe:0', '-map_metadata', '-1', '-ac', '1', '-ar', str(voice['sampleRate']), '-c:a', 'libmp3lame', '-b:a', '96k', str(temporary)], input=data, check=True, capture_output=True)
+                probe = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
+                    'stream=codec_name,sample_rate,channels,bit_rate:format=duration', '-of', 'json', str(temporary)]))
+                stream, = probe['streams']
+                if (stream['codec_name'], int(stream['sample_rate']), stream['channels'], int(stream['bit_rate'])) != ('mp3', voice['sampleRate'], 1, 96000):
+                    raise ValueError('Unexpected encoded MP3 parameters')
+                measured = float(probe['format']['duration'])
                 if abs(measured - duration) > 0.25:
                     raise ValueError(f'Encoded duration mismatch: {measured} vs {duration}')
                 return persist_clip(entry, temporary, target, voice, actual['version'], engine_version, measured, rms)

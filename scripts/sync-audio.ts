@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { collectAudio } from './collect-audio.ts'
 import { dailyCandidates, type DailyCandidate } from './plan-audio-storage.ts'
 import { validateAudio, validateAudioSources, type Clip, type Manifest } from './validate-audio.ts'
-import { audioId } from '../src/lib/audioText.ts'
+import { audioId, audioVoice } from '../src/lib/audioText.ts'
 import type { AudioSources } from '../src/lib/audioSources.ts'
 import { advanceNonLessonSnapshot } from './lib/audioSnapshot.ts'
 
@@ -78,8 +78,13 @@ export async function verifyCandidate(candidate: DailyCandidate, base: string): 
   try {
     const file = join(work, 'clip.mp3')
     writeFileSync(file, buffer)
-    const duration = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', file], { encoding: 'utf8' }))
-    const pcm = execFileSync('ffmpeg', ['-v', 'error', '-nostdin', '-i', file, '-f', 's16le', '-ac', '1', '-ar', '24000', 'pipe:1'], { maxBuffer: 32 * 1024 * 1024 })
+    const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries',
+      'stream=codec_name,sample_rate,channels,bit_rate:format=duration', '-of', 'json', file], { encoding: 'utf8' }))
+    const stream = probe.streams[0]
+    if (probe.streams.length !== 1 || stream.codec_name !== 'mp3' || Number(stream.sample_rate) !== audioVoice.sampleRate
+        || Number(stream.bit_rate) !== 96000 || stream.channels !== 1) throw new Error('Unexpected hosted MP3 profile: ' + candidate.path)
+    const duration = Number(probe.format.duration)
+    const pcm = execFileSync('ffmpeg', ['-v', 'error', '-nostdin', '-i', file, '-f', 's16le', '-ac', '1', '-ar', String(audioVoice.sampleRate), 'pipe:1'], { maxBuffer: 32 * 1024 * 1024 })
     let squares = 0
     for (let offset = 0; offset + 1 < pcm.length; offset += 2) squares += pcm.readInt16LE(offset) ** 2
     const rms = Math.sqrt(squares / Math.max(pcm.length / 2, 1)) / 32768

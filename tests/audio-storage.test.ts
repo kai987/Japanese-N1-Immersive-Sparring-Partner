@@ -8,7 +8,7 @@ import { audioPlaybackUrl, audioSources } from '../src/lib/audioSources.ts'
 const source = 'public/audio/japanese/2026-10-18/manifest.json'
 const manifest = {
   date: '2026-10-18', voice: { ...audioVoice, modelVersion: '1.0.0' },
-  format: { container: 'mp3', sampleRate: 24000, channels: 1, bitrate: '96k' },
+  format: { container: 'mp3', sampleRate: 44100, channels: 1, bitrate: '96k' },
   settings: { wordSpeed: 1, exampleSpeed: 1, intonationScale: 1 },
   items: [{ term: '間に合う', reading: 'まにあう', word: 'vocab-01.mp3', wordSha256: 'a'.repeat(64), exampleJa: '締切に間に合いました。', example: 'example-01.mp3', exampleSha256: 'b'.repeat(64) }],
 }
@@ -42,5 +42,14 @@ test('playback and unattended uploads use the same N1 Worker, independent of the
   assert.notEqual(audioSources.providers.daily, AUDIO_PUBLIC_BASE)
   for (const [id, clip] of Object.entries(audioSources.clips)) {
     if (clip.provider === 'r2') assert.equal(audioPlaybackUrl(id), AUDIO_PUBLIC_BASE + 'morioki-normal/' + id + '--' + clip.sha256 + '.mp3')
+  }
+})
+
+test('upgraded encodings preserve published IDs while excluding legacy audio', () => {
+  assert.equal(audioVoice.sampleRate, 44100)
+  assert.equal(audioVoice.codec, 'mp3-96k')
+  assert.equal(audioId('やるべきだ'), '00064676fc7a49da')
+  for (const changes of [{ sampleRate: 24000 }, { bitrate: '64k' }, { channels: 2 }]) {
+    assert.deepEqual(dailyCandidates({ ...manifest, format: { ...manifest.format, ...changes } }, source, '1.0.0'), [])
   }
 })

@@ -19,7 +19,7 @@ SPEC.loader.exec_module(GENERATOR)
 
 VOICE = {'engine': 'AivisSpeech', 'name': 'morioki', 'style': 'ノーマル',
     'styleId': 497929760, 'speakerUuid': '396a746d-742f-4e43-b722-1182a7fab9af',
-    'speed': 1, 'sampleRate': 24000, 'codec': 'mp3-64k'}
+    'speed': 1, 'sampleRate': 44100, 'codec': 'mp3-96k'}
 ENTRY = {'id': '0123456789abcdef', 'text': '録音を再開します。', 'label': '再開',
     'references': ['lesson/2026-10-19/example']}
 PLAN = {'version': 1, 'voice': VOICE, 'lessonDates': ['2026-10-19'], 'entries': [ENTRY]}

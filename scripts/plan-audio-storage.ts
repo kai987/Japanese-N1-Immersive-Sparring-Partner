@@ -9,7 +9,7 @@ import { audioId, audioVoice, normalizeAudioText } from '../src/lib/audioText.ts
 export type DailyCandidate = { text: string; path: string; sha256: string; manifest: string; date: string }
 type DailyManifest = {
   date: string; voice?: { name?: string; style?: string; styleId?: number; speakerUuid?: string; modelVersion?: string }
-  format?: { container?: string; sampleRate?: number; channels?: number }
+  format?: { container?: string; sampleRate?: number; channels?: number; bitrate?: string }
   settings?: { wordSpeed?: number; exampleSpeed?: number; speed?: number; intonationScale?: number }
   items?: Array<{ studyKind?: string; reading?: string; term?: string; word?: string; wordSha256?: string; exampleJa?: string; example?: string; exampleSha256?: string }>
   grammar?: Array<{ studyKind?: string; exampleJa?: string; example?: string; exampleSha256?: string }>
@@ -18,12 +18,12 @@ type DailyManifest = {
 }
 
 // Reuse requires the complete utterance and the same voice/model, speed,
-// intonation and mono sample rate. MP3 bitrate and edge silence can differ.
+// intonation and mono MP3 profile. Edge silence can differ.
 export function dailyCandidates(manifest: DailyManifest, source: string, modelVersion: string): DailyCandidate[] {
   const voice = manifest.voice, format = manifest.format, settings = manifest.settings
   if (voice?.name !== audioVoice.name || voice.style !== audioVoice.style || voice.styleId !== audioVoice.styleId
     || voice.speakerUuid !== audioVoice.speakerUuid || voice.modelVersion !== modelVersion
-    || format?.container !== 'mp3' || format.sampleRate !== audioVoice.sampleRate || format.channels !== 1
+    || format?.container !== 'mp3' || format.sampleRate !== audioVoice.sampleRate || format.channels !== 1 || format.bitrate !== '96k'
     || settings?.intonationScale !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(manifest.date)) return []
   const candidates: DailyCandidate[] = []
   const add = (text: string | undefined, file: string | undefined, sha256: string | undefined, speed: number | undefined) => {

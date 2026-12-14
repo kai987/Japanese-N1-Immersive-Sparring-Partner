@@ -1,7 +1,7 @@
 export const audioVoice = {
   engine: 'AivisSpeech', name: 'morioki', style: 'ノーマル',
   styleId: 497929760, speakerUuid: '396a746d-742f-4e43-b722-1182a7fab9af',
-  speed: 1, sampleRate: 24000, codec: 'mp3-64k',
+  speed: 1, sampleRate: 44100, codec: 'mp3-96k',
 } as const
 
 const sentenceSegmenter = new Intl.Segmenter('ja', { granularity: 'sentence' })
@@ -18,7 +18,9 @@ export function audioId(text: string): string {
   const normalized = normalizeAudioText(text)
   const cached = idCache.get(normalized)
   if (cached) return cached
-  const input = `${audioVoice.styleId}|${audioVoice.speed}|${audioVoice.sampleRate}|${audioVoice.codec}|${normalized}`
+  // Preserve the original ID namespace across re-encoding. The object SHA-256
+  // identifies the actual media version, including rate and codec.
+  const input = `${audioVoice.styleId}|${audioVoice.speed}|24000|mp3-64k|${normalized}`
   let first = 0x811c9dc5, second = 0x9e3779b9
   for (let i = 0; i < input.length; i++) {
     first = Math.imul(first ^ input.charCodeAt(i), 0x01000193)

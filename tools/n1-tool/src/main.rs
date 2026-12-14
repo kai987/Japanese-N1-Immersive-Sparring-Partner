@@ -165,6 +165,7 @@ fn hex(s: &str, n: usize) -> bool {
 // segmentation stay in Node. JS charCodeAt iterates UTF-16 units, including surrogates.
 fn audio_id(text: &str) -> String {
     let (mut a, mut b) = (0x811c9dc5u32, 0x9e3779b9u32);
+    // Stable v1 ID namespace. Match audioText.ts independently of the MP3 encoding.
     for c in "497929760|1|24000|mp3-64k|"
         .encode_utf16()
         .chain(text.encode_utf16())
@@ -412,7 +413,7 @@ fn audit(args: &Args) -> Result<Value> {
     let index: Index = read(&root.join("src/data/audio-index.json"))?;
     let sources: Sources = read(&root.join("src/data/audio-sources.json"))?;
     let voice = json!({"engine":"AivisSpeech","name":"morioki","style":"ノーマル","styleId":497929760,
-        "speakerUuid":"396a746d-742f-4e43-b722-1182a7fab9af","speed":1,"sampleRate":24000,"codec":"mp3-64k"});
+        "speakerUuid":"396a746d-742f-4e43-b722-1182a7fab9af","speed":1,"sampleRate":44100,"codec":"mp3-96k"});
     ensure!(
         catalog.version == 1
             && m.version == 1
