@@ -18,6 +18,7 @@ import { liveDecember9Groups } from './live-reactions-2026-12-09.ts'
 import { liveDecember10Groups } from './live-reactions-2026-12-10.ts'
 import { liveDecember11Groups } from './live-reactions-2026-12-11.ts'
 import { liveDecember13Groups } from './live-reactions-2026-12-13.ts'
+import { liveDecember14Groups } from './live-reactions-2026-12-14.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -88,6 +89,11 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-14', date: '2026-12-14', title: 'ドラえもん「スパイ衛星でさぐれ」',
+    description: '2026年12月14日（日本时间）整理的直播条反，截图跨午夜，未推断具体开播时刻。根据13张手机笔记、汉字挑战和漫画截图（IMG_3657、3659、3660、3663、3664、3665、3666、3667、3669、3670、3671、3672、3673），从「私を巻き添えにする」开始；12月13日已有的大雨、小雨、夕立に遭う、何をしようと、何を食べようが、巻き添えを食う不重复建词条。12月10日已有的つまらない・くだらない作为语义复习并入本期「二度と行くもんか」。保留5道汉字挑战的题干及答案，其中離れる・誘う并入相应词汇；其余3题独立收录。根据小夫恶作剧、卫星拍照和原作对白交叉确认「スパイ衛星でさぐれ」（てんとう虫コミックス18巻、藤子・F・不二雄大全集19巻）。新增3张漫画截图中可核实的完整台词及语法分解；未提供完整漫画原图，不建立不完整的漫画画廊。笔记、汉字题、原作对白及原创例句分别保存，不统一标为N1。',
+    countLabel: liveUnitCountLabel(liveDecember14Groups), groups: liveDecember14Groups,
+  },
   {
     id: '2026-12-13', date: '2026-12-13', title: 'ドラえもん「よかん虫」',
     description: '2026年12月13日的「ライブ条反」。依据6张连续手机笔记截图（IMG_3643、3645、3651、3652、3653、3654，标题明确为26-12-13），按记录顺序合并重叠表达，最后追加用户指定的「巻き添えを食う」。「狭いながら」与完整例句、「はたして～だろうか」与完整句、「頂上に辿り着く／辿り着ける」分别合并，保留原始笔记和可能形辨析。本期重点为逆接ながらも・つつ、果たす、雨相关词汇及意向形让步。根据「おデキを潰す」「ろくでもないことが起きそう」及截图背景的先週号，与原作「よかん虫」（てんとう虫コミックス12巻、大全集5巻）的后半段剧情交叉核对，确认与12月10日、11日为同一篇漫画的连续学习。本次未提供新增漫画原图；原创例句与笔记原文分别标注，不统一标为N1。',
