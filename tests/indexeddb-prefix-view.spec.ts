@@ -306,7 +306,10 @@ test('IndexedDB prefix view UI scale: paged cold reopen and first verified token
   try{
     if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
     const coldStart=performance.now()
-    await page.reload();await ready(page)
+    await page.reload()
+    // Replaying 10,000 rows under 4x CPU throttling is a measured cold start,
+    // not an ordinary navigation. Keep the timer running through readiness.
+    await expect(status(page)).toHaveAttribute('data-phase','ready',{timeout:60_000})
     const coldMs=performance.now()-coldStart
     const coldMetrics=await page.evaluate(()=>(window as unknown as LabWindow).prefixSession.summary().metrics)
     expect(coldMetrics.readRows).toBe(count)
@@ -322,6 +325,7 @@ test('IndexedDB prefix view UI scale: paged cold reopen and first verified token
       expect(action.phase).toBe('ready')
       expect(action.metrics?.beforeMode).toBe('verified-token')
       expect(action.metrics?.readRows).toBe(1)
+      expect(action.metrics?.observedRevision).toBe(count/500+i)
       expect(action.mode).toBe('tail')
       await expect(historyCount(page,'q1')).toHaveText(String(count+1+i))
       samples.push(action)

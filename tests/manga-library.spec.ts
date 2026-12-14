@@ -33,6 +33,9 @@ test('mobile global search opens a partial manga title match from another sectio
 })
 
 test('the library follows live notes and serves every registered story in order', async ({ page }) => {
+  // This cumulative check opens the entire library. Keep the per-image
+  // assertions at their normal deadlines, including both decoded dimensions.
+  test.setTimeout(180_000)
   const requests: string[] = []
   page.on('request', request => { if (request.url().endsWith('.webp')) requests.push(request.url()) })
   await page.goto('/')
@@ -64,6 +67,7 @@ test('the library follows live notes and serves every registered story in order'
     }
     await expect(page.getByRole('button', { name: '下一页' })).toBeDisabled()
     await page.getByRole('link', { name: '返回漫画目录' }).click()
+    await expect(covers).toHaveCount(mangaBooks.length)
   }
   expect(allImages.size).toBe(mangaBooks.reduce((sum, book) => sum + book.pages.length, 0))
 })
