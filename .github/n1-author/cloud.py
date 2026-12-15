@@ -3,7 +3,7 @@ from pathlib import Path
 import os, re, subprocess, base64, datetime as dt, hashlib, json, http.client
 from zoneinfo import ZoneInfo
 from meter import D, LIMIT, RATES, require, now, digest, packed, request, ceiling, send, meter, totals
-import lesson, prompts
+import lesson, prompts, daily_cap
 
 ROOT=Path(__file__).resolve().parent
 BRANCH='automation/n1-progress'
@@ -83,8 +83,26 @@ class Remote:
         require(current['sha']==sha and base64.b64decode(current['content'])==raw,'CAS readback mismatch')
         return sha
 
+def other_ledgers(remote, files, day):
+    # The Actions checkout already contains all immutable older ledgers.
+    # Only a newer state (e.g. catch-up earlier in this dispatch) needs a GET.
+    books = {}
+    ids = {}
+    for path, oid in files.items():
+        if not re.fullmatch(r"runs/\d{4}-\d\d-\d\d/hybrid/state.json", path) or path.startswith(remote.prefix):
+            continue
+        ids[path] = oid
+        file = Path(path)
+        buf = file.read_bytes() if file.is_file() and not file.is_symlink() else b""
+        actual = hashlib.sha1(b"blob "+str(len(buf)).encode()+b"\0"+buf).hexdigest()
+        books[path.split("/")[1]] = json.loads(buf) if buf and actual==oid else remote.read(oid)
+    paid, held = daily_cap.n1_spend(books, day, totals)
+    require(not held, "N1 unresolved reservation, reconcile before continuing")
+    return paid, ids
+
 class Budget:
-    def __init__(self,ctx,state,save,guard,infer):
+    def __init__(self,ctx,state,save,guard,infer,*,day=None,earlier=D(0)):
+        self.day, self.earlier = day, earlier
         self.ctx,self.state,self.save,self.guard,self.infer=ctx,state,save,guard,infer
         self.rows=state['calls']
         require(state['budgetUSD']=='3' and state['context']==ctx and totals(self.rows)==state['summary'],'Frozen budget or context changed')
@@ -104,7 +122,12 @@ class Budget:
         n,cap=ceiling(req)
         require(cap<=D(totals(self.rows)['remainingUSD']),'USD 3 budget guard')
         self.guard()
-        row=dict(stage=stage,started=now(),status='reserved',inputHash=req_hash,
+        start=now()
+        if self.day:
+            paid,held=daily_cap.exposure(self.rows,self.day)
+            require(daily_cap.tokyo(start)==self.day and not held and self.earlier+paid+cap<=daily_cap.cap(self.day),
+                    "Shared daily budget guard")
+        row=dict(stage=stage,started=start,status='reserved',inputHash=req_hash,
                  model=req['model'],reservedUSD=str(cap),rates=RATES[req['model']])
         self.rows.append(row)
         self.checkpoint()
@@ -170,8 +193,12 @@ def run(date,contract,event_path,scheduled=False):
                 'Missing ledger: reconcile instead of restarting')
     state=remote.read(state_sha) if state_sha else fresh(ctx)
     require(re.fullmatch(r'sk-[A-Za-z0-9_-]{20,}',os.environ.get('N1_OPENAI_API_KEY','')),'Missing credential')
+    day=str(at.date())
+    earlier,ids=other_ledgers(remote,files,day)
     def guard():
         current=remote.guard()
+        others={p:k for p,k in current.items() if p.endswith('/hybrid/state.json') and p.startswith('runs/') and not p.startswith(remote.prefix)}
+        require(others==ids and daily_cap.tokyo(now())==day,'N1 daily ledger or day changed')
         require(current.get(remote.prefix+'hybrid/state.json')==state_sha and
                 remote.prefix+'hybrid/candidate.json' not in current,'Lost CAS')
     def commit(state):
@@ -180,7 +207,7 @@ def run(date,contract,event_path,scheduled=False):
         print(packed(state['summary']),flush=True)
     def infer(payload):return send(payload,os.environ['N1_OPENAI_API_KEY'])
     guard()
-    budget=Budget(ctx,state,commit,guard,infer)
+    budget=Budget(ctx,state,commit,guard,infer,day=day,earlier=earlier)
     draft=lesson.author(ctx,budget.call)
     from tempfile import TemporaryDirectory
     with TemporaryDirectory() as tmp:

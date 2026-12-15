@@ -23,6 +23,23 @@ class Tests(unittest.TestCase):
         return 200,None,dict(model=req['model'],service_tier='default',usage=usage,status='completed',
             output=[dict(type='message',content=[dict(type='output_text',text='{"result":"ok"}')])])
     def ask(self):return self.b.call('plan-language','fixture','plan')
+    def test_combined_day(self):
+        import daily_cap as dc
+        self.assertEqual(dc.cap("2028-02-01"),D("3.4482758"))
+        self.assertEqual(dc.tokyo("2026-12-14T15:00:00Z"),"2026-12-15")
+        self.b.day=dc.tokyo(now())
+        self.b.earlier=dc.cap(self.b.day)-D("0.01")
+        with self.assertRaisesRegex(ValueError,"Shared daily"):
+            self.ask()
+        self.assertEqual(self.calls,0)
+        self.assertEqual(self.b.rows,[])
+        self.b.earlier=D(0)
+        self.ask()
+        self.assertEqual(dc.n1_spend({self.ctx['date']:self.book},self.b.day,totals),(D("0.025388"),D(0)))
+        self.b.earlier=dc.cap(self.b.day)
+        self.ask()
+        self.assertEqual(self.calls,1)
+
     def test_cost_and_reuse(self):
         self.assertEqual(self.ask(),self.ask())
         self.assertEqual(self.calls,1)
