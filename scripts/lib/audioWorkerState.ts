@@ -86,9 +86,9 @@ export function mergeUploadedRecordings(catalog: Catalog, manifest: Manifest, in
   const hosted = Object.entries(nextSources.clips)
   nextSources.summary = {
     total: hosted.length,
-    reused: hosted.filter(([, clip]) => clip.provider === 'daily').length,
+    reused: hosted.filter(([, clip]) => clip.provider !== 'r2').length,
     uploads: hosted.filter(([, clip]) => clip.provider === 'r2').length,
-    savedBytes: hosted.filter(([, clip]) => clip.provider === 'daily').reduce((sum, [id]) => sum + nextManifest.clips[id].bytes, 0),
+    savedBytes: hosted.filter(([, clip]) => clip.provider !== 'r2').reduce((sum, [id]) => sum + nextManifest.clips[id].bytes, 0),
     uploadBytes: hosted.filter(([, clip]) => clip.provider === 'r2').reduce((sum, [, clip]) => sum + clip.bytes, 0),
   }
   if (added) {

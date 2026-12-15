@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { audioId, audioVoice, normalizeAudioText } from '../src/lib/audioText.ts'
 
-export type DailyCandidate = { text: string; path: string; sha256: string; manifest: string; date: string }
+export type DailyCandidate = { provider?: 'jlpt'; text: string; path: string; sha256: string; manifest: string; date: string }
 type DailyManifest = {
+  reuse?: Record<string, string>
   date: string; voice?: { name?: string; style?: string; styleId?: number; speakerUuid?: string; modelVersion?: string }
   format?: { container?: string; sampleRate?: number; channels?: number; bitrate?: string }
   settings?: { wordSpeed?: number; exampleSpeed?: number; speed?: number; intonationScale?: number }
@@ -28,6 +29,9 @@ export function dailyCandidates(manifest: DailyManifest, source: string, modelVe
   const candidates: DailyCandidate[] = []
   const add = (text: string | undefined, file: string | undefined, sha256: string | undefined, speed: number | undefined) => {
     if (!text?.trim() || !file || !/^[A-Za-z0-9_-]+\.mp3$/.test(file) || !sha256 || !/^[a-f0-9]{64}$/.test(sha256) || speed !== audioVoice.speed) return
+    // The original IT occurrence remains independently indexed. JLPT and
+    // N1 sources are resolved directly, never through a nonexistent IT key.
+    if (manifest.reuse?.[manifest.date + '/' + file]) return
     const immutable = `${file.slice(0, -4)}--${sha256}.mp3`
     candidates.push({ text: normalizeAudioText(text), path: `japanese/${manifest.date}/${immutable}`, sha256, manifest: source, date: manifest.date })
   }

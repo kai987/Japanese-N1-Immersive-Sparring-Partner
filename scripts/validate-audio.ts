@@ -1,3 +1,4 @@
+import { JLPT, validJlptPath } from './jlpt-catalog.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +29,12 @@ export function validateAudioSources(manifest: Manifest, sources: AudioSources, 
     if (recording.provider === 'r2') {
       if (recording.path !== `morioki-normal/${id}--${original.sha256}.mp3` || recording.sha256 !== original.sha256 || recording.bytes !== original.bytes || recording.duration !== original.duration) throw new Error(`R2 recording differs from the verified local file: ${id}`)
       uploads++; uploadBytes += recording.bytes
+    } else if (recording.provider === 'jlpt') {
+      if (sources.providers.jlpt !== JLPT || sources.modelVersion !== '1.0.0' ||
+        !validJlptPath(original.text, recording.path, recording.sha256) || recording.sha256 !== original.sha256 ||
+        recording.bytes !== original.bytes || recording.duration !== original.duration)
+        throw new Error('Incorrect JLPT clip binding: ' + id)
+      reused++; savedBytes += original.bytes
     } else if (recording.provider === 'daily') {
       if (!/^japanese\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9_-]+--[a-f0-9]{64}\.mp3$/.test(recording.path) || !recording.path.endsWith(`--${recording.sha256}.mp3`)) throw new Error(`Daily audio must use an immutable byte-hash URL: ${id}`)
       reused++; savedBytes += original.bytes

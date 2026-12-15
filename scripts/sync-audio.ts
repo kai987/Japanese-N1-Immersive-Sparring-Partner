@@ -1,3 +1,4 @@
+import { findJlpt, JLPT } from './jlpt-catalog.mjs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -37,7 +38,8 @@ export function mergeSharedAudio(catalog: Catalog, manifest: Manifest, index: In
     const clip: Clip = { ...entry, bytes, duration, rms, sha256: candidate.sha256 }
     nextManifest.clips[entry.id] = clip
     nextIndex.clips[entry.id] = duration
-    nextSources.clips[entry.id] = { provider: 'daily', path: candidate.path, bytes, duration, sha256: candidate.sha256 }
+    if (candidate.provider === 'jlpt') nextSources.providers.jlpt = JLPT
+    nextSources.clips[entry.id] = { provider: candidate.provider ?? 'daily', path: candidate.path, bytes, duration, sha256: candidate.sha256 }
     added++
   }
   const pending = catalog.entries.filter(entry => !nextSources.clips[entry.id])
@@ -52,9 +54,9 @@ export function mergeSharedAudio(catalog: Catalog, manifest: Manifest, index: In
     const hosted = Object.entries(nextSources.clips)
     nextSources.summary = {
       total: hosted.length,
-      reused: hosted.filter(([, clip]) => clip.provider === 'daily').length,
+      reused: hosted.filter(([, clip]) => clip.provider !== 'r2').length,
       uploads: hosted.filter(([, clip]) => clip.provider === 'r2').length,
-      savedBytes: hosted.filter(([, clip]) => clip.provider === 'daily').reduce((sum, [id]) => sum + nextManifest.clips[id].bytes, 0),
+      savedBytes: hosted.filter(([, clip]) => clip.provider !== 'r2').reduce((sum, [id]) => sum + nextManifest.clips[id].bytes, 0),
       uploadBytes: hosted.filter(([, clip]) => clip.provider === 'r2').reduce((sum, [, clip]) => sum + clip.bytes, 0),
     }
     for (const record of [nextManifest.clips, nextIndex.clips, nextSources.clips]) {
@@ -70,7 +72,7 @@ export function mergeSharedAudio(catalog: Catalog, manifest: Manifest, index: In
 }
 
 export async function verifyCandidate(candidate: DailyCandidate, base: string): Promise<VerifiedClip> {
-  const response = await fetch(new URL(candidate.path, base), { signal: AbortSignal.timeout(30000) })
+  const response = await fetch(new URL(candidate.path, base), { redirect:'error', signal: AbortSignal.timeout(30000) })
   if (!response.ok) throw new Error(`Shared audio HTTP ${response.status}: ${candidate.path}`)
   const buffer = Buffer.from(await response.arrayBuffer())
   if (buffer.length < 512 || createHash('sha256').update(buffer).digest('hex') !== candidate.sha256) throw new Error(`Shared audio SHA-256 mismatch: ${candidate.path}`)
@@ -158,6 +160,20 @@ async function main() {
     }
   }
   const verified: Record<string, VerifiedClip> = {}
+  // Resolve before creating the worker queue. Existing, verified recordings
+  // keep their frozen source and any separately reviewed playback preference.
+  const missing = catalog.entries.filter(entry => !manifest.clips[entry.id])
+  const lookups = [...missing]
+  async function lookup() {
+    for (let entry = lookups.shift(); entry; entry = lookups.shift()) {
+      const match = await findJlpt(entry.text)
+      if (!match) continue
+      if (manifest.modelVersion !== '1.0.0') throw Error('Unreviewed JLPT model')
+      candidates.set(entry.id, [{ provider:'jlpt', text:entry.text, path:match.path, sha256:match.sha256,
+        manifest:'jlpt-root.json', date:targetDate }])
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(5, missing.length)}, lookup))
   const needed = sharedAudioNeeds(catalog, manifest, candidates)
   if (planOnly) {
     console.log(JSON.stringify({ needed: needed.length, status: 'planned' }))
@@ -169,7 +185,7 @@ async function main() {
       let lastError: unknown
       for (const candidate of candidates.get(entry.id)!) {
         if (candidate.text !== entry.text) throw new Error(`Audio hash collision: ${entry.id}`)
-        try { verified[entry.id] = await verifyCandidate(candidate, sources.providers.daily); break }
+        try { verified[entry.id] = await verifyCandidate(candidate, candidate.provider === 'jlpt' ? JLPT : sources.providers.daily); break }
         catch (error) { lastError = error }
       }
       // Do not publish a partial batch or hide a failed upstream recording.
@@ -191,7 +207,7 @@ async function main() {
     try { if (readFileSync(destination, 'utf8') === text) continue } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
     writeFileSync(temporary, text); renameSync(temporary, destination)
   }
-  console.log(JSON.stringify({ added: result.added, pending: result.pending.pendingClips, sourceCommit: commit,
+  console.log(JSON.stringify({ jlpt: Object.values(verified).filter(v => v.candidate.provider === 'jlpt').length, added: result.added, pending: result.pending.pendingClips, sourceCommit: commit,
     status: result.pending.pendingClips ? 'awaiting_local_audio' : 'audio_complete' }))
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

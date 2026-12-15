@@ -1,6 +1,6 @@
 import { audioRelativePath } from './audioText.ts'
 
-export type ClientRecording = { provider: 'daily' | 'r2' | 'local'; path: string; duration: number; jlpt?: { sha256: string; duration: number } }
+export type ClientRecording = { provider: 'daily' | 'r2' | 'jlpt' | 'local'; path: string; duration: number; jlpt?: { sha256: string; duration: number } }
 export function jlptUrl(recording?: ClientRecording) {
   const sha = recording?.jlpt?.sha256
   return sha && /^[a-f0-9]{64}$/.test(sha) ? 'https://kai-jlpt-readings.kai987.workers.dev/v1/' + sha + '.mp3' : undefined
@@ -9,7 +9,7 @@ export interface ClientAudioIndex {
   version: 1
   complete: boolean
   verifiedAt?: string
-  providers: { daily: string; r2: string }
+  providers: { daily: string; r2: string; jlpt?: string }
   clips: Record<string, ClientRecording>
   pendingClips: number
   pendingByLiveUnit: Record<string, number>

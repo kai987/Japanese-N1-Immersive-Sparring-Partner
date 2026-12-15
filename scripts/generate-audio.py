@@ -302,6 +302,33 @@ def main():
                 current[entry['id']] = recovered
             else:
                 missing.append(entry)
+    # The managed worker has already merged the JLPT and upstream catalogues
+    # before it passes its verified-uploads checkpoint. Standalone runs need
+    # the same lookup before queueing any unmatched text.
+    if missing and not args.verified_uploads and args.limit != 0:
+        wanted = missing if args.limit is None else missing[:args.limit]
+        with tempfile.TemporaryDirectory(prefix='n1-reviewed-audio-') as directory:
+            pairs = [[e['id'], e['text']] for e in wanted]
+            proof = json.loads(subprocess.check_output(
+                ['node', str(ROOT / 'scripts/secondary.mjs'), directory], input=json.dumps(pairs).encode()))
+            for entry in wanted:
+                clip_id = entry['id']
+                if clip_id not in proof:
+                    continue
+                receipt = proof[clip_id]
+                target = output / (clip_id + '.mp3')
+                raw = (Path(directory) / target.name).read_bytes()
+                if (receipt['text'] != entry['text'] or receipt['bytes'] != len(raw) or
+                        receipt['sha256'] != hashlib.sha256(raw).hexdigest()):
+                    raise ValueError('Reused clip changed before checkpoint')
+                temporary = target.with_suffix('.partial.mp3')
+                temporary.write_bytes(raw)
+                current[clip_id] = persist_clip(entry, temporary, target, voice, actual['version'],
+                    engine_version, receipt['duration'], receipt['rms'])
+                print('REUSE', receipt['provider'], clip_id, flush=True)
+        missing = [entry for entry in missing if entry['id'] not in current]
+        if args.limit is not None:
+            args.limit -= len(proof)
     policy = request(engines[0], '/speaker_info', {'speaker_uuid': voice['speakerUuid']}, timeout=15)['policy']
     paths['license'].write_text(policy, encoding='utf-8')
     if (not missing and current == previous_clips and manifest_path.exists() and paths['index'].exists()
@@ -323,7 +350,7 @@ def main():
             if interrupted.is_set(): return None
             try:
                 query = request(engine, '/audio_query', {'text': entry['text'], 'speaker': voice['styleId']}, post=True)
-                query.update(speedScale=voice['speed'], outputSamplingRate=voice['sampleRate'], outputStereo=False)
+                query.update(speedScale=voice['speed'], intonationScale=1, volumeScale=1, outputSamplingRate=voice['sampleRate'], outputStereo=False)
                 data = request(engine, '/synthesis', {'speaker': voice['styleId']}, body=query)
                 with wave.open(io.BytesIO(data), 'rb') as wav:
                     if wav.getsampwidth() != 2 or wav.getnchannels() != 1 or wav.getframerate() != voice['sampleRate']:
@@ -336,7 +363,7 @@ def main():
                         raise ValueError(f'Silent or empty recording: duration={duration}, RMS={rms}')
                 target = output / f"{entry['id']}.mp3"
                 temporary = target.with_suffix('.partial.mp3')
-                subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', 'pipe:0', '-map_metadata', '-1', '-ac', '1', '-ar', str(voice['sampleRate']), '-c:a', 'libmp3lame', '-b:a', '96k', str(temporary)], input=data, check=True, capture_output=True)
+                subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', 'pipe:0', '-map_metadata', '-1', '-ac', '1', '-ar', str(voice['sampleRate']), '-c:a', 'libmp3lame', '-b:a', '96k', '-id3v2_version', '0', '-write_xing', '0', '-f', 'mp3', str(temporary)], input=data, check=True, capture_output=True)
                 probe = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
                     'stream=codec_name,sample_rate,channels,bit_rate:format=duration', '-of', 'json', str(temporary)]))
                 stream, = probe['streams']

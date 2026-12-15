@@ -10,7 +10,7 @@ export function decodeAudioScope(value: unknown, scope: string): ClientAudioScop
       || typeof clip.jlpt.duration !== 'number' || !Number.isFinite(clip.jlpt.duration) || clip.jlpt.duration < .18)) {
       throw new Error('Invalid JLPT reading metadata')
     }
-    if (!/^[a-f0-9]{16}$/.test(id) || !isRecord(clip) || !['daily', 'r2', 'local'].includes(String(clip.provider))
+    if (!/^[a-f0-9]{16}$/.test(id) || !isRecord(clip) || !['daily', 'r2', 'jlpt', 'local'].includes(String(clip.provider))
       || typeof clip.path !== 'string' || !clip.path || typeof clip.duration !== 'number' || !Number.isFinite(clip.duration) || clip.duration <= 0) {
       throw new Error('Invalid audio recording metadata')
     }
