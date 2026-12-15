@@ -21,9 +21,10 @@ const changedPaths = root => [
 ].filter(Boolean)
 
 /** Capture the exact candidate source tree before any validation/build/test gate. */
-export function captureBuildSource(root, date) {
-  const allowed = [`src/data/daily/${date}.json`, 'src/data/it-study-snapshot.json']
-  verifySyncChangedPaths(date, allowed.join('\n'))
+export function captureBuildSource(root, date, refresh = false) {
+  const allowed = refresh ? ['src/data/it-study-snapshot.json', 'public/audio/manifest.json', 'src/data/audio-pending.json']
+    : [`src/data/daily/${date}.json`, 'src/data/it-study-snapshot.json']
+  verifySyncChangedPaths(date, allowed.join('\n'), refresh)
   return captureAllowedTree(root, allowed)
 }
 
@@ -93,10 +94,26 @@ export function verifyTrustedBuildRun({ run, jobs, repository }) {
   requireValid((daily || audio) && run.head_branch === 'main', 'Build must come from the trusted main sync workflow')
   requireValid(run.status === 'completed' && run.conclusion === 'success', 'Sync run has not completed successfully')
   requireValid(Number.isSafeInteger(run.id) && run.id > 0 && Number.isSafeInteger(run.run_attempt) && run.run_attempt > 0 && sha(run.head_sha), 'Invalid source run identity')
-  const job = jobs.find(job => job.name === 'sync')
-  requireValid(job?.status === 'completed' && job.conclusion === 'success' && job.run_id === run.id, 'Trusted sync job has not succeeded')
-  for (const name of daily ? dailyGates : audioGates) {
-    requireValid(job.steps?.some(step => step.name === name && step.status === 'completed' && step.conclusion === 'success'), `Missing successful sync gate: ${name}`)
+  function checkJob(label, gates, parallel = false) {
+    const matched = jobs.filter(j => j.name === label)
+    const job = matched[0]
+    requireValid(matched.length === 1 && job.status === 'completed' && job.conclusion === 'success' && job.run_id === run.id &&
+      (!parallel || job.head_sha === run.head_sha), 'Trusted ' + label + ' job has not succeeded')
+    for (const name of gates) {
+      requireValid(job.steps?.some(step => step.name === name && step.status === 'completed' && step.conclusion === 'success'), 'Missing successful sync gate: ' + name)
+    }
+  }
+  if (daily && jobs.some(j => j.name === 'prepare')) {
+    checkJob('prepare', [...dailyGates.slice(0, dailyGates.indexOf('Unit tests')), 'Build',
+      'Seal daily candidate', 'Upload daily candidate'], true)
+    checkJob('unit', ['Restore verified daily candidate','Unit tests'], true)
+    for (let n=1; n<=6; n++) {
+      checkJob('browser (' + n + ')', ['Restore verified daily candidate','Install browser','Browser tests'], true)
+    }
+    checkJob('sync', ['Restore verified daily candidate', ...dailyGates.slice(dailyGates.indexOf('Commit verified content with fast-forward protection'))], true)
+  } else {
+    // Earlier deployments have a single job containing every required step.
+    checkJob('sync', daily ? dailyGates : audioGates)
   }
   return daily ? 'daily' : 'audio'
 }

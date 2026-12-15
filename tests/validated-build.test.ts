@@ -239,3 +239,30 @@ test('audio build reuse accepts only exact metadata changes and always requires 
     assert.throws(() => captureAudioBuildSource(f.root), /only the four audio metadata files/)
   } finally { rmSync(f.root, { recursive: true, force: true }) }
 })
+
+test('parallel preflight binds all six browser jobs and the exact candidate to the one request', async () => {
+  const makeJob = (name: string, names: string[]) => ({
+    name, run_id: runId, head_sha: 'a'.repeat(40), status: 'completed', conclusion: 'success',
+    steps: names.map(name => ({ name, status: 'completed', conclusion: 'success' })),
+  })
+  const jobs = [
+    makeJob('prepare', [...gates.slice(0, gates.indexOf('Unit tests')), 'Build','Seal daily candidate','Upload daily candidate']),
+    makeJob('unit',['Restore verified daily candidate','Unit tests']),
+    ...Array.from({length:6},(_,i)=>makeJob('browser ('+(i+1)+')',['Restore verified daily candidate','Install browser','Browser tests'])),
+    makeJob('sync',['Restore verified daily candidate',...gates.slice(gates.indexOf('Commit verified content with fast-forward protection'))]),
+  ]
+  const {verifyTrustedBuildRun} = await import('../scripts/lib/validatedBuild.mjs')
+  const verify = (result: typeof jobs) => verifyTrustedBuildRun({repository,run:trustedRun('a'.repeat(40)),jobs:result})
+  assert.equal(verify(jobs),'daily')
+  for (const [i, job] of jobs.entries()) {
+    assert.throws(()=>verify(jobs.filter((_,j)=>j!==i)))
+    const changed = structuredClone(jobs)
+    changed[i].head_sha='f'.repeat(40)
+    assert.throws(()=>verify(changed))
+    for(const n of job.steps.keys()) {
+      const incomplete=structuredClone(jobs)
+      incomplete[i].steps[n].conclusion='skipped'
+      assert.throws(()=>verify(incomplete))
+    }
+  }
+})

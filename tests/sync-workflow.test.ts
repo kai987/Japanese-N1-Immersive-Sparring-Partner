@@ -22,13 +22,18 @@ test('new-date request starts import without first deploying a missing lesson', 
 })
 
 test('source pinning, snapshot import, all validation gates and CAS remain before commit', () => {
-  const names = ['Verify successful upstream Pages run and post-deployment check', 'Rebuild and verify published study snapshot', 'Verify locked 09:00 N1 source blob', 'Materialize requested daily JSON and validated snapshot', 'Verify study snapshot import', 'Capture candidate source tree', 'Typecheck', 'Validate content', 'Validate audio pending snapshot', 'Unit tests', 'Build', 'Install browser', 'Browser tests', 'Commit verified content with fast-forward protection', 'Seal validated build for Pages', 'Retain validated Pages build', 'Ensure verified content has a Pages deployment']
+  const names = ['Verify successful upstream Pages run and post-deployment check', 'Rebuild and verify published study snapshot', 'Verify locked 09:00 N1 source blob', 'Materialize requested daily JSON and validated snapshot', 'Verify study snapshot import', 'Capture candidate source tree', 'Typecheck', 'Validate content', 'Validate audio pending snapshot', 'Build', 'Seal daily candidate', 'Upload daily candidate', 'Unit tests', 'Install browser', 'Browser tests', 'Commit verified content with fast-forward protection', 'Seal validated build for Pages', 'Retain validated Pages build', 'Ensure verified content has a Pages deployment']
   let position = -1
   for (const name of names) {
     const next = workflow.indexOf(`- name: ${name}`, position + 1)
     assert.ok(next > position, `${name} is missing or out of order`)
     position = next
   }
+  assert.match(workflow, /needs: \[prepare, unit, browser\]\s+if: needs\.prepare\.outputs\.execute == 'true' && inputs\.validate_only != true/)
+  assert.equal(workflow.match(/- name: Restore verified daily candidate/g)?.length, 3)
+  assert.match(workflow, /shard: \[1, 2, 3, 4, 5, 6\]/)
+  assert.match(workflow, /--shard=\$\{\{ matrix\.shard \}\}\/6/)
+  assert.match(workflow, /test "\$\(git write-tree\)" = "\$\{\{ needs\.prepare\.outputs\.tree \}\}"/)
   assert.match(workflow, /npm run import:study -- \/tmp\/study-index\.json/)
   assert.match(workflow, /snapshot history rollback/)
   assert.match(workflow, /test "\$\(git rev-parse origin\/main\)" = "\$\{\{ github\.sha \}\}"/)
@@ -38,7 +43,7 @@ test('source pinning, snapshot import, all validation gates and CAS remain befor
 test('deployment recovery is gated by verified request and exact current commit, not changed data', () => {
   assert.match(workflow, /actions: write/)
   const deployment = workflow.slice(workflow.indexOf('- name: Ensure verified content has a Pages deployment'))
-  assert.match(deployment, /if: steps\.gate\.outputs\.execute == 'true'/)
+  assert.match(deployment, /if: needs\.prepare\.outputs\.execute == 'true'/)
   assert.doesNotMatch(deployment, /steps\.commit\.outputs\.changed/)
   assert.match(deployment, /test "\$\(git rev-parse origin\/main\)" = "\$VERIFIED_COMMIT"/)
   assert.match(deployment, /r\.head_sha===process\.env\.VERIFIED_COMMIT/)

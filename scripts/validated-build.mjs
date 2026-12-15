@@ -40,7 +40,7 @@ export async function validatedBuildCommand(args, env = process.env) {
     const output = option('--output'), date = option('--date')
     const audio = args.includes('--audio')
     if (!output || (audio ? Boolean(date) : !date)) throw new Error('capture requires --output and exactly one of --date or --audio')
-    writeFileSync(output, JSON.stringify(audio ? captureAudioBuildSource(root) : captureBuildSource(root, date)) + '\n')
+    writeFileSync(output, JSON.stringify(audio ? captureAudioBuildSource(root) : captureBuildSource(root, date, env.REFRESH_STUDY_SNAPSHOT === 'true')) + '\n')
   } else if (mode === 'seal') {
     const capture = option('--capture'), output = option('--output')
     if (!capture || !output) throw new Error('seal requires --capture and --output')

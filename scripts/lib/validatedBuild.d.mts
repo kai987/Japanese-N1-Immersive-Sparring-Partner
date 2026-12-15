@@ -8,7 +8,7 @@ export interface ValidatedBuildProof extends BuildSource {
   files: Record<string, { bytes: number; sha256: string }>
 }
 export function validatedBuildArtifact(attempt: number): string
-export function captureBuildSource(root: string, date: string): BuildSource
+export function captureBuildSource(root: string, date: string, refresh?: boolean): BuildSource
 export function captureAudioBuildSource(root: string): BuildSource
 export function verifyTrustedBuildRun(options: { run: unknown; jobs: unknown; repository: string }): 'daily' | 'audio'
 export function verifyBuildProvenance(options: {

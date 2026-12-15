@@ -6,6 +6,10 @@ on:
     paths: ['.github/n1-sync-request.json']
   workflow_dispatch:
     inputs:
+      validate_only:
+        description: Test the locked request without committing or dispatching Pages
+        type: boolean
+        default: false
       source_commit:
         description: Optional upstream commit; replay only a matching complete request
         required: false
@@ -18,15 +22,23 @@ on:
     types: [it-study-published]
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+  actions: read
 
 concurrency:
   group: n1-content-sync
   cancel-in-progress: false
 
 jobs:
-  sync:
+  prepare:
+    outputs:
+      execute: ${{ steps.gate.outputs.execute }}
+      upstream: ${{ steps.meta.outputs.source_commit }}
+      target_date: ${{ steps.meta.outputs.target_date }}
+      refresh: ${{ steps.meta.outputs.refresh_study_snapshot }}
+      tree: ${{ steps.candidate.outputs.tree }}
+      digest: ${{ steps.candidate.outputs.digest }}
+      bundle: n1-candidate-${{ github.run_attempt }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -37,6 +49,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           path: n1
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -181,11 +194,12 @@ jobs:
           cmp /tmp/n1-imported-study.json src/data/it-study-snapshot.json
 
       - name: Capture candidate source tree
-        if: steps.gate.outputs.execute == 'true' && steps.meta.outputs.refresh_study_snapshot != 'true'
+        if: steps.gate.outputs.execute == 'true'
         working-directory: n1
         env:
           TARGET_DATE: ${{ steps.meta.outputs.target_date }}
-        run: node scripts/validated-build.mjs capture --date "$TARGET_DATE" --output /tmp/n1-validated-source.json
+          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
+        run: node scripts/validated-build.mjs capture --date "$TARGET_DATE" --output "$RUNNER_TEMP/n1-validated-source.json"
 
       - name: Typecheck
         if: steps.gate.outputs.execute == 'true'
@@ -200,10 +214,6 @@ jobs:
         if: steps.gate.outputs.execute == 'true'
         working-directory: n1
         run: npm run audio:validate -- --snapshot
-      - name: Unit tests
-        if: steps.gate.outputs.execute == 'true'
-        working-directory: n1
-        run: npm test
       - name: Restore manga thumbnails
         if: steps.gate.outputs.execute == 'true'
         id: manga_thumbnail_cache
@@ -239,8 +249,101 @@ jobs:
           path: ${{ runner.temp }}/n1-manga-thumbnails
           key: ${{ steps.manga_thumbnail_cache.outputs.cache-primary-key }}
 
-      - name: Restore CJK test fonts
+
+      - name: Seal daily candidate
         if: steps.gate.outputs.execute == 'true'
+        id: candidate
+        working-directory: n1
+        env:
+          TARGET_DATE: ${{ steps.meta.outputs.target_date }}
+          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
+        run: node scripts/ci-daily-candidate.mjs pack
+
+      - name: Upload daily candidate
+        if: steps.gate.outputs.execute == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: n1-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/n1-candidate.tar
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  unit:
+    needs: prepare
+    if: needs.prepare.outputs.execute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout frozen request
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: n1
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download exact daily candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.prepare.outputs.bundle }}
+          path: ${{ runner.temp }}
+      - name: Restore verified daily candidate
+        working-directory: n1
+        env:
+          EXPECTED_SHA256: ${{ needs.prepare.outputs.digest }}
+          EXPECTED_TREE: ${{ needs.prepare.outputs.tree }}
+          TARGET_DATE: ${{ needs.prepare.outputs.target_date }}
+          REFRESH_STUDY_SNAPSHOT: ${{ needs.prepare.outputs.refresh }}
+        run: node scripts/ci-daily-candidate.mjs restore
+      - name: Install test dependencies
+        working-directory: n1
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        working-directory: n1
+        run: npm test
+
+  browser:
+    needs: prepare
+    if: needs.prepare.outputs.execute == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Checkout frozen request
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: n1
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download exact daily candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.prepare.outputs.bundle }}
+          path: ${{ runner.temp }}
+      - name: Restore verified daily candidate
+        working-directory: n1
+        env:
+          EXPECTED_SHA256: ${{ needs.prepare.outputs.digest }}
+          EXPECTED_TREE: ${{ needs.prepare.outputs.tree }}
+          TARGET_DATE: ${{ needs.prepare.outputs.target_date }}
+          REFRESH_STUDY_SNAPSHOT: ${{ needs.prepare.outputs.refresh }}
+        run: node scripts/ci-daily-candidate.mjs restore
+      - name: Install test dependencies
+        working-directory: n1
+        run: npm ci --no-audit --no-fund
+      - name: Restore CJK test fonts
         id: browser_font_cache
         continue-on-error: true
         timeout-minutes: 2
@@ -250,14 +353,13 @@ jobs:
           key: n1-ci-fonts-ubuntu24-${{ runner.arch }}-${{ hashFiles('n1/scripts/ci-install-browser.mjs', 'n1/package-lock.json') }}
 
       - name: Install browser
-        if: steps.gate.outputs.execute == 'true'
         id: browser_install
         timeout-minutes: 8
         working-directory: n1
         run: node scripts/ci-install-browser.mjs
 
       - name: Cache verified CJK test fonts
-        if: steps.gate.outputs.execute == 'true' && steps.browser_install.outputs.cache_ready == 'true' && steps.browser_font_cache.outputs.cache-hit != 'true'
+        if: steps.browser_install.outputs.cache_ready == 'true' && steps.browser_font_cache.outputs.cache-hit != 'true'
         continue-on-error: true
         timeout-minutes: 2
         uses: actions/cache/save@v4
@@ -265,22 +367,21 @@ jobs:
           path: ~/.local/share/fonts/n1-ci
           key: n1-ci-fonts-ubuntu24-${{ runner.arch }}-${{ hashFiles('n1/scripts/ci-install-browser.mjs', 'n1/package-lock.json') }}
       - name: Browser tests
-        if: steps.gate.outputs.execute == 'true'
         working-directory: n1
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/n1-browser-report.json
-        run: npm run test:e2e -- --reporter=line,json --trace=retain-on-failure
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/6 --workers=2 --reporter=line,json --trace=retain-on-failure
 
       - name: Summarize browser timings
-        if: always() && steps.gate.outputs.execute == 'true'
+        if: always()
         working-directory: n1
         run: node scripts/ci-playwright-summary.mjs "$RUNNER_TEMP/n1-browser-report.json"
 
       - name: Retain daily browser verification
-        if: always() && steps.gate.outputs.execute == 'true'
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: n1-daily-browser-verification-${{ github.run_attempt }}
+          name: n1-daily-browser-verification-${{ matrix.shard }}-${{ github.run_attempt }}
           path: |
             /tmp/n1-improvements-playwright/**/*.png
             /tmp/n1-improvements-playwright/**/*.zip
@@ -289,16 +390,53 @@ jobs:
           overwrite: true
           retention-days: 3
 
+
+  sync:
+    needs: [prepare, unit, browser]
+    if: needs.prepare.outputs.execute == 'true' && inputs.validate_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Checkout frozen request
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: n1
+          persist-credentials: true
+          fetch-depth: 2
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download exact daily candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.prepare.outputs.bundle }}
+          path: ${{ runner.temp }}
+      - name: Restore verified daily candidate
+        working-directory: n1
+        env:
+          EXPECTED_SHA256: ${{ needs.prepare.outputs.digest }}
+          EXPECTED_TREE: ${{ needs.prepare.outputs.tree }}
+          TARGET_DATE: ${{ needs.prepare.outputs.target_date }}
+          REFRESH_STUDY_SNAPSHOT: ${{ needs.prepare.outputs.refresh }}
+        run: node scripts/ci-daily-candidate.mjs restore
       - name: Commit verified content with fast-forward protection
-        if: steps.gate.outputs.execute == 'true'
+        if: needs.prepare.outputs.execute == 'true'
         id: commit
         env:
-          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
+          OWNER: ${{ vars.N1_AUTHOR_OWNER }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+          REFRESH_STUDY_SNAPSHOT: ${{ needs.prepare.outputs.refresh }}
         run: |
           cd n1
           git fetch origin main
           test "$(git rev-parse origin/main)" = "${{ github.sha }}"
-          date="${{ steps.meta.outputs.target_date }}"
+          date="${{ needs.prepare.outputs.target_date }}"
           if [ "$REFRESH_STUDY_SNAPSHOT" = true ]; then
             git add src/data/it-study-snapshot.json public/audio/manifest.json src/data/audio-pending.json
             message="content: refresh N1 study snapshot"
@@ -306,24 +444,34 @@ jobs:
             git add "src/data/daily/$date.json" src/data/it-study-snapshot.json
             message="content: sync N1 daily $date"
           fi
+          test "$(git write-tree)" = "${{ needs.prepare.outputs.tree }}"
           if ! git diff --cached --quiet; then
             node scripts/verify-sync-changed-paths.mjs "$date" "$(git diff HEAD --name-only)" "$REFRESH_STUDY_SNAPSHOT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "$message"
+            # Only the coordinator's same-day, exact request can combine audio updates.
+            trailer="N1-Worker-Audio: $date $UPSTREAM"
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$OWNER" = standalone-v1 ] &&
+               [ "$REFRESH_STUDY_SNAPSHOT" != true ] && [ "$date" = "$(TZ=Asia/Tokyo date +%F)" ] &&
+               [ "$(git diff --name-only HEAD^ HEAD)" = ".github/n1-sync-request.json" ] &&
+               [ "$(git log -1 --format=%B | grep -F 'N1-Worker-Audio:' || true)" = "$trailer" ]; then
+              git commit -m "$message" -m "$trailer"
+            else
+              git commit -m "$message"
+            fi
             git push origin HEAD:main
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Seal validated build for Pages
-        if: steps.gate.outputs.execute == 'true' && steps.meta.outputs.refresh_study_snapshot != 'true'
+        if: needs.prepare.outputs.execute == 'true' && needs.prepare.outputs.refresh != 'true'
         id: seal
         continue-on-error: true
         working-directory: n1
-        run: node scripts/validated-build.mjs seal --capture /tmp/n1-validated-source.json --output /tmp/n1-validated-pages
+        run: node scripts/validated-build.mjs seal --capture "$RUNNER_TEMP/n1-validated-source.json" --output /tmp/n1-validated-pages
 
       - name: Retain validated Pages build
-        if: steps.gate.outputs.execute == 'true' && steps.seal.outcome == 'success'
+        if: needs.prepare.outputs.execute == 'true' && steps.seal.outcome == 'success'
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -335,12 +483,12 @@ jobs:
       # No changed data is NOT evidence that the last deployment succeeded.
       # GITHUB_TOKEN pushes need an explicit dispatch.
       - name: Ensure verified content has a Pages deployment
-        if: steps.gate.outputs.execute == 'true'
+        if: needs.prepare.outputs.execute == 'true'
         working-directory: n1
         env:
           GH_TOKEN: ${{ github.token }}
           VERIFIED_COMMIT: ${{ steps.commit.outputs.sha }}
-          REFRESH_STUDY_SNAPSHOT: ${{ steps.meta.outputs.refresh_study_snapshot }}
+          REFRESH_STUDY_SNAPSHOT: ${{ needs.prepare.outputs.refresh }}
         run: |
           git fetch origin main
           test "$(git rev-parse origin/main)" = "$VERIFIED_COMMIT"

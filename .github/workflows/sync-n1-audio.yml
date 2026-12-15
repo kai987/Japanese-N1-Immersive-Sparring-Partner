@@ -37,6 +37,8 @@ jobs:
         id: publication
         env:
           GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ vars.N1_AUTHOR_OWNER }}
+          RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
           PAGES_RUN_ID: ${{ github.event.workflow_run.id }}
           PAGES_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
@@ -49,7 +51,23 @@ jobs:
           test "$verified" = success
           deployed=$(printf '%s' "$jobs" | jq -er '.jobs[] | select(.name == "deploy" and .conclusion == "success") | .steps[] | select(.name == "Deploy to GitHub Pages") | .conclusion')
           case "$deployed" in
-            success) echo "execute=true" >> "$GITHUB_OUTPUT" ;;
+            success)
+              # The owner must explicitly hand this exact release to the Mac.
+              # Manual recovery still takes the ordinary path above.
+              if [ "$OWNER" = standalone-v1 ] && [ "$GITHUB_SHA" = "$RELEASE_COMMIT" ]; then
+                info=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$RELEASE_COMMIT")
+                subject=$(jq -r '.message|split("\n")[0]' <<<"$info")
+                trailer=$(jq -r '.message|split("\n")[]|select(startswith("N1-Worker-Audio:"))' <<<"$info")
+                today=$(TZ=Asia/Tokyo date +%F)
+                if [ "$subject" = "content: sync N1 daily $today" ] && [[ "$trailer" =~ ^N1-Worker-Audio:\ $today\ [0-9a-f]{40}$ ]] &&
+                   [ "$(jq -r .author.email <<<"$info")" = '41898282+github-actions[bot]@users.noreply.github.com' ]; then
+                  echo "execute=false" >> "$GITHUB_OUTPUT"
+                  echo 'Shared audio handed to the daily worker. No audio publication claimed.' >> "$GITHUB_STEP_SUMMARY"
+                  exit 0
+                fi
+              fi
+              echo "execute=true" >> "$GITHUB_OUTPUT"
+              ;;
             skipped)
               echo "execute=false" >> "$GITHUB_OUTPUT"
               echo "Verified unchanged release; no new Pages deployment, no audio sync needed." >> "$GITHUB_STEP_SUMMARY"

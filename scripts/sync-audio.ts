@@ -99,10 +99,40 @@ export function sharedAudioNeeds(catalog: Catalog, manifest: Pick<Manifest, 'cli
   return catalog.entries.filter(entry => !manifest.clips[entry.id] && candidates.has(entry.id))
 }
 
+// Preserve the exact search order while avoiding a Git process per manifest.
+export function manifestBlobs(repo: string, commit: string, paths: string[]) {
+  if (!paths.length || !/^[a-f0-9]{40}$/.test(commit) ||
+      paths.some(path => !/^public\/audio\/japanese\/\d{4}-\d{2}-\d{2}\/(?:interview-)?manifest\.json$/.test(path)))
+    throw new Error('Invalid upstream manifest inventory')
+  const data = execFileSync('git', ['cat-file', '--batch'], {
+    cwd: repo, input: paths.map(path => commit + ':' + path + '\n').join(''), maxBuffer: 128 * 1024 * 1024,
+  })
+  let offset = 0
+  const result = paths.map(path => {
+    const newline = data.indexOf(10, offset)
+    const header = data.toString('ascii', offset, newline).match(/^([a-f0-9]{40}) blob (\d+)$/)
+    if (newline < 0 || !header) throw new Error('Missing manifest blob: ' + path)
+    const end = newline + 1 + Number(header[2])
+    const bytes = data.subarray(newline + 1, end)
+    if (data[end] !== 10 || createHash('sha1').update('blob ' + header[2] + '\0').update(bytes).digest('hex') !== header[1])
+      throw new Error('Manifest hash mismatch: ' + path)
+    offset = end + 1
+    return [path, JSON.parse(bytes.toString())] as const
+  })
+  if (offset !== data.length) throw new Error('Unexpected upstream manifest data')
+  return result
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const option = (name: string) => { const at = args.indexOf(name); return at < 0 ? '' : args[at + 1] ?? '' }
   const repo = option('--daily-repo'), commit = option('--ref'), targetDate = option('--date')
+  const bind = args.includes('--bind-request')
+  if (bind) {
+    const request = JSON.parse(readFileSync(new URL('../.github/n1-sync-request.json', import.meta.url), 'utf8'))
+    if (!targetDate || request.targetDate !== targetDate || request.sourceCommit !== commit)
+      throw new Error('Daily audio handoff differs from the requested lesson')
+  }
   const planOnly = args.includes('--plan-only')
   if (!repo || !/^[a-f0-9]{40}$/.test(commit)) throw new Error('Provide --daily-repo PATH --ref FULL_VERIFIED_AUDIO_COMMIT')
   if (execFileSync('git', ['rev-parse', '--verify', `${commit}^{commit}`], { cwd: repo, encoding: 'utf8' }).trim() !== commit) throw new Error('Upstream audio commit not available')
@@ -118,9 +148,10 @@ async function main() {
   const sources = read('src/data/audio-sources.json') as AudioSources
   const paths = execFileSync('git', ['ls-tree', '-r', '--name-only', commit, 'public/audio/japanese/'], { cwd: repo, encoding: 'utf8' }).trim().split('\n')
     .filter(path => /^public\/audio\/japanese\/\d{4}-\d{2}-\d{2}\/(?:interview-)?manifest\.json$/.test(path))
+  if (bind && !paths.includes('public/audio/japanese/' + targetDate + '/manifest.json'))
+    throw new Error('Missing exact upstream audio manifest')
   const candidates = new Map<string, DailyCandidate[]>()
-  for (const path of paths.sort().reverse()) {
-    const daily = JSON.parse(execFileSync('git', ['show', `${commit}:${path}`], { cwd: repo, encoding: 'utf8' }))
+  for (const [path, daily] of manifestBlobs(repo, commit, paths.sort().reverse())) {
     for (const candidate of dailyCandidates(daily, path, manifest.modelVersion)) {
       const id = audioId(candidate.text), list = candidates.get(id) ?? []
       list.push(candidate); candidates.set(id, list)
@@ -132,17 +163,25 @@ async function main() {
     console.log(JSON.stringify({ needed: needed.length, status: 'planned' }))
     return
   }
-  for (const entry of needed) {
-    let lastError: unknown
-    for (const candidate of candidates.get(entry.id)!) {
-      if (candidate.text !== entry.text) throw new Error(`Audio hash collision: ${entry.id}`)
-      try { verified[entry.id] = await verifyCandidate(candidate, sources.providers.daily); break }
-      catch (error) { lastError = error }
+  const queue = [...needed]
+  async function inspect() {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+      let lastError: unknown
+      for (const candidate of candidates.get(entry.id)!) {
+        if (candidate.text !== entry.text) throw new Error(`Audio hash collision: ${entry.id}`)
+        try { verified[entry.id] = await verifyCandidate(candidate, sources.providers.daily); break }
+        catch (error) { lastError = error }
+      }
+      // Do not publish a partial batch or hide a failed upstream recording.
+      if (!verified[entry.id]) throw lastError
     }
-    // Do not publish a partial batch or hide a failed upstream recording.
-    if (!verified[entry.id]) throw lastError
   }
+  // Parallelize only GETs. Each ID keeps its original candidate order.
+  const done = await Promise.allSettled(Array.from({ length: Math.min(4, queue.length) }, inspect))
+  for (const task of done) if (task.status === 'rejected') throw task.reason
   const result = mergeSharedAudio(catalog, manifest, index, sources, verified, commit, new Date().toISOString())
+  // All-reuse lessons still have a verified source. Ordinary scans remain no-ops.
+  if (bind) result.sources.sharedSource.commit = commit
   for (const [path, value] of [
     ['public/audio/manifest.json', result.manifest], ['src/data/audio-index.json', result.index],
     ['src/data/audio-sources.json', result.sources], ['src/data/audio-pending.json', result.pending],

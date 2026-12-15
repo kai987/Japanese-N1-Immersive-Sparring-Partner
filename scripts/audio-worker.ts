@@ -13,6 +13,7 @@ import { matchingUpload, mergeUploadedRecordings, type VerifiedUpload } from './
 import type { Manifest } from './validate-audio.ts'
 import type { AudioSources } from '../src/lib/audioSources.ts'
 import type { collectAudio } from './collect-audio.ts'
+import { releaseAudioSource } from './lib/combinedAudio.ts'
 import { audioLessonScope, fullLessons, inheritedSuites } from './lib/audioLessonScope.ts'
 import { runAudioValidation } from './lib/audioValidation.ts'
 import { audioSchedule, audioWorkReason, readAudioSchedule, unfinishedAudio } from './audio-worker-schedule.ts'
@@ -164,10 +165,10 @@ async function freePort() {
   if (!port) throw new Error('Unable to allocate isolated browser-test port')
   return port
 }
-async function successfulAudioCommit() {
-  const value = JSON.parse(await run('gh', ['api', 'repos/kai987/japan-it-ai-daily/actions/workflows/sync-r2-audio.yml/runs?branch=main&status=success&per_page=100']))
+async function successfulAudioCommit(expected?: string) {
+  const value = JSON.parse(await run('gh', ['api', 'repos/kai987/japan-it-ai-daily/actions/workflows/sync-r2-audio.yml/runs?branch=main&status=success&per_page=100' + (expected ? '&head_sha=' + expected : '')]))
   const found = value.workflow_runs.find((r: { head_sha: string; head_branch: string; status: string; conclusion: string; path: string; head_repository?: { full_name: string } }) =>
-    /^[a-f0-9]{40}$/.test(r.head_sha) && r.head_branch === 'main' && r.status === 'completed' && r.conclusion === 'success'
+    (!expected || expected === r.head_sha) && /^[a-f0-9]{40}$/.test(r.head_sha) && r.head_branch === 'main' && r.status === 'completed' && r.conclusion === 'success'
     && r.path === '.github/workflows/sync-r2-audio.yml' && r.head_repository?.full_name === 'kai987/japan-it-ai-daily')
   if (!found) throw new Error('waiting_daily_audio: no verified upstream R2 commit')
   return found.head_sha as string
@@ -505,13 +506,19 @@ export async function audioWorker(repair?: AudioRepair) {
       if (!reason) { phase('idle', { jobPending: false }); return }
       claim(reason)
     }
-    const sourceCommit = await successfulAudioCommit()
+    const request = readJson(join(attempt, '.github/n1-sync-request.json')) as { targetDate: string; sourceCommit: string }
+    const combined = !repair && request.targetDate === schedule.date
+      ? releaseAudioSource(await run('git', ['log', '-1', '--format=%B', base], attempt), schedule.date, request)
+      : undefined
+    const sourceCommit = await successfulAudioCommit(combined)
     phase('deduplicating', { sourceAudioCommit: sourceCommit, requiredClips: catalog.entries.length })
     const daily = await ensureDailyCheckout(root, sourceCommit)
-    await run(process.execPath, ['scripts/sync-audio.ts', '--daily-repo', daily, '--ref', sourceCommit], attempt)
+    await run(process.execPath, ['scripts/sync-audio.ts', '--daily-repo', daily, '--ref', sourceCommit,
+      ...(combined ? ['--date', schedule.date, '--bind-request'] : [])], attempt)
     const published = readJson(join(attempt, 'public/audio/manifest.json')) as Manifest
     const sources = readJson(join(attempt, 'src/data/audio-sources.json')) as AudioSources
     const index = readJson(join(attempt, 'src/data/audio-index.json'))
+    if (combined && sources.sharedSource.commit !== combined) throw new Error('Shared audio handoff differs from upstream release')
     if (repair) assertRepairScope(catalog, sources, repair.dates, repair.liveUnitIds)
     const missing = catalog.entries.filter(entry => !sources.clips[entry.id])
     if (missing.length) {
@@ -588,6 +595,18 @@ export async function audioWorker(repair?: AudioRepair) {
       timeoutMs: Math.min(20 * 60_000, repairDeadline - Date.now()),
     })
     phase('validating', { validationDirectory: diagnostics })
+    if (combined) {
+      // Carry the shared-audio import and content gates into the single release.
+      const file = join(attempt, 'src/data/it-study-snapshot.json')
+      const prior = readFileSync(file)
+      const copy = join(diagnostics, 'study-before.json')
+      mkdirSync(diagnostics, { recursive: true, mode: 0o700 })
+      writeFileSync(copy, prior, { flag: 'wx' })
+      await validate('import', 'npm', ['run', 'import:study', '--', copy])
+      if (!prior.equals(readFileSync(file))) throw new Error('Study snapshot import changed in audio-only release')
+      await validate('content', 'npm', ['run', 'validate:content'])
+    }
+    // Requiring current audio coverage includes the pending-snapshot checks.
     await validate('audio', process.execPath, ['scripts/validate-audio.ts'])
     await validate('unit', 'npm', ['test'])
     await validate('build', 'npm', ['run', 'build'])
