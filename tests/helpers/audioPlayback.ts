@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { audioPlaybackUrl } from '../../src/lib/audioSources.ts'
+import { preferredReading } from '../../scripts/lib/jlptReadings.ts'
+import { audioSources, audioPlaybackUrl } from '../../src/lib/audioSources.ts'
 
 type Sample = {
   sequence: number; event: string; source: string; time: number; readyState: number
@@ -33,8 +34,13 @@ export const playbackMarker = (page: Page) => page.evaluate(() => (window as unk
 export const playbackSamplesAfter = (page: Page, after: number) => page.evaluate(sequence =>
   (window as unknown as ObservedWindow).n1TestPlayback.samples.filter(sample => sample.sequence > sequence), after)
 
+export function expectedAudioUrl(id: string) {
+  const choice = preferredReading(audioSources, id)
+  return choice ? 'https://kai-jlpt-readings.kai987.workers.dev/v1/' + choice.sha256 + '.mp3' : audioPlaybackUrl(id)
+}
+
 export async function playbackProof(page: Page, id: string, after: number) {
-  const source = audioPlaybackUrl(id)
+  const source = expectedAudioUrl(id)
   return page.evaluate(({ id, source, after }) => {
     const samples = (window as unknown as ObservedWindow).n1TestPlayback.samples
       .filter(sample => sample.sequence > after && sample.source === source)

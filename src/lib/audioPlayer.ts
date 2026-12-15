@@ -20,7 +20,7 @@ export function stopAudio() {
   notify('idle')
 }
 
-export async function toggleAudio(id: string, url: string) {
+export async function toggleAudio(id: string, url: string, preferred?: string) {
   if (currentId === id && media && (status === 'playing' || status === 'loading')) {
     revision++
     media.pause()
@@ -32,19 +32,31 @@ export async function toggleAudio(id: string, url: string) {
     stopAudio()
     media ??= Object.assign(document.createElement('audio'), { preload: 'none', hidden: true })
     if (!media.isConnected) { media.dataset.studyAudio = ''; media.setAttribute('aria-hidden', 'true'); document.body.append(media) }
-    media.src = url
+    media.src = preferred ?? url
   }
   const player = media!
   currentId = id
   const request = ++revision
   const active = () => request === revision && currentId === id
-  player.onplaying = () => { if (active()) notify('playing') }
+  // Retain the original immutable URL. An expired request cannot interrupt
+  // a new clip, a pause, a navigation, or a fallback that already started.
+  const alternate = preferred && player.src === preferred
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const fail = () => {
+    if (!active()) return
+    clearTimeout(timer)
+    if (!alternate) { notify('error'); return }
+    stopAudio()
+    void toggleAudio(id, url)
+  }
+  if (alternate) timer = setTimeout(fail, 6000)
+  player.onplaying = () => { clearTimeout(timer); if (active()) notify('playing') }
   player.onpause = () => { if (active() && !player.ended && !player.error && status !== 'error') notify('paused') }
   player.onended = () => { if (active()) { player.currentTime = 0; notify('idle') } }
-  player.onerror = () => { if (active() && player.error) notify('error') }
+  player.onerror = () => { if (player.error) fail() }
   notify('loading')
   try { await player.play(); if (active()) notify('playing') }
-  catch { if (active()) notify('error') }
+  catch { fail() }
 }
 
 if (import.meta.hot) import.meta.hot.dispose(() => { stopAudio(); media?.remove(); media = null })

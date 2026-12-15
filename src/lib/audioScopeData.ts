@@ -5,6 +5,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> => !!value &
 export function decodeAudioScope(value: unknown, scope: string): ClientAudioScope {
   if (!isRecord(value) || value.version !== 1 || value.scope !== scope || !isRecord(value.clips)) throw new Error('Unexpected audio metadata')
   for (const [id, clip] of Object.entries(value.clips)) {
+    if (isRecord(clip) && clip.jlpt !== undefined && (clip.provider === 'local' || !isRecord(clip.jlpt)
+      || typeof clip.jlpt.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(clip.jlpt.sha256)
+      || typeof clip.jlpt.duration !== 'number' || !Number.isFinite(clip.jlpt.duration) || clip.jlpt.duration < .18)) {
+      throw new Error('Invalid JLPT reading metadata')
+    }
     if (!/^[a-f0-9]{16}$/.test(id) || !isRecord(clip) || !['daily', 'r2', 'local'].includes(String(clip.provider))
       || typeof clip.path !== 'string' || !clip.path || typeof clip.duration !== 'number' || !Number.isFinite(clip.duration) || clip.duration <= 0) {
       throw new Error('Invalid audio recording metadata')

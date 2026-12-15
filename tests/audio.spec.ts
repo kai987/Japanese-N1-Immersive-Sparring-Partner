@@ -3,7 +3,7 @@ import { audioPlaybackUrl, hostedRecording } from '../src/lib/audioSources'
 import { audioId } from '../src/lib/audioText'
 import { readFileSync } from 'node:fs'
 import { createBrowserLessons } from '../scripts/lib/browserData'
-import { observeAudioPlayback, playbackMarker, playbackProof, playbackSamplesAfter, playRecording, recordedPlayback } from './helpers/audioPlayback.ts'
+import { expectedAudioUrl, observeAudioPlayback, playbackMarker, playbackProof, playbackSamplesAfter, playRecording, recordedPlayback } from './helpers/audioPlayback.ts'
 
 test.beforeEach(async ({ page }) => observeAudioPlayback(page))
 
@@ -62,11 +62,13 @@ test('an audio load failure offers retry and successfully reloads the same recor
   await vocabulary(page).click()
   const id = await firstWord(page).getAttribute('data-audio-id')
   const pattern = audioPlaybackUrl(id!)
+  if (expectedAudioUrl(id!) !== pattern) await page.route(expectedAudioUrl(id!), route => route.abort())
   await page.route(pattern, route => route.fulfill({ status: 503, body: 'Temporary audio failure' }))
   await firstWord(page).click()
   await expect(firstWord(page)).toHaveClass(/error/)
   await expect(page.locator('.audio-play-error')).toContainText('再試行')
   await page.unroute(pattern)
+  if (expectedAudioUrl(id!) !== pattern) await page.unroute(expectedAudioUrl(id!))
   await playRecording(page, firstWord(page))
   await expect(page.locator('.audio-play-error')).toHaveCount(0)
 })
@@ -76,7 +78,7 @@ test('unique compound audio plays from R2 while shared daily vocabulary uses R2'
   const fixture = lessons
     .filter(lesson => recordedDates.has(lesson.date))
     .flatMap(lesson => lesson.vocabulary.map(card => ({ lesson, card, id: audioId(card.reading || card.word) })))
-    .find(({ id }) => hostedRecording(id)?.provider === 'daily')
+    .find(({ id }) => hostedRecording(id)?.provider === 'daily' && expectedAudioUrl(id) === audioPlaybackUrl(id))
   if (!fixture) throw new Error('No recorded vocabulary card has verified shared audio')
   await openRecordedLesson(page, fixture.lesson)
   await vocabulary(page).click()
@@ -102,6 +104,7 @@ test('short real playback remains provable after natural completion without reus
   expect(proof.time).toBeGreaterThan(proof.initialTime)
   expect(proof.activeIds).toContain(id)
   const nextClick = await playbackMarker(page)
+  if (expectedAudioUrl(id) !== audioPlaybackUrl(id)) await page.route(expectedAudioUrl(id), route => route.abort())
   await page.route(audioPlaybackUrl(id), route => route.fulfill({ status: 503, body: 'Unavailable' }))
   // Disable the browser cache for this intentional failure through routing.
   await button.click()
@@ -184,3 +187,23 @@ for (const lesson of recentLessons) {
     await expect.poll(() => player(page).evaluate(element => (element as HTMLAudioElement).error?.code ?? null)).toBe(null)
   })
 }
+
+test('reviewed JLPT readings play first and a missing pack falls back to the original R2 clip', async ({ page }) => {
+  const choice = lessons.filter(l => recordedDates.has(l.date))
+    .flatMap(lesson => lesson.vocabulary.map(card => ({ lesson, id: audioId(card.reading || card.word) })))
+    .find(({ id }) => expectedAudioUrl(id) !== audioPlaybackUrl(id))
+  if (!choice) throw new Error('Expected a reviewed reading')
+  const { lesson, id } = choice
+  await openRecordedLesson(page, lesson)
+  await vocabulary(page).click()
+  const button = page.locator('.vocabulary-heading .audio-play-button[data-audio-id="' + id + '"]').first()
+  await expect(button).toHaveAttribute('data-audio-provider', 'jlpt')
+  const good = await playRecording(page, button)
+  expect(good.source).toBe(expectedAudioUrl(id))
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await page.route(expectedAudioUrl(id), route => route.fulfill({ status: 503, body: 'Missing pack' }))
+  const marker = await playbackMarker(page)
+  await button.click()
+  await expect.poll(async () => (await playbackSamplesAfter(page, marker)).some(s =>
+    s.source === audioPlaybackUrl(id) && s.activeIds.includes(id) && s.time > .04 && !s.paused && s.error === null)).toBe(true)
+})

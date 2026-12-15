@@ -6,6 +6,7 @@ import { validateContent } from '../scripts/validate-content.ts'
 import { validateStudySnapshot, withItStudy, type StudySnapshot } from '../src/lib/itStudy.ts'
 import { reviewFocusByDate as legacyReview } from '../src/data/history-legacy.ts'
 import { clientAudioPlaybackUrl } from '../src/lib/audioClientTypes.ts'
+import { preferredReading } from '../scripts/lib/jlptReadings.ts'
 import { audioPlaybackUrl } from '../src/lib/audioSources.ts'
 
 test('browser lessons preserve every verified field, identity and review while the entry catalog contains only the latest lesson', () => {
@@ -34,7 +35,9 @@ test('compact browser audio retains every existing playback URL/duration and lea
   for (const [id, original] of Object.entries(sources.clips) as [string, { duration: number }][]) {
     assert.equal(index.clips[id].duration, original.duration)
     assert.equal(clientAudioPlaybackUrl(index, id), audioPlaybackUrl(id))
-    assert.deepEqual(Object.keys(index.clips[id]).sort(), ['duration', 'path', 'provider'])
+    const { jlpt, ...fallback } = index.clips[id]
+    assert.deepEqual(jlpt, preferredReading(sources, id))
+    assert.deepEqual(Object.keys(fallback).sort(), ['duration', 'path', 'provider'])
   }
   assert.equal(index.pendingClips, pending.pendingClips)
   for (const [unit, count] of Object.entries(index.pendingByLiveUnit)) {
