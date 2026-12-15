@@ -13,6 +13,7 @@ import { matchingUpload, mergeUploadedRecordings, type VerifiedUpload } from './
 import type { Manifest } from './validate-audio.ts'
 import type { AudioSources } from '../src/lib/audioSources.ts'
 import type { collectAudio } from './collect-audio.ts'
+import { audioLessonScope, fullLessons, inheritedSuites } from './lib/audioLessonScope.ts'
 import { runAudioValidation } from './lib/audioValidation.ts'
 import { audioSchedule, audioWorkReason, readAudioSchedule, unfinishedAudio } from './audio-worker-schedule.ts'
 import { releaseArtifactName, releaseManifestName, verifyPublishedRelease } from './lib/deploymentVerification.mjs'
@@ -590,13 +591,36 @@ export async function audioWorker(repair?: AudioRepair) {
     await validate('audio', process.execPath, ['scripts/validate-audio.ts'])
     await validate('unit', 'npm', ['test'])
     await validate('build', 'npm', ['run', 'build'])
+    // Reuse proven browser checks only on top of the exact
+    // deployed base with no other local changes. CI and repairs stay full.
+    const modified = (await run('git', ['diff', '--name-only', 'HEAD'], attempt)).split('\n')
+    const scopeFile = join(diagnostics, 'lesson-scope.json')
+    let scope = fullLessons('repair or non-audio change')
+    let baseRun: number | undefined
+    if (!repair && !process.env.GITHUB_ACTIONS && modified.length && modified.every(path => metadataPaths.includes(path))
+      && !(await run('git', ['ls-files', '--others', '--exclude-standard'], attempt))) {
+      const url = 'repos/' + githubRepository + '/actions/workflows/deploy-pages.yml/runs?head_sha=' + base + '&branch=main&per_page=100'
+      try {
+        const runs: PagesRun[] = JSON.parse(await run('gh', ['api', url, '--jq', '[.workflow_runs[] | {id, head_sha, status, conclusion}]']))
+        const latest = runs.find(row => row.head_sha === base)
+        if (latest?.status === 'completed' && latest.conclusion === 'success') baseRun = latest.id
+      } catch { checkRunning() }
+      const after = readJson(join(attempt, 'src/data/audio-sources.json')) as AudioSources
+      scope = baseRun && after.sharedSource.commit === sourceCommit
+        ? audioLessonScope(catalog, previousSources, after, schedule.date)
+        : fullLessons('no verified base or upstream mismatch')
+    }
+    scope.inheritedSuites = inheritedSuites(attempt, scope)
+    atomicJson(scopeFile, { ...scope, base, baseRun, sourceCommit })
+    const scopeHash = createHash('sha256').update(readFileSync(scopeFile)).digest('hex')
+    console.log(JSON.stringify({ phase: 'browser_plan', mode: scope.mode, reason: scope.reason, dates: scope.dates, changed: scope.changedIds.length, reused: scope.reusedIds.length }))
     // A single fresh-browser retry covers transient desktop or network load.
     // The retry still runs the same assertions, including real playback.
     const playwright = [process.execPath, join(attempt, 'node_modules/playwright/cli.js'), 'test', '--reporter=line,json,html', '--retries=1']
     // Move only the browser command from Darwin background throttling to
-    // utility QoS and disk I/O. Keep its inherited niceness and two workers.
+    // utility disk I/O, with higher latency and throughput priority for this job only.
     const [browserCommand, ...browserArgs] = process.platform === 'darwin'
-      ? ['/bin/sh', '-c', '/usr/sbin/taskpolicy -B -p "$$" && exec /usr/sbin/taskpolicy -c utility -d utility "$@"', 'playwright', ...playwright]
+      ? ['/bin/sh', '-c', '/usr/sbin/taskpolicy -B -p "$$" && exec /usr/sbin/taskpolicy -t 0 -l 0 -d utility "$@"', 'playwright', ...playwright]
       : playwright
     await runAudioValidation(browserCommand, browserArgs, {
       cwd: attempt, directory: join(diagnostics, 'e2e'), signal: abort.signal,
@@ -604,11 +628,13 @@ export async function audioWorker(repair?: AudioRepair) {
       // Playwright handles SIGINT by closing its own preview process group.
       interruptSignal: 'SIGINT',
       env: {
-        N1_AUDIO_WORKER_E2E: '1',
+        N1_AUDIO_WORKER_E2E: '1', N1_AUDIO_SCOPE_FILE: scopeFile, N1_AUDIO_SCOPE_HASH: scopeHash,
+        N1_INCREMENTAL_LESSONS: scope.mode === 'incremental' ? '1' : '0',
         N1_PREVIEW_PORT: String(await freePort()), N1_TEST_OUTPUT_DIR: join(diagnostics, 'e2e/test-results'),
         PLAYWRIGHT_HTML_REPORT: join(diagnostics, 'e2e/playwright-report'), PLAYWRIGHT_HTML_OPEN: 'never',
         PLAYWRIGHT_JSON_OUTPUT_FILE: join(diagnostics, 'e2e/playwright.json'),
-        ...(repair ? { N1_AUDIO_VERIFY_DATES: repair.dates.join(',') } : {}),
+        ...(repair ? { N1_AUDIO_VERIFY_DATES: repair.dates.join(',') }
+          : scope.mode === 'incremental' ? { N1_AUDIO_VERIFY_DATES: scope.dates.join(',') } : {}),
       },
     })
     await run('git', ['diff', '--check'], attempt)

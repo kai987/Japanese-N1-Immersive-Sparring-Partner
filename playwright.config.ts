@@ -1,19 +1,23 @@
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
+import { verifiedSuites } from './tests/helpers/audioLessonScope.ts'
 const port = Number(process.env.N1_PREVIEW_PORT || 4173)
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid N1_PREVIEW_PORT')
 const previewUrl = `http://127.0.0.1:${port}`
 const hosted = process.env.GITHUB_ACTIONS === 'true'
 const audioWorker = !hosted && process.env.N1_AUDIO_WORKER_E2E === '1'
 export default defineConfig({
+  testIgnore: audioWorker ? verifiedSuites(process.cwd()) : [],
   outputDir: process.env.N1_TEST_OUTPUT_DIR || join(tmpdir(), 'n1-improvements-playwright'),
   testDir: './tests', testMatch: '**/*.spec.ts', fullyParallel: true,
   // The unattended audio worker shares the Mac with other daily tasks. Avoid
   // CPU-count-based fan-out starving short recordings and cumulative UI flows.
   // Hosted daily CI may use up to four CPUs; six Pages shards explicitly use two each.
-  // The local Mac worker remains capped at two regardless of local CI flags.
-  workers: hosted ? Math.max(1, Math.min(4, availableParallelism())) : 2,
+  // On the local worker leave capacity for other applications; repair and
+  // ordinary test sessions keep their usual concurrency.
+  workers: hosted ? Math.max(1, Math.min(4, availableParallelism()))
+    : audioWorker && process.env.N1_INCREMENTAL_LESSONS === '1' ? Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2))) : 2,
   // Background macOS scheduling can delay loading an archived lesson and
   // rendering its route. Allow more time for the same assertions.
   ...(audioWorker ? { timeout: 90_000, expect: { timeout: 15_000 } } : {}),

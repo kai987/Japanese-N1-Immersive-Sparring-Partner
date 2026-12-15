@@ -1,3 +1,4 @@
+import { selectedLessons } from './helpers/audioLessonScope.ts'
 import { test, expect, type Page } from '@playwright/test'
 import { validateContent } from '../scripts/validate-content.ts'
 import { getPracticeQuestions } from '../src/lib/practice.ts'
@@ -254,8 +255,10 @@ const registerCategoryCheck = (historicalLesson: typeof historicalPracticeLesson
 // Playwright shards balance by test count, not execution time. Interleave the
 // long category-navigation cases with the shorter legacy checks so contiguous
 // shards do not collect an entire block of the expensive historical cases.
-// Keep both original test bodies, names and every historical date.
-for (const archivedLesson of archivedPracticeLessons) {
+// The normal suite includes every historical date. In an incremental audio
+// run keep the full neighbor list for the cross-lesson isolation assertions.
+const selected = new Set(selectedLessons(lessons).map(item => item.date))
+for (const archivedLesson of archivedPracticeLessons.filter(item => selected.has(item.date))) {
   registerLegacyCheck(archivedLesson)
   if (historicalPracticeLessons.includes(archivedLesson)) registerCategoryCheck(archivedLesson)
 }

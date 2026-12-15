@@ -1,3 +1,4 @@
+import { selectedLessons } from './helpers/audioLessonScope.ts'
 import { test, expect, type Locator } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { validateContent } from '../scripts/validate-content.ts'
@@ -168,8 +169,9 @@ test('the keyboard opens an archived lesson and submits its reading answer', asy
 // Use the public question link for each saved lesson. The separate keyboard
 // walkthrough exercises the date picker; these batches exercise answer order.
 const answerBatchSize = 2
-const answerBatches = Array.from({ length: Math.ceil(catalog.length / answerBatchSize) }, (_, index) =>
-  catalog.slice(index * answerBatchSize, (index + 1) * answerBatchSize))
+const answerLessons = selectedLessons(catalog)
+const answerBatches = Array.from({ length: Math.ceil(answerLessons.length / answerBatchSize) }, (_, index) =>
+  answerLessons.slice(index * answerBatchSize, (index + 1) * answerBatchSize))
 for (const batch of answerBatches) test(`choosing C for every lesson checks ${batch[0].date} through ${batch.at(-1)!.date}`, async ({ page }) => {
   const datePicker = page.locator('.date-dropdown-trigger')
   const exercise = page.locator('#reading-question')
