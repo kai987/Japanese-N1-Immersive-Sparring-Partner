@@ -1,7 +1,9 @@
 """Read-only preflight of the original and mapped daily object, before the existing sync request."""
 from pathlib import Path
 import json,sys
-from meter import totals,require,digest,packed
+from meter import totals,require,digest,packed,request as make_request
+import prompts
+from lesson import author as lesson_from_ledger
 from lesson import review_grammar,questions,good,arrangement,markdown,blind
 
 def read(root,name):
@@ -18,6 +20,9 @@ def check(root,request=None):
     require(usage['budgetUSD']==state['budgetUSD']=='3' and usage['calls']==state['calls']
             and totals(usage['calls'])==state['summary']==usage['summary'],'Invalid budget ledger')
     stages=['plan-language','immersion-reading']+([] if ctx['light'] else ['grammar-review'])+['blind-check']
+    edited='edit-vocabulary' in state['responses']
+    if edited:
+        stages+=['edit-vocabulary','blind-vocabulary']
     require([r['stage'] for r in usage['calls'] if r['status']=='complete']==stages and
             all(r['status']=='complete' and r['outputHash']==digest(packed(state['responses'][r['stage']]).encode())
                 for r in usage['calls']),'Missing settled API stage')
@@ -40,7 +45,25 @@ def check(root,request=None):
     main=lesson['reading']['question']
     items=blind(groups,lesson['immersion'],main)
     require(digest(packed(items).encode())==review['blindSHA256'] and len(items)==review['blindCount'],'Blind input differs')
-    for n,(answer,q) in enumerate(zip(state['responses']['blind-check']['solutions'],qs+[main],strict=True),1):
+    solutions=state['responses']['blind-check']['solutions']
+    if edited:
+        # Replay exactly the settled inputs. Validate both the rejected and
+        # corrected stages without making any inference calls at handoff.
+        calls=iter(usage['calls'])
+        def replay(stage,src,task):
+            row=next(calls)
+            payload=make_request(stage,prompts.rules,src,task)
+            require(stage==row['stage'] and row['model']==payload['model'] and
+                    row['inputHash']==digest(packed(payload).encode()),'Review input mismatch')
+            return state['responses'][stage]
+        expected=lesson_from_ledger(ctx,replay)
+        require(next(calls,None) is None and expected=={k:draft[k] for k in expected},
+                'Repaired draft differs from reviewed responses')
+        solutions=list(solutions)
+        edits=state['responses']['edit-vocabulary']['edits']
+        for edit,sol in zip(edits,state['responses']['blind-vocabulary']['solutions'],strict=True):
+            solutions[edit['n']-1]=dict(sol,n=edit['n'])
+    for n,(answer,q) in enumerate(zip(solutions,qs+[main],strict=True),1):
         require(answer['n']==n and answer['ambiguous'] is False and answer['answer']==q['answer']
                 and q['optionNotes']==answer['optionNotes'],'Blind answer mismatch')
     if request is not None:

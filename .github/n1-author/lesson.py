@@ -115,6 +115,46 @@ def assign_groups(a,b,ctx,rev):
         group['category']=group['kind'] if i<2 else 'reading'
     return groups
 
+EDIT_VOCABULARY = """An independent solver rejected these vocabulary questions. Edit ONLY their
+Japanese prompts. Keep the given four options in order, the same skill, context, register and
+intended answer. Make the correct option sound fully idiomatic in the completed sentence.
+If necessary use a short description with a blank for a noun, rather than forcing a verb
+ending after a noun. Avoid grammatical giveaways. Plausible alternatives must fail on meaning.
+Do not reveal the answer in the stem or mention review. Return JSON {edits:[{n,prompt}]}
+in the given order using the supplied item numbers. No explanations or other fields."""
+
+def resolve_vocabulary(qs, vocabulary_count, original, solved, ask):
+    """Only once, edit rejected vocabulary stems and solve those new stems blind."""
+    answers=copy.deepcopy(solved['solutions'])
+    require(len(answers)==len(qs)==len(original),'Wrong solution count')
+    rejected=[]
+    for n,(q,sol) in enumerate(zip(qs,answers,strict=True),1):
+        require(sol['n']==n and type(sol['ambiguous']) is bool and
+                type(sol['answer']) is int and 0<=sol['answer']<4,'Malformed blind solution')
+        if sol['ambiguous'] or sol['answer']!=q['answer']:
+            require(n<=vocabulary_count,f'Blind review requires specialist revision at Q{n}')
+            rejected.append(dict(n=n,question=q,concern=sol['explanation']))
+    if not rejected:
+        return answers
+    edits=ask('edit-vocabulary',packed(rejected),EDIT_VOCABULARY)['edits']
+    require(len(edits)==len(rejected),'Wrong edit count')
+    subset=[]
+    for i,(item,edit) in enumerate(zip(rejected,edits,strict=True),1):
+        n=item['n']
+        require(set(edit)=={'n','prompt'} and edit['n']==n and isinstance(edit['prompt'],str)
+                and canon(edit['prompt'])!=canon(qs[n-1]['prompt']),'Missing or invalid vocabulary edit')
+        qs[n-1]['prompt']=edit['prompt']
+        valid_question(qs[n-1])
+        # No key, hints, issue history, or first solution goes to the recheck.
+        subset.append(dict(original[n-1],n=i,prompt=edit['prompt']))
+    fresh=ask('blind-vocabulary',packed(subset),prompts.last)['solutions']
+    require(len(fresh)==len(subset),'Missing blind vocabulary recheck')
+    for i,(item,sol) in enumerate(zip(rejected,fresh,strict=True),1):
+        require(sol['n']==i and type(sol['answer']) is int,'Invalid blind vocabulary numbering')
+        answers[item['n']-1]=dict(sol,n=item['n'])
+    # The same explain() gate still requires unambiguous answers for every item.
+    return answers
+
 def author(ctx,ask):
     date=ctx['date']
     light=ctx['light']
@@ -146,7 +186,9 @@ def author(ctx,ask):
             row["order"]=[question["options"].index(original_options[i]) for i in old_order]
             require(row["order"][2]==question["answer"],"Star position mismatch")
     solve=ask('blind-check',packed(blind_input),prompts.last)
-    explain(q+[main],solve['solutions'])
+    answers=resolve_vocabulary(q+[main],sizes[0],blind_input,solve,ask)
+    blind_input=blind(groups,immersion,main)
+    explain(q+[main],answers)
     for row in rev:
         if row["order"]:
             order='→'.join("①②③④"[index] for index in row["order"])

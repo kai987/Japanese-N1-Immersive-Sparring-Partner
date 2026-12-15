@@ -71,6 +71,30 @@ class Tests(unittest.TestCase):
         s=dict(n=1,answer=1,explanation='理由',optionNotes=['a','b','c','d'],ambiguous=False)
         for change in [dict(ambiguous=True),dict(answer=0),dict(explanation='ゼロ始まりで1→0→2→3')]:
             with self.assertRaises(ValueError):explain([dict(answer=1)],[{**s,**change}])
+    def test_targeted_blind_review(self):
+        from lesson import resolve_vocabulary
+        q=dict(prompt='旧文',options=list('abcd'),answer=2)
+        sol=dict(n=1,answer=2,ambiguous=True,explanation='不自然な文',optionNotes=list('abcd'))
+        items=[dict(n=1,prompt=q['prompt'],options=q['options'])]
+        seen=[]
+        def ask(stage,src,task):
+            seen.append(stage)
+            if stage=='edit-vocabulary':
+                return dict(edits=[dict(n=1,prompt='改めた文')])
+            self.assertEqual(json.loads(src),[dict(items[0],prompt='改めた文')])
+            return dict(solutions=[dict(sol,ambiguous=False)])
+        fixed=resolve_vocabulary([q],1,items,dict(solutions=[sol]),ask)
+        self.assertEqual(seen,['edit-vocabulary','blind-vocabulary'])
+        self.assertEqual(q['prompt'],'改めた文')
+        self.assertTrue(sol['ambiguous'])
+        explain([q],fixed)
+        with self.assertRaises(ValueError):explain([q],[sol])
+        with self.assertRaises(ValueError):
+            resolve_vocabulary([q],0,items,dict(solutions=[sol]),ask)
+        with self.assertRaises(ValueError):
+            resolve_vocabulary([q],1,items,dict(solutions=[sol]),ask)
+        self.assertEqual(resolve_vocabulary([q],1,items,dict(solutions=fixed),None),fixed)
+
     def test_public(self):
         with self.assertRaises(ValueError):public({'bad':'test@example.org'})
     def test_calendar(self):
