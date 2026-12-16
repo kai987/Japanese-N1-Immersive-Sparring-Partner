@@ -380,7 +380,9 @@ def main():
     missing.sort(key=lambda entry: 0 if any(ref.startswith(('compound/', 'live/')) for ref in entry['references']) else 1)
     work = missing[:args.limit] if args.limit is not None else missing
     print(f"Voice verified: {actual['name']} / {voice['style']} ({voice['styleId']}); {len(current)} cached, {len(missing)} missing, {len(work)} queued", flush=True)
+    produced = []
     def on_success(clip):
+        produced.append(clip['duration'])
         current[clip['id']] = clip
     def on_failure(entry, error):
         failures.append({'id': entry['id'], 'text': entry['text'], 'error': str(error)})
@@ -392,9 +394,34 @@ def main():
             print(f"{len(current)}/{len(plan['entries'])} complete; {number}/{len(work)} this run; {elapsed:.1f}s; {len(failures)} failed", flush=True)
     old_handlers = {signum: signal.signal(signum, handle_stop) for signum in (signal.SIGINT, signal.SIGTERM)}
     try:
-        with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 8))) as pool:
-            futures = {pool.submit(synthesize, entry, engines[index % len(engines)]): entry for index, entry in enumerate(work)}
-            consume_generation(futures, interrupted, on_success, on_failure, on_progress)
+        import contextlib
+        from queue import Queue
+        with contextlib.ExitStack() as stack:
+            managed = bool(os.environ.get('AIVIS_SERIAL') != '1' and work and args.work_dir and args.verified_uploads and not args.engine
+                           and not args.limit and os.environ.get('AIVIS_SESSION_FD'))
+            if managed:
+                from speech_pool import engines as local_engines
+                lengths = [len(e['text']) for e in work]
+                engines = stack.enter_context(local_engines('n1', len(work), sum(lengths), max(lengths),
+                                                          int(os.environ['AIVIS_SESSION_FD'])))
+            parallel = managed and len(engines) > 1
+            workers = len(engines) if parallel else max(1, min(args.workers, 8))
+            if parallel:
+                work.sort(key=lambda e: -len(e['text']))
+            available = Queue()
+            for engine in engines:
+                available.put(engine)
+            def render(entry, index):
+                if not parallel:
+                    return synthesize(entry, engines[index % len(engines)])
+                engine = available.get()
+                try:
+                    return synthesize(entry, engine)
+                finally:
+                    available.put(engine)
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {pool.submit(render, entry, index): entry for index, entry in enumerate(work)}
+                consume_generation(futures, interrupted, on_success, on_failure, on_progress)
     finally:
         # In-flight successes have durable per-clip journals even if the batch
         # checkpoint cannot be written; the next invocation recovers them.
@@ -403,6 +430,7 @@ def main():
         finally:
             for signum, handler in old_handlers.items():
                 signal.signal(signum, handler)
+    print('AIVIS_COUNT_JSON='+json.dumps(dict(count=len(produced),seconds=sum(produced))),flush=True)
     if interrupted.is_set():
         print('Stopped; completed recordings are preserved. Run the same command to resume.', flush=True)
         return 130

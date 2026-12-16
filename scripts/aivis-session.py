@@ -159,7 +159,11 @@ def save_proof(state, proof):
 def execute(commands, inherited_fd=None):
     for command in commands:
         # Keep the kernel lock alive in synthesis if its wrapper is interrupted.
-        result = subprocess.run(command, check=False,
+        env = os.environ.copy()
+        env.pop("AIVIS_SESSION_FD", None)
+        if inherited_fd is not None:
+            env["AIVIS_SESSION_FD"] = str(inherited_fd)
+        result = subprocess.run(command, check=False, env=env,
                                 pass_fds=() if inherited_fd is None else (inherited_fd,))
         if result.returncode:
             return result.returncode if result.returncode > 0 else 128 - result.returncode
@@ -178,6 +182,13 @@ def session(commands, state=STATE):
         if sys.platform != "darwin":
             # Preserve existing non-macOS engine setup; AppKit is macOS-only.
             return execute(commands, lock.fileno())
+        meter = None
+        if commands:
+            try:
+                from speech_meter import SessionMeter
+                meter = SessionMeter()
+            except (ImportError, RuntimeError, OSError):
+                pass
         child_finished = False
         try:
             if commands:
@@ -190,6 +201,8 @@ def session(commands, state=STATE):
                 "status": "deferred", "reason": "batch_interrupted_or_startup_failed",
                 "appExited": False, "engineExited": False, "forced": False}
             save_proof(state, proof)
+            if meter:
+                meter.finish()
 
 
 def main():
