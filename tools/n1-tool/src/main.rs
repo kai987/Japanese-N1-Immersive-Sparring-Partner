@@ -215,6 +215,29 @@ fn valid_entry(e: &Entry) -> Result<()> {
     }
     Ok(())
 }
+// Match scripts/jlpt-catalog.mjs, including the pinned shard directory.
+// Dictation uses the same key as reading but a different shard list.
+fn jlpt_path(text: &str, h: &Hosted) -> Result<bool> {
+    let raw = include_bytes!("../../../scripts/jlpt-root.json");
+    ensure!(
+        format!("{:x}", Sha256::digest(raw))
+            == "23ac1547a00ff293df719c32f56947ea118a3d0729c5d7afe0ef1596e15fe4cb",
+        "unrecognized JLPT release"
+    );
+    let dirs: Map<Vec<String>> = serde_json::from_slice(raw)?;
+    for kind in ["reading", "dictation", "sentence"] {
+        let prefix = if kind == "sentence" { kind } else { "reading" };
+        let key = format!("{:x}", Sha256::digest(format!("{prefix}\n{text}")));
+        let list = dirs.get(kind).context("missing JLPT shard directory")?;
+        let index = usize::from_str_radix(&key[..3], 16)? * list.len() / 4096;
+        let shard = list.get(index).context("missing JLPT shard")?;
+        if h.path == format!("v2/{shard}/{key}--{}.mp3", h.sha256) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 fn daily_path(s: &Hosted) -> bool {
     let p: Vec<_> = s.path.split('/').collect();
     if p.len() != 3
@@ -275,8 +298,20 @@ fn validate_sources(m: &Manifest, s: &Sources) -> Result<()> {
             "bad hosted record {id}"
         );
         match h.provider.as_str() {
-            "daily" => {
-                ensure!(daily_path(h), "invalid immutable daily path {id}");
+            "daily" | "jlpt" => {
+                if h.provider == "daily" {
+                    ensure!(daily_path(h), "invalid immutable daily path {id}");
+                } else {
+                    ensure!(
+                        s.providers["jlpt"] == "https://kai-jlpt-readings.kai987.workers.dev/"
+                            && s.model_version == "1.0.0"
+                            && h.sha256 == clip.sha256
+                            && h.bytes == clip.bytes
+                            && h.duration == clip.duration
+                            && jlpt_path(&clip.entry.text, h)?,
+                        "invalid JLPT recording {id}"
+                    );
+                }
                 totals.reused += 1;
                 totals.saved_bytes = totals
                     .saved_bytes

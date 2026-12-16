@@ -51,6 +51,7 @@ const fixtures = {
   }
 }
 function setup() {
+  rmSync(join(root, 'src/data/audio-pending.json'), { force: true })
   for (const [path, doc] of Object.entries(fixtures)) save(path, doc)
 }
 function check(valid, pattern) {
@@ -119,4 +120,37 @@ test('duplicate JSON keys and invalid protected bindings cannot mask corruption'
   const manifestPath = 'public/audio/manifest.json'
   save(manifestPath, {...fixtures[manifestPath], nonLessonSnapshot: {}})
   check(false, /missing protected binding/)
+})
+
+test('JLPT sources require a matching text key, shard, origin, model and file metadata', async () => {
+  const { JLPT, lookupKeys } = await import('../../scripts/jlpt-catalog.mjs')
+  setup()
+  const path = 'src/data/audio-sources.json'
+  const manifest = 'public/audio/manifest.json'
+  save(manifest, { ...fixtures[manifest], modelVersion: '1.0.0' })
+  const doc = structuredClone(fixtures[path])
+  doc.modelVersion = '1.0.0'
+  doc.providers = { jlpt: JLPT }
+  doc.summary = { total: 1, reused: 1, uploads: 0, savedBytes: clip.bytes, uploadBytes: 0 }
+  const hosted = doc.clips[entry.id]
+  hosted.provider = 'jlpt'
+  const url = ({ shard, key }) => 'v2/' + shard + '/' + key + '--' + digest + '.mp3'
+  for (const key of lookupKeys(clip.text)) {
+    hosted.path = url(key)
+    save(path, doc)
+    check(true)
+  }
+  for (const bad of [
+    { path: url(lookupKeys('別の文章')[0]) },
+    { path: hosted.path.replace(/^v2\/[^/]+/, 'v2/' + '0'.repeat(64)) },
+    { sha256: 'a'.repeat(64) }, { bytes: clip.bytes + 1 }, { duration: clip.duration + 0.1 }
+  ]) {
+    save(path, { ...doc, clips: { [entry.id]: { ...hosted, ...bad } } })
+    check(false, /invalid JLPT recording/)
+  }
+  save(path, { ...doc, providers: { jlpt: 'https://example.org/' } })
+  check(false, /invalid JLPT recording/)
+  save(manifest, fixtures[manifest])
+  save(path, { ...doc, modelVersion: fixtures[manifest].modelVersion })
+  check(false, /invalid JLPT recording/)
 })
