@@ -12,8 +12,9 @@
   },
   "engineVersion": "1.3.1",
   "modelVersion": "1.0.0",
-  "generatedAt": "2026-12-15T10:05:04.262Z",
+  "generatedAt": "2026-12-16T01:22:53.621Z",
   "lessonDates": [
+    "2026-12-16",
     "2026-12-15",
     "2026-12-14",
     "2026-12-11",
@@ -121,7 +122,7 @@
     "2026-08-31",
     "2026-08-30"
   ],
-  "expectedClips": 14585,
+  "expectedClips": 14654,
   "complete": true,
   "clips": {
     "000508138c45e52f": {
@@ -1895,7 +1896,8 @@
         "live/2026-10-30/live-2026-10-30-future-time/source/1",
         "live/2026-10-30/live-2026-10-30-future-time/entry/live-2026-10-30-entry-izure",
         "lesson/2026-11-06/vocabulary/2026-11-06-v-675b821fb576/word",
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/word"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5fd847c5/word"
       ],
       "duration": 1.059,
       "bytes": 13524,
@@ -2575,6 +2577,18 @@
       "bytes": 19480,
       "sha256": "cd22bcff1cb29b3495894b9c98c7cc7192a571608c45e99b1ef5c0c557f3643d",
       "rms": 0.141831
+    },
+    "0379f8810a6c75d5": {
+      "id": "0379f8810a6c75d5",
+      "text": "筆者は店員の計算も認めており、他人の経験を価格表示より優先してはいない。",
+      "label": "筆者は店員の計算も認めており、他人の経験を価格表示より優先してはいない。",
+      "references": [
+        "lesson/2026-12-16/option-note/2/0"
+      ],
+      "duration": 6.269,
+      "bytes": 75233,
+      "sha256": "ee3bb40726a349c4ac989fef1f4d036289fd82b1a376163c020f85beec963508",
+      "rms": 0.150026
     },
     "037b6e544bb944a8": {
       "id": "037b6e544bb944a8",
@@ -3948,7 +3962,8 @@
       "text": "並行処理",
       "label": "並行処理",
       "references": [
-        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/collocation/0"
+        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fbf27790/collocation/0"
       ],
       "duration": 1.314,
       "bytes": 16658,
@@ -4596,6 +4611,18 @@
       "bytes": 81547,
       "sha256": "60a2a5995edbe67f0293250aa60c60f10826e0bc24768bd6ed24fc2af66f62d0",
       "rms": 0.1199236
+    },
+    "0619c3d07b7b7fac": {
+      "id": "0619c3d07b7b7fac",
+      "text": "例如,「便利だからといって、長く使えるとは限らない」并未否定便利性。",
+      "label": "例如，「便利だからといって、長く使えるとは限らない」并未否定便利性。",
+      "references": [
+        "lesson/2026-12-16/review/1/detail/1"
+      ],
+      "duration": 6.243,
+      "bytes": 74919,
+      "sha256": "12eb090112f6bde6322e24acb827e7db27dcf4eea4a7e9409196e98fd27decd0",
+      "rms": 0.112808
     },
     "062536239edc154f": {
       "id": "062536239edc154f",
@@ -5379,6 +5406,18 @@
       "bytes": 22301,
       "sha256": "438ec35235b6ed5291f6a8dfe5cac32609c53a78b1fb78b9ff06ec3c8776ffaf",
       "rms": 0.1238403
+    },
+    "0725ba82f5a7c3be": {
+      "id": "0725ba82f5a7c3be",
+      "text": "比較対象と検証対象を明記すると、数字の意味が分かりやすくなります。",
+      "label": "比較対象と検証対象を明記すると、数字の意味が分かりやすくなります。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c6968b83/evidence/0"
+      ],
+      "duration": 5.642,
+      "bytes": 67709,
+      "sha256": "7fef3fae02c90d4c9326e5829ecfbb5f840fb17d868f4f292a3f33dcd069393b",
+      "rms": 0.157224
     },
     "072793b695d4e6ba": {
       "id": "072793b695d4e6ba",
@@ -7947,6 +7986,18 @@
       "sha256": "90c22ccb9cde5bdaca98e4d8194abc4ba562b512e0fa370543e0ec2119940417",
       "rms": 0.1043251
     },
+    "0a2d9566a2ea051a": {
+      "id": "0a2d9566a2ea051a",
+      "text": "関連プロジェクト例: 仮にモバイルアプリの監視を自動化するなら、既存のアラートと新しい判定を並行して動かし、検知時刻、重複、誤検知、修正につながった件数を比較してみましょう。",
+      "label": "関連プロジェクト例: 仮にモバイルアプリの監視を自動化するなら、既存のアラートと新しい判定を並行して動かし、検知時刻、重複、誤検知、修正につながった件数を比較してみましょう。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fbf27790/evidence/0"
+      ],
+      "duration": 14.602,
+      "bytes": 175229,
+      "sha256": "423da8f3a325388da6e52bc381b7a950f54c4a937460becef761b6d7107e6e83",
+      "rms": 0.131851
+    },
     "0a31927452622c90": {
       "id": "0a31927452622c90",
       "text": "もとどおりになる",
@@ -8466,7 +8517,8 @@
       "label": "いずれ確認する",
       "references": [
         "lesson/2026-11-06/vocabulary/2026-11-06-v-675b821fb576/collocation/2",
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/collocation/2"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5fd847c5/collocation/2"
       ],
       "duration": 1.732,
       "bytes": 21674,
@@ -9492,7 +9544,8 @@
         "lesson/2026-12-05/vocabulary/2026-12-05-v-study-37c7465d/collocation/2",
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-37c7465d/collocation/2",
         "lesson/2026-12-01/vocabulary/2026-12-01-v-study-37c7465d/collocation/2",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/collocation/2"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-37c7465d/collocation/2"
       ],
       "duration": 1.674,
       "bytes": 21047,
@@ -10893,7 +10946,8 @@
         "lesson/2026-11-21/grammar/2026-11-21-g-study-289d3930/example/0",
         "lesson/2026-11-24/grammar/2026-11-24-g-study-289d3930/example/0",
         "lesson/2026-11-25/grammar/2026-11-25-g-study-289d3930/example/0",
-        "lesson/2026-12-07/grammar/2026-12-07-g-study-289d3930/example/0"
+        "lesson/2026-12-07/grammar/2026-12-07-g-study-289d3930/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-289d3930/example/0"
       ],
       "duration": 4.376,
       "bytes": 53334,
@@ -11456,7 +11510,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-251d6ef/example/0",
         "lesson/2026-11-09/vocabulary/2026-11-09-v-study-251d6ef/example/0",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-251d6ef/example/0",
-        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/example/0"
+        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-251d6ef/example/0"
       ],
       "duration": 5.119,
       "bytes": 62111,
@@ -12010,7 +12065,8 @@
       "text": "RCE Riskが高い場合は緊急対応を行います。",
       "label": "RCE Riskが高い場合は緊急対応を行います。",
       "references": [
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/example/0"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-39addfe8/example/0"
       ],
       "bytes": 49259,
       "duration": 4.027,
@@ -12425,7 +12481,8 @@
         "lesson/2026-12-05/grammar/2026-12-05-g-study-4b544f6d/pattern",
         "lesson/2026-12-09/grammar/2026-12-09-g-study-4b544f6d/pattern",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-4b544f6d/pattern",
-        "lesson/2026-12-11/grammar/2026-12-11-g-study-4b544f6d/pattern"
+        "lesson/2026-12-11/grammar/2026-12-11-g-study-4b544f6d/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-4b544f6d/pattern"
       ],
       "duration": 1.175,
       "bytes": 14778,
@@ -12437,7 +12494,8 @@
       "text": "利用条件を担保する",
       "label": "利用条件を担保する",
       "references": [
-        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/2"
+        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/collocation/2"
       ],
       "duration": 2.069,
       "bytes": 25749,
@@ -12730,7 +12788,8 @@
       "text": "最も多い",
       "label": "最も多い",
       "references": [
-        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/collocation/0"
+        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c45475ce/collocation/0"
       ],
       "duration": 1.326,
       "bytes": 16658,
@@ -14454,6 +14513,19 @@
       "sha256": "ec9a9fc91a3e81a6778353bd482bddede3c7293ba4a4da65688457ee7f469450",
       "rms": 0.1484065
     },
+    "135c83c73ced275b": {
+      "id": "135c83c73ced275b",
+      "text": "片方は二百グラムで九百円、もう片方は五百グラムで千八百円。",
+      "label": "片方は二百グラムで九百円、もう片方は五百グラムで千八百円。",
+      "references": [
+        "lesson/2026-12-16/immersion/0/1",
+        "lesson/2026-12-16/reading/0/1"
+      ],
+      "duration": 6.06,
+      "bytes": 72725,
+      "sha256": "b7af981f5331fc93417a418f6d5c428a29065064f7d26eacb958ade47af40a3e",
+      "rms": 0.127674
+    },
     "136050678134f6ab": {
       "id": "136050678134f6ab",
       "text": "煩雑さを減らす",
@@ -15137,6 +15209,19 @@
       "sha256": "dcef3f20755e8d43cad87e76a340c984ab40ab1191616734c5e301cf18596778",
       "rms": 0.1120412
     },
+    "1487a4da22b68bfe": {
+      "id": "1487a4da22b68bfe",
+      "text": "二人の言う「お得」が食い違うのは、一方が買った量を、他方が満足して飲める量を勘定に入れているからだ。",
+      "label": "二人の言う「お得」が食い違うのは、一方が買った量を、他方が満足して飲める量を勘定に入れているからだ。",
+      "references": [
+        "lesson/2026-12-16/immersion/2/2",
+        "lesson/2026-12-16/reading/2/2"
+      ],
+      "duration": 7.863,
+      "bytes": 94354,
+      "sha256": "11275937bb0cc6b6f1dda075725041a5b0dbcaf506ff12ebc9f30ba239e45948",
+      "rms": 0.14166
+    },
     "1489cb75094d79c1": {
       "id": "1489cb75094d79c1",
       "text": "常に確認する",
@@ -15436,7 +15521,8 @@
       "text": "別の環境でも使えるよう、標準のファイルを手本にして設定を書きました。",
       "label": "別の環境でも使えるよう、標準のファイルを手本にして設定を書きました。",
       "references": [
-        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/example/0"
+        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-85f4aa07/example/0"
       ],
       "bytes": 67440,
       "duration": 5.56,
@@ -15843,6 +15929,18 @@
       "bytes": 113520,
       "sha256": "89724930b1a5b40bc1aafe2ec13c786ec5916b3ff532fe87a980c4bba48bb2f2",
       "rms": 0.1366419
+    },
+    "1562a994f2e31a20": {
+      "id": "1562a994f2e31a20",
+      "text": "SQL で新規・急増などを判定し、shell で緊急度を 3 段階に分けます。",
+      "label": "SQL で新規・急増などを判定し、shell で緊急度を 3 段階に分けます。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-39addfe8/evidence/0"
+      ],
+      "duration": 6.008,
+      "bytes": 72098,
+      "sha256": "9be48f98d82f17d914d924a1e9fd272e3d1a6877188ddaef56cacab23b54a596",
+      "rms": 0.150048
     },
     "1572a6155f661999": {
       "id": "1572a6155f661999",
@@ -16429,7 +16527,8 @@
       "text": "手本になる",
       "label": "手本になる",
       "references": [
-        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/collocation/1"
+        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-85f4aa07/collocation/1"
       ],
       "duration": 1.384,
       "bytes": 17285,
@@ -18035,7 +18134,8 @@
         "lesson/2026-11-23/vocabulary/2026-11-23-v-study-14e7ce15/collocation/1",
         "lesson/2026-10-28/vocabulary/2026-10-28-v-study-14e7ce15/collocation/1",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-14e7ce15/collocation/1",
-        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/collocation/1"
+        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-14e7ce15/collocation/1"
       ],
       "duration": 1.849,
       "bytes": 22928,
@@ -18743,7 +18843,8 @@
         "lesson/2026-12-05/vocabulary/2026-12-05-v-study-37c7465d/collocation/0",
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-37c7465d/collocation/0",
         "lesson/2026-12-01/vocabulary/2026-12-01-v-study-37c7465d/collocation/0",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/collocation/0"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-37c7465d/collocation/0"
       ],
       "duration": 1.767,
       "bytes": 21987,
@@ -22548,7 +22649,8 @@
       "text": "最も大きい費目だけでなく総Costも確認します。",
       "label": "最も大きい費目だけでなく総Costも確認します。",
       "references": [
-        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/example/0"
+        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c45475ce/example/0"
       ],
       "duration": 4.501,
       "bytes": 54902,
@@ -25136,7 +25238,8 @@
         "lesson/2026-11-21/grammar/2026-11-21-g-study-289d3930/pattern",
         "lesson/2026-11-24/grammar/2026-11-24-g-study-289d3930/pattern",
         "lesson/2026-11-25/grammar/2026-11-25-g-study-289d3930/pattern",
-        "lesson/2026-12-07/grammar/2026-12-07-g-study-289d3930/pattern"
+        "lesson/2026-12-07/grammar/2026-12-07-g-study-289d3930/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-289d3930/pattern"
       ],
       "duration": 1.245,
       "bytes": 15718,
@@ -27964,6 +28067,18 @@
       "sha256": "8bbc0b9b0e289acb35bce2ea806b18db4cb953636ead655aeca834f6e4bfc7a6",
       "rms": 0.158152
     },
+    "25c287d40bec8dc8": {
+      "id": "25c287d40bec8dc8",
+      "text": "削除に失敗する",
+      "label": "削除に失敗する",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-d879a09a/collocation/1"
+      ],
+      "duration": 1.907,
+      "bytes": 22883,
+      "sha256": "d7ee2507952feced8a002b8168ec96ad785c51d5671db9a3c7d0194e80d65dd6",
+      "rms": 0.113363
+    },
     "25c5a0f6fc31fe2a": {
       "id": "25c5a0f6fc31fe2a",
       "text": "入口を見張る",
@@ -28024,6 +28139,18 @@
       "bytes": 45498,
       "sha256": "aa2ac6d15b4890b0886a92bcbd85cd833178ab35b548ceed63045863e225b98b",
       "rms": 0.1222139
+    },
+    "25dccad99f52a6ad": {
+      "id": "25dccad99f52a6ad",
+      "text": "評価を表す語の射程",
+      "label": "評価を表す語の射程",
+      "references": [
+        "lesson/2026-12-16/review/0/title/0"
+      ],
+      "duration": 2.194,
+      "bytes": 26331,
+      "sha256": "fdc14720d4a6dda8c15e03a3cae1a4a3466423d9c42faf1d6c16f14aaae77ca3",
+      "rms": 0.108627
     },
     "25def9e6bef6e69a": {
       "id": "25def9e6bef6e69a",
@@ -28126,7 +28253,8 @@
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-dbb1ae1a/word",
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/word",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/word",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/word"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/word"
       ],
       "duration": 1.046,
       "bytes": 13524,
@@ -28381,6 +28509,19 @@
       "sha256": "88d80c3444a29e4aab837f9bf260c7f0e4720caf68dd70e3c014b813b75ad040",
       "rms": 0.1447651
     },
+    "2665d51e3bcf1772": {
+      "id": "2665d51e3bcf1772",
+      "text": "著者が 7 種目のお手本 20 本から毎回 1 本を抜き、残りで判定したところ、19 本が正解でした。",
+      "label": "著者が 7 種目のお手本 20 本から毎回 1 本を抜き、残りで判定したところ、19 本が正解でした。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-85f4aa07/evidence/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-289d3930/evidence/0"
+      ],
+      "duration": 8.02,
+      "bytes": 96235,
+      "sha256": "9f05884cceb243e41fe605c972a085f9c12c74da614ef8baddde285a7dfa9311",
+      "rms": 0.127829
+    },
     "2669aec8a635485c": {
       "id": "2669aec8a635485c",
       "text": "部品表を調査の起点とし、影響と対策を根拠付きで判断する運用が記事の結論です。",
@@ -28431,6 +28572,18 @@
       "bytes": 40796,
       "sha256": "69bb16252fd3e6ff8f6a0252577fabdbfbc0f2e57904a2902d794c7b0dba5223",
       "rms": 0.1116925
+    },
+    "269b403c2178d8c8": {
+      "id": "269b403c2178d8c8",
+      "text": "部分否定と譲歩の表現",
+      "label": "部分否定と譲歩の表現",
+      "references": [
+        "lesson/2026-12-16/review/1/title/0"
+      ],
+      "duration": 2.508,
+      "bytes": 30093,
+      "sha256": "90323909ea564492bc412997189118cf9c7ffbbef38377be217aaffb0cba3f6f",
+      "rms": 0.127125
     },
     "269bd7a3821a1b7f": {
       "id": "269bd7a3821a1b7f",
@@ -30721,7 +30874,8 @@
         "lesson/2026-10-09/grammar/2026-10-09-g-study-1739e8be/pattern",
         "lesson/2026-10-02/grammar/2026-10-02-g-study-1739e8be/pattern",
         "lesson/2026-10-01/grammar/2026-10-01-g-study-1739e8be/pattern",
-        "lesson/2026-09-28/grammar/2026-09-28-g-study-1739e8be/pattern"
+        "lesson/2026-09-28/grammar/2026-09-28-g-study-1739e8be/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-1739e8be/pattern"
       ],
       "duration": 1.047,
       "bytes": 13524,
@@ -30896,6 +31050,18 @@
       "duration": 1.684,
       "rms": 0.1300862,
       "sha256": "3eac052d6575dbcc89b918c463f4c9033a131a1ce472ac161a9592e0e891c0a9"
+    },
+    "2a898a9e139a3982": {
+      "id": "2a898a9e139a3982",
+      "text": "いずれも複数回の測定の最小値から最大値です。",
+      "label": "いずれも複数回の測定の最小値から最大値です。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5fd847c5/evidence/0"
+      ],
+      "duration": 4.049,
+      "bytes": 48588,
+      "sha256": "77c4668a9d8236fb9a9ab9d6c558f71eadcb97c1589b0ffb4ee9eb8fbbe605dd",
+      "rms": 0.142158
     },
     "2a94a2eca02e2b20": {
       "id": "2a94a2eca02e2b20",
@@ -31419,6 +31585,18 @@
       "sha256": "61363e684c0dc89c434d4c7e4c1467981049f6fde9edd170c858bae96f7f720a",
       "rms": 0.1441187
     },
+    "2b635ad7b764a6ab": {
+      "id": "2b635ad7b764a6ab",
+      "text": "ばんち",
+      "label": "番地",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5c108ce2/word"
+      ],
+      "bytes": 12225,
+      "duration": 1.019,
+      "rms": 0.13652,
+      "sha256": "202a03887b744b3cdcb004966b981ec4f89e27413f6bc47bfc5aaaec84021e15"
+    },
     "2b63efbfdd56dc0b": {
       "id": "2b63efbfdd56dc0b",
       "text": "そのうち",
@@ -31793,7 +31971,8 @@
         "lesson/2026-11-23/vocabulary/2026-11-23-v-study-14e7ce15/collocation/0",
         "lesson/2026-10-28/vocabulary/2026-10-28-v-study-14e7ce15/collocation/0",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-14e7ce15/collocation/0",
-        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/collocation/0"
+        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-14e7ce15/collocation/0"
       ],
       "duration": 1.535,
       "bytes": 19166,
@@ -33521,6 +33700,18 @@
       "sha256": "ce8c6ce6e9700082bcaec788a269387237d46a2e405a41689a0242d2a7761079",
       "rms": 0.1446101
     },
+    "2df575dbfd65271f": {
+      "id": "2df575dbfd65271f",
+      "text": "自宅で使う場合を共通の前提に、満足して飲める量や保存の手間を比較する。",
+      "label": "自宅で使う場合を共通の前提に、満足して飲める量や保存の手間を比較する。",
+      "references": [
+        "lesson/2026-12-16/option-note/1/0"
+      ],
+      "duration": 6.531,
+      "bytes": 78367,
+      "sha256": "c7dc7501d3b1bd131ce61f3cd4f2736a72c8c60485767e56aaeed60725212855",
+      "rms": 0.138646
+    },
     "2dfec7e7acb209bb": {
       "id": "2dfec7e7acb209bb",
       "text": "Postgres Protocol互換を維持しつつ、Router、Shard Replica、Control PlaneでScale-outし、512 ShardのVendor Benchmarkも公開した。",
@@ -33608,7 +33799,8 @@
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-dbb1ae1a/collocation/0",
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/collocation/0",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/collocation/0",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/0"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/0"
       ],
       "duration": 1.604,
       "bytes": 20107,
@@ -34707,6 +34899,18 @@
       "sha256": "95406545e3c049b1c33b84db87e81026ee798eb140b64b97d581e16647f076aa",
       "rms": 0.1538875
     },
+    "300d33adb1ae6399": {
+      "id": "300d33adb1ae6399",
+      "text": "読む価値: センサーを使うシステムで、認識精度を評価するときに装着方法や利用者の違いを考慮するためです。",
+      "label": "読む価値: センサーを使うシステムで、認識精度を評価するときに装着方法や利用者の違いを考慮するためです。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-a8224e15/evidence/0"
+      ],
+      "duration": 9.038,
+      "bytes": 108460,
+      "sha256": "f05207a6868c27d2bae4a1bf380629d77d4e0d633644eebefe618ca4b30dad90",
+      "rms": 0.130452
+    },
     "300e87a237267836": {
       "id": "300e87a237267836",
       "text": "しきいち",
@@ -34782,6 +34986,18 @@
       "bytes": 103803,
       "sha256": "e33cdc772263820069bc9fe4eb52149fc610a4f0a4f1e49db14f376bb4209a61",
       "rms": 0.1214904
+    },
+    "30357dccb7b33d90": {
+      "id": "30357dccb7b33d90",
+      "text": "多数決で分類する",
+      "label": "多数決で分類する",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-f36a4dfe/collocation/0"
+      ],
+      "duration": 2.09,
+      "bytes": 25078,
+      "sha256": "fb628861f22301d6a3a248311f1758001cab98578cd54d287a969752d73e2fdb",
+      "rms": 0.133322
     },
     "303698c77fd5123b": {
       "id": "303698c77fd5123b",
@@ -38173,6 +38389,18 @@
       "sha256": "c68a9edbb5ba20530a6ca1938477119eddf5318d0bc2ac4028fd61ca7c8aab40",
       "rms": 0.1656494
     },
+    "35422881a8e8fa4d": {
+      "id": "35422881a8e8fa4d",
+      "text": "リソースを削除する",
+      "label": "リソースを削除する",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-d879a09a/collocation/0"
+      ],
+      "duration": 1.959,
+      "bytes": 23510,
+      "sha256": "2a9ed9a1dceee3fdeac349324f139a5e2d250ddbe9d033e9a1021c19cc247e09",
+      "rms": 0.114383
+    },
     "3544001ebc497bca": {
       "id": "3544001ebc497bca",
       "text": "日本語の試験に合格できますように。",
@@ -39128,7 +39356,8 @@
       "text": "きんきゅう",
       "label": "緊急",
       "references": [
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/word"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-39addfe8/word"
       ],
       "bytes": 12583,
       "duration": 0.976,
@@ -42222,7 +42451,8 @@
         "lesson/2026-12-05/vocabulary/2026-12-05-v-study-37c7465d/example/0",
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-37c7465d/example/0",
         "lesson/2026-12-01/vocabulary/2026-12-01-v-study-37c7465d/example/0",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/example/0"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-37c7465d/example/0"
       ],
       "bytes": 65560,
       "duration": 5.386,
@@ -42359,7 +42589,8 @@
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-dbb1ae1a/collocation/1",
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/collocation/1",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/collocation/1",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/1"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/1"
       ],
       "duration": 1.558,
       "bytes": 19480,
@@ -42659,6 +42890,19 @@
       "bytes": 51140,
       "sha256": "f2e1d45d861d9a93227196914f1a0dbc41ef50714c21603bd314bc2145f7fef6",
       "rms": 0.1421233
+    },
+    "3c0d281e6cc4191a": {
+      "id": "3c0d281e6cc4191a",
+      "text": "だが、友人の家の冷凍庫は、週末に作り置きしたおかずでいっぱいだという。",
+      "label": "だが、友人の家の冷凍庫は、週末に作り置きしたおかずでいっぱいだという。",
+      "references": [
+        "lesson/2026-12-16/immersion/1/3",
+        "lesson/2026-12-16/reading/1/3"
+      ],
+      "duration": 5.799,
+      "bytes": 69590,
+      "sha256": "8e0704093dc87d68f0209c5375263d2255c2b8ea08b549a8d66b54ce7e8404ea",
+      "rms": 0.160673
     },
     "3c104139f960118d": {
       "id": "3c104139f960118d",
@@ -43507,7 +43751,8 @@
       "text": "たんぽする",
       "label": "担保する",
       "references": [
-        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/word"
+        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/word"
       ],
       "bytes": 14778,
       "duration": 1.173,
@@ -44587,7 +44832,8 @@
       "text": "独立したTaskは複数Agentで並行して進めます。",
       "label": "独立したTaskは複数Agentで並行して進めます。",
       "references": [
-        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/example/0"
+        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fbf27790/example/0"
       ],
       "bytes": 54588,
       "duration": 4.469,
@@ -45654,6 +45900,18 @@
       "bytes": 44244,
       "sha256": "af16018ecbfccd062a69fb0641ab34fb6dca83fb4cc73e3722c5cfa315bd640a",
       "rms": 0.1624032
+    },
+    "40027ca69e045b9a": {
+      "id": "40027ca69e045b9a",
+      "text": "回答要点: 全体は MicroVM が 3642 秒、EC2 が 3246 秒で範囲が重なる。",
+      "label": "回答要点: 全体は MicroVM が 36〜42 秒、EC2 が 32〜46 秒で範囲が重なる。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-37c7465d/evidence/0"
+      ],
+      "duration": 8.934,
+      "bytes": 107207,
+      "sha256": "77d2e601c964cd71de914b07e1d53bb688959af61f3c1893659151d0d45e7eae",
+      "rms": 0.164221
     },
     "400387a6d960f8d2": {
       "id": "400387a6d960f8d2",
@@ -47750,6 +48008,19 @@
       "sha256": "5e8b8699e15f6e8e256e8a84ba7beb38e24b7cd4ffd9d2f195506a579c7e1288",
       "rms": 0.1642141
     },
+    "4272b5d6a8f45172": {
+      "id": "4272b5d6a8f45172",
+      "text": "仮に検証用バケットが残ったら、削除前に中身を確認する。",
+      "label": "仮に検証用バケットが残ったら、削除前に中身を確認する。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-d879a09a/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-14e7ce15/evidence/0"
+      ],
+      "bytes": 60813,
+      "duration": 5.068,
+      "rms": 0.153577,
+      "sha256": "58a77c0a931b6d8704c6ab9c7144e1ddfda4c46601d01b8f7412aa03cb701092"
+    },
     "42789637de3e4a33": {
       "id": "42789637de3e4a33",
       "text": "開発チームの一人は「ここまで提案できるなら、承認操作も任せれば業務をさらに速くできる」と話した。",
@@ -47911,6 +48182,18 @@
       "sha256": "56b0d0dabefe8efab64a8499dbf58de2a771f4bcc7e36fee43fbb403d2036ad0",
       "rms": 0.1246792
     },
+    "42c52afb6ed41acf": {
+      "id": "42c52afb6ed41acf",
+      "text": "商品の割安さを判断するには、自分の利用状況を共通の前提にして、得られる満足と負担を比べる必要がある。",
+      "label": "商品の割安さを判断するには、自分の利用状況を共通の前提にして、得られる満足と負担を比べる必要がある。",
+      "references": [
+        "lesson/2026-12-16/option/1/0"
+      ],
+      "duration": 8.908,
+      "bytes": 106893,
+      "sha256": "f8ec4346322e7bd1e08a2e3599c35d3d7232fc2c5495231048c047795c455d2a",
+      "rms": 0.156661
+    },
     "42d22b6afd6c80f6": {
       "id": "42d22b6afd6c80f6",
       "text": "制御を握る",
@@ -48036,7 +48319,8 @@
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-fff3ce33/collocation/1",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-fff3ce33/collocation/1",
         "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fff3ce33/collocation/1",
-        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/collocation/1"
+        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fff3ce33/collocation/1"
       ],
       "duration": 1.674,
       "bytes": 21047,
@@ -52433,6 +52717,18 @@
       "bytes": 82174,
       "sha256": "249f5e3173b59e938a856c66afcd0d862ce778c54d80f90b0afd8e26335a2dba",
       "rms": 0.1415416
+    },
+    "4894aa6bda84d147": {
+      "id": "4894aa6bda84d147",
+      "text": "装着の向きでも誤判定が起きているので、別の利用者に展開する前に、向きを固定した上で本人のお手本を集め、精度を測り直します。",
+      "label": "装着の向きでも誤判定が起きているので、別の利用者に展開する前に、向きを固定した上で本人のお手本を集め、精度を測り直します。",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-4b544f6d/evidence/0"
+      ],
+      "duration": 10.397,
+      "bytes": 124761,
+      "sha256": "e18466b49b93c189c8d4c60e137a4211e04c6f0e4cb4fff9e54e43580fcfc675",
+      "rms": 0.146327
     },
     "4894e7f0bfbdd13c": {
       "id": "4894e7f0bfbdd13c",
@@ -57417,6 +57713,18 @@
       "sha256": "0cd9eeded58285b00ce42f2c451566cbf58d389d0536473eaa0edccb6c470603",
       "rms": 0.122371
     },
+    "4f83f8152f6ef951": {
+      "id": "4f83f8152f6ef951",
+      "text": "店員は購入した量を、友人は満足して飲める量を基準にしている。",
+      "label": "店員は購入した量を、友人は満足して飲める量を基準にしている。",
+      "references": [
+        "lesson/2026-12-16/explanation/0"
+      ],
+      "duration": 5.538,
+      "bytes": 66456,
+      "sha256": "9fdac65d0d973011218251fe7e020db7b9c92065bb5ef3ff42e406eaab927bbf",
+      "rms": 0.172478
+    },
     "4f840957ce36f1bb": {
       "id": "4f840957ce36f1bb",
       "text": "得る(うる、える)",
@@ -58770,7 +59078,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-251d6ef/collocation/2",
         "lesson/2026-11-09/vocabulary/2026-11-09-v-study-251d6ef/collocation/2",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-251d6ef/collocation/2",
-        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/collocation/2"
+        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-251d6ef/collocation/2"
       ],
       "duration": 1.849,
       "bytes": 22928,
@@ -60098,6 +60407,18 @@
       "rms": 0.1498129,
       "sha256": "ebd3bcfec79e9956c2c91d862739066d3640b4b1b7c07e404da7d43c4001a0e1"
     },
+    "53152109fd76b87d": {
+      "id": "53152109fd76b87d",
+      "text": "へいれつ",
+      "label": "並列",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-621bdeb0/word"
+      ],
+      "bytes": 13166,
+      "duration": 1.097,
+      "rms": 0.148673,
+      "sha256": "ec3e1368ff01846aab8c65ff1b6d11e652ead0eaa8eae7b4d37ce7a4dabd921d"
+    },
     "5315bd8db00e0f19": {
       "id": "5315bd8db00e0f19",
       "text": "かんしょうする",
@@ -60709,7 +61030,8 @@
       "text": "品質を担保する",
       "label": "品質を担保する",
       "references": [
-        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/1"
+        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/collocation/1"
       ],
       "duration": 1.756,
       "bytes": 21987,
@@ -60866,6 +61188,18 @@
       "bytes": 69948,
       "sha256": "ce641cc57be4bae3eb1df2273c42613b5c95b5b6db1acea935ac77ccedca1e2f",
       "rms": 0.1384956
+    },
+    "542f7797672ef2fb": {
+      "id": "542f7797672ef2fb",
+      "text": "保存の手間も含めた一杯の費用を問うており、価格と使い勝手を切り離していない。",
+      "label": "保存の手間も含めた一杯の費用を問うており、価格と使い勝手を切り離していない。",
+      "references": [
+        "lesson/2026-12-16/option-note/3/0"
+      ],
+      "duration": 6.295,
+      "bytes": 75546,
+      "sha256": "c01141461180ecc4a5e99e30c8ae876371dc6f6302d2bebec353667c97d19bd3",
+      "rms": 0.149902
     },
     "543aa3250a243f99": {
       "id": "543aa3250a243f99",
@@ -61873,7 +62207,8 @@
         "lesson/2026-11-23/vocabulary/2026-11-23-v-study-14e7ce15/example/0",
         "lesson/2026-10-28/vocabulary/2026-10-28-v-study-14e7ce15/example/0",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-14e7ce15/example/0",
-        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/example/0"
+        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-14e7ce15/example/0"
       ],
       "duration": 4.538,
       "bytes": 55215,
@@ -62169,6 +62504,19 @@
       "duration": 4.967,
       "rms": 0.1256192,
       "sha256": "e25b0a7bdc73830776870b0e0661ff9a6192f7bd71902958b15cd9319f119d0e"
+    },
+    "55dd440f9965d9fb": {
+      "id": "55dd440f9965d9fb",
+      "text": "豆のために何を出すかまで考えると、話はそう簡単ではない。",
+      "label": "豆のために何を出すかまで考えると、話はそう簡単ではない。",
+      "references": [
+        "lesson/2026-12-16/immersion/1/4",
+        "lesson/2026-12-16/reading/1/4"
+      ],
+      "duration": 5.094,
+      "bytes": 61127,
+      "sha256": "aac7324f71ec24e5a4135132ef1164c2a65a743539992b1d4c0b8def0a402bb0",
+      "rms": 0.147949
     },
     "55dec9e62b97dada": {
       "id": "55dec9e62b97dada",
@@ -62473,7 +62821,8 @@
       "references": [
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-41553a9f/collocation/1",
         "lesson/2026-10-10/vocabulary/2026-10-10-v-study-41553a9f/collocation/1",
-        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/collocation/1"
+        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-41553a9f/collocation/1"
       ],
       "duration": 1.651,
       "bytes": 20734,
@@ -62650,6 +62999,18 @@
       "bytes": 20107,
       "sha256": "22a0e6042f2fee6cbf9f0da9bcdd9d5a1f4f53e44a560fbd3ae7028c4f873315",
       "rms": 0.1842457
+    },
+    "569928967b5d692a": {
+      "id": "569928967b5d692a",
+      "text": "仮に判定器が三つあれば、多数決でラベルを決める。",
+      "label": "仮に判定器が三つあれば、多数決でラベルを決める。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-f36a4dfe/example/0"
+      ],
+      "bytes": 51722,
+      "duration": 4.31,
+      "rms": 0.150253,
+      "sha256": "ac7eecdf483165cda682a4d46467f596c53009aa4b659f88544b7b250719e640"
     },
     "569a8c1cc282e3f8": {
       "id": "569a8c1cc282e3f8",
@@ -63222,6 +63583,18 @@
       "bytes": 79039,
       "sha256": "1a3ab2323e1bed43e183e830fbffbffc004392ffd4a7c217fa781765102f5444",
       "rms": 0.1178776
+    },
+    "5768f8548004ade8": {
+      "id": "5768f8548004ade8",
+      "text": "商品の単価には品質の変化が反映されないため、実際に使った人の経験を価格表示より重視すべきだ。",
+      "label": "商品の単価には品質の変化が反映されないため、実際に使った人の経験を価格表示より重視すべきだ。",
+      "references": [
+        "lesson/2026-12-16/option/2/0"
+      ],
+      "duration": 8.438,
+      "bytes": 101251,
+      "sha256": "ba5cd7196bc3370965b885ddfb6d5cffc8fde901b7c2d2273adad0dbbac8e634",
+      "rms": 0.161648
     },
     "576ca732cff6a92e": {
       "id": "576ca732cff6a92e",
@@ -66453,6 +66826,18 @@
       "sha256": "f327ea6121682cfb9da9b4bd4b6060acff135ca1e18ef229c884c7145fef754b",
       "rms": 0.1449952
     },
+    "5be373ab3466ea1f": {
+      "id": "5be373ab3466ea1f",
+      "text": "バケットとオブジェクトは残りましたが、バケットはスタックの管理から外れているため、同じ v2.yml を再デプロイしても削除は再試行されませんでした。",
+      "label": "バケットとオブジェクトは残りましたが、バケットはスタックの管理から外れているため、同じ v2.yml を再デプロイしても削除は再試行されませんでした。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-251d6ef/evidence/0"
+      ],
+      "duration": 10.684,
+      "bytes": 128209,
+      "sha256": "e4a3d02679d4f54c2390001df68b8c0724c7e1dd861ab176b11ea878dcf70eca",
+      "rms": 0.120885
+    },
     "5bef553ecd81fa8a": {
       "id": "5bef553ecd81fa8a",
       "text": "Agentがすべての社内ルールを知っているという前提で設計してはいけません。",
@@ -66875,6 +67260,18 @@
       "bytes": 23241,
       "sha256": "d1393aede014d02bb8f8b22fffcfc10d560219e9946a8fa6d7a76a0e68da1300",
       "rms": 0.1107277
+    },
+    "5c8e5e80f42e982c": {
+      "id": "5c8e5e80f42e982c",
+      "text": "データの作り手と使い手が、列の型、品質のルール、所有者、PII の分類などを YAML にまとめます。",
+      "label": "データの作り手と使い手が、列の型、品質のルール、所有者、PII の分類などを YAML にまとめます。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fa202bda/evidence/0"
+      ],
+      "duration": 8.464,
+      "bytes": 101564,
+      "sha256": "f1cb1527760e001b344244f191d01db3f4f85ecb3a24bcdeca36c85b3e7d26b6",
+      "rms": 0.14191
     },
     "5c8ed34a3b5ce506": {
       "id": "5c8ed34a3b5ce506",
@@ -68558,7 +68955,8 @@
       "references": [
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-41553a9f/word",
         "lesson/2026-10-10/vocabulary/2026-10-10-v-study-41553a9f/word",
-        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/word"
+        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-41553a9f/word"
       ],
       "bytes": 12270,
       "duration": 0.953,
@@ -69987,6 +70385,18 @@
       "sha256": "360d395016a2036598a039eb6a99bebeb347b5e7b26aed9176388037698ec53b",
       "rms": 0.1426093
     },
+    "60ba6de678b81d32": {
+      "id": "60ba6de678b81d32",
+      "text": "一方で、閉じる際に人が「対応しない」と記録すれば以後は起票せず、「様子見」なら 7 日後に再起票します。",
+      "label": "一方で、閉じる際に人が「対応しない」と記録すれば以後は起票せず、「様子見」なら 7 日後に再起票します。",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-73890ec9/evidence/0"
+      ],
+      "duration": 8.542,
+      "bytes": 102505,
+      "sha256": "c332353ad54a236b5a63916e6333de399d4d8a1d89e8923f2b27051121b66307",
+      "rms": 0.157755
+    },
     "60bdbddd1ecb8c59": {
       "id": "60bdbddd1ecb8c59",
       "text": "支出を切り詰める",
@@ -70312,7 +70722,8 @@
         "lesson/2026-11-23/vocabulary/2026-11-23-v-study-14e7ce15/word",
         "lesson/2026-10-28/vocabulary/2026-10-28-v-study-14e7ce15/word",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-14e7ce15/word",
-        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/word"
+        "lesson/2026-12-07/vocabulary/2026-12-07-v-study-14e7ce15/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-14e7ce15/word"
       ],
       "duration": 1.011,
       "bytes": 12897,
@@ -70505,6 +70916,18 @@
       "sha256": "d5dd978926f8977c3c546a3e06d52599236e138303633a30a502d8eca95bc80a",
       "rms": 0.1372846
     },
+    "6173c736efa86812": {
+      "id": "6173c736efa86812",
+      "text": "どちらの場合も、再発すれば同じ issue を開き直します。",
+      "label": "どちらの場合も、再発すれば同じ issue を開き直します。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c04f8c2e/evidence/0"
+      ],
+      "duration": 4.519,
+      "bytes": 54230,
+      "sha256": "1fe15c3fa21d55c26b9d8219bae868866a91ecd1a11856f13fa31fcf4791db08",
+      "rms": 0.136735
+    },
     "617712ac68f6f0b8": {
       "id": "617712ac68f6f0b8",
       "text": "短命Token",
@@ -70547,7 +70970,8 @@
       "text": "安全性を担保する",
       "label": "安全性を担保する",
       "references": [
-        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/0"
+        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/collocation/0"
       ],
       "duration": 1.976,
       "bytes": 24495,
@@ -70669,7 +71093,8 @@
       "references": [
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-a8224e15/word",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-a8224e15/word",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/word"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-a8224e15/word"
       ],
       "bytes": 14778,
       "duration": 1.173,
@@ -73012,7 +73437,8 @@
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-fff3ce33/collocation/2",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-fff3ce33/collocation/2",
         "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fff3ce33/collocation/2",
-        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/collocation/2"
+        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fff3ce33/collocation/2"
       ],
       "duration": 1.941,
       "bytes": 24182,
@@ -73610,7 +74036,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-251d6ef/collocation/0",
         "lesson/2026-11-09/vocabulary/2026-11-09-v-study-251d6ef/collocation/0",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-251d6ef/collocation/0",
-        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/collocation/0"
+        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-251d6ef/collocation/0"
       ],
       "duration": 1.581,
       "bytes": 19793,
@@ -74309,6 +74736,18 @@
       "sha256": "3d50f76a3c320c1708a73bc3a9d05c89dbe9fadaded62513dfe5c45fa1770275",
       "rms": 0.1491618
     },
+    "66c1b6ad87446fa1": {
+      "id": "66c1b6ad87446fa1",
+      "text": "仮に二つの接点を並列につなげば、片方が通ればよい。",
+      "label": "仮に二つの接点を並列につなげば、片方が通ればよい。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-621bdeb0/example/0"
+      ],
+      "bytes": 57051,
+      "duration": 4.754,
+      "rms": 0.135675,
+      "sha256": "2337abe7a7f5837642b2eca9d3b883ed45a28809b949344fc79896a9a516ae07"
+    },
     "66c74b331bf6560f": {
       "id": "66c74b331bf6560f",
       "text": "その話でからかうのは、もう勘弁してください。",
@@ -74509,6 +74948,19 @@
       "bytes": 22301,
       "sha256": "4d650b0c4635dccc92d325a88ce16df32c22ce43048e687e1b26e3be355a80d8",
       "rms": 0.0851188
+    },
+    "67058888872b6154": {
+      "id": "67058888872b6154",
+      "text": "隣で品出しをしていた店員は、百グラム当たりの値段を指して、大袋を勧めてくれた。",
+      "label": "隣で品出しをしていた店員は、百グラム当たりの値段を指して、大袋を勧めてくれた。",
+      "references": [
+        "lesson/2026-12-16/immersion/0/3",
+        "lesson/2026-12-16/reading/0/3"
+      ],
+      "duration": 6.661,
+      "bytes": 79935,
+      "sha256": "7d01846b44ef8d3a4162b85133fb4310733b7b38bc1c5e89484c11336f596d77",
+      "rms": 0.13455
     },
     "670bcaba2375712e": {
       "id": "670bcaba2375712e",
@@ -74827,7 +75279,8 @@
       "label": "いずれ必要になる",
       "references": [
         "lesson/2026-11-06/vocabulary/2026-11-06-v-675b821fb576/collocation/1",
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/collocation/1"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5fd847c5/collocation/1"
       ],
       "duration": 1.825,
       "bytes": 22614,
@@ -75561,7 +76014,8 @@
         "lesson/2026-12-02/grammar/2026-12-02-g-study-73890ec9/pattern",
         "lesson/2026-12-09/grammar/2026-12-09-g-study-73890ec9/pattern",
         "lesson/2026-12-14/grammar/2026-12-14-g-study-73890ec9/pattern",
-        "lesson/2026-12-15/grammar/2026-12-15-g-study-73890ec9/pattern"
+        "lesson/2026-12-15/grammar/2026-12-15-g-study-73890ec9/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-73890ec9/pattern"
       ],
       "duration": 1.222,
       "bytes": 15405,
@@ -79592,7 +80046,8 @@
       "text": "へいこう",
       "label": "並行",
       "references": [
-        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/word"
+        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fbf27790/word"
       ],
       "bytes": 12897,
       "duration": 1.011,
@@ -80085,6 +80540,18 @@
       "bytes": 23241,
       "sha256": "558658cc9a9cf2a4572545ae4419a4c9f886abf4ad26ed3f218b262afce0ab18",
       "rms": 0.1548121
+    },
+    "6dd3a955df656981": {
+      "id": "6dd3a955df656981",
+      "text": "接点を並列につなぐ",
+      "label": "接点を並列につなぐ",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-621bdeb0/collocation/0"
+      ],
+      "duration": 2.273,
+      "bytes": 27272,
+      "sha256": "e304dc786205674e48defde53e1263cebb3813a2d96154d64167d3c221c23dda",
+      "rms": 0.13551
     },
     "6dd3cc520ca30ac6": {
       "id": "6dd3cc520ca30ac6",
@@ -82040,7 +82507,8 @@
         "lesson/2026-10-09/grammar/2026-10-09-g-study-1739e8be/example/0",
         "lesson/2026-10-02/grammar/2026-10-02-g-study-1739e8be/example/0",
         "lesson/2026-10-01/grammar/2026-10-01-g-study-1739e8be/example/0",
-        "lesson/2026-09-28/grammar/2026-09-28-g-study-1739e8be/example/0"
+        "lesson/2026-09-28/grammar/2026-09-28-g-study-1739e8be/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-1739e8be/example/0"
       ],
       "duration": 6.245,
       "bytes": 75904,
@@ -82956,7 +83424,8 @@
       "text": "並行Session",
       "label": "並行Session",
       "references": [
-        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/collocation/1"
+        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fbf27790/collocation/1"
       ],
       "duration": 1.384,
       "bytes": 17285,
@@ -83435,6 +83904,19 @@
       "bytes": 14778,
       "sha256": "c6c3ce93c389e8c0469c387655bcc9bf217eb50c8e92715fec9599be870ed3cc",
       "rms": 0.1873373
+    },
+    "71dd0a456a90b669": {
+      "id": "71dd0a456a90b669",
+      "text": "大袋の棚には、赤い字で「毎日の一杯をもっとお得に」とある。",
+      "label": "大袋の棚には、赤い字で「毎日の一杯をもっとお得に」とある。",
+      "references": [
+        "lesson/2026-12-16/immersion/0/2",
+        "lesson/2026-12-16/reading/0/2"
+      ],
+      "duration": 5.355,
+      "bytes": 64261,
+      "sha256": "4c18c90e02f31f9be9be8e3999030f8b19378bd7d46a01359d1a64c11c8c1910",
+      "rms": 0.153622
     },
     "71e1a52e0957968a": {
       "id": "71e1a52e0957968a",
@@ -84319,7 +84801,8 @@
       "text": "複数Providerを利用しても、同じSecurity Policyが適用されることを担保します。",
       "label": "複数Providerを利用しても、同じSecurity Policyが適用されることを担保します。",
       "references": [
-        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/example/0"
+        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/example/0"
       ],
       "bytes": 74337,
       "duration": 6.129,
@@ -87047,7 +87530,8 @@
       "label": "記す",
       "references": [
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-c6968b83/word",
-        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/word"
+        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c6968b83/word"
       ],
       "bytes": 12583,
       "duration": 0.987,
@@ -88349,7 +88833,8 @@
       "text": "もっとも",
       "label": "最も",
       "references": [
-        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/word"
+        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c45475ce/word"
       ],
       "duration": 1.08,
       "bytes": 13837,
@@ -90978,6 +91463,19 @@
       "sha256": "b1d870c51d81bf5c49d56b3edb10165d9e2770c562dcdfdc6576d4c72727d5bf",
       "rms": 0.1269618
     },
+    "7bdda5f0d41042fc": {
+      "id": "7bdda5f0d41042fc",
+      "text": "それなら小分けにして冷凍すればいい、と私は言いかけた。",
+      "label": "それなら小分けにして冷凍すればいい、と私は言いかけた。",
+      "references": [
+        "lesson/2026-12-16/immersion/1/2",
+        "lesson/2026-12-16/reading/1/2"
+      ],
+      "duration": 4.441,
+      "bytes": 53290,
+      "sha256": "ce409a0e4975710981294c1b2a4188be556cf54a9deafda95856b6267e0869da",
+      "rms": 0.157724
+    },
     "7be661760f557ba2": {
       "id": "7be661760f557ba2",
       "text": "Agentを便利なAssistantとしてだけではなく、一つの実行主体として扱う必要がある。",
@@ -92101,6 +92599,19 @@
       "bytes": 78412,
       "sha256": "869543b9f75bb45927249c478981e99cb814e5e1f592e3093249fefd229eeed4",
       "rms": 0.1427323
+    },
+    "7d6bd97525accaf9": {
+      "id": "7d6bd97525accaf9",
+      "text": "うちでは、最後の百グラムを飲むころには香りが抜けて、結局、新しいのを開けちゃうんだ」。",
+      "label": "うちでは、最後の百グラムを飲むころには香りが抜けて、結局、新しいのを開けちゃうんだ」。",
+      "references": [
+        "lesson/2026-12-16/immersion/1/1",
+        "lesson/2026-12-16/reading/1/1"
+      ],
+      "duration": 6.844,
+      "bytes": 82129,
+      "sha256": "1676415c1b213976c9dc6970f618d9d5e903f9ebc4dd2a8557054c9bb4006893",
+      "rms": 0.135252
     },
     "7d76fb4b54a3620f": {
       "id": "7d76fb4b54a3620f",
@@ -93492,6 +94003,18 @@
       "bytes": 18853,
       "sha256": "782e275a5750596e03fa21e3a810733262bbdf1b02ee303dfa760a41610a6ec9",
       "rms": 0.130665
+    },
+    "7f454b8934332d15": {
+      "id": "7f454b8934332d15",
+      "text": "冷凍庫の例は保存上の制約を示すもので、設備費の公平な配分を論じていない。",
+      "label": "冷凍庫の例は保存上の制約を示すもので、設備費の公平な配分を論じていない。",
+      "references": [
+        "lesson/2026-12-16/option-note/0/0"
+      ],
+      "duration": 6.766,
+      "bytes": 81189,
+      "sha256": "0a5e01d468b198605b3505cff06759e9b91a0aefd13e58c7d03c0cd690d8fbc9",
+      "rms": 0.170496
     },
     "7f49c8ed61f3e3f9": {
       "id": "7f49c8ed61f3e3f9",
@@ -95473,7 +95996,8 @@
       "text": "てほん",
       "label": "手本",
       "references": [
-        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/word"
+        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-85f4aa07/word"
       ],
       "bytes": 12270,
       "duration": 0.941,
@@ -96122,7 +96646,8 @@
         "lesson/2026-12-05/vocabulary/2026-12-05-v-study-37c7465d/word",
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-37c7465d/word",
         "lesson/2026-12-01/vocabulary/2026-12-01-v-study-37c7465d/word",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/word"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-37c7465d/word"
       ],
       "bytes": 14464,
       "duration": 1.127,
@@ -98962,7 +99487,8 @@
         "lesson/2026-10-25/grammar/2026-10-25-g-study-63dd898c/pattern",
         "lesson/2026-12-10/grammar/2026-12-10-g-study-63dd898c/pattern",
         "lesson/2026-12-11/grammar/2026-12-11-g-study-63dd898c/pattern",
-        "lesson/2026-12-15/grammar/2026-12-15-g-study-63dd898c/pattern"
+        "lesson/2026-12-15/grammar/2026-12-15-g-study-63dd898c/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-63dd898c/pattern"
       ],
       "duration": 1.279,
       "bytes": 16031,
@@ -99020,6 +99546,18 @@
       "bytes": 52707,
       "sha256": "501ca6d9907c1003c2b6aef22a586b2c390362a41dc1185d1e691bf8247b5f08",
       "rms": 0.1377518
+    },
+    "869c748a217da6e6": {
+      "id": "869c748a217da6e6",
+      "text": "仮に配線を変えたら、入力の番地を確認する。",
+      "label": "仮に配線を変えたら、入力の番地を確認する。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5c108ce2/example/0"
+      ],
+      "bytes": 49215,
+      "duration": 4.101,
+      "rms": 0.16455,
+      "sha256": "456c0cae25a9b4bb162c4149c9ee3731f08ccd0722759887b348f07f6f6dc8cf"
     },
     "86a00bdffa93d573": {
       "id": "86a00bdffa93d573",
@@ -99803,7 +100341,8 @@
       "references": [
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-41553a9f/collocation/2",
         "lesson/2026-10-10/vocabulary/2026-10-10-v-study-41553a9f/collocation/2",
-        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/collocation/2"
+        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-41553a9f/collocation/2"
       ],
       "duration": 1.837,
       "bytes": 22928,
@@ -102601,6 +103140,19 @@
       "sha256": "89211ca3bcca7e75c26769d8fc139c0b862e4743bfe8e7d2d602ecfdddef49fe",
       "rms": 0.1442661
     },
+    "8b8a0450d734423c": {
+      "id": "8b8a0450d734423c",
+      "text": "土曜の朝、駅前のスーパーで、私は二袋のコーヒー豆を手に立ち尽くした。",
+      "label": "土曜の朝、駅前のスーパーで、私は二袋のコーヒー豆を手に立ち尽くした。",
+      "references": [
+        "lesson/2026-12-16/immersion/0/0",
+        "lesson/2026-12-16/reading/0/0"
+      ],
+      "duration": 6.348,
+      "bytes": 76173,
+      "sha256": "3993a2dc32d4f7058602e6ee3369744cedfe17b4ad7645386cde3762e9118def",
+      "rms": 0.13482
+    },
     "8b9adccc305ce088": {
       "id": "8b9adccc305ce088",
       "text": "主要スタックは事前に配置されていた二時間のワークショップで、実運用の処理性能や費用は分かりません。",
@@ -104625,7 +105177,8 @@
         "lesson/2026-12-05/grammar/2026-12-05-g-study-2c43f688/example/0",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-2c43f688/example/0",
         "lesson/2026-12-11/grammar/2026-12-11-g-study-2c43f688/example/0",
-        "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/example/0"
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-2c43f688/example/0"
       ],
       "duration": 4.19,
       "bytes": 51140,
@@ -104880,7 +105433,8 @@
       "label": "資料に記す",
       "references": [
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-c6968b83/collocation/2",
-        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/collocation/2"
+        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c6968b83/collocation/2"
       ],
       "duration": 1.535,
       "bytes": 19166,
@@ -105210,7 +105764,8 @@
         "lesson/2026-12-05/vocabulary/2026-12-05-v-study-37c7465d/collocation/1",
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-37c7465d/collocation/1",
         "lesson/2026-12-01/vocabulary/2026-12-01-v-study-37c7465d/collocation/1",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/collocation/1"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-37c7465d/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-37c7465d/collocation/1"
       ],
       "duration": 1.732,
       "bytes": 21674,
@@ -107385,7 +107940,8 @@
         "lesson/2026-11-28/grammar/2026-11-28-g-study-450e451b/example/0",
         "lesson/2026-12-05/grammar/2026-12-05-g-study-450e451b/example/0",
         "lesson/2026-10-31/grammar/2026-10-31-g-study-450e451b/example/0",
-        "lesson/2026-10-04/grammar/2026-10-04-g-study-450e451b/example/0"
+        "lesson/2026-10-04/grammar/2026-10-04-g-study-450e451b/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-450e451b/example/0"
       ],
       "bytes": 59604,
       "duration": 4.91,
@@ -108752,6 +109308,18 @@
       "bytes": 66187,
       "sha256": "ae8014c9db582cd08fca5b2a6d8e371649f1fd025c7c405255d23185c52ac6bf",
       "rms": 0.1180911
+    },
+    "9435401d831480a1": {
+      "id": "9435401d831480a1",
+      "text": "切り替える前に、privilegedMode を有効にできるか確認し、自社の処理全体を測ります。",
+      "label": "切り替える前に、privilegedMode を有効にできるか確認し、自社の処理全体を測ります。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fff3ce33/evidence/0"
+      ],
+      "duration": 6.896,
+      "bytes": 82756,
+      "sha256": "bfd0893de8de0c69f7f6e86ba34804e57913177d13454c414e6af571f6b83abf",
+      "rms": 0.152675
     },
     "943ec9890f14c9b5": {
       "id": "943ec9890f14c9b5",
@@ -110387,7 +110955,8 @@
       "text": "さいはつ",
       "label": "再発",
       "references": [
-        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/word"
+        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c04f8c2e/word"
       ],
       "bytes": 15091,
       "duration": 1.185,
@@ -112272,6 +112841,18 @@
       "sha256": "eff1d9000b7ed07b0271ee39003fac1f2972f4872e0c48d49599c75bdd427e52",
       "rms": 0.1735518
     },
+    "992f74b85193273c": {
+      "id": "992f74b85193273c",
+      "text": "関連プロジェクト例: 仮に検証用スタックの更新を CI に組み込むなら、終了コードに加えて StackStatusReason とスタックイベントを確認し、削除に失敗したリソースを担当者へ通知する処理を設計してみましょう。",
+      "label": "関連プロジェクト例: 仮に検証用スタックの更新を CI に組み込むなら、終了コードに加えて StackStatusReason とスタックイベントを確認し、削除に失敗したリソースを担当者へ通知する処理を設計してみましょう。",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-2c43f688/evidence/0"
+      ],
+      "duration": 15.621,
+      "bytes": 187455,
+      "sha256": "a0d875aaee3567e01e385580aa249eda66d3247e7d52264e71c7734920c42e98",
+      "rms": 0.155216
+    },
     "993676dcdc9a04b8": {
       "id": "993676dcdc9a04b8",
       "text": "AI編排と責任範囲",
@@ -112369,6 +112950,18 @@
       "bytes": 40482,
       "sha256": "b3b89926386772913e5677e20722d47c99d487a0d68c30a1417ac98b9e3e2d62",
       "rms": 0.1152269
+    },
+    "9962ce7973aeb4b5": {
+      "id": "9962ce7973aeb4b5",
+      "text": "番地の割り当てを確認する",
+      "label": "番地の割り当てを確認する",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5c108ce2/collocation/1"
+      ],
+      "duration": 2.403,
+      "bytes": 28839,
+      "sha256": "497c204fb7c22195da75fbb9d4bb31e409a2f7cea2d4e166f3fd505c74b1c004",
+      "rms": 0.117392
     },
     "9965ea0be5fe202f": {
       "id": "9965ea0be5fe202f",
@@ -112626,7 +113219,8 @@
       "text": "この文章で筆者が最も言いたいことは何か。",
       "label": "この文章で筆者が最も言いたいことは何か。",
       "references": [
-        "lesson/2026-10-23/question/0"
+        "lesson/2026-10-23/question/0",
+        "lesson/2026-12-16/question/0"
       ],
       "duration": 3.799,
       "bytes": 46438,
@@ -113230,7 +113824,8 @@
       "references": [
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-a8224e15/example/0",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-a8224e15/example/0",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/example/0"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-a8224e15/example/0"
       ],
       "bytes": 63052,
       "duration": 5.177,
@@ -113642,6 +114237,19 @@
       "sha256": "fde4b34c2af39a0c2b06affd020348f7e2df60bf206e3607137d5090e7e3f975",
       "rms": 0.1567959
     },
+    "9b452f77b8958d5b": {
+      "id": "9b452f77b8958d5b",
+      "text": "棚の前で私が知りたかったのは、そこだった。",
+      "label": "棚の前で私が知りたかったのは、そこだった。",
+      "references": [
+        "lesson/2026-12-16/immersion/2/4",
+        "lesson/2026-12-16/reading/2/4"
+      ],
+      "duration": 3.736,
+      "bytes": 44826,
+      "sha256": "cc09a61e1977a26f34baacf6b5828ab3a681f0d8f964fdc7abc8a133553f1c2b",
+      "rms": 0.136296
+    },
     "9b497bae07d81212": {
       "id": "9b497bae07d81212",
       "text": "逐一報告する",
@@ -113659,7 +114267,8 @@
       "text": "整合性を担保する",
       "label": "整合性を担保する",
       "references": [
-        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/3"
+        "lesson/2026-11-27/vocabulary/2026-11-27-v-study-5f69f4a2/collocation/3",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/collocation/3"
       ],
       "duration": 1.953,
       "bytes": 24182,
@@ -116140,7 +116749,8 @@
       "text": "手本にする",
       "label": "手本にする",
       "references": [
-        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/collocation/0"
+        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-85f4aa07/collocation/0"
       ],
       "duration": 1.373,
       "bytes": 17285,
@@ -116833,7 +117443,8 @@
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-dbb1ae1a/collocation/2",
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/collocation/2",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/collocation/2",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/2"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/2"
       ],
       "duration": 1.697,
       "bytes": 21047,
@@ -117779,7 +118390,8 @@
       "label": "いずれ移行する",
       "references": [
         "lesson/2026-11-06/vocabulary/2026-11-06-v-675b821fb576/collocation/0",
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/collocation/0"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5fd847c5/collocation/0"
       ],
       "duration": 1.547,
       "bytes": 19480,
@@ -118395,7 +119007,8 @@
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-dbb1ae1a/example/0",
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/example/0",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/example/0",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/example/0"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/example/0"
       ],
       "duration": 4.608,
       "bytes": 56156,
@@ -120526,7 +121139,8 @@
         "lesson/2026-11-28/grammar/2026-11-28-g-study-450e451b/pattern",
         "lesson/2026-12-05/grammar/2026-12-05-g-study-450e451b/pattern",
         "lesson/2026-10-31/grammar/2026-10-31-g-study-450e451b/pattern",
-        "lesson/2026-10-04/grammar/2026-10-04-g-study-450e451b/pattern"
+        "lesson/2026-10-04/grammar/2026-10-04-g-study-450e451b/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-450e451b/pattern"
       ],
       "duration": 1.396,
       "bytes": 17599,
@@ -123148,7 +123762,8 @@
         "lesson/2026-12-05/grammar/2026-12-05-g-study-2c43f688/pattern",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-2c43f688/pattern",
         "lesson/2026-12-11/grammar/2026-12-11-g-study-2c43f688/pattern",
-        "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/pattern"
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-2c43f688/pattern"
       ],
       "duration": 1.349,
       "bytes": 16972,
@@ -123186,7 +123801,8 @@
         "lesson/2026-12-05/grammar/2026-12-05-g-study-4b544f6d/example/0",
         "lesson/2026-12-09/grammar/2026-12-09-g-study-4b544f6d/example/0",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-4b544f6d/example/0",
-        "lesson/2026-12-11/grammar/2026-12-11-g-study-4b544f6d/example/0"
+        "lesson/2026-12-11/grammar/2026-12-11-g-study-4b544f6d/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-4b544f6d/example/0"
       ],
       "duration": 4.492,
       "bytes": 54588,
@@ -125437,6 +126053,18 @@
       "sha256": "f6d33dd4ec3b5cd578ce104be6e2eb115eb279e5f169f7a6f1c7171804be5568",
       "rms": 0.1164272
     },
+    "aab4a10371dfacff": {
+      "id": "aab4a10371dfacff",
+      "text": "運動認識で 20 本中 19 本が正解だったことから、別の利用者でも同じ精度になると言えないのはなぜですか?",
+      "label": "> 運動認識で 20 本中 19 本が正解だったことから、別の利用者でも同じ精度になると言えないのはなぜですか?",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-665c2e94/evidence/0"
+      ],
+      "bytes": 101564,
+      "duration": 8.464,
+      "rms": 0.147203,
+      "sha256": "66960af9afa92f0263f66ed506f52be3c8ee0861386ec362adcde66ebcec1819"
+    },
     "aabbf811d00794cd": {
       "id": "aabbf811d00794cd",
       "text": "4 資料を目まぐるしく静かに読んだ。",
@@ -126411,7 +127039,8 @@
       "label": "判断を変えた場合は、その理由を作業記録に記します。",
       "references": [
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-c6968b83/example/0",
-        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/example/0"
+        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c6968b83/example/0"
       ],
       "bytes": 54902,
       "duration": 4.516,
@@ -128495,6 +129124,18 @@
       "sha256": "a6f813c4873d666d8f5e14e490187db2708e8580146a604a5994421a61061fbc",
       "rms": 0.1638405
     },
+    "af5f487c4bdb7430": {
+      "id": "af5f487c4bdb7430",
+      "text": "筆者はどちらかの基準を一律に採用するのではなく、自宅でそれぞれの袋を使う場合を想定し、保存の手間も含めて一杯当たりの負担を比べようとしている。",
+      "label": "筆者はどちらかの基準を一律に採用するのではなく、自宅でそれぞれの袋を使う場合を想定し、保存の手間も含めて一杯当たりの負担を比べようとしている。",
+      "references": [
+        "lesson/2026-12-16/explanation/1"
+      ],
+      "duration": 11.729,
+      "bytes": 140748,
+      "sha256": "7fad2c5a8eab6960e39fdc906a292622524c0f82ad706b8f9facb388f601ad14",
+      "rms": 0.124385
+    },
     "af614c8b58c95bdf": {
       "id": "af614c8b58c95bdf",
       "text": "Androidへの設定取り込みも含め、トンネルだけでなく実際のLAN端末まで確かめた例です。",
@@ -130011,7 +130652,8 @@
       "references": [
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-41553a9f/example/0",
         "lesson/2026-10-10/vocabulary/2026-10-10-v-study-41553a9f/example/0",
-        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/example/0"
+        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-41553a9f/example/0"
       ],
       "bytes": 63052,
       "duration": 5.177,
@@ -131101,6 +131743,19 @@
       "sha256": "6ce4cfb77b175361b857bc9d65413cd19c15d9b7864496bba29958a5042ab8ed",
       "rms": 0.1023173
     },
+    "b2a699979951bfeb": {
+      "id": "b2a699979951bfeb",
+      "text": "波形を 0.5 秒ずつずらして 2 秒の窓に切り出し、窓ごとに特徴量を計算し、登録済みのお手本から得た特徴量の組のうち、最も近い 5 つで多数決を取ります。",
+      "label": "波形を 0.5 秒ずつずらして 2 秒の窓に切り出し、窓ごとに特徴量を計算し、登録済みのお手本から得た特徴量の組のうち、最も近い 5 つで多数決を取ります。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c45475ce/evidence/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/evidence/0"
+      ],
+      "duration": 12.931,
+      "bytes": 155167,
+      "sha256": "01a527934c19ebe095335bd076852fb46fbe8e2e51076e7ba73a5a1d80b1224e",
+      "rms": 0.129796
+    },
     "b2a71df76bd44a5b": {
       "id": "b2a71df76bd44a5b",
       "text": "DevOps AgentのInvestigationは、環境を変えないためにEC2内の任意のコマンドを実行できません。",
@@ -131895,7 +132550,8 @@
         "lesson/2026-11-07/grammar/2026-11-07-g-study-665c2e94/example/0",
         "lesson/2026-11-28/grammar/2026-11-28-g-study-665c2e94/example/0",
         "lesson/2026-12-02/grammar/2026-12-02-g-study-665c2e94/example/0",
-        "lesson/2026-09-23/grammar/2026-09-23-g-study-665c2e94/example/0"
+        "lesson/2026-09-23/grammar/2026-09-23-g-study-665c2e94/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-665c2e94/example/0"
       ],
       "duration": 5.572,
       "bytes": 67754,
@@ -132023,6 +132679,18 @@
       "bytes": 102549,
       "sha256": "c06d02954c3378ca3e04f5262da888d36d47fb543af19619e5231dde854ed72d",
       "rms": 0.1309447
+    },
+    "b3e6ef1388e3db7f": {
+      "id": "b3e6ef1388e3db7f",
+      "text": "食品の価格を比較する際には、保存に必要な設備の費用を購入量に応じて配分するのが公平だ。",
+      "label": "食品の価格を比較する際には、保存に必要な設備の費用を購入量に応じて配分するのが公平だ。",
+      "references": [
+        "lesson/2026-12-16/option/0/0"
+      ],
+      "duration": 7.994,
+      "bytes": 95922,
+      "sha256": "bc8fb0f39d3ebb81e20855f147854a464f8eca23cc769d4eca64485740fc6acf",
+      "rms": 0.156725
     },
     "b3eee72ba0142397": {
       "id": "b3eee72ba0142397",
@@ -135125,6 +135793,19 @@
       "sha256": "fd7a8c477e6e253b0599f00ba56e193d581da6b103aef16b5a2a8823b2bd8743",
       "rms": 0.1010593
     },
+    "b823190588cfd589": {
+      "id": "b823190588cfd589",
+      "text": "ところが、一緒に来た友人は小袋をかごに入れた。「",
+      "label": "ところが、一緒に来た友人は小袋をかごに入れた。「",
+      "references": [
+        "lesson/2026-12-16/immersion/1/0",
+        "lesson/2026-12-16/reading/1/0"
+      ],
+      "duration": 4.415,
+      "bytes": 52976,
+      "sha256": "43b56de1ebd28e650309d23f446bd55e20f27c2af216ce136c0fffcf3cb40b4e",
+      "rms": 0.134212
+    },
     "b824fa55379107d9": {
       "id": "b824fa55379107d9",
       "text": "おちる",
@@ -135951,7 +136632,8 @@
       "text": "再発がない理由が、観点の効果である可能性もあります。",
       "label": "再発がない理由が、観点の効果である可能性もあります。",
       "references": [
-        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/example/0"
+        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c04f8c2e/example/0"
       ],
       "bytes": 55215,
       "duration": 4.527,
@@ -136042,7 +136724,8 @@
         "lesson/2026-12-02/grammar/2026-12-02-g-study-73890ec9/example/0",
         "lesson/2026-12-09/grammar/2026-12-09-g-study-73890ec9/example/0",
         "lesson/2026-12-14/grammar/2026-12-14-g-study-73890ec9/example/0",
-        "lesson/2026-12-15/grammar/2026-12-15-g-study-73890ec9/example/0"
+        "lesson/2026-12-15/grammar/2026-12-15-g-study-73890ec9/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-73890ec9/example/0"
       ],
       "duration": 6.431,
       "bytes": 78098,
@@ -139116,6 +139799,20 @@
       "sha256": "254605e2b4493ed0e5231340a7ea694f9f407b463604b37ca699f55b2a64b490",
       "rms": 0.1382847
     },
+    "be0396528b67072e": {
+      "id": "be0396528b67072e",
+      "text": "値札の向こうにある手間",
+      "label": "値札の向こうにある手間",
+      "references": [
+        "lesson/2026-12-16/title",
+        "lesson/2026-12-16/immersion/title",
+        "lesson/2026-12-16/reading/title"
+      ],
+      "duration": 2.22,
+      "bytes": 26645,
+      "sha256": "262fd1da7267737ee09e2a8c3dd9c5521ba2a196239b81d4e3d3630da34e0da5",
+      "rms": 0.16552
+    },
     "be090b5fe2662f13": {
       "id": "be090b5fe2662f13",
       "text": "ばんそう",
@@ -139201,6 +139898,19 @@
       "duration": 4.724,
       "rms": 0.1137169,
       "sha256": "b33fd972b49127a1ca23dadd8934c5d2477c1b27d09d01aaf402b6c95ca6f34c"
+    },
+    "be2c5c706223b20c": {
+      "id": "be2c5c706223b20c",
+      "text": "仮に私の家で両方の袋を使い切るとしたら、保存の手間も含め、一杯にいくらかかるのか。",
+      "label": "仮に私の家で両方の袋を使い切るとしたら、保存の手間も含め、一杯にいくらかかるのか。",
+      "references": [
+        "lesson/2026-12-16/immersion/2/3",
+        "lesson/2026-12-16/reading/2/3"
+      ],
+      "duration": 7.419,
+      "bytes": 89025,
+      "sha256": "1dabb011eb44d570c0a81b062e3e0035debf4c6d88968cb1201405b9c9fb04db",
+      "rms": 0.141843
     },
     "be2d06eba24a3557": {
       "id": "be2d06eba24a3557",
@@ -140834,7 +141544,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-251d6ef/collocation/1",
         "lesson/2026-11-09/vocabulary/2026-11-09-v-study-251d6ef/collocation/1",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-251d6ef/collocation/1",
-        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/collocation/1"
+        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-251d6ef/collocation/1"
       ],
       "duration": 1.895,
       "bytes": 23555,
@@ -141352,7 +142063,8 @@
       "label": "経過を記す",
       "references": [
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-c6968b83/collocation/1",
-        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/collocation/1"
+        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c6968b83/collocation/1"
       ],
       "duration": 1.454,
       "bytes": 18226,
@@ -143710,6 +144422,18 @@
       "bytes": 20107,
       "sha256": "c2bdd3c93389dc9b255a0808e670ea89dad2e03044439b98121bd65764bcf65e",
       "rms": 0.1601314
+    },
+    "c45cd5780b659dec": {
+      "id": "c45cd5780b659dec",
+      "text": "生活の仕方によって商品の評価が異なる以上、価格と使い勝手は別々に評価するほうが合理的だ。",
+      "label": "生活の仕方によって商品の評価が異なる以上、価格と使い勝手は別々に評価するほうが合理的だ。",
+      "references": [
+        "lesson/2026-12-16/option/3/0"
+      ],
+      "duration": 8.281,
+      "bytes": 99370,
+      "sha256": "281191a6c415a55651c794d451542a709278012e6f4a3e8c934f87c3cf3e4736",
+      "rms": 0.137762
     },
     "c4662189120179bd": {
       "id": "c4662189120179bd",
@@ -147114,6 +147838,18 @@
       "sha256": "0b75bd2c7c7632d544b8383caf7e9020f5b82795c6d446b65cc2a14afa24e91b",
       "rms": 0.1339811
     },
+    "c8bd86308acae174": {
+      "id": "c8bd86308acae174",
+      "text": "さくじょ",
+      "label": "削除",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-d879a09a/word"
+      ],
+      "bytes": 13793,
+      "duration": 1.149,
+      "rms": 0.119862,
+      "sha256": "03c363fbe0860d6cb194776bb653a95238e7bb121a2345a4249f1c72436cc2cf"
+    },
     "c8be622b5af3218f": {
       "id": "c8be622b5af3218f",
       "text": "のっとる",
@@ -148341,6 +149077,19 @@
       "rms": 0.1800585,
       "sha256": "c90810d4b4ad9abf5d00744e2420cc69caeb986f3702bc2660fa962c88928bfc"
     },
+    "ca39e6acfca479c0": {
+      "id": "ca39e6acfca479c0",
+      "text": "店員の計算に誤りがあるわけではない。",
+      "label": "店員の計算に誤りがあるわけではない。",
+      "references": [
+        "lesson/2026-12-16/immersion/2/0",
+        "lesson/2026-12-16/reading/2/0"
+      ],
+      "duration": 3.082,
+      "bytes": 36989,
+      "sha256": "34d2675227beda638ba6c05b33440ca13670d3f1b91a8adfe5cbf792d9e6a84f",
+      "rms": 0.182386
+    },
     "ca3d51b9da3eef95": {
       "id": "ca3d51b9da3eef95",
       "text": "自社の要件に適合するか、CostとGovernanceを両立できるかを確かめる必要がある。",
@@ -149070,7 +149819,8 @@
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-fff3ce33/word",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-fff3ce33/word",
         "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fff3ce33/word",
-        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/word"
+        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fff3ce33/word"
       ],
       "bytes": 15718,
       "duration": 1.243,
@@ -150441,7 +151191,8 @@
       "label": "今は動いていても、いずれ移行が必要になります。",
       "references": [
         "lesson/2026-11-06/vocabulary/2026-11-06-v-675b821fb576/example/0",
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/example/0"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-5fd847c5/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5fd847c5/example/0"
       ],
       "bytes": 48005,
       "duration": 3.921,
@@ -150490,7 +151241,8 @@
       "text": "緊急度",
       "label": "緊急度",
       "references": [
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/collocation/2"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-39addfe8/collocation/2"
       ],
       "duration": 1.256,
       "bytes": 16031,
@@ -150576,7 +151328,8 @@
       "text": "変更前に、アカウントの所有者へ確認します。",
       "label": "変更前に、アカウントの所有者へ確認します。",
       "references": [
-        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/example/0"
+        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fa202bda/example/0"
       ],
       "duration": 3.819,
       "bytes": 46751,
@@ -151708,6 +152461,18 @@
       "sha256": "74d95db0ed610f97dd45e482294019d09e8dc4c6f859a70b569fc9604456b876",
       "rms": 0.1246923
     },
+    "ceb2534b9418a9c7": {
+      "id": "ceb2534b9418a9c7",
+      "text": "比較の前提と判断の単位",
+      "label": "比較の前提と判断の単位",
+      "references": [
+        "lesson/2026-12-16/review/2/title/0"
+      ],
+      "duration": 2.612,
+      "bytes": 31347,
+      "sha256": "272c90a2e714475cac4899cb665691581b215e2b5ff8e4377d9f86f1422513d2",
+      "rms": 0.182542
+    },
     "ceb9b78232ab3ca6": {
       "id": "ceb9b78232ab3ca6",
       "text": "経験や得意分野に応じて、各担当者に作業を( )。",
@@ -152255,6 +153020,18 @@
       "sha256": "13f8575a1bbca336d29a19271424ac93267a451eabb21e8c4f6f4f673b11afcb",
       "rms": 0.1524987
     },
+    "cf7501b2cb538b56": {
+      "id": "cf7501b2cb538b56",
+      "text": "運動はプログラムを書くための入力で、LED を直接点ける操作ではありません。",
+      "label": "運動はプログラムを書くための入力で、LED を直接点ける操作ではありません。",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-1739e8be/evidence/0"
+      ],
+      "duration": 6.217,
+      "bytes": 74606,
+      "sha256": "2bcc18b946e8cc6f8df956cc85a8171b875427aeb9da50aef0c6ad58dd712219",
+      "rms": 0.179204
+    },
     "cf846381aa8afd6d": {
       "id": "cf846381aa8afd6d",
       "text": "RA-GRSのセカンダリは読めるが、書込み先を切り替える機能ではない。",
@@ -152523,7 +153300,8 @@
       "references": [
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-a8224e15/collocation/1",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-a8224e15/collocation/1",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/collocation/1"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-a8224e15/collocation/1"
       ],
       "duration": 1.965,
       "bytes": 24495,
@@ -155270,7 +156048,8 @@
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-fff3ce33/example/0",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-fff3ce33/example/0",
         "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fff3ce33/example/0",
-        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/example/0"
+        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/example/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fff3ce33/example/0"
       ],
       "bytes": 51767,
       "duration": 4.237,
@@ -157359,7 +158138,8 @@
       "text": "しょゆうしゃ",
       "label": "所有者",
       "references": [
-        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/word"
+        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fa202bda/word"
       ],
       "duration": 1.208,
       "bytes": 15405,
@@ -160243,7 +161023,8 @@
       "text": "並行して進める",
       "label": "並行して進める",
       "references": [
-        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/collocation/2"
+        "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fbf27790/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fbf27790/collocation/2"
       ],
       "duration": 1.779,
       "bytes": 22301,
@@ -161133,7 +161914,8 @@
       "text": "緊急対応",
       "label": "緊急対応",
       "references": [
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/collocation/0"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-39addfe8/collocation/0"
       ],
       "duration": 1.465,
       "bytes": 18539,
@@ -163622,7 +164404,8 @@
       "text": "不具合が再発する",
       "label": "不具合が再発する",
       "references": [
-        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/collocation/0"
+        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c04f8c2e/collocation/0"
       ],
       "duration": 1.918,
       "bytes": 23868,
@@ -163857,6 +164640,18 @@
       "sha256": "7cdb4136ad26c182ce2271da5440418c782e0b51aaf945c27396f8999e2cc747",
       "rms": 0.1467726
     },
+    "dee8b54618ad9932": {
+      "id": "dee8b54618ad9932",
+      "text": "半年間に、Fatal のみを対象とする Velocity Alert が通知した 10 件は、自前のチェックでも 10 件すべて拾えていて、両者を issue_id で照合しています。",
+      "label": "半年間に、Fatal のみを対象とする Velocity Alert が通知した 10 件は、自前のチェックでも 10 件すべて拾えていて、両者を issue_id で照合しています。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-41553a9f/evidence/0"
+      ],
+      "duration": 11.651,
+      "bytes": 139807,
+      "sha256": "543d308ec730b4eeaa5cf302f2933613251031853e1b21d0f3baf5512ff707c4",
+      "rms": 0.123541
+    },
     "deeaa1aca7ea42f8": {
       "id": "deeaa1aca7ea42f8",
       "text": "一人のEngineering ManagerがAIとともにチームを見渡した半年の実践報告です。",
@@ -164013,7 +164808,8 @@
       "references": [
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-a8224e15/collocation/0",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-a8224e15/collocation/0",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/collocation/0"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-a8224e15/collocation/0"
       ],
       "duration": 1.709,
       "bytes": 21360,
@@ -164661,6 +165457,18 @@
       "duration": 1.185,
       "rms": 0.1000422,
       "sha256": "5ac81f1a61ea2bcfe4437d1cf69a180a7f129b18feff104868bfbb3f5f897826"
+    },
+    "dff1fbccf98e4978": {
+      "id": "dff1fbccf98e4978",
+      "text": "たすうけつ",
+      "label": "多数決",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-f36a4dfe/word"
+      ],
+      "bytes": 15673,
+      "duration": 1.306,
+      "rms": 0.137327,
+      "sha256": "d4b54a59584950a396660b334f92e385c945036cdac9d33079ecd41bb8b6a149"
     },
     "e006a1604d1c3824": {
       "id": "e006a1604d1c3824",
@@ -166719,7 +167527,8 @@
       "text": "所有者に確認する",
       "label": "所有者に確認する",
       "references": [
-        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/collocation/1"
+        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fa202bda/collocation/1"
       ],
       "duration": 1.976,
       "bytes": 24495,
@@ -166963,6 +167772,18 @@
       "bytes": 116028,
       "sha256": "c508e396bc9dfb4b0a3c82fdde183cb901901769caf82222ee000577596528ba",
       "rms": 0.157108
+    },
+    "e34512695fea05d5": {
+      "id": "e34512695fea05d5",
+      "text": "枝を並列に配置する",
+      "label": "枝を並列に配置する",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-621bdeb0/collocation/1"
+      ],
+      "duration": 2.22,
+      "bytes": 26645,
+      "sha256": "20740c228ade0d1353893307cc8b58b956496c03bb3910b7f990cae5bfeebc09",
+      "rms": 0.129071
     },
     "e34c72970c7eb61b": {
       "id": "e34c72970c7eb61b",
@@ -167957,7 +168778,8 @@
       "text": "アカウントの所有者",
       "label": "アカウントの所有者",
       "references": [
-        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/collocation/0"
+        "lesson/2026-10-15/vocabulary/2026-10-15-v-study-fa202bda/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fa202bda/collocation/0"
       ],
       "duration": 1.813,
       "bytes": 22614,
@@ -168239,7 +169061,8 @@
       "text": "手本を示す",
       "label": "手本を示す",
       "references": [
-        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/collocation/2"
+        "lesson/2026-12-10/vocabulary/2026-12-10-v-study-85f4aa07/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-85f4aa07/collocation/2"
       ],
       "duration": 1.442,
       "bytes": 18226,
@@ -170981,7 +171804,8 @@
         "lesson/2026-11-07/grammar/2026-11-07-g-study-665c2e94/pattern",
         "lesson/2026-11-28/grammar/2026-11-28-g-study-665c2e94/pattern",
         "lesson/2026-12-02/grammar/2026-12-02-g-study-665c2e94/pattern",
-        "lesson/2026-09-23/grammar/2026-09-23-g-study-665c2e94/pattern"
+        "lesson/2026-09-23/grammar/2026-09-23-g-study-665c2e94/pattern",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-665c2e94/pattern"
       ],
       "duration": 1.233,
       "bytes": 15718,
@@ -172547,6 +173371,19 @@
       "sha256": "f5339c8c2257582d02dbde661ee0a80d5f78e4015668a461a63984324d29d240",
       "rms": 0.1144735
     },
+    "eae58e3784918d0b": {
+      "id": "eae58e3784918d0b",
+      "text": "友人にしても、香りのためならいくら払ってもいいというのではない。",
+      "label": "友人にしても、香りのためならいくら払ってもいいというのではない。",
+      "references": [
+        "lesson/2026-12-16/immersion/2/1",
+        "lesson/2026-12-16/reading/2/1"
+      ],
+      "duration": 4.989,
+      "bytes": 59873,
+      "sha256": "65b6251dced77a1d7d54555b657879bf831d987c10aec1f93edcb1c3aa99efe5",
+      "rms": 0.162584
+    },
     "eae8444a5be72cae": {
       "id": "eae8444a5be72cae",
       "text": "可燃ごみは焼却施設で処理される。",
@@ -173068,7 +173905,8 @@
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-fff3ce33/collocation/0",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-fff3ce33/collocation/0",
         "lesson/2026-11-21/vocabulary/2026-11-21-v-study-fff3ce33/collocation/0",
-        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/collocation/0"
+        "lesson/2026-11-06/vocabulary/2026-11-06-v-study-fff3ce33/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-fff3ce33/collocation/0"
       ],
       "duration": 1.802,
       "bytes": 22301,
@@ -174518,7 +175356,8 @@
       "references": [
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-41553a9f/collocation/0",
         "lesson/2026-10-10/vocabulary/2026-10-10-v-study-41553a9f/collocation/0",
-        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/collocation/0"
+        "lesson/2026-10-08/vocabulary/2026-10-08-v-study-41553a9f/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-41553a9f/collocation/0"
       ],
       "duration": 1.5,
       "bytes": 18853,
@@ -175444,6 +176283,18 @@
       "sha256": "43b0088a046ecc53d0d7ab8ed7517edcf21d39d42ba8dbd59f20cf477e5c198d",
       "rms": 0.1388367
     },
+    "eef965816511546d": {
+      "id": "eef965816511546d",
+      "text": "カウシェでは異常の判定に BigQuery と shell だけを使い、LLM の利用は推定原因の 1 行と修正に限っています。",
+      "label": "カウシェでは異常の判定に BigQuery と shell だけを使い、LLM の利用は推定原因の 1 行と修正に限っています。",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-450e451b/evidence/0"
+      ],
+      "duration": 9.195,
+      "bytes": 110341,
+      "sha256": "8b5c2c511c38ae5f60153c2c0e014205df111701abeb64315cad46cb3e5bc57c",
+      "rms": 0.149659
+    },
     "eeffb1568f93d562": {
       "id": "eeffb1568f93d562",
       "text": "やりとげる",
@@ -175843,7 +176694,8 @@
         "lesson/2026-10-25/grammar/2026-10-25-g-study-63dd898c/example/0",
         "lesson/2026-12-10/grammar/2026-12-10-g-study-63dd898c/example/0",
         "lesson/2026-12-11/grammar/2026-12-11-g-study-63dd898c/example/0",
-        "lesson/2026-12-15/grammar/2026-12-15-g-study-63dd898c/example/0"
+        "lesson/2026-12-15/grammar/2026-12-15-g-study-63dd898c/example/0",
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-63dd898c/example/0"
       ],
       "duration": 3.935,
       "bytes": 48005,
@@ -177892,6 +178744,18 @@
       "sha256": "2aa0aa47445c092e9250fe71eb2519c01f607ad6efced2f4e8797e786b8190ee",
       "rms": 0.1232198
     },
+    "f27c44988ac68dc4": {
+      "id": "f27c44988ac68dc4",
+      "text": "例如,「負担が軽い」既可以指费用低,也可以指手续简单。",
+      "label": "例如，「負担が軽い」既可以指费用低，也可以指手续简单。",
+      "references": [
+        "lesson/2026-12-16/review/0/detail/1"
+      ],
+      "duration": 4.467,
+      "bytes": 53603,
+      "sha256": "089ac6d515bbfd0e02f7b737c346ad6c71ec78e242af3a88c40a6b484e0fd81a",
+      "rms": 0.143078
+    },
     "f27e96fb8d593c97": {
       "id": "f27e96fb8d593c97",
       "text": "必要な情報を取り戻し、業務を安全に再開できることを確かめ、その条件を関係者が理解してこそ、日頃の備えが実際の役に立つのである。",
@@ -177939,7 +178803,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-251d6ef/word",
         "lesson/2026-11-09/vocabulary/2026-11-09-v-study-251d6ef/word",
         "lesson/2026-10-23/vocabulary/2026-10-23-v-study-251d6ef/word",
-        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/word"
+        "lesson/2026-09-28/vocabulary/2026-09-28-v-study-251d6ef/word",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-251d6ef/word"
       ],
       "duration": 1.104,
       "bytes": 14151,
@@ -180113,6 +180978,18 @@
       "sha256": "e36756cfc69552fbcaec530fc986baf450705fcee34393f249b7a264085f4bf8",
       "rms": 0.1386236
     },
+    "f5e9fe1fc078b623": {
+      "id": "f5e9fe1fc078b623",
+      "text": "区分「わけではない」「とは限らない」「にしても」各自保留的判断。",
+      "label": "区分「～わけではない」「～とは限らない」「～にしても」各自保留的判断。",
+      "references": [
+        "lesson/2026-12-16/review/1/detail/0"
+      ],
+      "duration": 5.068,
+      "bytes": 60813,
+      "sha256": "5e77e2f95274dec540fac5abaebfbae1f4ee78dd1c4d11cac3b9312225c88892",
+      "rms": 0.141233
+    },
     "f5eb6bbb50d27f77": {
       "id": "f5eb6bbb50d27f77",
       "text": "しかし速さだけでは、言葉を誰がどう受け止め、何に合意したかまでは保証できない。",
@@ -182119,6 +182996,18 @@
       "sha256": "347c04aad95f22c531aba5fd5ce4a0a4f6ccea0f8aa92dc24a76dc2b0d8cb18d",
       "rms": 0.1218564
     },
+    "f90700f87996dfa4": {
+      "id": "f90700f87996dfa4",
+      "text": "多数決を取る",
+      "label": "多数決を取る",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-f36a4dfe/collocation/1"
+      ],
+      "duration": 1.593,
+      "bytes": 19122,
+      "sha256": "319dfce33e4f422aacd4c0f70e1b5ef0209e97644e4bf93c5483996279c2a195",
+      "rms": 0.137016
+    },
     "f909ac067696fe1a": {
       "id": "f909ac067696fe1a",
       "text": "閾値を決めることは判断の出発点にはなっても、原因の説明まで自動的に与えるものではない。",
@@ -182308,7 +183197,8 @@
       "text": "緊急Patch",
       "label": "緊急Patch",
       "references": [
-        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/collocation/1"
+        "lesson/2026-11-10/vocabulary/2026-11-10-v-study-39addfe8/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-39addfe8/collocation/1"
       ],
       "duration": 1.431,
       "bytes": 17912,
@@ -182554,6 +183444,18 @@
       "sha256": "830fe5a1d969025e6613ae4cdd11db7e5bf768dc6f62c2b7ad6ed70e057699ee",
       "rms": 0.13312
     },
+    "f99771da9a39d55e": {
+      "id": "f99771da9a39d55e",
+      "text": "自分の利用状況を共通の前提に、得られる満足と負担を評価することが主旨である。",
+      "label": "自分の利用状況を共通の前提に、得られる満足と負担を評価することが主旨である。",
+      "references": [
+        "lesson/2026-12-16/explanation/2"
+      ],
+      "duration": 6.505,
+      "bytes": 78054,
+      "sha256": "156721dd932bf9455bb4703045c9082474d1e86af443ff43ef5f12f9fac442a9",
+      "rms": 0.151442
+    },
     "f99b35cc7fdd6b90": {
       "id": "f99b35cc7fdd6b90",
       "text": "とはいえ",
@@ -182676,6 +183578,18 @@
       "bytes": 61798,
       "sha256": "8038f0220a8b2b845a92cacd28912b9afdd4966a15966fc5d3f7faedd550c99f",
       "rms": 0.1334779
+    },
+    "f9c26f224841e686": {
+      "id": "f9c26f224841e686",
+      "text": "入力の番地を指定する",
+      "label": "入力の番地を指定する",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5c108ce2/collocation/0"
+      ],
+      "duration": 2.299,
+      "bytes": 27585,
+      "sha256": "cbd5a0af0a07b7a37a144ffaee5d75e3ed933c2d134a9d13112c00e4d64a3466",
+      "rms": 0.168377
     },
     "f9c4eb2215fd158e": {
       "id": "f9c4eb2215fd158e",
@@ -184013,7 +184927,8 @@
       "text": "再発を防ぐ",
       "label": "再発を防ぐ",
       "references": [
-        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/collocation/1"
+        "lesson/2026-10-29/vocabulary/2026-10-29-v-19141f7c3753/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c04f8c2e/collocation/1"
       ],
       "duration": 1.64,
       "bytes": 20420,
@@ -184841,7 +185756,8 @@
       "references": [
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-a8224e15/collocation/2",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-a8224e15/collocation/2",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/collocation/2"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-a8224e15/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-a8224e15/collocation/2"
       ],
       "duration": 1.999,
       "bytes": 24809,
@@ -185120,6 +186036,18 @@
       "bytes": 97847,
       "sha256": "fd0d529779ef40d2ad2987d6b5e52862443a6b7cfc05adf9f65b02e4387bd393",
       "rms": 0.126805
+    },
+    "fd2cedcd3f1f9719": {
+      "id": "fd2cedcd3f1f9719",
+      "text": "CI では、終了コードだけでなくこの理由や削除イベントも確認できるようにすると、残ったリソースに気づけます。",
+      "label": "CI では、終了コードだけでなくこの理由や削除イベントも確認できるようにすると、残ったリソースに気づけます。",
+      "references": [
+        "lesson/2026-12-16/grammar/2026-12-16-g-study-63dd898c/evidence/0"
+      ],
+      "duration": 8.777,
+      "bytes": 105326,
+      "sha256": "de240e56ec2dd6bbe29c6df1216573b9121d60a934d3b834f02c4e84a4b1d457",
+      "rms": 0.126765
     },
     "fd2e8dca81dc336e": {
       "id": "fd2e8dca81dc336e",
@@ -185890,7 +186818,8 @@
       "text": "最も重要",
       "label": "最も重要",
       "references": [
-        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/collocation/2"
+        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/collocation/2",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c45475ce/collocation/2"
       ],
       "duration": 1.523,
       "bytes": 19166,
@@ -186116,6 +187045,18 @@
       "bytes": 87816,
       "sha256": "45edec2a7efc78a9e267303395717ae7b307355d5bf135e6d18240aedc2bb4cb",
       "rms": 0.1440198
+    },
+    "fe7d9aa96ffd144d": {
+      "id": "fe7d9aa96ffd144d",
+      "text": "その担当の承認を必須にする場合、CODEOWNERS だけでは足りず、ルールセットや運用で別に担保します。",
+      "label": "その担当の承認を必須にする場合、CODEOWNERS だけでは足りず、ルールセットや運用で別に担保します。",
+      "references": [
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-5f69f4a2/evidence/0"
+      ],
+      "duration": 7.915,
+      "bytes": 94981,
+      "sha256": "e15708ca7ceef12ad9947143441f52d688861f8792a7d1d7fb44f9474dffa2c6",
+      "rms": 0.151435
     },
     "fe8359414999526d": {
       "id": "fe8359414999526d",
@@ -186720,7 +187661,8 @@
       "label": "理由を記す",
       "references": [
         "lesson/2026-11-25/vocabulary/2026-11-25-v-study-c6968b83/collocation/0",
-        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/collocation/0"
+        "lesson/2026-11-19/vocabulary/2026-11-19-v-study-c6968b83/collocation/0",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c6968b83/collocation/0"
       ],
       "duration": 1.442,
       "bytes": 18226,
@@ -187214,7 +188156,8 @@
       "text": "最も高い",
       "label": "最も高い",
       "references": [
-        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/collocation/1"
+        "lesson/2026-09-21/vocabulary/2026-09-21-v-study-c45475ce/collocation/1",
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-c45475ce/collocation/1"
       ],
       "duration": 1.5,
       "bytes": 18853,
