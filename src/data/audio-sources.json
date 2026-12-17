@@ -14,7 +14,7 @@
   "modelVersion": "1.0.0",
   "sharedSource": {
     "repository": "https://github.com/kai987/japan-it-ai-daily",
-    "commit": "4437d4d54560a936d4633340158c48c97a3717bd"
+    "commit": "3d528d73428448d2477ebdc4210c01656bbc6e8b"
   },
   "providers": {
     "daily": "https://pub-7561025e67be4103ac4bafb331864381.r2.dev/",
@@ -22,11 +22,11 @@
     "jlpt": "https://kai-jlpt-readings.kai987.workers.dev/"
   },
   "summary": {
-    "total": 14654,
-    "reused": 2535,
-    "uploads": 12119,
-    "savedBytes": 94677036,
-    "uploadBytes": 654623102
+    "total": 14728,
+    "reused": 2544,
+    "uploads": 12184,
+    "savedBytes": 95019971,
+    "uploadBytes": 660106306
   },
   "clips": {
     "000508138c45e52f": {
@@ -70,6 +70,13 @@
       "sha256": "d07bb759eb84e32a282bd9ddf2f3f89aa37017a60528d59a0967646e16433cbf",
       "bytes": 102549,
       "duration": 8.489
+    },
+    "00230ee774e8034b": {
+      "provider": "r2",
+      "path": "morioki-normal/00230ee774e8034b--fdca2fd61bfba03799145e2a343e4c26e458ebfb70102771c649b2e5718af33a.mp3",
+      "sha256": "fdca2fd61bfba03799145e2a343e4c26e458ebfb70102771c649b2e5718af33a",
+      "bytes": 55171,
+      "duration": 4.598
     },
     "00243806744b0a2a": {
       "provider": "r2",
@@ -2500,6 +2507,13 @@
       "bytes": 139852,
       "duration": 11.578
     },
+    "060e626acde8bd7e": {
+      "provider": "r2",
+      "path": "morioki-normal/060e626acde8bd7e--181e65afdf4502a924deeb527d57ec4d8db8609b6f3f10bf1167f3fbe924c023.mp3",
+      "sha256": "181e65afdf4502a924deeb527d57ec4d8db8609b6f3f10bf1167f3fbe924c023",
+      "bytes": 186201,
+      "duration": 15.517
+    },
     "060fc44c29c83040": {
       "provider": "r2",
       "path": "morioki-normal/060fc44c29c83040--5e378a7f52f0a188440f2aa44bfe981bfc1f2500c808d80b1da4832f5b95807f.mp3",
@@ -3486,6 +3500,13 @@
       "sha256": "e75b228d519ff1c89378aaad71c32ce634438fd10aef154e123784c6c3975035",
       "bytes": 58932,
       "duration": 4.911
+    },
+    "08255e11515d628d": {
+      "provider": "r2",
+      "path": "morioki-normal/08255e11515d628d--d06ccce2ef60930acb017c795b2ed05cf67a816386b690362c49940a06d56bef.mp3",
+      "sha256": "d06ccce2ef60930acb017c795b2ed05cf67a816386b690362c49940a06d56bef",
+      "bytes": 171468,
+      "duration": 14.289
     },
     "0827c17f3ff6138b": {
       "provider": "r2",
@@ -5852,6 +5873,13 @@
       "sha256": "a82b39bfc40c46ff10e8ef2f05b8e5cf23b2ee684017bf88548711b88248d668",
       "bytes": 15718,
       "duration": 1.233
+    },
+    "0df4f3b3c8ab2d17": {
+      "provider": "r2",
+      "path": "morioki-normal/0df4f3b3c8ab2d17--4541885058171c57541ebdf2056bfec1aa22e3ac0db1bf9985ff21b5ad78afee.mp3",
+      "sha256": "4541885058171c57541ebdf2056bfec1aa22e3ac0db1bf9985ff21b5ad78afee",
+      "bytes": 24764,
+      "duration": 2.064
     },
     "0dfcec7e9a65d2b2": {
       "provider": "r2",
@@ -8380,6 +8408,13 @@
       "bytes": 64261,
       "duration": 5.355
     },
+    "14999e62a5c9d546": {
+      "provider": "r2",
+      "path": "morioki-normal/14999e62a5c9d546--38112fef4f03a249b7bf78bfbdf6a573534298b454c326bbcee945343b12581b.mp3",
+      "sha256": "38112fef4f03a249b7bf78bfbdf6a573534298b454c326bbcee945343b12581b",
+      "bytes": 63007,
+      "duration": 5.251
+    },
     "149a445df8b8a291": {
       "provider": "r2",
       "path": "morioki-normal/149a445df8b8a291--b01680288a9ff0ce21b7fc94455866d733dd66bf947c963ee01b857969da78c8.mp3",
@@ -10018,6 +10053,13 @@
       "bytes": 53290,
       "duration": 4.441
     },
+    "18b4dadf5b86b95b": {
+      "provider": "r2",
+      "path": "morioki-normal/18b4dadf5b86b95b--d0e93bb83662de598bed7cfa929c048f4ab32e2c62c6257fe1adbef82c8ae546.mp3",
+      "sha256": "d0e93bb83662de598bed7cfa929c048f4ab32e2c62c6257fe1adbef82c8ae546",
+      "bytes": 28212,
+      "duration": 2.351
+    },
     "18b99dd55f01a221": {
       "provider": "daily",
       "path": "japanese/2026-09-29/example-01--76ffa147bf68d0e9bb2dc130178b8698ce118c11abb5a855e67b20ca1db503cb.mp3",
@@ -11291,6 +11333,13 @@
       "sha256": "412d82889a96be209154c6f49702726b9275dc22d7d833f1315d744fdb18ba7a",
       "bytes": 19166,
       "duration": 1.523
+    },
+    "1bdd8dedb2e8f7f1": {
+      "provider": "r2",
+      "path": "morioki-normal/1bdd8dedb2e8f7f1--01a52f67e0b6c169f09f6e276c9233735f4c23540bf538a30a4418256b11327c.mp3",
+      "sha256": "01a52f67e0b6c169f09f6e276c9233735f4c23540bf538a30a4418256b11327c",
+      "bytes": 69590,
+      "duration": 5.799
     },
     "1bdfd282c6873a96": {
       "provider": "r2",
@@ -14267,6 +14316,13 @@
       "bytes": 16031,
       "duration": 1.256
     },
+    "23681ae6f669610a": {
+      "provider": "r2",
+      "path": "morioki-normal/23681ae6f669610a--daa8941e8ed5780c9ebf85589a98cfe2dd806f345776151edc19912aad0858e9.mp3",
+      "sha256": "daa8941e8ed5780c9ebf85589a98cfe2dd806f345776151edc19912aad0858e9",
+      "bytes": 90906,
+      "duration": 7.575
+    },
     "236d493b163e1477": {
       "provider": "r2",
       "path": "morioki-normal/236d493b163e1477--c36a38be2802248f5493c78581dd472e6d40d4ff2e0fec38883df4230a329b34.mp3",
@@ -15037,6 +15093,13 @@
       "bytes": 19480,
       "duration": 1.558
     },
+    "2554c2112aeafe2d": {
+      "provider": "r2",
+      "path": "morioki-normal/2554c2112aeafe2d--224573e1c81dda48fbe9767040a00417a196269a69a507a16846ab170e797a19.mp3",
+      "sha256": "224573e1c81dda48fbe9767040a00417a196269a69a507a16846ab170e797a19",
+      "bytes": 26645,
+      "duration": 2.22
+    },
     "2554f62d90d8dbb1": {
       "provider": "r2",
       "path": "morioki-normal/2554f62d90d8dbb1--ba39dfe1012cb70da94da7da7f225ffde3acc7ac6fa6dd54e6939acb59515cef.mp3",
@@ -15715,6 +15778,13 @@
       "sha256": "146f9b5f34dcc1f2fdfbbbbee988f50b3a7fd440c31f1fc11e3a4d72029f6f1d",
       "bytes": 20107,
       "duration": 1.616
+    },
+    "274cf62f5f5b9c0b": {
+      "provider": "r2",
+      "path": "morioki-normal/274cf62f5f5b9c0b--6c2a260e932c1292f8d4033bdd02e45f7053e5ea05b072dbfd034770573e0575.mp3",
+      "sha256": "6c2a260e932c1292f8d4033bdd02e45f7053e5ea05b072dbfd034770573e0575",
+      "bytes": 68650,
+      "duration": 5.721
     },
     "274f780c148f4738": {
       "provider": "r2",
@@ -17676,6 +17746,13 @@
       "bytes": 17868,
       "duration": 1.489
     },
+    "2c937917211d2a93": {
+      "provider": "daily",
+      "path": "japanese/2026-08-13/example-12--68c3af3a3d61a3622a5e2296c0c57bb2d38b0b90f62db155d48045da20c5a8ab.mp3",
+      "bytes": 63634,
+      "duration": 5.303,
+      "sha256": "68c3af3a3d61a3622a5e2296c0c57bb2d38b0b90f62db155d48045da20c5a8ab"
+    },
     "2c960149ee0b63e5": {
       "provider": "r2",
       "path": "morioki-normal/2c960149ee0b63e5--42bf274356a6182b3b6a1adc7dc8962b546906704b063d21d0d158acea6e6258.mp3",
@@ -18550,6 +18627,13 @@
       "sha256": "18ea44769e5a7eb0fabe4646694b737702c2c5c987d8ed7eac1c54ebadbb2755",
       "bytes": 129194,
       "duration": 10.695
+    },
+    "2ec844b3fe95cca7": {
+      "provider": "r2",
+      "path": "morioki-normal/2ec844b3fe95cca7--1839ba0512b3f59c8cf957fd51c954a14861320fde6268ad267f30e25c0ddfac.mp3",
+      "sha256": "1839ba0512b3f59c8cf957fd51c954a14861320fde6268ad267f30e25c0ddfac",
+      "bytes": 51096,
+      "duration": 4.258
     },
     "2ecac37edc4358e2": {
       "provider": "r2",
@@ -20132,6 +20216,13 @@
       "sha256": "b6cb7a7b1e9e4c2440fd65d8236cbf86d2c86eff67ea0aa648d1690e5bb9796b",
       "bytes": 20107,
       "duration": 1.616
+    },
+    "33775f8cb3d01810": {
+      "provider": "r2",
+      "path": "morioki-normal/33775f8cb3d01810--130ee595857954b5f44e17cbf008c28a8f5cddad0b992079c5f7b3caa6d1a1b4.mp3",
+      "sha256": "130ee595857954b5f44e17cbf008c28a8f5cddad0b992079c5f7b3caa6d1a1b4",
+      "bytes": 136359,
+      "duration": 11.363
     },
     "337f66d6bd1030b2": {
       "provider": "r2",
@@ -22512,6 +22603,13 @@
       "sha256": "e716614621b1c4c14625f505dff7fa2a703ba9c64e48936aa7bc4a9d4f1e3382",
       "bytes": 106938,
       "duration": 8.849
+    },
+    "39cc0d8d9fa00601": {
+      "provider": "r2",
+      "path": "morioki-normal/39cc0d8d9fa00601--688aa49c8dc832375e575d6738a2eb534035e1cf0c703fc8f15b9b84000dcb25.mp3",
+      "sha256": "688aa49c8dc832375e575d6738a2eb534035e1cf0c703fc8f15b9b84000dcb25",
+      "bytes": 120999,
+      "duration": 10.083
     },
     "39cc7838b4669644": {
       "provider": "r2",
@@ -25355,6 +25453,13 @@
       "bytes": 59873,
       "duration": 4.989
     },
+    "40d059aa98d2010e": {
+      "provider": "r2",
+      "path": "morioki-normal/40d059aa98d2010e--41144a81a376dda389ea127137e16f196e4676697a87698724188fde42c13737.mp3",
+      "sha256": "41144a81a376dda389ea127137e16f196e4676697a87698724188fde42c13737",
+      "bytes": 166452,
+      "duration": 13.871
+    },
     "40d1ccdc24c074c0": {
       "provider": "r2",
       "path": "morioki-normal/40d1ccdc24c074c0--23521390147ff33e52b87ddd31f211f6ad8cd82ec4e9cb057c14ac5203298b0b.mp3",
@@ -27041,6 +27146,13 @@
       "sha256": "454a34dbcc2e703824045e82571f0d3e74b3536e99f5b55f189996fa45ecbc07",
       "bytes": 101295,
       "duration": 8.385
+    },
+    "44dbced5f63dc7c1": {
+      "provider": "r2",
+      "path": "morioki-normal/44dbced5f63dc7c1--93a6b8b6d9d71d291668a3fc0ccf39bc13bae6f603368e92b0cdae6854dd0fa6.mp3",
+      "sha256": "93a6b8b6d9d71d291668a3fc0ccf39bc13bae6f603368e92b0cdae6854dd0fa6",
+      "bytes": 62380,
+      "duration": 5.198
     },
     "44de29db5c8d1f47": {
       "provider": "r2",
@@ -32089,6 +32201,13 @@
       "bytes": 21987,
       "duration": 1.767
     },
+    "517f3cd9d6240ccd": {
+      "provider": "daily",
+      "path": "japanese/2026-12-17/example-02--eb1aff4c7460776a8e65c3c4b38679dee25b4ba06fdb25bc8d267ac4c58c784a.mp3",
+      "bytes": 32287,
+      "duration": 2.691,
+      "sha256": "eb1aff4c7460776a8e65c3c4b38679dee25b4ba06fdb25bc8d267ac4c58c784a"
+    },
     "51889c1bf6736387": {
       "provider": "r2",
       "path": "morioki-normal/51889c1bf6736387--cb46d7b0fa52d913f1b37841b1807c5f07d01ab20116a503ef219851dd764826.mp3",
@@ -32837,6 +32956,13 @@
       "sha256": "e55578b75ce6768aa69f1deda0dee90515ee889b5fb84030b414aed50d1f4482",
       "bytes": 78367,
       "duration": 6.531
+    },
+    "5344c30868be3844": {
+      "provider": "r2",
+      "path": "morioki-normal/5344c30868be3844--9bcc90568aeb7e4f972cf8f38fbd8a7a4a9ecf134fd45ff79d9314a69e1424bd.mp3",
+      "sha256": "9bcc90568aeb7e4f972cf8f38fbd8a7a4a9ecf134fd45ff79d9314a69e1424bd",
+      "bytes": 102191,
+      "duration": 8.516
     },
     "5348ccba8b49c976": {
       "provider": "r2",
@@ -33846,6 +33972,13 @@
       "duration": 1.115,
       "sha256": "2ebf610d9b200ce9c87d3e6f19ab70c3c3ac65e31c5f755e3c06f426017264cf"
     },
+    "558d8582c46ffa76": {
+      "provider": "r2",
+      "path": "morioki-normal/558d8582c46ffa76--f52e5fc75763e479a7844716bcaa8f46ce843f70ef823b7036cbcef93562676e.mp3",
+      "sha256": "f52e5fc75763e479a7844716bcaa8f46ce843f70ef823b7036cbcef93562676e",
+      "bytes": 104699,
+      "duration": 8.725
+    },
     "558d8d03523ba2c7": {
       "provider": "r2",
       "path": "morioki-normal/558d8d03523ba2c7--727a324d9f37725454f0b68868432cbad183508dd2937ce85393f78318460543.mp3",
@@ -34251,6 +34384,13 @@
       "bytes": 11643,
       "duration": 0.895,
       "sha256": "01df2d273896cf595bf3dbdfc46036123de3f3772ce6946c14ab92ece705a14a"
+    },
+    "56ae31d3b9a32147": {
+      "provider": "r2",
+      "path": "morioki-normal/56ae31d3b9a32147--c18a5c2e1eba1ab218b51dcec1d398b7cba826aeabbbe0c95242508f794dc937.mp3",
+      "sha256": "c18a5c2e1eba1ab218b51dcec1d398b7cba826aeabbbe0c95242508f794dc937",
+      "bytes": 122880,
+      "duration": 10.24
     },
     "56b62ba785f180bb": {
       "provider": "r2",
@@ -37353,6 +37493,13 @@
       "duration": 4.127,
       "sha256": "169899522b970f7672ef88d7d64223e8999dc0f150a4c822ddc654a55fc37338"
     },
+    "5e573cd52ee46f29": {
+      "provider": "r2",
+      "path": "morioki-normal/5e573cd52ee46f29--35c13f99b868a27a0c13ed9aba0c4a22b9402c439aa7a7eaf137c551b246048c.mp3",
+      "sha256": "35c13f99b868a27a0c13ed9aba0c4a22b9402c439aa7a7eaf137c551b246048c",
+      "bytes": 89652,
+      "duration": 7.471
+    },
     "5e57ef3aa7d06226": {
       "provider": "r2",
       "path": "morioki-normal/5e57ef3aa7d06226--b8326ee8840a737d93ff08be1f9d8271c64f462770c01ab5f9af11d46f00cbfd.mp3",
@@ -37933,6 +38080,13 @@
       "sha256": "b5c54dd1e52c12e2a4af71e1b2a69b3c9d4dd03842371070d13742491609092e",
       "bytes": 29197,
       "duration": 2.371
+    },
+    "5ff5d79c376a70f8": {
+      "provider": "r2",
+      "path": "morioki-normal/5ff5d79c376a70f8--efd07271d09f68fa00df9fa97cb597088c807592719313d2fb381a6abdd5d04b.mp3",
+      "sha256": "efd07271d09f68fa00df9fa97cb597088c807592719313d2fb381a6abdd5d04b",
+      "bytes": 21943,
+      "duration": 1.829
     },
     "6001b26c618b3a58": {
       "provider": "r2",
@@ -39124,6 +39278,13 @@
       "bytes": 41736,
       "duration": 3.404
     },
+    "6304da3b15779f3f": {
+      "provider": "r2",
+      "path": "morioki-normal/6304da3b15779f3f--fe2aa7808dfc3bd533300669c81a7b4e377339aae416fca85110af7e538f5327.mp3",
+      "sha256": "fe2aa7808dfc3bd533300669c81a7b4e377339aae416fca85110af7e538f5327",
+      "bytes": 19435,
+      "duration": 1.62
+    },
     "630750cc3735bcf0": {
       "provider": "daily",
       "path": "japanese/2026-10-03/vocab-03--959dab6b8757315897d58cc950b583dc02372f1c9957601ff646c536eb3e7284.mp3",
@@ -39767,6 +39928,13 @@
       "bytes": 65829,
       "duration": 5.486,
       "sha256": "c8b9904fde7763f21518b41b5593293cbdd9b30866a685a868f99f0590a4d264"
+    },
+    "648bbbb73d060a1b": {
+      "provider": "r2",
+      "path": "morioki-normal/648bbbb73d060a1b--a58c95a7534c782dbe2c71a622e7c635b1600bb79835c0d680d86ff5ad688e55.mp3",
+      "sha256": "a58c95a7534c782dbe2c71a622e7c635b1600bb79835c0d680d86ff5ad688e55",
+      "bytes": 26645,
+      "duration": 2.22
     },
     "64945b961d58455a": {
       "provider": "r2",
@@ -42666,6 +42834,13 @@
       "bytes": 32332,
       "duration": 2.615
     },
+    "6b8b99e8968bc4fc": {
+      "provider": "r2",
+      "path": "morioki-normal/6b8b99e8968bc4fc--b28f860909beba1c85ecef364b03d65540f4367573dfcada158dd1b78b45d240.mp3",
+      "sha256": "b28f860909beba1c85ecef364b03d65540f4367573dfcada158dd1b78b45d240",
+      "bytes": 22256,
+      "duration": 1.855
+    },
     "6b90a603b5bc80c7": {
       "provider": "r2",
       "path": "morioki-normal/6b90a603b5bc80c7--6b661c3c22ccc8be067be905a24a1425938e7bc60713e6f5585a0ec66a5e4aaf.mp3",
@@ -42728,6 +42903,13 @@
       "sha256": "344a418f992a881977371be095291c21257d14c9e0c99e6092978f793ef36c2d",
       "bytes": 19166,
       "duration": 1.535
+    },
+    "6bc04b0f1e31b273": {
+      "provider": "r2",
+      "path": "morioki-normal/6bc04b0f1e31b273--b6a5d15b44d25c9ed2d0cc88c7ac4527fc6583ee75a1a2d385efd2e8da0410f2.mp3",
+      "sha256": "b6a5d15b44d25c9ed2d0cc88c7ac4527fc6583ee75a1a2d385efd2e8da0410f2",
+      "bytes": 89025,
+      "duration": 7.419
     },
     "6bc27de9e1e36415": {
       "provider": "daily",
@@ -46320,6 +46502,13 @@
       "bytes": 20420,
       "duration": 1.628
     },
+    "740550b68be6fb82": {
+      "provider": "r2",
+      "path": "morioki-normal/740550b68be6fb82--1a1e08ce404cd337d5f73cb06d9e2afad074ad7d4621ab7f4d302fe0da0b622c.mp3",
+      "sha256": "1a1e08ce404cd337d5f73cb06d9e2afad074ad7d4621ab7f4d302fe0da0b622c",
+      "bytes": 121626,
+      "duration": 10.136
+    },
     "740f5ac1b849fd1d": {
       "provider": "r2",
       "path": "morioki-normal/740f5ac1b849fd1d--46f4188a8df83b3b0f078e6a7a5101f8e887eead5aca1ccc56eebce98b925441.mp3",
@@ -46487,6 +46676,13 @@
       "sha256": "17e8434b1a3dfdd59a55e2ed7be8581e311a0a124dae733f2b709ea69d17c465",
       "bytes": 23555,
       "duration": 1.907
+    },
+    "749328c3856f8baf": {
+      "provider": "r2",
+      "path": "morioki-normal/749328c3856f8baf--c6492ca28144687920b77db16579f1e039fb79c506227870886804d2f402bee3.mp3",
+      "sha256": "c6492ca28144687920b77db16579f1e039fb79c506227870886804d2f402bee3",
+      "bytes": 19435,
+      "duration": 1.62
     },
     "7495b07def4da0e9": {
       "provider": "r2",
@@ -46795,6 +46991,13 @@
       "sha256": "f46befd8ea680947d14fcec4b834bfd285977585bba33082dc907e7cc047ebad",
       "bytes": 53648,
       "duration": 4.401
+    },
+    "75296a33484093b7": {
+      "provider": "r2",
+      "path": "morioki-normal/75296a33484093b7--76b1dbe7b0c2bbaf31ed32c348b3f01e4b350c77459a3452ac8291a5654d5a96.mp3",
+      "sha256": "76b1dbe7b0c2bbaf31ed32c348b3f01e4b350c77459a3452ac8291a5654d5a96",
+      "bytes": 20062,
+      "duration": 1.672
     },
     "752a9bd91c72140d": {
       "provider": "r2",
@@ -47286,6 +47489,13 @@
       "bytes": 85622,
       "duration": 7.073
     },
+    "7653f1d02eb7a57c": {
+      "provider": "r2",
+      "path": "morioki-normal/7653f1d02eb7a57c--d616ec94fa498b2b4615fb7f03261ec6cb027130a4de2ffac0cd33e3505cdc18.mp3",
+      "sha256": "d616ec94fa498b2b4615fb7f03261ec6cb027130a4de2ffac0cd33e3505cdc18",
+      "bytes": 37616,
+      "duration": 3.135
+    },
     "7656c1403fa50f8c": {
       "provider": "daily",
       "path": "japanese/2026-11-13/vocab-02--7e729649fa1a6b81fd52f0afc613cdf14a513ce37b4d47842a023e2e28b85c3f.mp3",
@@ -47705,6 +47915,13 @@
       "sha256": "9d7435708a80520836a23433cfd0dd3a7d110b94b4d30508b26bd269f05dfd97",
       "bytes": 34840,
       "duration": 2.824
+    },
+    "77898d6f59c952c3": {
+      "provider": "r2",
+      "path": "morioki-normal/77898d6f59c952c3--0826fc5f3e9c6883d0d04fbb95c22cb2180f80e145f986b9bc377c85c63b9002.mp3",
+      "sha256": "0826fc5f3e9c6883d0d04fbb95c22cb2180f80e145f986b9bc377c85c63b9002",
+      "bytes": 165825,
+      "duration": 13.819
     },
     "778aa07ad19377f6": {
       "provider": "r2",
@@ -49799,6 +50016,13 @@
       "bytes": 100982,
       "duration": 8.35
     },
+    "7c8b1bd2bac1d96e": {
+      "provider": "r2",
+      "path": "morioki-normal/7c8b1bd2bac1d96e--c9ba8514289a34205373ec8d0bc6c5c90f449299c13b8abac1ca72757d353506.mp3",
+      "sha256": "c9ba8514289a34205373ec8d0bc6c5c90f449299c13b8abac1ca72757d353506",
+      "bytes": 136986,
+      "duration": 11.415
+    },
     "7c9372b4a0342520": {
       "provider": "r2",
       "path": "morioki-normal/7c9372b4a0342520--8d0b1027ac54875c9818fe01737082025aeaf45f2184d51cd5c9828ae27a11ba.mp3",
@@ -51038,6 +51262,13 @@
       "bytes": 72456,
       "duration": 5.956
     },
+    "7fa7c5b0ea197d1c": {
+      "provider": "r2",
+      "path": "morioki-normal/7fa7c5b0ea197d1c--28e8aee9c985850c388853c9e97e0723dbaf26955e454061576aaa161433b6c7.mp3",
+      "sha256": "28e8aee9c985850c388853c9e97e0723dbaf26955e454061576aaa161433b6c7",
+      "bytes": 70844,
+      "duration": 5.904
+    },
     "7fa8831d0ed64ac1": {
       "provider": "r2",
       "path": "morioki-normal/7fa8831d0ed64ac1--bdd7aa7a9cdaff1e2cfb3ffc0818db0d5788f1415762abf73b5bcfc68b68f897.mp3",
@@ -52073,6 +52304,13 @@
       "sha256": "dc1070868d848f89ed52cdfaac2e761cd04595e47ebf7d9466b6575226a2e745",
       "bytes": 23241,
       "duration": 1.872
+    },
+    "8215250982d0b5bd": {
+      "provider": "r2",
+      "path": "morioki-normal/8215250982d0b5bd--b767c1f5d1b0b7cf195c754fd235f2e9ccd968a847797183ed96a9089e0bf860.mp3",
+      "sha256": "b767c1f5d1b0b7cf195c754fd235f2e9ccd968a847797183ed96a9089e0bf860",
+      "bytes": 113162,
+      "duration": 9.43
     },
     "8217e873da7fdc0f": {
       "provider": "r2",
@@ -53152,6 +53390,13 @@
       "bytes": 23868,
       "duration": 1.93
     },
+    "84bb7a6ebd7f13ca": {
+      "provider": "r2",
+      "path": "morioki-normal/84bb7a6ebd7f13ca--8e3df0f456b70f7e515af2b996400b5412b494401a3da44950be328d23fc4fb4.mp3",
+      "sha256": "8e3df0f456b70f7e515af2b996400b5412b494401a3da44950be328d23fc4fb4",
+      "bytes": 64888,
+      "duration": 5.407
+    },
     "84bdc5e155fa5cd5": {
       "provider": "r2",
       "path": "morioki-normal/84bdc5e155fa5cd5--6d177b3f8ea866deb70d3d551fbad61e6824e6f04b0817288b2e2f018afd03c6.mp3",
@@ -53221,6 +53466,13 @@
       "sha256": "2eb13e84536255ed6451c5c980ccbac28af3b6d5cb21d4ce852f1b9fc2e7f779",
       "bytes": 48901,
       "duration": 4.075
+    },
+    "84efdd54111c0dd0": {
+      "provider": "r2",
+      "path": "morioki-normal/84efdd54111c0dd0--ce9d12750598b02efa4394446dfab6ddc44e510cda0b1c7bb52a76382efb814a.mp3",
+      "sha256": "ce9d12750598b02efa4394446dfab6ddc44e510cda0b1c7bb52a76382efb814a",
+      "bytes": 45140,
+      "duration": 3.762
     },
     "84f2855a8b551fc6": {
       "provider": "r2",
@@ -53831,6 +54083,13 @@
       "bytes": 16031,
       "duration": 1.279
     },
+    "868f3bead60d9086": {
+      "provider": "r2",
+      "path": "morioki-normal/868f3bead60d9086--0b62341dc871db3da0254223221c6b80045f21a7e018dbbbb9fcbbdf9d553d4d.mp3",
+      "sha256": "0b62341dc871db3da0254223221c6b80045f21a7e018dbbbb9fcbbdf9d553d4d",
+      "bytes": 123193,
+      "duration": 10.266
+    },
     "869209a591e63199": {
       "provider": "daily",
       "path": "japanese/2026-09-08/vocab-12--c1c4717563d06dee986395f63653342150cd5c0cba6b0e5d7b82aabec376c501.mp3",
@@ -54411,6 +54670,13 @@
       "sha256": "a06238d8049f71100b6c858155ff9e1c287bcc208c3be66f92e01438fe79d7f2",
       "bytes": 133896,
       "duration": 11.078
+    },
+    "8839cff0594470fc": {
+      "provider": "r2",
+      "path": "morioki-normal/8839cff0594470fc--d83754a54a3e1ec113f9722b7e6edf1b2cafcbdefe917e0023eb9bf04d8fa501.mp3",
+      "sha256": "d83754a54a3e1ec113f9722b7e6edf1b2cafcbdefe917e0023eb9bf04d8fa501",
+      "bytes": 115043,
+      "duration": 9.587
     },
     "883b6da35552b57f": {
       "provider": "r2",
@@ -56770,6 +57036,13 @@
       "sha256": "0cc9e873f5efbb81d23ca83cbc9d5fc8601af57fc3037a3ef00b94ed15cd7ae8",
       "bytes": 73083,
       "duration": 6.017
+    },
+    "8de07ffd46f2dc01": {
+      "provider": "r2",
+      "path": "morioki-normal/8de07ffd46f2dc01--14ff05fb384b1596ef4e0f6befac49ae12fbdfcb83b874ab78c80877d7e5b3e2.mp3",
+      "sha256": "14ff05fb384b1596ef4e0f6befac49ae12fbdfcb83b874ab78c80877d7e5b3e2",
+      "bytes": 77113,
+      "duration": 6.426
     },
     "8de18dc9baf07aad": {
       "provider": "r2",
@@ -59466,6 +59739,13 @@
       "bytes": 17912,
       "duration": 1.419
     },
+    "94ce5a58f4a23264": {
+      "provider": "r2",
+      "path": "morioki-normal/94ce5a58f4a23264--96b4ad3e0376a5112cc0ef3b58bc6d5335ce16b071ba4b2e4587be83b0240b33.mp3",
+      "sha256": "96b4ad3e0376a5112cc0ef3b58bc6d5335ce16b071ba4b2e4587be83b0240b33",
+      "bytes": 33855,
+      "duration": 2.821
+    },
     "94d092f9bcad0175": {
       "provider": "daily",
       "path": "japanese/2026-10-07/example-04--73b8620cc6922101ec53f4f75d51ca7daa8ddd12bb150b44d6ab8948c2032d41.mp3",
@@ -59732,6 +60012,13 @@
       "bytes": 39542,
       "duration": 3.23
     },
+    "958530a87414b494": {
+      "provider": "r2",
+      "path": "morioki-normal/958530a87414b494--bd9af4bcb98732aeb3fbc32a34b9946e2228ef448af0c5a64a98b5f53eb715c8.mp3",
+      "sha256": "bd9af4bcb98732aeb3fbc32a34b9946e2228ef448af0c5a64a98b5f53eb715c8",
+      "bytes": 129776,
+      "duration": 10.815
+    },
     "9586dffd6554d909": {
       "provider": "r2",
       "path": "morioki-normal/9586dffd6554d909--496c5bf6355473326d4640fcac23a28567db95f144d565ad9f3eebb4c690a561.mp3",
@@ -59759,6 +60046,13 @@
       "sha256": "f879882e13666c78f20f062716547239a186714226e300b4f4d3591973212cb9",
       "bytes": 97847,
       "duration": 8.094
+    },
+    "959a11e1a8b12d8d": {
+      "provider": "r2",
+      "path": "morioki-normal/959a11e1a8b12d8d--4bfe600e22e8a603324b3b3d7bec9a75d741b8b55eb894d54bde54f75c225afb.mp3",
+      "sha256": "4bfe600e22e8a603324b3b3d7bec9a75d741b8b55eb894d54bde54f75c225afb",
+      "bytes": 84323,
+      "duration": 7.027
     },
     "959f36d262880e1e": {
       "provider": "r2",
@@ -61209,6 +61503,13 @@
       "bytes": 160541,
       "duration": 13.307
     },
+    "991c1d3db446ba29": {
+      "provider": "daily",
+      "path": "japanese/2026-12-17/example-01--4465325972eb60f3ba931b0cdc6feeff5973e516a4fe48e9e1371901f361ec57.mp3",
+      "bytes": 31974,
+      "duration": 2.665,
+      "sha256": "4465325972eb60f3ba931b0cdc6feeff5973e516a4fe48e9e1371901f361ec57"
+    },
     "9923d8da039231ae": {
       "provider": "r2",
       "path": "morioki-normal/9923d8da039231ae--88531eec53226bd1c733f9d28977abbe4a844e89fb1cecb1410a5bc5b4a5fce9.mp3",
@@ -61915,6 +62216,13 @@
       "sha256": "b26256a3d9c3820e5021b30717d2f155110dcc8fc34e6872809d68ff64f5275a",
       "bytes": 80920,
       "duration": 6.678
+    },
+    "9ae7fb12446a16e6": {
+      "provider": "r2",
+      "path": "morioki-normal/9ae7fb12446a16e6--931a8db6b02cb0276a6a5aa8d3ff24fc351bdeb71d699fa74e9328fc2044cc6d.mp3",
+      "sha256": "931a8db6b02cb0276a6a5aa8d3ff24fc351bdeb71d699fa74e9328fc2044cc6d",
+      "bytes": 60500,
+      "duration": 5.042
     },
     "9af993a30e394817": {
       "provider": "r2",
@@ -62671,6 +62979,13 @@
       "sha256": "fc46fd99479943a519b991a2d2c1897c620fac2bda40884131da99ec62825be7",
       "bytes": 36094,
       "duration": 2.928
+    },
+    "9d3b52b7adb74adb": {
+      "provider": "r2",
+      "path": "morioki-normal/9d3b52b7adb74adb--738438cf7dd134867353f6615320b212f02da7cd68566a021b033e98f9658bc8.mp3",
+      "sha256": "738438cf7dd134867353f6615320b212f02da7cd68566a021b033e98f9658bc8",
+      "bytes": 72411,
+      "duration": 6.034
     },
     "9d3ee34cfd196320": {
       "provider": "r2",
@@ -64002,6 +64317,13 @@
       "duration": 1.08,
       "sha256": "1f465a34719b00fab3e1485e98d4c93d578f648fea6b15b2f4122b17e7c007a8"
     },
+    "a01d12bb815dce4f": {
+      "provider": "r2",
+      "path": "morioki-normal/a01d12bb815dce4f--f24848f8c6e83bab4e9c4565a964d7d8321f0cc05493717bf3967de147e8c3fc.mp3",
+      "sha256": "f24848f8c6e83bab4e9c4565a964d7d8321f0cc05493717bf3967de147e8c3fc",
+      "bytes": 44199,
+      "duration": 3.683
+    },
     "a02543573ea3d713": {
       "provider": "r2",
       "path": "morioki-normal/a02543573ea3d713--8a536f4e947e7d26044044f8633fb61b553b46696f2b363a2c1476110f5189b3.mp3",
@@ -65240,6 +65562,13 @@
       "sha256": "1853b60d5fae4ac373ae60bc55af250c160e50aead2f6e45e2c099f02905595b",
       "bytes": 17912,
       "duration": 1.419
+    },
+    "a2e333cdbc32e5d9": {
+      "provider": "r2",
+      "path": "morioki-normal/a2e333cdbc32e5d9--15541dcad2edb1a2d7586ea4139741a6146e323e8ee784f1809a80b529eefd00.mp3",
+      "sha256": "15541dcad2edb1a2d7586ea4139741a6146e323e8ee784f1809a80b529eefd00",
+      "bytes": 129149,
+      "duration": 10.762
     },
     "a2e425415bdcfc2d": {
       "provider": "daily",
@@ -67264,6 +67593,13 @@
       "bytes": 22614,
       "duration": 1.825
     },
+    "a8082a5963d1ce9d": {
+      "provider": "r2",
+      "path": "morioki-normal/a8082a5963d1ce9d--fe1261a815bc6f1e5b2bfc703282b383459f21ecce62e495e992de103a7759fe.mp3",
+      "sha256": "fe1261a815bc6f1e5b2bfc703282b383459f21ecce62e495e992de103a7759fe",
+      "bytes": 79935,
+      "duration": 6.661
+    },
     "a80838b0359e4bac": {
       "provider": "r2",
       "path": "morioki-normal/a80838b0359e4bac--9b658bbe142a4dcebe2faa0ade5a08574d78a5280339422fd335b26da16969ad.mp3",
@@ -67606,6 +67942,13 @@
       "sha256": "ccfb1230e133f129f74f19b6efce5719b5648f0ae3814ef0cded7e44755ca2c9",
       "bytes": 98474,
       "duration": 8.129
+    },
+    "a8ce8a4a54e2a6fe": {
+      "provider": "daily",
+      "path": "japanese/2026-08-19/example-07--27f1cf499dd8fa9a46f842d7410df2280f43c5e821f7549d5fc892657bcc9927.mp3",
+      "bytes": 52349,
+      "duration": 4.362,
+      "sha256": "27f1cf499dd8fa9a46f842d7410df2280f43c5e821f7549d5fc892657bcc9927"
     },
     "a8d58db76f233733": {
       "provider": "r2",
@@ -67985,12 +68328,26 @@
       "bytes": 27316,
       "duration": 2.208
     },
+    "a9a16616e1fdc692": {
+      "provider": "r2",
+      "path": "morioki-normal/a9a16616e1fdc692--f9ee4134c3b85bbfda4c1021e435c7129682b1bc36223ac144e0c2c88923a914.mp3",
+      "sha256": "f9ee4134c3b85bbfda4c1021e435c7129682b1bc36223ac144e0c2c88923a914",
+      "bytes": 103758,
+      "duration": 8.646
+    },
     "a9afdee079c4c36c": {
       "provider": "r2",
       "path": "morioki-normal/a9afdee079c4c36c--d87dfb8067d22b11d52af8c2691ae2362935173778a27efd3fa33f03affacb76.mp3",
       "sha256": "d87dfb8067d22b11d52af8c2691ae2362935173778a27efd3fa33f03affacb76",
       "bytes": 107565,
       "duration": 8.884
+    },
+    "a9b1b10c6a77a028": {
+      "provider": "r2",
+      "path": "morioki-normal/a9b1b10c6a77a028--4ab5f16c333c4e09047f9091302e1443f5faad49130e8e1dc19d9a6f9c89f882.mp3",
+      "sha256": "4ab5f16c333c4e09047f9091302e1443f5faad49130e8e1dc19d9a6f9c89f882",
+      "bytes": 55171,
+      "duration": 4.598
     },
     "a9b53f409ac43dac": {
       "provider": "r2",
@@ -68860,6 +69217,13 @@
       "duration": 4.571,
       "sha256": "7c345d8620d8be46f2289a8dac0d7cb3912483ec354a986c6b3f0614b68b9b29"
     },
+    "abff9d50022ff30c": {
+      "provider": "r2",
+      "path": "morioki-normal/abff9d50022ff30c--0d19ce7e826af3ca64a470c7659d9d02e285bc05db1ee65f40f49bbe7ed6bde2.mp3",
+      "sha256": "0d19ce7e826af3ca64a470c7659d9d02e285bc05db1ee65f40f49bbe7ed6bde2",
+      "bytes": 99370,
+      "duration": 8.281
+    },
     "ac05fba2268a1b56": {
       "provider": "r2",
       "path": "morioki-normal/ac05fba2268a1b56--2ef6b79e899a2605e5b40d1fbdf4a7e12d685b6820b31b1dc4f6c046f4775110.mp3",
@@ -69287,6 +69651,13 @@
       "bytes": 98160,
       "duration": 8.106
     },
+    "ad25d42cbee2f5a0": {
+      "provider": "r2",
+      "path": "morioki-normal/ad25d42cbee2f5a0--5c8808ebd2e387329c547b0b256adc3f4000191c6fbf49aeb3fbe09f34c92892.mp3",
+      "sha256": "5c8808ebd2e387329c547b0b256adc3f4000191c6fbf49aeb3fbe09f34c92892",
+      "bytes": 91847,
+      "duration": 7.654
+    },
     "ad30b36cbd57e840": {
       "provider": "r2",
       "path": "morioki-normal/ad30b36cbd57e840--6f5b022b2f046629a390c6c89be6fe3a95bca8e24bfbb070a0dfc64b061ee67e.mp3",
@@ -69672,6 +70043,13 @@
       "bytes": 27003,
       "duration": 2.174
     },
+    "ae668050ff731a8c": {
+      "provider": "r2",
+      "path": "morioki-normal/ae668050ff731a8c--78ec7dc8a54aa11f4f3812243e2ed015f329b9eb1244e1c71f89e6ed68187fa1.mp3",
+      "sha256": "78ec7dc8a54aa11f4f3812243e2ed015f329b9eb1244e1c71f89e6ed68187fa1",
+      "bytes": 94041,
+      "duration": 7.837
+    },
     "ae6df2d3695c96c7": {
       "provider": "r2",
       "path": "morioki-normal/ae6df2d3695c96c7--53040ac5391dfcb93bcbec022b4e9f658fa998d5774ea90daf0f9d3d78d2a36a.mp3",
@@ -69727,6 +70105,13 @@
       "sha256": "3112862f47a57fa6ffbb7228a9c8d6d664cd9bee9624a2c10b632bef782b109f",
       "bytes": 21360,
       "duration": 1.709
+    },
+    "ae91c56d4aa69ac1": {
+      "provider": "jlpt",
+      "path": "v2/26be322d42e79d35375488c77c3e674a7dbaf9baed72ff9cdb787ad8e01ff20d/e5eec5a8af27b6c841176d6c0c91860037e6fa5518ce71ee3cfc814d3693c5c2--618460d54610f49ab5bb2baf02efdaa1daf40fc4e5b03085b837eb1a8ed5e0bb.mp3",
+      "bytes": 14420,
+      "duration": 1.202,
+      "sha256": "618460d54610f49ab5bb2baf02efdaa1daf40fc4e5b03085b837eb1a8ed5e0bb"
     },
     "ae92dcb8ebe99f7c": {
       "provider": "r2",
@@ -71919,6 +72304,13 @@
       "bytes": 116969,
       "duration": 9.671
     },
+    "b382d21e69e72fba": {
+      "provider": "r2",
+      "path": "morioki-normal/b382d21e69e72fba--fc4e09793d269af65088cefb7cd904d9ce7c629d197ccc91d0810c00feedccaf.mp3",
+      "sha256": "fc4e09793d269af65088cefb7cd904d9ce7c629d197ccc91d0810c00feedccaf",
+      "bytes": 125388,
+      "duration": 10.449
+    },
     "b387466afaea5df6": {
       "provider": "r2",
       "path": "morioki-normal/b387466afaea5df6--de9d016f213e136defaeaaea3cbf23408b630c933b28ad8b31cc95ec904308c4.mp3",
@@ -72443,6 +72835,13 @@
       "sha256": "5dbf380b05e98bc12f7abef358e7ad57719e0ffe52b8d6cf3763776610422fcd",
       "bytes": 67754,
       "duration": 5.575
+    },
+    "b49fa30c9be61d00": {
+      "provider": "r2",
+      "path": "morioki-normal/b49fa30c9be61d00--eecc6a74f7d75e3fd6add87ab9ee38cc91a7c851ad16f15f2c5bc1eddf39380c.mp3",
+      "sha256": "eecc6a74f7d75e3fd6add87ab9ee38cc91a7c851ad16f15f2c5bc1eddf39380c",
+      "bytes": 101564,
+      "duration": 8.464
     },
     "b4a9b9252b9d1799": {
       "provider": "daily",
@@ -73550,12 +73949,26 @@
       "bytes": 41423,
       "duration": 3.381
     },
+    "b78517bd2af9d021": {
+      "provider": "r2",
+      "path": "morioki-normal/b78517bd2af9d021--b3ad0ad281c683e27876bf244117cf2ce329074c979cebcdc6da8c3cb90d4191.mp3",
+      "sha256": "b3ad0ad281c683e27876bf244117cf2ce329074c979cebcdc6da8c3cb90d4191",
+      "bytes": 19749,
+      "duration": 1.646
+    },
     "b78b08118b1d261d": {
       "provider": "r2",
       "path": "morioki-normal/b78b08118b1d261d--81593f10070aea7e4176087dc5631d151e162c406820a82552f047718c534f36.mp3",
       "sha256": "81593f10070aea7e4176087dc5631d151e162c406820a82552f047718c534f36",
       "bytes": 44871,
       "duration": 3.682
+    },
+    "b78dcda2030c376e": {
+      "provider": "r2",
+      "path": "morioki-normal/b78dcda2030c376e--36135f0f6cb0076619b10b0ad5095d3f7c84ea7fb7a704415596fe49ffc21478.mp3",
+      "sha256": "36135f0f6cb0076619b10b0ad5095d3f7c84ea7fb7a704415596fe49ffc21478",
+      "bytes": 22883,
+      "duration": 1.907
     },
     "b792ef8698ca28ba": {
       "provider": "daily",
@@ -75405,6 +75818,13 @@
       "bytes": 79352,
       "duration": 6.55
     },
+    "bc3f7a4e4d592062": {
+      "provider": "r2",
+      "path": "morioki-normal/bc3f7a4e4d592062--aa93ab98b0f35bbaf788c1702473bd152fe0e7ec644ed2ee5087d1f61b9da1fe.mp3",
+      "sha256": "aa93ab98b0f35bbaf788c1702473bd152fe0e7ec644ed2ee5087d1f61b9da1fe",
+      "bytes": 100310,
+      "duration": 8.359
+    },
     "bc55cfad64860291": {
       "provider": "r2",
       "path": "morioki-normal/bc55cfad64860291--31706ec394c14775818bc7465270de0f3774ea2b422cd14731a39962749f1bee.mp3",
@@ -75495,6 +75915,13 @@
       "sha256": "e882ed898a58042f80b018218621b0f0048ac224cb2313e474d558244bef1555",
       "bytes": 14464,
       "duration": 1.138
+    },
+    "bc87e9a36e444387": {
+      "provider": "jlpt",
+      "path": "v2/5c5d8948f75a874c155862f41bcdc920162a2ce91031e49adb4207ff99645ad8/bcc3cdfd8283e7183e09ff778ce832e093a6209f7da2afaf9a86e7ee84c8efef--7b8b4d91e3e5d96add783a749f795efba9e9b7c7011fe7ed8b290e1d6284d3c3.mp3",
+      "bytes": 13793,
+      "duration": 1.149,
+      "sha256": "7b8b4d91e3e5d96add783a749f795efba9e9b7c7011fe7ed8b290e1d6284d3c3"
     },
     "bc8ae76f7a76668b": {
       "provider": "r2",
@@ -81474,6 +81901,13 @@
       "bytes": 19166,
       "duration": 1.523
     },
+    "cae5694ff279ec7b": {
+      "provider": "r2",
+      "path": "morioki-normal/cae5694ff279ec7b--8a78913b2ba27efe5f5350e69607f22d46671899ccb19900df1dd8b63a06a4a2.mp3",
+      "sha256": "8a78913b2ba27efe5f5350e69607f22d46671899ccb19900df1dd8b63a06a4a2",
+      "bytes": 88085,
+      "duration": 7.34
+    },
     "caee005937df0e1d": {
       "provider": "r2",
       "path": "morioki-normal/caee005937df0e1d--079a49c10c048474ee070e30e481515e0ef2e6f05f203e113b0d10793df6f0b0.mp3",
@@ -82355,6 +82789,13 @@
       "sha256": "d113429db634edcbfa8b2a780e748f16236664653358f58057ec0c3d410f04a8",
       "bytes": 59604,
       "duration": 4.901
+    },
+    "cce5f735176d4811": {
+      "provider": "daily",
+      "path": "japanese/2026-12-17/interview-question-04--d40b49df3eae6939f9f970463f106c5cfc345149f7effd9cd71f2f924c43d30c.mp3",
+      "bytes": 107833,
+      "duration": 8.986,
+      "sha256": "d40b49df3eae6939f9f970463f106c5cfc345149f7effd9cd71f2f924c43d30c"
     },
     "ccee0c0610a3eb02": {
       "provider": "daily",
@@ -83328,6 +83769,13 @@
       "sha256": "13f8575a1bbca336d29a19271424ac93267a451eabb21e8c4f6f4f673b11afcb",
       "bytes": 65560,
       "duration": 5.389
+    },
+    "cf6f0d9816b8d1cc": {
+      "provider": "r2",
+      "path": "morioki-normal/cf6f0d9816b8d1cc--73ad5ea96e14221636aa7f7e70f31dbfb72305bae1bb61ab24e3c8d6e7cfe085.mp3",
+      "sha256": "73ad5ea96e14221636aa7f7e70f31dbfb72305bae1bb61ab24e3c8d6e7cfe085",
+      "bytes": 60813,
+      "duration": 5.068
     },
     "cf7501b2cb538b56": {
       "provider": "r2",
@@ -84756,6 +85204,13 @@
       "sha256": "9a9cd98a64d6b526c61d5e4fe4e5d38bc0e80bc611f19e236fa0b4e9d538232a",
       "bytes": 17912,
       "duration": 1.419
+    },
+    "d364ceffa87a781b": {
+      "provider": "r2",
+      "path": "morioki-normal/d364ceffa87a781b--8586735a233c948ca9f21f8d16923d0c06727e18d16208e3ce8976b866a5d82f.mp3",
+      "sha256": "8586735a233c948ca9f21f8d16923d0c06727e18d16208e3ce8976b866a5d82f",
+      "bytes": 67709,
+      "duration": 5.642
     },
     "d3659079dff692e5": {
       "provider": "r2",
@@ -86815,6 +87270,13 @@
       "bytes": 154271,
       "duration": 12.794
     },
+    "d87a07c82aa6ca24": {
+      "provider": "r2",
+      "path": "morioki-normal/d87a07c82aa6ca24--27b7a6db9dc35151e2ac565d095ef430704256cc5754319f7125e5a82d209d4a.mp3",
+      "sha256": "27b7a6db9dc35151e2ac565d095ef430704256cc5754319f7125e5a82d209d4a",
+      "bytes": 121313,
+      "duration": 10.109
+    },
     "d87ae1893f77f6ad": {
       "provider": "r2",
       "path": "morioki-normal/d87ae1893f77f6ad--da175fc7d41e9873aecefead0ee610b51dbe47d0c4f061cc2340cefcf12f9621.mp3",
@@ -87108,6 +87570,13 @@
       "sha256": "6e065b46d0121f6a00a8ada5cdd7794027a2bb06415f53c46b4dc324340fce9f",
       "bytes": 80293,
       "duration": 6.632
+    },
+    "d916e7a774645403": {
+      "provider": "jlpt",
+      "path": "v2/c63588909b0aa44e98733bd233640496ec1d37407eff89b25139bdb833926558/21b1cb0f26f00603d1e5da0e4d7e7b998053f068e021f1c0f31ec17df4507af7--6b880ca716429bc696d414be2dbc821619702075e0364e3f4928c6bdad81e1c8.mp3",
+      "bytes": 14106,
+      "duration": 1.176,
+      "sha256": "6b880ca716429bc696d414be2dbc821619702075e0364e3f4928c6bdad81e1c8"
     },
     "d918128ad9efef76": {
       "provider": "r2",
@@ -90266,6 +90735,13 @@
       "bytes": 20420,
       "duration": 1.628
     },
+    "e080c8dc3d297c38": {
+      "provider": "r2",
+      "path": "morioki-normal/e080c8dc3d297c38--b1a2131407bbc2317f64265623fb08bb0886c150c85fd38e51b13cfdfdacdf98.mp3",
+      "sha256": "b1a2131407bbc2317f64265623fb08bb0886c150c85fd38e51b13cfdfdacdf98",
+      "bytes": 130717,
+      "duration": 10.893
+    },
     "e08ac8da0d62cd86": {
       "provider": "daily",
       "path": "japanese/2026-10-04/example-03--c0184bc2e0898f5e5bc68ce18246ea7976b14db86331b30c6571146ba7bdb98a.mp3",
@@ -90279,6 +90755,13 @@
       "sha256": "af73653026633c125bd8b57b59814f83088b49b523c8c3464c730f40f2a9af92",
       "bytes": 21360,
       "duration": 1.709
+    },
+    "e0918ef1a85f7d7d": {
+      "provider": "r2",
+      "path": "morioki-normal/e0918ef1a85f7d7d--42d287b5e490506916dc13d710a5f0188063a0236798b53b87b15ec964863cc7.mp3",
+      "sha256": "42d287b5e490506916dc13d710a5f0188063a0236798b53b87b15ec964863cc7",
+      "bytes": 194978,
+      "duration": 16.248
     },
     "e095cbe5afefc7a1": {
       "provider": "r2",
@@ -91274,6 +91757,13 @@
       "bytes": 47065,
       "duration": 3.845
     },
+    "e32e8ab8f0ca1584": {
+      "provider": "r2",
+      "path": "morioki-normal/e32e8ab8f0ca1584--d6d35f9efbf6d11333c9c7d442cd6991020b76b27af156bac5d3015af16c7a68.mp3",
+      "sha256": "d6d35f9efbf6d11333c9c7d442cd6991020b76b27af156bac5d3015af16c7a68",
+      "bytes": 105012,
+      "duration": 8.751
+    },
     "e3315112b39cd3ae": {
       "provider": "r2",
       "path": "morioki-normal/e3315112b39cd3ae--0963b4d14493a9d7006e4fcf6780d31a0366aa3db5deaf2504b43c5ad0399d69.mp3",
@@ -91728,6 +92218,13 @@
       "sha256": "4ee0a807c4bbe97453f181d7fc86f70e67023a75fbb4c1c9099bdc1a59cc62fe",
       "bytes": 59290,
       "duration": 4.878
+    },
+    "e4524a44366b4e70": {
+      "provider": "r2",
+      "path": "morioki-normal/e4524a44366b4e70--eba2da1c406b4e05576bebb932cf9022a66ec90062561e2eb5b98d89d39b6e8b.mp3",
+      "sha256": "eba2da1c406b4e05576bebb932cf9022a66ec90062561e2eb5b98d89d39b6e8b",
+      "bytes": 40751,
+      "duration": 3.396
     },
     "e455850f5cfd3203": {
       "provider": "daily",
@@ -95935,6 +96432,13 @@
       "bytes": 16345,
       "duration": 1.289,
       "sha256": "786357e7dda6a6831f6cefbcdebd49d867742ae48f90f50a7a8bee4abc97d12b"
+    },
+    "ef06fa36ccbfb2aa": {
+      "provider": "r2",
+      "path": "morioki-normal/ef06fa36ccbfb2aa--51bc14d7301a5bed255af374b2f265a9773b955bb5bec509ddf30af1ba5a583a.mp3",
+      "sha256": "51bc14d7301a5bed255af374b2f265a9773b955bb5bec509ddf30af1ba5a583a",
+      "bytes": 111282,
+      "duration": 9.274
     },
     "ef0720e77a150833": {
       "provider": "r2",
@@ -100507,6 +101011,13 @@
       "bytes": 23241,
       "duration": 1.881
     },
+    "facf7c28da028784": {
+      "provider": "jlpt",
+      "path": "v2/cfb49fa1d62bb92e4f6fc635a99a692651552a01874f6005210fe44d2df1c1f6/cd66ba1414f5480716c3ba58e347078335304905b743274f8ae669a4c3753818--3e173584e0840fa32ec784cf48f50f46b2f7b79527daa6c1f19777aef4509548.mp3",
+      "bytes": 12539,
+      "duration": 1.045,
+      "sha256": "3e173584e0840fa32ec784cf48f50f46b2f7b79527daa6c1f19777aef4509548"
+    },
     "fad20435bd84eeb1": {
       "provider": "r2",
       "path": "morioki-normal/fad20435bd84eeb1--8c3c834a75ad2425d46e77425ca2fbb0ffc55dd0abb9753491bdd08fcf01c9a3.mp3",
@@ -101234,6 +101745,13 @@
       "sha256": "ced3b0fc44f0aaa69b48b5ba4ff081a7e414579196161823c20953e473bfefed",
       "bytes": 82487,
       "duration": 6.805
+    },
+    "fcb8b26dc6b4fc81": {
+      "provider": "r2",
+      "path": "morioki-normal/fcb8b26dc6b4fc81--7cbafff54684266b21f3a944fca81c226c1cbe98df5c29aa6e5175c3d5a7d8cb.mp3",
+      "sha256": "7cbafff54684266b21f3a944fca81c226c1cbe98df5c29aa6e5175c3d5a7d8cb",
+      "bytes": 82756,
+      "duration": 6.896
     },
     "fcbb4a74e2a5fdc8": {
       "provider": "r2",
@@ -102608,5 +103126,5 @@
       "duration": 2.046
     }
   },
-  "verifiedAt": "2026-12-16T04:24:20.065Z"
+  "verifiedAt": "2026-12-17T01:37:15.053Z"
 }
