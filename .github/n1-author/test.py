@@ -121,4 +121,33 @@ class Tests(unittest.TestCase):
         self.assertTrue(calendar('2027-04-22')['light'])
         for d in ['2026-12-11','2026-12-13','2026-12-19']:
             with self.assertRaises(ValueError):calendar(d)
+class Confirm(unittest.TestCase):
+    def call(self,heads,old='old',content=b'correct',other=None):
+        import hashlib,base64
+        from cloud import Remote, BRANCH
+        from unittest.mock import patch
+        remote=Remote('2026-12-18')
+        raw=b'correct'
+        sha=hashlib.sha1(b'blob 7\0'+raw).hexdigest()
+        commit='a'*40
+        path=remote.prefix+'hybrid/state.json'
+        def get(url):
+            if url.startswith('contents/'):
+                self.assertNotIn('ref='+BRANCH,url)
+                return dict(sha=sha,encoding='base64',content=base64.b64encode(content))
+            if url.startswith('git/ref/'):
+                return dict(ref='refs/heads/'+BRANCH,object=dict(type='commit',sha=heads.pop(0)))
+            return dict(truncated=False,tree=[dict(path=path,type='blob',sha=sha if other=='same' else other or old)])
+        remote.api=get
+        with patch('time.sleep'):
+            self.assertEqual(remote.confirm(path,raw,dict(commit=dict(sha=commit),content=dict(sha=sha)),old),sha)
+    def test_stale_read(self):self.call(['b'*40,'a'*40])
+    def test_same_bytes_on_new_head(self):self.call(['b'*40],other='same')
+    def test_conflict(self):
+        with self.assertRaisesRegex(ValueError,'Concurrent'):self.call(['b'*40],other='changed')
+    def test_corruption(self):
+        with self.assertRaisesRegex(ValueError,'bytes'):self.call([],content=b'corrupt')
+    def test_bounded(self):
+        with self.assertRaisesRegex(ValueError,'Unconfirmed'):self.call(['b'*40]*3)
+
 if __name__=='__main__':unittest.main(verbosity=2)

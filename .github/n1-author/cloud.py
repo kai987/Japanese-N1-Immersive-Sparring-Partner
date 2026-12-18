@@ -4,6 +4,7 @@ import os, re, subprocess, base64, datetime as dt, hashlib, json, http.client
 from zoneinfo import ZoneInfo
 from meter import D, LIMIT, RATES, require, now, digest, packed, request, ceiling, send, meter, totals
 import lesson, prompts, daily_cap
+import time
 
 ROOT=Path(__file__).resolve().parent
 BRANCH='automation/n1-progress'
@@ -51,8 +52,12 @@ class Remote:
             require(res.status in (200,201),'GitHub error '+str(res.status))
             return json.loads(res.read())
         finally:conn.close()
+    def tip(self,ref):
+        item=self.api('git/ref/heads/'+ref+'?fresh='+str(time.time_ns()))
+        require(item['ref']=='refs/heads/'+ref and item['object']['type']=='commit','Unexpected branch')
+        return item['object']['sha']
     def inventory(self,ref):
-        tree=self.api('git/trees/'+ref+'?recursive=1')
+        tree=self.api('git/trees/'+self.tip(ref)+'?recursive=1')
         require(tree['truncated'] is False and tree['tree'],'Incomplete tree')
         return {x['path']:x['sha'] for x in tree['tree'] if x['type']=='blob'}
     def read(self,sha):
@@ -78,10 +83,30 @@ class Remote:
                           content=base64.b64encode(raw).decode())
         if previous:request_body['sha']=previous
         result=self.api('contents/'+path,request_body)
-        sha=result['content']['sha']
-        current=self.api('contents/'+path+'?ref='+BRANCH)
-        require(current['sha']==sha and base64.b64decode(current['content'])==raw,'CAS readback mismatch')
-        return sha
+        return self.confirm(path,raw,result,previous)
+
+    def confirm(self,path,raw,result,previous):
+        # A branch Contents response may lag the PUT. Retry reads only, never a PUT or model call.
+        sha=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+        commit=result['commit']['sha']
+        require(result['content']['sha']==sha and re.fullmatch('[0-9a-f]{40}',commit),'Unbound write receipt')
+        def exact(ref):
+            obj=self.api('contents/'+path+'?ref='+ref+'&fresh='+str(time.time_ns()))
+            require(obj['sha']==sha and obj.get('encoding')=='base64' and
+                    base64.b64decode(obj['content'])==raw,'CAS commit bytes changed')
+        exact(commit)
+        for delay in (0,1,3):
+            if delay:time.sleep(delay)
+            head=self.tip(BRANCH)
+            if head==commit:return sha
+            tree=self.api('git/trees/'+head+'?recursive=1')
+            require(tree['truncated'] is False and tree['tree'],'Incomplete confirmation tree')
+            current=next((x['sha'] for x in tree['tree'] if x['path']==path and x['type']=='blob'),None)
+            if current==sha:
+                exact(head)
+                return sha
+            require(current==previous,'Concurrent draft change; preserve both receipts')
+        raise ValueError('Unconfirmed branch after committed write; reconcile before continuing')
 
 def other_ledgers(remote, files, day):
     # The Actions checkout already contains all immutable older ledgers.

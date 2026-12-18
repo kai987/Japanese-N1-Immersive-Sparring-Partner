@@ -24,8 +24,7 @@ def create(remote,path,value):
     public(value)
     obj=remote.api('contents/'+path,dict(branch=BRANCH,message='N1 author '+remote.date+' '+path.split('/')[-1],
         content=base64.b64encode(raw).decode()))
-    require(remote.inventory(BRANCH).get(path)==obj['content']['sha'] and
-            remote.read(obj['content']['sha'])==value,'Readback mismatch')
+    remote.confirm(path,raw,obj,None)
 def checked_source(remote,contract):
     inventory=remote.inventory(BRANCH)
     with TemporaryDirectory() as temp:
