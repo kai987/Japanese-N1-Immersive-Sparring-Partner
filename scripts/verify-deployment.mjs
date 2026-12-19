@@ -10,7 +10,7 @@ export async function verifyDeploymentCommand(args) {
   if (!baseUrl || !manifest || !requestPath) throw new Error('Usage: verify-deployment.mjs --url URL --manifest FILE --request REQUEST.json')
   const request = validateRequest(JSON.parse(readFileSync(requestPath, 'utf8')))
   if (typeof request.daily.lesson.title !== 'string' || !request.daily.lesson.title.trim()) throw new Error('Requested lesson title is required')
-  const result = await verifyPublishedRelease({ baseUrl, expectedManifest: readFileSync(manifest), target: {
+  const result = await verifyPublishedRelease({ baseUrl, expectedManifest: readFileSync(manifest), assetRetries: 2, target: {
     date: request.targetDate, day: request.daily.lesson.day, title: request.daily.lesson.title, sourceCommit: request.sourceCommit,
   } })
   console.log(JSON.stringify({ status: 'published_release_verified', ...result }))

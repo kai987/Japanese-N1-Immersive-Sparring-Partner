@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import { decodeLessonSearchIndex, decodeProjectNotesIndex } from '../../src/lib/searchIndexCodec.ts'
 import { decodeAudioScope } from '../../src/lib/audioScopeData.ts'
 
@@ -55,9 +56,10 @@ function validateManifest(manifest) {
 
 /** Verify public bytes against the manifest retained by the exact build run. */
 export async function verifyPublishedRelease({ baseUrl, expectedManifest, target, fetchImpl = fetch,
-  signal, timeoutMs = 120_000, requestTimeoutMs = 30_000, concurrency = 4 }) {
+  signal, timeoutMs = 120_000, requestTimeoutMs = 30_000, concurrency = 4, assetRetries = 0, sleep = delay }) {
   if (!expectedManifest) throw new Error('An exact-build release manifest is required')
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) throw new Error('Invalid verification concurrency')
+  if (!Number.isInteger(assetRetries) || assetRetries < 0 || assetRetries > 2) throw new Error('Invalid asset retry limit')
   const expectedBytes = bytesOf(expectedManifest)
   const manifest = validateManifest(JSON.parse(expectedBytes.toString('utf8')))
   if (target) {
@@ -74,9 +76,17 @@ export async function verifyPublishedRelease({ baseUrl, expectedManifest, target
   const get = async path => {
     const url = new URL(path, base)
     if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw new Error(`Release URL escapes the site: ${path}`)
-    const response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.any([overall, AbortSignal.timeout(requestTimeoutMs)]) })
-    if (!response.ok) throw new Error(`Published asset HTTP ${response.status}: ${path}`)
-    return Buffer.from(await response.arrayBuffer())
+    for (let retry = 0; ; retry++) {
+      overall.throwIfAborted()
+      const response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.any([overall, AbortSignal.timeout(requestTimeoutMs)]) })
+      if (response.ok) return Buffer.from(await response.arrayBuffer())
+      const retryAfter = response.headers.get('retry-after')
+      const seconds = retryAfter === null ? 0 : /^\d+$/.test(retryAfter) ? Number(retryAfter) : Infinity
+      const retryable = retry < assetRetries && [429, 502, 503, 504].includes(response.status) && seconds <= 8
+      await response.body?.cancel()
+      if (!retryable) throw new Error(`Published asset HTTP ${response.status}: ${path}`)
+      await sleep(Math.max(500 * 2 ** retry, seconds * 1000), undefined, { signal: overall })
+    }
   }
   try {
     const published = await get(releaseManifestName)

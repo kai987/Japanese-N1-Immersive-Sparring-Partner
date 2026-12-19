@@ -30,4 +30,6 @@ export function verifyPublishedRelease(options: {
   timeoutMs?: number
   requestTimeoutMs?: number
   concurrency?: number
+  assetRetries?: number
+  sleep?: (delayMs: number, value: undefined, options: { signal: AbortSignal }) => Promise<unknown>
 }): Promise<{ manifestSha256: string; verifiedFiles: number; latestDate: string; targetDate: string | null }>
