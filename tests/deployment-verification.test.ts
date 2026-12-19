@@ -155,3 +155,29 @@ test('a new release explicitly verifies the deferred note search asset, while ol
     else await assert.rejects(check, /Published note search index is invalid/)
   }
 })
+
+test('a 503 retries only that asset, and still verifies its bytes', async () => {
+  const fixture = deploymentFixture()
+  let attempts = 0
+  const { fetchImpl, requested } = scriptedFetch(fixture, path => path === lessonPath && ++attempts === 1
+    ? new Response('Unavailable', { status: 503 }) : undefined)
+  const result = await verifyPublishedRelease({ baseUrl, expectedManifest: fixture.expectedManifest, target, fetchImpl, assetRetries: 2, sleep: async () => {} })
+  assert.equal(result.verifiedFiles, 6)
+  for (const path of Object.keys(fixture.files)) assert.equal(requested.filter(item => item === path).length, path === lessonPath ? 2 : 1)
+})
+
+test('persistent 503 is bounded; 403/404 and wrong bytes are never retried', async () => {
+  for (const [status, count, error] of [[503, 3, /HTTP 503/], [403, 1, /HTTP 403/], [404, 1, /HTTP 404/], [200, 1, /hash\/size mismatch/]] as const) {
+    const fixture = deploymentFixture()
+    const { fetchImpl, requested } = scriptedFetch(fixture, path => path === lessonPath ? new Response('Wrong bytes', { status }) : undefined)
+    await assert.rejects(verifyPublishedRelease({ baseUrl, expectedManifest: fixture.expectedManifest, target, fetchImpl, assetRetries: 2, sleep: async () => {} }), error)
+    assert.equal(requested.filter(path => path === lessonPath).length, count)
+  }
+})
+
+test('retry delay stays under the overall verification deadline', async () => {
+  const fixture = deploymentFixture()
+  const { fetchImpl, requested } = scriptedFetch(fixture, path => path === releaseManifestName ? new Response('Busy', { status: 503 }) : undefined)
+  await assert.rejects(verifyPublishedRelease({ baseUrl, expectedManifest: fixture.expectedManifest, fetchImpl, assetRetries: 2, timeoutMs: 30 }), /abort|timeout/i)
+  assert.deepEqual(requested, [releaseManifestName])
+})
