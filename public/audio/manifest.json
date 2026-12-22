@@ -12,7 +12,7 @@
   },
   "engineVersion": "1.3.1",
   "modelVersion": "1.0.0",
-  "generatedAt": "2026-12-21T02:49:32.068Z",
+  "generatedAt": "2026-12-22T05:26:37.438Z",
   "lessonDates": [
     "2026-12-21",
     "2026-12-18",
@@ -125,7 +125,7 @@
     "2026-08-31",
     "2026-08-30"
   ],
-  "expectedClips": 14888,
+  "expectedClips": 14896,
   "complete": true,
   "clips": {
     "000508138c45e52f": {
@@ -1644,7 +1644,8 @@
       "text": "矩形の座標を保存し、プレビューに枠を重ねた。",
       "label": "矩形の座標を保存し、プレビューに枠を重ねた。",
       "references": [
-        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/example/0"
+        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a14a796/example/0"
       ],
       "bytes": 47020,
       "duration": 3.918,
@@ -6716,6 +6717,18 @@
       "sha256": "a8b4fdc89a39ba6e2c84091193561a915093f561329e270a8e0529a178572035",
       "rms": 0.1337929
     },
+    "08652f867a295822": {
+      "id": "08652f867a295822",
+      "text": "外部Documentの指示を安易に信頼してはいけません。",
+      "label": "外部Documentの指示を安易に信頼してはいけません。",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a8254495/example/0"
+      ],
+      "bytes": 47647,
+      "duration": 3.971,
+      "rms": 0.137207,
+      "sha256": "b7c8cae8fa234963b730ce5c691d490f48a86ad5dc2b63af3c953e0a08a6b02b"
+    },
     "086b479707e01d53": {
       "id": "086b479707e01d53",
       "text": "利用者の権限については、共通化する部分と、個別に残す部分が異なります。",
@@ -7097,7 +7110,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-854d8ae2/word",
         "lesson/2026-10-26/vocabulary/2026-10-26-v-study-854d8ae2/word",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-854d8ae2/word",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/word"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-854d8ae2/word"
       ],
       "duration": 1.266,
       "bytes": 16031,
@@ -8024,7 +8038,8 @@
       "text": "座標を正規化する",
       "label": "座標を正規化する",
       "references": [
-        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/collocation/0"
+        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a14a796/collocation/0"
       ],
       "duration": 1.829,
       "bytes": 21943,
@@ -9070,7 +9085,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-854d8ae2/collocation/0",
         "lesson/2026-10-26/vocabulary/2026-10-26-v-study-854d8ae2/collocation/0",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-854d8ae2/collocation/0",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/collocation/0"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-854d8ae2/collocation/0"
       ],
       "duration": 1.674,
       "bytes": 21047,
@@ -10707,7 +10723,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-854d8ae2/example/0",
         "lesson/2026-10-26/vocabulary/2026-10-26-v-study-854d8ae2/example/0",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-854d8ae2/example/0",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/example/0"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-854d8ae2/example/0"
       ],
       "duration": 3.396,
       "bytes": 40751,
@@ -11769,7 +11786,8 @@
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-790d2ea9/collocation/1",
         "lesson/2026-12-02/vocabulary/2026-12-02-v-study-790d2ea9/collocation/1",
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-790d2ea9/collocation/1",
-        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/collocation/1"
+        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-790d2ea9/collocation/1"
       ],
       "duration": 1.814,
       "bytes": 22614,
@@ -14375,7 +14393,8 @@
       "text": "JudgeとHuman Labelの一致率を定期的に確認します。",
       "label": "JudgeとHuman Labelの一致率を定期的に確認します。",
       "references": [
-        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/example/0"
+        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-5f408e00/example/0"
       ],
       "bytes": 56738,
       "duration": 4.728,
@@ -16332,7 +16351,8 @@
       "references": [
         "lesson/2026-09-22/vocabulary/2026-09-22-v-study-ed09aeff/example/0",
         "lesson/2026-10-27/vocabulary/2026-10-27-v-study-ed09aeff/example/0",
-        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/example/0"
+        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-ed09aeff/example/0"
       ],
       "duration": 4.963,
       "bytes": 59559,
@@ -17653,7 +17673,8 @@
         "lesson/2026-09-11/vocabulary/2026-09-11-v-r008/word",
         "lesson/2026-11-20/vocabulary/2026-11-20-v-study-66cdba80/word",
         "lesson/2026-11-11/vocabulary/2026-11-11-v-study-66cdba80/word",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/word"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-66cdba80/word"
       ],
       "duration": 1.359,
       "bytes": 17285,
@@ -18180,7 +18201,8 @@
         "lesson/2026-12-15/grammar/2026-12-15-g-study-ccec99c0/example/0",
         "lesson/2026-12-17/grammar/2026-12-17-g-study-ccec99c0/example/0",
         "lesson/2026-12-18/grammar/2026-12-18-g-study-ccec99c0/example/0",
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-ccec99c0/example/0"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-ccec99c0/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-ccec99c0/example/0"
       ],
       "duration": 4.571,
       "bytes": 54857,
@@ -20647,7 +20669,8 @@
       "label": "Agentには限定的なWrite権限だけを与えます。",
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-bc42ea0e/example/0",
-        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/example/0"
+        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-bc42ea0e/example/0"
       ],
       "bytes": 51722,
       "duration": 4.31,
@@ -20733,7 +20756,8 @@
       "text": "安定したVersion",
       "label": "安定したVersion",
       "references": [
-        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/1"
+        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/collocation/1"
       ],
       "duration": 1.72,
       "bytes": 21360,
@@ -22458,7 +22482,8 @@
       "text": "ていきてきに",
       "label": "定期的に",
       "references": [
-        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/word"
+        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-5f408e00/word"
       ],
       "bytes": 16927,
       "duration": 1.411,
@@ -25737,7 +25762,8 @@
       "label": "過去を引きずる",
       "references": [
         "lesson/2026-09-10/vocabulary/2026-09-10-v-r003/collocation/2",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/collocation/2"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2afd62e0/collocation/2"
       ],
       "duration": 1.558,
       "bytes": 19480,
@@ -26559,7 +26585,8 @@
         "lesson/2026-11-07/vocabulary/2026-11-07-v-study-909457e/evidence/0",
         "lesson/2026-10-25/vocabulary/2026-10-25-v-study-dd47bff0/evidence/0",
         "lesson/2026-10-25/grammar/2026-10-25-g-study-63dd898c/evidence/0",
-        "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/evidence/0"
+        "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/evidence/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8fe84f42/evidence/0"
       ],
       "duration": 0.862,
       "bytes": 11016,
@@ -27300,7 +27327,8 @@
       "label": "数値が変わった箇所は、画像でも目視します。",
       "references": [
         "lesson/2026-11-05/vocabulary/2026-11-05-v-47d757acea91/example/0",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/example/0"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8f193a91/example/0"
       ],
       "bytes": 43572,
       "duration": 3.631,
@@ -28775,7 +28803,8 @@
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/word",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/word",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/word",
-        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/word"
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-dbb1ae1a/word"
       ],
       "duration": 1.046,
       "bytes": 13524,
@@ -32225,7 +32254,8 @@
       "text": "ざひょう",
       "label": "座標",
       "references": [
-        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/word"
+        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a14a796/word"
       ],
       "bytes": 13793,
       "duration": 1.149,
@@ -34466,7 +34496,8 @@
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/collocation/0",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/collocation/0",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/0",
-        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/0"
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-dbb1ae1a/collocation/0"
       ],
       "duration": 1.604,
       "bytes": 20107,
@@ -34975,7 +35006,8 @@
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-e10a6f92/word",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-e10a6f92/word",
-        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/word"
+        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-e10a6f92/word"
       ],
       "duration": 1.384,
       "bytes": 16614,
@@ -35025,7 +35057,8 @@
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-e10a6f92/example/0",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-e10a6f92/example/0",
-        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/example/0"
+        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-e10a6f92/example/0"
       ],
       "duration": 5.12,
       "bytes": 61440,
@@ -35197,7 +35230,8 @@
         "lesson/2026-11-04/vocabulary/2026-11-04-v-b436f17185d6/collocation/1",
         "lesson/2026-11-22/vocabulary/2026-11-22-v-study-8fe84f42/collocation/1",
         "lesson/2026-11-13/vocabulary/2026-11-13-v-study-8fe84f42/collocation/1",
-        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/collocation/1"
+        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8fe84f42/collocation/1"
       ],
       "duration": 1.709,
       "bytes": 21360,
@@ -35231,7 +35265,8 @@
         "lesson/2026-10-07/vocabulary/2026-10-07-v-study-a5157664/collocation/0",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/collocation/0",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-a5157664/collocation/0",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/collocation/0"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a5157664/collocation/0"
       ],
       "duration": 1.663,
       "bytes": 20734,
@@ -35474,7 +35509,8 @@
         "lesson/2026-10-07/vocabulary/2026-10-07-v-study-a5157664/word",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/word",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-a5157664/word",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/word"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a5157664/word"
       ],
       "duration": 1.228,
       "bytes": 14733,
@@ -37194,7 +37230,8 @@
       "references": [
         "lesson/2026-10-18/vocabulary/2026-10-18-v-9f4ba32cdadc/collocation/0",
         "lesson/2026-11-29/vocabulary/2026-11-29-v-study-593a6748/collocation/0",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/collocation/0"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-593a6748/collocation/0"
       ],
       "duration": 1.465,
       "bytes": 18539,
@@ -43455,7 +43492,8 @@
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/collocation/1",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/collocation/1",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/1",
-        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/1"
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-dbb1ae1a/collocation/1"
       ],
       "duration": 1.558,
       "bytes": 19480,
@@ -45170,7 +45208,8 @@
         "lesson/2026-10-02/vocabulary/2026-10-02-v-study-2edc134e/collocation/1",
         "lesson/2026-11-19/vocabulary/2026-11-19-v-study-2edc134e/collocation/1",
         "lesson/2026-11-14/vocabulary/2026-11-14-v-study-2edc134e/collocation/1",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/collocation/1"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2edc134e/collocation/1"
       ],
       "duration": 1.709,
       "bytes": 21360,
@@ -46765,7 +46804,8 @@
       "references": [
         "lesson/2026-09-22/vocabulary/2026-09-22-v-study-ed09aeff/collocation/0",
         "lesson/2026-10-27/vocabulary/2026-10-27-v-study-ed09aeff/collocation/0",
-        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/collocation/0"
+        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-ed09aeff/collocation/0"
       ],
       "duration": 1.558,
       "bytes": 19480,
@@ -49054,6 +49094,18 @@
       "sha256": "46bc6ab1a4c70d798a350447d7132a940442a8fed32412d79a847727faac5a9f",
       "rms": 0.1441165
     },
+    "42a7f468dd7ed714": {
+      "id": "42a7f468dd7ed714",
+      "text": "けいじ",
+      "label": "掲示",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-62a6e0de/word"
+      ],
+      "bytes": 12539,
+      "duration": 1.045,
+      "rms": 0.182078,
+      "sha256": "c319ec26869ee3197b10d52db1043978d568cd3061b089a7e69aa4095cf5d7c2"
+    },
     "42ae44a5ae776011": {
       "id": "42ae44a5ae776011",
       "text": "文章を要約する",
@@ -50311,7 +50363,8 @@
       "label": "限定的な範囲",
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-bc42ea0e/collocation/1",
-        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/collocation/1"
+        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-bc42ea0e/collocation/1"
       ],
       "duration": 1.698,
       "bytes": 21047,
@@ -50927,7 +50980,8 @@
         "lesson/2026-10-27/vocabulary/2026-10-27-v-study-b846a9da/evidence/0",
         "lesson/2026-10-25/vocabulary/2026-10-25-v-study-bda92005/evidence/0",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-4b544f6d/evidence/0",
-        "lesson/2026-12-18/vocabulary/2026-12-18-v-study-78871524/evidence/0"
+        "lesson/2026-12-18/vocabulary/2026-12-18-v-study-78871524/evidence/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/evidence/0"
       ],
       "duration": 0.78,
       "bytes": 10076,
@@ -55993,7 +56047,8 @@
       "label": "目視で点検する",
       "references": [
         "lesson/2026-11-05/vocabulary/2026-11-05-v-47d757acea91/collocation/0",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/collocation/0"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8f193a91/collocation/0"
       ],
       "duration": 1.941,
       "bytes": 24182,
@@ -57186,7 +57241,8 @@
       "text": "定期的に更新する",
       "label": "定期的に更新する",
       "references": [
-        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/collocation/2"
+        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-5f408e00/collocation/2"
       ],
       "duration": 1.976,
       "bytes": 24495,
@@ -60459,7 +60515,8 @@
       "references": [
         "lesson/2026-09-22/vocabulary/2026-09-22-v-study-ed09aeff/collocation/1",
         "lesson/2026-10-27/vocabulary/2026-10-27-v-study-ed09aeff/collocation/1",
-        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/collocation/1"
+        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-ed09aeff/collocation/1"
       ],
       "duration": 1.5,
       "bytes": 18853,
@@ -65057,7 +65114,8 @@
         "lesson/2026-10-07/vocabulary/2026-10-07-v-study-a5157664/collocation/1",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/collocation/1",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-a5157664/collocation/1",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/collocation/1"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a5157664/collocation/1"
       ],
       "duration": 1.895,
       "bytes": 23555,
@@ -66835,7 +66893,8 @@
       "references": [
         "lesson/2026-09-22/vocabulary/2026-09-22-v-study-ed09aeff/word",
         "lesson/2026-10-27/vocabulary/2026-10-27-v-study-ed09aeff/word",
-        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/word"
+        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-ed09aeff/word"
       ],
       "duration": 0.987,
       "bytes": 12583,
@@ -70297,7 +70356,8 @@
       "text": "ずに",
       "label": "ずに",
       "references": [
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-7d4913a8/pattern"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-7d4913a8/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-7d4913a8/pattern"
       ],
       "bytes": 11598,
       "duration": 0.967,
@@ -70409,7 +70469,8 @@
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-790d2ea9/example/0",
         "lesson/2026-12-02/vocabulary/2026-12-02-v-study-790d2ea9/example/0",
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-790d2ea9/example/0",
-        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/example/0"
+        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-790d2ea9/example/0"
       ],
       "bytes": 56738,
       "duration": 4.728,
@@ -72663,7 +72724,8 @@
         "lesson/2026-12-09/grammar/2026-12-09-g-study-4f13d335/pattern",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-4f13d335/pattern",
         "lesson/2026-12-11/grammar/2026-12-11-g-study-4f13d335/pattern",
-        "lesson/2026-12-14/grammar/2026-12-14-g-study-4f13d335/pattern"
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-4f13d335/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-4f13d335/pattern"
       ],
       "duration": 1.338,
       "bytes": 16972,
@@ -72886,6 +72948,18 @@
       "bytes": 41423,
       "sha256": "3b98f8691862a199326f3575d3f8a8e756d8186d3e3cbcaf051e875272e128a0",
       "rms": 0.1015223
+    },
+    "6297552875a51d74": {
+      "id": "6297552875a51d74",
+      "text": "報告書の末尾で、端末検証の自動化に向けた展望を述べる。",
+      "label": "報告書の末尾で、端末検証の自動化に向けた展望を述べる。",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-43d0be4a/example/0"
+      ],
+      "bytes": 62067,
+      "duration": 5.172,
+      "rms": 0.116687,
+      "sha256": "f82ee91bae9fd503a1f190053bca4b719e2bb410b2e98ec9e9c540af001777dd"
     },
     "6298ea0c046845e0": {
       "id": "6298ea0c046845e0",
@@ -76375,7 +76449,8 @@
       "label": "引きずる",
       "references": [
         "lesson/2026-09-10/vocabulary/2026-09-10-v-r003/word",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/word"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2afd62e0/word"
       ],
       "duration": 1.138,
       "bytes": 14464,
@@ -76402,7 +76477,8 @@
         "lesson/2026-09-11/vocabulary/2026-09-11-v-r008/example/0",
         "lesson/2026-11-20/vocabulary/2026-11-20-v-study-66cdba80/example/0",
         "lesson/2026-11-11/vocabulary/2026-11-11-v-study-66cdba80/example/0",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/example/0"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-66cdba80/example/0"
       ],
       "duration": 5.538,
       "bytes": 66456,
@@ -77318,7 +77394,8 @@
         "lesson/2026-12-16/grammar/2026-12-16-g-study-73890ec9/pattern",
         "lesson/2026-12-17/grammar/2026-12-17-g-study-73890ec9/pattern",
         "lesson/2026-12-18/grammar/2026-12-18-g-study-73890ec9/pattern",
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-73890ec9/pattern"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-73890ec9/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-73890ec9/pattern"
       ],
       "duration": 1.222,
       "bytes": 15405,
@@ -79734,7 +79811,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-854d8ae2/collocation/2",
         "lesson/2026-10-26/vocabulary/2026-10-26-v-study-854d8ae2/collocation/2",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-854d8ae2/collocation/2",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/collocation/2"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-854d8ae2/collocation/2"
       ],
       "duration": 1.825,
       "bytes": 22614,
@@ -80409,7 +80487,8 @@
       "label": "限定的に許可する",
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-bc42ea0e/collocation/2",
-        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/collocation/2"
+        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-bc42ea0e/collocation/2"
       ],
       "duration": 2.034,
       "bytes": 25122,
@@ -82623,7 +82702,8 @@
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-e10a6f92/collocation/0",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-e10a6f92/collocation/0",
-        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/collocation/0"
+        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-e10a6f92/collocation/0"
       ],
       "duration": 1.709,
       "bytes": 21360,
@@ -84923,7 +85003,8 @@
       "label": "失敗を引きずる",
       "references": [
         "lesson/2026-09-10/vocabulary/2026-09-10-v-r003/collocation/0",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/collocation/0"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2afd62e0/collocation/0"
       ],
       "duration": 1.674,
       "bytes": 21047,
@@ -91205,7 +91286,8 @@
         "lesson/2026-11-22/grammar/2026-11-22-g-study-8ca27f5d/pattern",
         "lesson/2026-11-01/grammar/2026-11-01-g-study-8ca27f5d/pattern",
         "lesson/2026-10-30/grammar/2026-10-30-g-study-8ca27f5d/pattern",
-        "lesson/2026-10-12/grammar/2026-10-12-g-study-8ca27f5d/pattern"
+        "lesson/2026-10-12/grammar/2026-10-12-g-study-8ca27f5d/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-8ca27f5d/pattern"
       ],
       "duration": 0.989,
       "bytes": 12583,
@@ -92038,7 +92120,8 @@
         "lesson/2026-09-11/vocabulary/2026-09-11-v-r008/collocation/1",
         "lesson/2026-11-20/vocabulary/2026-11-20-v-study-66cdba80/collocation/1",
         "lesson/2026-11-11/vocabulary/2026-11-11-v-study-66cdba80/collocation/1",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/collocation/1"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-66cdba80/collocation/1"
       ],
       "duration": 1.837,
       "bytes": 22928,
@@ -92162,7 +92245,8 @@
         "lesson/2026-10-02/vocabulary/2026-10-02-v-study-2edc134e/word",
         "lesson/2026-11-19/vocabulary/2026-11-19-v-study-2edc134e/word",
         "lesson/2026-11-14/vocabulary/2026-11-14-v-study-2edc134e/word",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/word"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2edc134e/word"
       ],
       "duration": 1.115,
       "bytes": 14151,
@@ -93478,7 +93562,8 @@
       "text": "作業者一人につき、一枚の入館証を用意します。",
       "label": "作業者一人につき、一枚の入館証を用意します。",
       "references": [
-        "lesson/2026-11-16/grammar/2026-11-16-g-86014c574073/example/0"
+        "lesson/2026-11-16/grammar/2026-11-16-g-86014c574073/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-31d1a02c/example/0"
       ],
       "bytes": 51409,
       "duration": 4.284,
@@ -93897,7 +93982,8 @@
       "label": "目視",
       "references": [
         "lesson/2026-11-05/vocabulary/2026-11-05-v-47d757acea91/word",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/word"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8f193a91/word"
       ],
       "bytes": 12270,
       "duration": 0.953,
@@ -95487,7 +95573,8 @@
         "lesson/2026-09-11/vocabulary/2026-09-11-v-r008/collocation/0",
         "lesson/2026-11-20/vocabulary/2026-11-20-v-study-66cdba80/collocation/0",
         "lesson/2026-11-11/vocabulary/2026-11-11-v-study-66cdba80/collocation/0",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/collocation/0"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-66cdba80/collocation/0"
       ],
       "duration": 2.011,
       "bytes": 24809,
@@ -97517,6 +97604,18 @@
       "bytes": 30138,
       "sha256": "dd52335898ad9d71f15fa5e532538db64dd256c6eb4c6a4c0507108cbb5080ea",
       "rms": 0.1688117
+    },
+    "819cea23bcb616d7": {
+      "id": "819cea23bcb616d7",
+      "text": "あんいに",
+      "label": "安易に",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a8254495/word"
+      ],
+      "bytes": 13793,
+      "duration": 1.149,
+      "rms": 0.144041,
+      "sha256": "327d935002662fab19f3c89512c096840d248400003cb2bf980640d1d62227ad"
     },
     "819dc8fefddc1e6a": {
       "id": "819dc8fefddc1e6a",
@@ -99681,7 +99780,8 @@
       "text": "安定性を高める",
       "label": "安定性を高める",
       "references": [
-        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/3"
+        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/3",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/collocation/3"
       ],
       "duration": 1.895,
       "bytes": 23555,
@@ -101359,7 +101459,8 @@
         "lesson/2026-11-04/vocabulary/2026-11-04-v-b436f17185d6/word",
         "lesson/2026-11-22/vocabulary/2026-11-22-v-study-8fe84f42/word",
         "lesson/2026-11-13/vocabulary/2026-11-13-v-study-8fe84f42/word",
-        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/word"
+        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8fe84f42/word"
       ],
       "bytes": 15091,
       "duration": 1.196,
@@ -102431,7 +102532,8 @@
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-790d2ea9/collocation/2",
         "lesson/2026-12-02/vocabulary/2026-12-02-v-study-790d2ea9/collocation/2",
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-790d2ea9/collocation/2",
-        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/collocation/2"
+        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-790d2ea9/collocation/2"
       ],
       "duration": 1.802,
       "bytes": 22301,
@@ -102585,7 +102687,8 @@
         "lesson/2026-10-02/vocabulary/2026-10-02-v-study-2edc134e/example/0",
         "lesson/2026-11-19/vocabulary/2026-11-19-v-study-2edc134e/example/0",
         "lesson/2026-11-14/vocabulary/2026-11-14-v-study-2edc134e/example/0",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/example/0"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2edc134e/example/0"
       ],
       "duration": 4.153,
       "bytes": 49842,
@@ -103607,7 +103710,8 @@
         "lesson/2026-10-07/vocabulary/2026-10-07-v-study-a5157664/collocation/2",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/collocation/2",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-a5157664/collocation/2",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/collocation/2"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a5157664/collocation/2"
       ],
       "duration": 1.605,
       "bytes": 20107,
@@ -106772,7 +106876,8 @@
         "lesson/2026-10-02/vocabulary/2026-10-02-v-study-2edc134e/collocation/0",
         "lesson/2026-11-19/vocabulary/2026-11-19-v-study-2edc134e/collocation/0",
         "lesson/2026-11-14/vocabulary/2026-11-14-v-study-2edc134e/collocation/0",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/collocation/0"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-2edc134e/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2edc134e/collocation/0"
       ],
       "duration": 1.581,
       "bytes": 19793,
@@ -106811,7 +106916,8 @@
         "lesson/2026-11-04/vocabulary/2026-11-04-v-b436f17185d6/collocation/0",
         "lesson/2026-11-22/vocabulary/2026-11-22-v-study-8fe84f42/collocation/0",
         "lesson/2026-11-13/vocabulary/2026-11-13-v-study-8fe84f42/collocation/0",
-        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/collocation/0"
+        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8fe84f42/collocation/0"
       ],
       "duration": 1.743,
       "bytes": 21674,
@@ -106981,7 +107087,8 @@
         "lesson/2026-12-11/grammar/2026-12-11-g-study-2c43f688/example/0",
         "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/example/0",
         "lesson/2026-12-16/grammar/2026-12-16-g-study-2c43f688/example/0",
-        "lesson/2026-12-17/grammar/2026-12-17-g-study-2c43f688/example/0"
+        "lesson/2026-12-17/grammar/2026-12-17-g-study-2c43f688/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-2c43f688/example/0"
       ],
       "duration": 4.127,
       "bytes": 49528,
@@ -107772,7 +107879,8 @@
         "lesson/2026-11-04/vocabulary/2026-11-04-v-b436f17185d6/example/0",
         "lesson/2026-11-22/vocabulary/2026-11-22-v-study-8fe84f42/example/0",
         "lesson/2026-11-13/vocabulary/2026-11-13-v-study-8fe84f42/example/0",
-        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/example/0"
+        "lesson/2026-11-05/vocabulary/2026-11-05-v-study-8fe84f42/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8fe84f42/example/0"
       ],
       "bytes": 56738,
       "duration": 4.728,
@@ -109759,7 +109867,8 @@
         "lesson/2026-10-31/grammar/2026-10-31-g-study-450e451b/example/0",
         "lesson/2026-10-04/grammar/2026-10-04-g-study-450e451b/example/0",
         "lesson/2026-12-16/grammar/2026-12-16-g-study-450e451b/example/0",
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-450e451b/example/0"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-450e451b/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-450e451b/example/0"
       ],
       "bytes": 61127,
       "duration": 5.094,
@@ -115175,7 +115284,8 @@
       "text": "本番では変更可能なDraftではなく、安定したNamed Versionを利用します。",
       "label": "本番では変更可能なDraftではなく、安定したNamed Versionを利用します。",
       "references": [
-        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/example/0"
+        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/example/0"
       ],
       "bytes": 74292,
       "duration": 6.191,
@@ -119018,7 +119128,8 @@
       "label": "以前の設計に引きずられず、現在の要件から考え直します。",
       "references": [
         "lesson/2026-09-10/vocabulary/2026-09-10-v-r003/example/0",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/example/0"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2afd62e0/example/0"
       ],
       "duration": 4.937,
       "bytes": 59246,
@@ -119438,7 +119549,8 @@
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/collocation/2",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/collocation/2",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/collocation/2",
-        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/2"
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-dbb1ae1a/collocation/2"
       ],
       "duration": 1.697,
       "bytes": 21047,
@@ -120585,7 +120697,8 @@
         "lesson/2026-12-15/grammar/2026-12-15-g-study-ccec99c0/pattern",
         "lesson/2026-12-17/grammar/2026-12-17-g-study-ccec99c0/pattern",
         "lesson/2026-12-18/grammar/2026-12-18-g-study-ccec99c0/pattern",
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-ccec99c0/pattern"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-ccec99c0/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-ccec99c0/pattern"
       ],
       "duration": 1.465,
       "bytes": 18539,
@@ -121018,7 +121131,8 @@
         "lesson/2026-10-09/vocabulary/2026-10-09-v-study-dbb1ae1a/example/0",
         "lesson/2026-12-07/vocabulary/2026-12-07-v-study-dbb1ae1a/example/0",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-dbb1ae1a/example/0",
-        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/example/0"
+        "lesson/2026-12-16/vocabulary/2026-12-16-v-study-dbb1ae1a/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-dbb1ae1a/example/0"
       ],
       "duration": 4.519,
       "bytes": 54230,
@@ -122091,7 +122205,8 @@
         "lesson/2026-12-09/grammar/2026-12-09-g-study-4f13d335/example/0",
         "lesson/2026-12-08/grammar/2026-12-08-g-study-4f13d335/example/0",
         "lesson/2026-12-11/grammar/2026-12-11-g-study-4f13d335/example/0",
-        "lesson/2026-12-14/grammar/2026-12-14-g-study-4f13d335/example/0"
+        "lesson/2026-12-14/grammar/2026-12-14-g-study-4f13d335/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-4f13d335/example/0"
       ],
       "duration": 4.911,
       "bytes": 58932,
@@ -123180,7 +123295,8 @@
         "lesson/2026-10-31/grammar/2026-10-31-g-study-450e451b/pattern",
         "lesson/2026-10-04/grammar/2026-10-04-g-study-450e451b/pattern",
         "lesson/2026-12-16/grammar/2026-12-16-g-study-450e451b/pattern",
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-450e451b/pattern"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-450e451b/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-450e451b/pattern"
       ],
       "duration": 1.396,
       "bytes": 17599,
@@ -125857,7 +125973,8 @@
         "lesson/2026-12-11/grammar/2026-12-11-g-study-2c43f688/pattern",
         "lesson/2026-12-14/grammar/2026-12-14-g-study-2c43f688/pattern",
         "lesson/2026-12-16/grammar/2026-12-16-g-study-2c43f688/pattern",
-        "lesson/2026-12-17/grammar/2026-12-17-g-study-2c43f688/pattern"
+        "lesson/2026-12-17/grammar/2026-12-17-g-study-2c43f688/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-2c43f688/pattern"
       ],
       "duration": 1.349,
       "bytes": 16972,
@@ -126381,7 +126498,8 @@
         "lesson/2026-11-10/vocabulary/2026-11-10-v-study-854d8ae2/collocation/1",
         "lesson/2026-10-26/vocabulary/2026-10-26-v-study-854d8ae2/collocation/1",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-854d8ae2/collocation/1",
-        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/collocation/1"
+        "lesson/2026-12-11/vocabulary/2026-12-11-v-study-854d8ae2/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-854d8ae2/collocation/1"
       ],
       "duration": 1.732,
       "bytes": 21674,
@@ -127506,7 +127624,8 @@
       "text": "定期的に見直す",
       "label": "定期的に見直す",
       "references": [
-        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/collocation/1"
+        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-5f408e00/collocation/1"
       ],
       "duration": 1.697,
       "bytes": 21047,
@@ -130599,7 +130718,8 @@
       "text": "サーバーを再起動せずにログを確認した。",
       "label": "サーバーを再起動せずにログを確認した。",
       "references": [
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-7d4913a8/example/0"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-7d4913a8/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-7d4913a8/example/0"
       ],
       "bytes": 39497,
       "duration": 3.291,
@@ -131735,7 +131855,8 @@
       "label": "限定的",
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-bc42ea0e/word",
-        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/word"
+        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-bc42ea0e/word"
       ],
       "bytes": 16972,
       "duration": 1.347,
@@ -132308,7 +132429,8 @@
       "text": "左上の座標を取得する",
       "label": "左上の座標を取得する",
       "references": [
-        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/collocation/1"
+        "lesson/2026-12-21/vocabulary/2026-12-21-v-study-a14a796/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a14a796/collocation/1"
       ],
       "duration": 2.351,
       "bytes": 28212,
@@ -133877,7 +133999,8 @@
       "references": [
         "lesson/2026-10-18/vocabulary/2026-10-18-v-9f4ba32cdadc/collocation/1",
         "lesson/2026-11-29/vocabulary/2026-11-29-v-study-593a6748/collocation/1",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/collocation/1"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-593a6748/collocation/1"
       ],
       "duration": 1.802,
       "bytes": 22301,
@@ -134173,7 +134296,8 @@
         "lesson/2026-10-07/vocabulary/2026-10-07-v-study-a5157664/example/0",
         "lesson/2026-12-09/vocabulary/2026-12-09-v-study-a5157664/example/0",
         "lesson/2026-12-11/vocabulary/2026-12-11-v-study-a5157664/example/0",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/example/0"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-a5157664/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a5157664/example/0"
       ],
       "duration": 5.538,
       "bytes": 66456,
@@ -136416,7 +136540,8 @@
       "text": "定期的に確認する",
       "label": "定期的に確認する",
       "references": [
-        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/collocation/0"
+        "lesson/2026-10-25/vocabulary/2026-10-25-v-study-5f408e00/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-5f408e00/collocation/0"
       ],
       "duration": 1.976,
       "bytes": 24495,
@@ -139096,7 +139221,8 @@
         "lesson/2026-12-16/grammar/2026-12-16-g-study-73890ec9/example/0",
         "lesson/2026-12-17/grammar/2026-12-17-g-study-73890ec9/example/0",
         "lesson/2026-12-18/grammar/2026-12-18-g-study-73890ec9/example/0",
-        "lesson/2026-12-21/grammar/2026-12-21-g-study-73890ec9/example/0"
+        "lesson/2026-12-21/grammar/2026-12-21-g-study-73890ec9/example/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-73890ec9/example/0"
       ],
       "duration": 6.322,
       "bytes": 75860,
@@ -139589,7 +139715,8 @@
       "references": [
         "lesson/2026-10-18/vocabulary/2026-10-18-v-9f4ba32cdadc/example/0",
         "lesson/2026-11-29/vocabulary/2026-11-29-v-study-593a6748/example/0",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/example/0"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/example/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-593a6748/example/0"
       ],
       "duration": 4.78,
       "bytes": 57365,
@@ -140554,6 +140681,18 @@
       "bytes": 17599,
       "sha256": "d4dfa4a531c1b1afbe97c315a44726a08f6e0d973cddf5fd8f9804a430a67011",
       "rms": 0.123254
+    },
+    "bb649e9c5ba0ae98": {
+      "id": "bb649e9c5ba0ae98",
+      "text": "どうとう",
+      "label": "同等",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a24ee134/word"
+      ],
+      "bytes": 13793,
+      "duration": 1.149,
+      "rms": 0.130226,
+      "sha256": "9d0c70d14d001a5d71484b5c145955a01da15cbff22bf81cf637e328f448cc4b"
     },
     "bb6868c169b1a165": {
       "id": "bb6868c169b1a165",
@@ -144798,7 +144937,8 @@
       "references": [
         "lesson/2026-10-18/vocabulary/2026-10-18-v-9f4ba32cdadc/word",
         "lesson/2026-11-29/vocabulary/2026-11-29-v-study-593a6748/word",
-        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/word"
+        "lesson/2026-12-08/vocabulary/2026-12-08-v-study-593a6748/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-593a6748/word"
       ],
       "duration": 0.953,
       "bytes": 12270,
@@ -148396,7 +148536,8 @@
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-e10a6f92/collocation/2",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-e10a6f92/collocation/2",
-        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/collocation/2"
+        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-e10a6f92/collocation/2"
       ],
       "duration": 2.127,
       "bytes": 26376,
@@ -150115,7 +150256,8 @@
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-e10a6f92/collocation/1",
         "lesson/2026-11-24/vocabulary/2026-11-24-v-study-e10a6f92/collocation/1",
-        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/collocation/1"
+        "lesson/2026-11-18/vocabulary/2026-11-18-v-study-e10a6f92/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-e10a6f92/collocation/1"
       ],
       "duration": 2.371,
       "bytes": 29197,
@@ -151558,7 +151700,8 @@
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-790d2ea9/word",
         "lesson/2026-12-02/vocabulary/2026-12-02-v-study-790d2ea9/word",
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-790d2ea9/word",
-        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/word"
+        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-790d2ea9/word"
       ],
       "bytes": 13793,
       "duration": 1.149,
@@ -155320,7 +155463,8 @@
       "references": [
         "lesson/2026-09-22/vocabulary/2026-09-22-v-study-ed09aeff/collocation/2",
         "lesson/2026-10-27/vocabulary/2026-10-27-v-study-ed09aeff/collocation/2",
-        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/collocation/2"
+        "lesson/2026-10-09/vocabulary/2026-10-09-v-study-ed09aeff/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-ed09aeff/collocation/2"
       ],
       "duration": 1.558,
       "bytes": 19480,
@@ -155396,7 +155540,8 @@
       "label": "目視確認",
       "references": [
         "lesson/2026-11-05/vocabulary/2026-11-05-v-47d757acea91/collocation/1",
-        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/collocation/1"
+        "lesson/2026-11-11/vocabulary/2026-11-11-v-study-8f193a91/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-8f193a91/collocation/1"
       ],
       "duration": 1.512,
       "bytes": 18853,
@@ -156270,7 +156415,8 @@
       "text": "動作が安定する",
       "label": "動作が安定する",
       "references": [
-        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/2"
+        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/collocation/2"
       ],
       "duration": 1.802,
       "bytes": 22301,
@@ -163122,7 +163268,8 @@
       "text": "あんていした",
       "label": "安定した",
       "references": [
-        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/word"
+        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/word",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/word"
       ],
       "bytes": 16031,
       "duration": 1.254,
@@ -167107,7 +167254,8 @@
         "lesson/2026-09-11/vocabulary/2026-09-11-v-r008/collocation/2",
         "lesson/2026-11-20/vocabulary/2026-11-20-v-study-66cdba80/collocation/2",
         "lesson/2026-11-11/vocabulary/2026-11-11-v-study-66cdba80/collocation/2",
-        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/collocation/2"
+        "lesson/2026-12-17/vocabulary/2026-12-17-v-study-66cdba80/collocation/2",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-66cdba80/collocation/2"
       ],
       "duration": 2.011,
       "bytes": 24809,
@@ -167864,6 +168012,18 @@
       "bytes": 15673,
       "sha256": "c4953b19c12d68ebce87d0ba891ae1b4ab3d57ddf05f8e4f12b02cb8c8639c96",
       "rms": 0.1085666
+    },
+    "df986ea83894e834": {
+      "id": "df986ea83894e834",
+      "text": "てんぼう",
+      "label": "展望",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-43d0be4a/word"
+      ],
+      "bytes": 13166,
+      "duration": 1.097,
+      "rms": 0.166603,
+      "sha256": "83dba18748295e2b12548e13ad755ab7317a81be653a293a9f3e7b2d87ba5729"
     },
     "df9a52ef463847f3": {
       "id": "df9a52ef463847f3",
@@ -169197,7 +169357,8 @@
       "text": "安定した運用",
       "label": "安定した運用",
       "references": [
-        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/0"
+        "lesson/2026-09-27/vocabulary/2026-09-27-v-study-1e43a21f/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-1e43a21f/collocation/0"
       ],
       "duration": 1.627,
       "bytes": 20420,
@@ -169423,7 +169584,8 @@
         "lesson/2026-12-03/vocabulary/2026-12-03-v-study-790d2ea9/collocation/0",
         "lesson/2026-12-02/vocabulary/2026-12-02-v-study-790d2ea9/collocation/0",
         "lesson/2026-11-28/vocabulary/2026-11-28-v-study-790d2ea9/collocation/0",
-        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/collocation/0"
+        "lesson/2026-09-24/vocabulary/2026-09-24-v-study-790d2ea9/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-790d2ea9/collocation/0"
       ],
       "duration": 1.849,
       "bytes": 22928,
@@ -173050,7 +173212,8 @@
       "text": "につき",
       "label": "～につき",
       "references": [
-        "lesson/2026-11-16/grammar/2026-11-16-g-86014c574073/pattern"
+        "lesson/2026-11-16/grammar/2026-11-16-g-86014c574073/pattern",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-31d1a02c/pattern"
       ],
       "duration": 1.117,
       "bytes": 14151,
@@ -177348,7 +177511,8 @@
         "lesson/2026-11-01/grammar/2026-11-01-g-study-8ca27f5d/example/0",
         "lesson/2026-10-30/grammar/2026-10-30-g-study-8ca27f5d/example/0",
         "lesson/2026-10-12/grammar/2026-10-12-g-study-8ca27f5d/example/0",
-        "lesson/2026-10-07/vocabulary/2026-10-07-v-study-babb552e/evidence/0"
+        "lesson/2026-10-07/vocabulary/2026-10-07-v-study-babb552e/evidence/0",
+        "lesson/2026-12-22/grammar/2026-12-22-g-study-8ca27f5d/example/0"
       ],
       "duration": 5.224,
       "bytes": 62694,
@@ -182110,6 +182274,18 @@
       "sha256": "035142cbfd2d571c5e4b944955d59c7f80a636ed705a3e48abb9539bb9a0da1c",
       "rms": 0.1370825
     },
+    "f2fb07e59fe57489": {
+      "id": "f2fb07e59fe57489",
+      "text": "新構成はこのテストで旧構成と同等の精度だった。",
+      "label": "新構成はこのテストで旧構成と同等の精度だった。",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-a24ee134/example/0"
+      ],
+      "bytes": 55171,
+      "duration": 4.598,
+      "rms": 0.144396,
+      "sha256": "69eb389f3b197c93a4598afd1a762288b3b13b73ff6ad187d8486acc0e98950e"
+    },
     "f2fd1b8268a21f46": {
       "id": "f2fd1b8268a21f46",
       "text": "費用を賄う",
@@ -184108,6 +184284,18 @@
       "sha256": "827b8998fa8b3aeb0f71c09e4eda289c961f9332cd797f38ec5e5b5022ea96ea",
       "rms": 0.1382297
     },
+    "f610e4d8d1ae8494": {
+      "id": "f610e4d8d1ae8494",
+      "text": "再測定の結果をチームの共有ページに掲示した。",
+      "label": "再測定の結果をチームの共有ページに掲示した。",
+      "references": [
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-62a6e0de/example/0"
+      ],
+      "bytes": 50155,
+      "duration": 4.18,
+      "rms": 0.154353,
+      "sha256": "d793c9fe3b425aed2565fd9b8d6f6672c13045d3a12647cd6b5d97403c527524"
+    },
     "f61a12728ef9538e": {
       "id": "f61a12728ef9538e",
       "text": "きりつめる",
@@ -185900,7 +186088,8 @@
       "label": "影響を引きずる",
       "references": [
         "lesson/2026-09-10/vocabulary/2026-09-10-v-r003/collocation/1",
-        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/collocation/1"
+        "lesson/2026-11-12/vocabulary/2026-11-12-v-study-2afd62e0/collocation/1",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-2afd62e0/collocation/1"
       ],
       "duration": 1.558,
       "bytes": 19480,
@@ -189177,7 +189366,8 @@
       "label": "限定的な権限",
       "references": [
         "lesson/2026-09-20/vocabulary/2026-09-20-v-study-bc42ea0e/collocation/0",
-        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/collocation/0"
+        "lesson/2026-12-15/vocabulary/2026-12-15-v-study-bc42ea0e/collocation/0",
+        "lesson/2026-12-22/vocabulary/2026-12-22-v-study-bc42ea0e/collocation/0"
       ],
       "duration": 1.872,
       "bytes": 23241,
