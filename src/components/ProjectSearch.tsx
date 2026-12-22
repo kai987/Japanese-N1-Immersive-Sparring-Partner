@@ -33,9 +33,13 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
     let timer: number | undefined
     const release = (event: PointerEvent) => {
       if (event.pointerId !== pressed.pointerId) return
-      // Native click is dispatched after pointerup. Keep the hit target fixed
-      // until the click has had a chance to run; cancellation never activates it.
-      timer = window.setTimeout(() => setPressed(value => value === pressed ? null : value), 0)
+      // Mouse click follows pointerup in the same dispatch task. Touch can
+      // deliver a compatibility click later (e.g. to disambiguate double-tap).
+      // The actual click clears this immediately; the timeout only handles taps
+      // that end without a click. Cancellation needs no compatibility window.
+      const compatibilityWindow = event.type === 'pointerup' && event.pointerType === 'touch' ? 500 : 0
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setPressed(value => value === pressed ? null : value), compatibilityWindow)
     }
     const blur = () => setPressed(value => value === pressed ? null : value)
     window.addEventListener('pointerup', release)
@@ -82,7 +86,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
   useEffect(() => { if (located) setOpen(false) }, [located])
 
   const refreshSearch = () => reloadWithSearch(contentQuery)
-  const choose = (result: ProjectSearchResult) => { onOpen(result); setOpen(false); setSelected(null) }
+  const choose = (result: ProjectSearchResult) => { onOpen(result); setOpen(false); setSelected(null); setPressed(null) }
   const clear = () => {
     composingRef.current = false
     onChange('', false)

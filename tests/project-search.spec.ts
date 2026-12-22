@@ -172,6 +172,8 @@ for (const activate of ['while pending', 'after refresh', 'across mouse press', 
         }
         release()
         await expect(popup).toHaveAttribute('aria-busy', 'false')
+        expect(await page.evaluate(({ x, y }) =>
+          document.elementFromPoint(x, y)?.closest('button')?.dataset.searchTarget, point)).toBe('au')
         if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         else await page.mouse.up()
       } else await target.click()
