@@ -25,7 +25,33 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
-  const { groups, lessonIndex, noteIndex, loadError, noteError, computing, searchFailed, ensureLessons, ensureNotes, retrySearch, backend } = useProjectSearchEngine(contentQuery, expanded ? null : 4)
+  const { groups: liveGroups, lessonIndex, noteIndex, loadError, noteError, computing, searchFailed, ensureLessons, ensureNotes, retrySearch, backend } = useProjectSearchEngine(contentQuery, expanded ? null : 4)
+  const [pressed, setPressed] = useState<{ pointerId: number; query: string; groups: typeof liveGroups } | null>(null)
+  const groups = pressed?.query === contentQuery ? pressed.groups : liveGroups
+  useEffect(() => {
+    if (!pressed) return
+    let timer: number | undefined
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pressed.pointerId) return
+      // Mouse click follows pointerup in the same dispatch task. Touch can
+      // deliver a compatibility click later (e.g. to disambiguate double-tap).
+      // The actual click clears this immediately; the timeout only handles taps
+      // that end without a click. Cancellation needs no compatibility window.
+      const compatibilityWindow = event.type === 'pointerup' && event.pointerType === 'touch' ? 500 : 0
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setPressed(value => value === pressed ? null : value), compatibilityWindow)
+    }
+    const blur = () => setPressed(value => value === pressed ? null : value)
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+      window.removeEventListener('blur', blur)
+    }
+  }, [pressed])
   const inputRef = useRef<HTMLInputElement>(null)
   const composingRef = useRef(false)
   useEffect(() => {
@@ -60,7 +86,7 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
   useEffect(() => { if (located) setOpen(false) }, [located])
 
   const refreshSearch = () => reloadWithSearch(contentQuery)
-  const choose = (result: ProjectSearchResult) => { onOpen(result); setOpen(false); setSelected(null) }
+  const choose = (result: ProjectSearchResult) => { onOpen(result); setOpen(false); setSelected(null); setPressed(null) }
   const clear = () => {
     composingRef.current = false
     onChange('', false)
@@ -112,6 +138,11 @@ export function ProjectSearch({ query, contentQuery, onChange, onOpen, located, 
           return <button id={`project-search-result-${index}`} key={resultKey(result)}
             className={`daily-search-result ${index === selectedIndex ? 'is-selected' : ''}`} data-search-kind={result.kind} data-search-anchor={result.kind === 'lesson' ? result.anchor : undefined}
             data-search-target={resultTarget(result)}
+            onPointerDown={event => {
+              // The lesson/note index may complete between press and release.
+              // Do not reorder an interactive result under a held pointer.
+              if (event.isPrimary && event.button === 0) setPressed({ pointerId: event.pointerId, query: contentQuery, groups })
+            }}
             onMouseDown={event => event.preventDefault()} onClick={() => choose(result)}>
             <span className="daily-search-date">{result.kind === 'manga' ? <b>漫画</b> :
               result.kind === 'compound' ? <><b>複合</b><small>シリーズ</small></> :

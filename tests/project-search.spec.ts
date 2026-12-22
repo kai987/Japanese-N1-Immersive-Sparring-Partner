@@ -136,3 +136,52 @@ test('single global input and grouped popup work on 390px and 320px dark screens
   await expect(page.locator('input')).toHaveCount(1)
   expect(messages).toEqual([])
 })
+
+for (const activate of ['while pending', 'after refresh', 'across mouse press', 'across touch press'] as const) {
+  test(`320px dark compound result opens ${activate} during lesson index load`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('n1-theme', JSON.stringify('dark')))
+    await page.setViewportSize({ width: 320, height: 844 })
+    let release!: () => void
+    const delayed = new Promise<void>(resolve => { release = resolve })
+    let requestStarted = false
+    await page.route('**/assets/n1-search-index-*.json', async route => {
+      requestStarted = true
+      await delayed
+      await route.continue()
+    })
+    try {
+      await page.goto('/')
+      await search(page).fill('間に合う')
+      const popup = results(page)
+      const target = popup.locator('[data-search-kind="compound"][data-search-target="au"]')
+      await expect.poll(() => requestStarted).toBe(true)
+      await expect(popup).toHaveAttribute('aria-busy', 'true')
+      await expect(target).toBeVisible()
+      if (activate === 'after refresh') {
+        release()
+        await expect(popup).toHaveAttribute('aria-busy', 'false')
+      }
+      if (activate.startsWith('across')) {
+        const box = (await target.boundingBox())!
+        const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        const cdp = activate === 'across touch press' ? await page.context().newCDPSession(page) : null
+        if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+        else {
+          await page.mouse.move(point.x, point.y)
+          await page.mouse.down()
+        }
+        release()
+        await expect(popup).toHaveAttribute('aria-busy', 'false')
+        expect(await page.evaluate(({ x, y }) =>
+          document.elementFromPoint(x, y)?.closest('button')?.dataset.searchTarget, point)).toBe('au')
+        if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        else await page.mouse.up()
+      } else await target.click()
+      await expect(page).toHaveURL(/#compound-verbs\/au$/)
+      await expect(current(page)).toHaveText('間に合う')
+      await expect(current(page)).toBeInViewport()
+    } finally {
+      release()
+    }
+  })
+}
