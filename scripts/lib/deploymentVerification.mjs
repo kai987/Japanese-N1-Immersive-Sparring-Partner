@@ -5,6 +5,7 @@ import { decodeAudioScope } from '../../src/lib/audioScopeData.ts'
 
 export const releaseManifestName = 'n1-release.json'
 export const releaseArtifactName = 'n1-deployment-verification'
+const maxReleaseFiles = 1024
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const bytesOf = value => typeof value === 'string' ? Buffer.from(value) : Buffer.from(value)
 const validPath = path => typeof path === 'string' && /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(path)
@@ -31,7 +32,8 @@ function validateManifest(manifest) {
   if (!record(manifest) || manifest.version !== 1 || !validDate(manifest.latestDate)
     || !/^[a-f0-9]{40}$/.test(manifest.studySnapshotCommit ?? '') || !record(manifest.files) || !record(manifest.lessons)) throw new Error('Invalid N1 release manifest')
   const files = Object.entries(manifest.files)
-  if (!files.length || files.length > 512 || !manifest.files['index.html']) throw new Error('Release manifest is missing the application document')
+  if (files.length > maxReleaseFiles) throw new Error(`Release manifest contains ${files.length} files, exceeding the limit of ${maxReleaseFiles}`)
+  if (!manifest.files['index.html']) throw new Error('Release manifest is missing the application document')
   for (const [path, file] of files) {
     if (!validPath(path) || path === releaseManifestName || !record(file) || !/^[a-f0-9]{64}$/.test(file.sha256 ?? '')
       || !Number.isSafeInteger(file.bytes) || file.bytes < 1 || file.bytes > 32 * 1024 * 1024) throw new Error(`Invalid release file: ${path}`)

@@ -292,3 +292,31 @@ export const yokanManga: LiveMangaGallery = {
     }
   ]
 }
+
+export const weddingEveManga: LiveMangaGallery = {
+  id: 'nobita-no-kekkon-zenya',
+  title: 'のび太の結婚前夜',
+  description: '《大雄的结婚前夜》共20张原图。中文标题页后按故事顺序排列，对照页先中文彩色、后日文黑白。页码以日文版为准，第616—618页仅有日文。',
+  pages: [
+    { id: 'cover-zh', file: 'nobita-no-kekkon-zenya/wedding-cover-zh.jpg', label: '标题页 · 中文彩色', alt: '标题页 · 中文彩色，大雄和哆啦A梦望着静香父女', width: 1280, height: 1815, originalFilename: 'IMG_3732.JPG' },
+    { id: 'page-611-zh', file: 'nobita-no-kekkon-zenya/wedding-page-611-zh.jpg', label: '开篇 · 中文彩色', alt: '开篇 · 中文彩色，大雄误会了静香和出木杉的《白雪公主》排练', width: 1280, height: 1815, originalFilename: 'IMG_3733.JPG' },
+    { id: 'page-611-ja', file: 'nobita-no-kekkon-zenya/wedding-page-611-ja.jpg', label: '开篇 · 日文黑白', alt: '开篇 · 日文黑白，大雄误会了静香和出木杉的《白雪公主》排练', width: 1352, height: 1920, originalFilename: 'IMG_3734.JPG' },
+    { id: 'page-612-zh', file: 'nobita-no-kekkon-zenya/wedding-page-612-zh.jpg', label: '第612页 · 中文彩色', alt: '第612页 · 中文彩色，大雄坐上时光机去看未来的婚礼', width: 1280, height: 1815, originalFilename: 'IMG_3735.JPG' },
+    { id: 'page-612-ja', file: 'nobita-no-kekkon-zenya/wedding-page-612-ja.jpg', label: '第612页 · 日文黑白', alt: '第612页 · 日文黑白，大雄坐上时光机去看未来的婚礼', width: 1352, height: 1920, originalFilename: 'IMG_3736.JPG' },
+    { id: 'page-613-zh', file: 'nobita-no-kekkon-zenya/wedding-page-613-zh.jpg', label: '第613页 · 中文彩色', alt: '第613页 · 中文彩色，未来的大雄穿着礼服，提前一天赶到会场', width: 1280, height: 1815, originalFilename: 'IMG_3737.JPG' },
+    { id: 'page-613-ja', file: 'nobita-no-kekkon-zenya/wedding-page-613-ja.jpg', label: '第613页 · 日文黑白', alt: '第613页 · 日文黑白，未来的大雄穿着礼服，提前一天赶到会场', width: 1352, height: 1920, originalFilename: 'IMG_3738.JPG' },
+    { id: 'page-614-zh', file: 'nobita-no-kekkon-zenya/wedding-page-614-zh.jpg', label: '第614页 · 中文彩色', alt: '第614页 · 中文彩色，大雄谎称去看场地，想起了胖虎的邀约', width: 1280, height: 1815, originalFilename: 'IMG_3741.JPG' },
+    { id: 'page-614-ja', file: 'nobita-no-kekkon-zenya/wedding-page-614-ja.jpg', label: '第614页 · 日文黑白', alt: '第614页 · 日文黑白，大雄谎称去看场地，想起了胖虎的邀约', width: 1352, height: 1920, originalFilename: 'IMG_3742.JPG' },
+    { id: 'page-615-zh', file: 'nobita-no-kekkon-zenya/wedding-page-615-zh.jpg', label: '第615页 · 中文彩色', alt: '第615页 · 中文彩色，老朋友举杯，叮嘱大雄要让静香幸福', width: 1280, height: 1815, originalFilename: 'IMG_3743.JPG' },
+    { id: 'page-615-ja', file: 'nobita-no-kekkon-zenya/wedding-page-615-ja.jpg', label: '第615页 · 日文黑白', alt: '第615页 · 日文黑白，老朋友举杯，叮嘱大雄要让静香幸福', width: 1352, height: 1920, originalFilename: 'IMG_3744.JPG' },
+    { id: 'page-616-ja', file: 'nobita-no-kekkon-zenya/wedding-page-616-ja.jpg', label: '第616页 · 日文黑白', alt: '第616页 · 日文黑白，夜已深，静香和妈妈收拾告别晚餐的餐具', width: 1352, height: 1920, originalFilename: 'IMG_3745.JPG' },
+    { id: 'page-617-ja', file: 'nobita-no-kekkon-zenya/wedding-page-617-ja.jpg', label: '第617页 · 日文黑白', alt: '第617页 · 日文黑白，静香向爸爸道晚安，想说的话没有说出口', width: 1352, height: 1920, originalFilename: 'IMG_3746.JPG' },
+    { id: 'page-618-ja', file: 'nobita-no-kekkon-zenya/wedding-page-618-ja.jpg', label: '第618页 · 日文黑白', alt: '第618页 · 日文黑白，哆啦A梦打开诚实电波，静香说出心里话', width: 1352, height: 1920, originalFilename: 'IMG_3747.JPG' },
+    { id: 'page-619-zh', file: 'nobita-no-kekkon-zenya/wedding-page-619-zh.jpg', label: '第619页 · 中文彩色', alt: '第619页 · 中文彩色，爸爸回忆静香出生那天的星空', width: 1280, height: 1815, originalFilename: 'IMG_3748.JPG' },
+    { id: 'page-619-ja', file: 'nobita-no-kekkon-zenya/wedding-page-619-ja.jpg', label: '第619页 · 日文黑白', alt: '第619页 · 日文黑白，爸爸回忆静香出生那天的星空', width: 1352, height: 1920, originalFilename: 'IMG_3749.JPG' },
+    { id: 'page-620-zh', file: 'nobita-no-kekkon-zenya/wedding-page-620-zh.jpg', label: '第620页 · 中文彩色', alt: '第620页 · 中文彩色，爸爸说一起度过的时光就是最好的礼物', width: 1280, height: 1815, originalFilename: 'IMG_3750.JPG' },
+    { id: 'page-620-ja', file: 'nobita-no-kekkon-zenya/wedding-page-620-ja.jpg', label: '第620页 · 日文黑白', alt: '第620页 · 日文黑白，爸爸说一起度过的时光就是最好的礼物', width: 1352, height: 1920, originalFilename: 'IMG_3751.JPG' },
+    { id: 'page-621-zh', file: 'nobita-no-kekkon-zenya/wedding-page-621-zh.jpg', label: '第621页 · 中文彩色', alt: '第621页 · 中文彩色，大雄回到现在，含泪向静香许诺', width: 1280, height: 1815, originalFilename: 'IMG_3752.JPG' },
+    { id: 'page-621-ja', file: 'nobita-no-kekkon-zenya/wedding-page-621-ja.jpg', label: '第621页 · 日文黑白', alt: '第621页 · 日文黑白，大雄回到现在，含泪向静香许诺', width: 1352, height: 1920, originalFilename: 'IMG_3753.JPG' },
+  ],
+}

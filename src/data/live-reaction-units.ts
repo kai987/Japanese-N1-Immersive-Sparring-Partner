@@ -19,7 +19,8 @@ import { liveDecember10Groups } from './live-reactions-2026-12-10.ts'
 import { liveDecember11Groups } from './live-reactions-2026-12-11.ts'
 import { liveDecember13Groups } from './live-reactions-2026-12-13.ts'
 import { liveDecember14Groups } from './live-reactions-2026-12-14.ts'
-import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
+import { liveDecember23Groups } from './live-reactions-2026-12-23.ts'
+import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
   { id: 'grammar', label: '文法・口语' },
@@ -89,6 +90,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-23', date: '2026-12-23', title: 'ドラえもん「のび太の結婚前夜」',
+    description: '《大雄的结婚前夜》，てんとう虫コミックス第25卷第15话。静香和出木杉排练《白雪公主》，大雄却担心起自己的婚事。结合婚礼日期记错一天、披露宴和前夜祭等线索，练习受害被动、否定推量和警告的说法。日期取自手机笔记「26-12-23」。四张截图中的重复内容已合并，例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveDecember23Groups), groups: liveDecember23Groups,
+    manga: weddingEveManga,
+  },
   {
     id: '2026-12-14', date: '2026-12-14', title: 'ドラえもん「スパイ衛星でさぐれ」',
     description: '2026年12月14日（日本时间）整理的直播条反，截图跨午夜，未推断具体开播时刻。根据13张手机笔记、汉字挑战和漫画截图（IMG_3657、3659、3660、3663、3664、3665、3666、3667、3669、3670、3671、3672、3673），从「私を巻き添えにする」开始；12月13日已有的大雨、小雨、夕立に遭う、何をしようと、何を食べようが、巻き添えを食う不重复建词条。12月10日已有的つまらない・くだらない作为语义复习并入本期「二度と行くもんか」。保留5道汉字挑战的题干及答案，其中離れる・誘う并入相应词汇；其余3题独立收录。根据小夫恶作剧、卫星拍照和原作对白交叉确认「スパイ衛星でさぐれ」（てんとう虫コミックス18巻、藤子・F・不二雄大全集19巻）。新增3张漫画截图中可核实的完整台词及语法分解；未提供完整漫画原图，不建立不完整的漫画画廊。笔记、汉字题、原作对白及原创例句分别保存，不统一标为N1。',

@@ -26,6 +26,18 @@ export function deploymentFixture(change?: (files: Record<string, string>) => vo
   const publishedFiles: Record<string, string> = { ...files, [releaseManifestName]: expectedManifest }
   return { manifest, expectedManifest, files: publishedFiles }
 }
+test('a growing manga library still requires a bounded manifest and an application document', () => {
+  function withCount(count: number) {
+    return deploymentFixture(files => {
+      const extra = count - Object.keys(files).length
+      for (let i = 0; i < extra; i++) files[`assets/page-${i}.jpg`] = 'page'
+    })
+  }
+  assert.equal(Object.keys(withCount(1024).manifest.files).length, 1024)
+  assert.throws(() => withCount(1025), /1025 files, exceeding the limit of 1024/)
+  assert.throws(() => deploymentFixture(files => { delete files['index.html'] }), /missing the application document/)
+})
+
 function scriptedFetch(fixture: ReturnType<typeof deploymentFixture>, override?: (path: string) => Response | undefined) {
   const requested: string[] = []
   const fetchImpl: typeof fetch = async input => {
