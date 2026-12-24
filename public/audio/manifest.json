@@ -12,7 +12,7 @@
   },
   "engineVersion": "1.3.1",
   "modelVersion": "1.0.0",
-  "generatedAt": "2026-12-24T07:45:12.032Z",
+  "generatedAt": "2026-12-24T07:53:08.444Z",
   "lessonDates": [
     "2026-12-22",
     "2026-12-21",
@@ -126,7 +126,7 @@
     "2026-08-31",
     "2026-08-30"
   ],
-  "expectedClips": 14982,
+  "expectedClips": 14986,
   "complete": true,
   "clips": {
     "000508138c45e52f": {
@@ -30183,6 +30183,19 @@
       "sha256": "a6420c5a249d0fba43bc7481162a7b896787905cd0471001e32626f209d71ee2",
       "rms": 0.1495708
     },
+    "27c80df0b08e76e4": {
+      "id": "27c80df0b08e76e4",
+      "text": "再起動を確認した証拠として、起動ログを添える。",
+      "label": "再起動を確認した証拠として、起動ログを添える。",
+      "references": [
+        "lesson/2026-12-24/vocabulary/2026-12-24-v-study-ed03540a/example/0",
+        "lesson/2026-12-24/vocabulary/2026-12-24-v-study-456f8b33/evidence/0"
+      ],
+      "bytes": 48588,
+      "duration": 4.049,
+      "rms": 0.136736,
+      "sha256": "34a4adea8ac4286ec14e3204c988362d6dabca24d9718b824d619bb34fcc930b"
+    },
     "27d14b5821df37a4": {
       "id": "27d14b5821df37a4",
       "text": "めまぐるしい",
@@ -31273,6 +31286,18 @@
       "bytes": 12270,
       "sha256": "0d2174a5909d667b55120ac5be1d5716b8f095e6c09ae14ebb164138c2cd5576",
       "rms": 0.1013056
+    },
+    "2993f0b6e2c0150a": {
+      "id": "2993f0b6e2c0150a",
+      "text": "エラーの内容を見て、テスト設定を適宜調整する。",
+      "label": "エラーの内容を見て、テスト設定を適宜調整する。",
+      "references": [
+        "lesson/2026-12-24/vocabulary/2026-12-24-v-study-3010bc69/example/0"
+      ],
+      "bytes": 48274,
+      "duration": 4.023,
+      "rms": 0.107713,
+      "sha256": "5956872b998af4287ad149611f74d53ae816e3c4da8c43ce1d373c77a1a5a770"
     },
     "29983d325d2e0d5e": {
       "id": "29983d325d2e0d5e",
@@ -144781,6 +144806,18 @@
       "sha256": "ca524e732bf8bbb8c0748b84d0c609f45ef4d00e5052c0d21152c3c04b919e19",
       "rms": 0.1270526
     },
+    "bff40ee64c8175fa": {
+      "id": "bff40ee64c8175fa",
+      "text": "検証前に、サンプルデータをDBへ投入する。",
+      "label": "検証前に、サンプルデータをDBへ投入する。",
+      "references": [
+        "lesson/2026-12-24/vocabulary/2026-12-24-v-study-be04a5e6/example/0"
+      ],
+      "bytes": 44826,
+      "duration": 3.736,
+      "rms": 0.158522,
+      "sha256": "cf603f6f94d13c9f8be42578c12d647ec3a9314c39907b6208d28ce9b8979546"
+    },
     "c006c130eed7340c": {
       "id": "c006c130eed7340c",
       "text": "開発者の想定した操作が成立したからといって、異なる環境で同じように使えるとは限らない。",
@@ -156157,6 +156194,18 @@
       "bytes": 17285,
       "sha256": "87573a58809dc5b1bc630e72b8d23f8fd2ebabc5c8da6c4fa85904892845e1d5",
       "rms": 0.1403435
+    },
+    "cea123b8d63028fc": {
+      "id": "cea123b8d63028fc",
+      "text": "手順を短くして、検証ツールの社内普及を進める。",
+      "label": "手順を短くして、検証ツールの社内普及を進める。",
+      "references": [
+        "lesson/2026-12-24/vocabulary/2026-12-24-v-study-746bab16/example/0"
+      ],
+      "bytes": 51722,
+      "duration": 4.31,
+      "rms": 0.1384,
+      "sha256": "c4babd27aaeaf3d19542036361ff536a375aeecab3e26b79199d4168f5c9e3d8"
     },
     "cea2f073e99421f7": {
       "id": "cea2f073e99421f7",

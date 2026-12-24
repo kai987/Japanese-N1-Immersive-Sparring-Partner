@@ -14,7 +14,7 @@
   "modelVersion": "1.0.0",
   "sharedSource": {
     "repository": "https://github.com/kai987/japan-it-ai-daily",
-    "commit": "8016602524c3b11bd4491aea19d83de1ada5e326"
+    "commit": "b5b9de9950c6b0434995af7db369329f6f59cd4a"
   },
   "providers": {
     "daily": "https://pub-7561025e67be4103ac4bafb331864381.r2.dev/",
@@ -22,10 +22,10 @@
     "jlpt": "https://kai-jlpt-readings.kai987.workers.dev/"
   },
   "summary": {
-    "total": 14982,
-    "reused": 2603,
+    "total": 14986,
+    "reused": 2607,
     "uploads": 12379,
-    "savedBytes": 96968814,
+    "savedBytes": 97162224,
     "uploadBytes": 674485469
   },
   "clips": {
@@ -16297,6 +16297,13 @@
       "bytes": 20734,
       "duration": 1.663
     },
+    "27c80df0b08e76e4": {
+      "provider": "daily",
+      "path": "japanese/2026-12-24/example-04--34a4adea8ac4286ec14e3204c988362d6dabca24d9718b824d619bb34fcc930b.mp3",
+      "bytes": 48588,
+      "duration": 4.049,
+      "sha256": "34a4adea8ac4286ec14e3204c988362d6dabca24d9718b824d619bb34fcc930b"
+    },
     "27d14b5821df37a4": {
       "provider": "r2",
       "path": "morioki-normal/27d14b5821df37a4--ae165d4f754c8c614788488027b9d96827524b837a55eec0edfaa2095200700c.mp3",
@@ -16905,6 +16912,13 @@
       "sha256": "0d2174a5909d667b55120ac5be1d5716b8f095e6c09ae14ebb164138c2cd5576",
       "bytes": 12270,
       "duration": 0.941
+    },
+    "2993f0b6e2c0150a": {
+      "provider": "daily",
+      "path": "japanese/2026-12-24/example-01--5956872b998af4287ad149611f74d53ae816e3c4da8c43ce1d373c77a1a5a770.mp3",
+      "bytes": 48274,
+      "duration": 4.023,
+      "sha256": "5956872b998af4287ad149611f74d53ae816e3c4da8c43ce1d373c77a1a5a770"
     },
     "29983d325d2e0d5e": {
       "provider": "r2",
@@ -78555,6 +78569,13 @@
       "bytes": 52080,
       "duration": 4.263
     },
+    "bff40ee64c8175fa": {
+      "provider": "daily",
+      "path": "japanese/2026-12-24/example-03--cf603f6f94d13c9f8be42578c12d647ec3a9314c39907b6208d28ce9b8979546.mp3",
+      "bytes": 44826,
+      "duration": 3.736,
+      "sha256": "cf603f6f94d13c9f8be42578c12d647ec3a9314c39907b6208d28ce9b8979546"
+    },
     "c006c130eed7340c": {
       "provider": "r2",
       "path": "morioki-normal/c006c130eed7340c--a7fddf0275f15a960c7072519259d4958b55e51a0f5755a998f172c07b35d003.mp3",
@@ -84875,6 +84896,13 @@
       "sha256": "87573a58809dc5b1bc630e72b8d23f8fd2ebabc5c8da6c4fa85904892845e1d5",
       "bytes": 17285,
       "duration": 1.373
+    },
+    "cea123b8d63028fc": {
+      "provider": "daily",
+      "path": "japanese/2026-12-24/example-02--c4babd27aaeaf3d19542036361ff536a375aeecab3e26b79199d4168f5c9e3d8.mp3",
+      "bytes": 51722,
+      "duration": 4.31,
+      "sha256": "c4babd27aaeaf3d19542036361ff536a375aeecab3e26b79199d4168f5c9e3d8"
     },
     "cea2f073e99421f7": {
       "provider": "r2",
@@ -104904,5 +104932,5 @@
       "duration": 2.046
     }
   },
-  "verifiedAt": "2026-12-24T07:45:12.032Z"
+  "verifiedAt": "2026-12-24T07:53:08.444Z"
 }
