@@ -21,6 +21,7 @@ import { liveDecember13Groups } from './live-reactions-2026-12-13.ts'
 import { liveDecember14Groups } from './live-reactions-2026-12-14.ts'
 import { liveDecember23Groups } from './live-reactions-2026-12-23.ts'
 import { liveDecember28Groups } from './live-reactions-2026-12-28.ts'
+import { liveDecember29Groups } from './live-reactions-2026-12-29.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -91,6 +92,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-29', date: '2026-12-29', title: 'ドラえもん「のび太の結婚前夜」静香とパパの会話',
+    description: '续读《大雄的结婚前夜》第619—621页。静香担心自己没有为父母做过什么，爸爸却说，女儿的出生就是第一份礼物。结合父女的对话和大雄最后的承诺，练习「ていく／てくる」、听觉与视觉的「が／に」以及「てみせる」。与12月23日、28日共用漫画。课堂扩展另作辨析，例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveDecember29Groups), groups: liveDecember29Groups,
+    manga: weddingEveManga,
+  },
   {
     id: '2026-12-28', date: '2026-12-28', title: 'ドラえもん「のび太の結婚前夜」続き・N1聴解',
     description: '续读《大雄的结婚前夜》，与12月23日共用漫画。对照第614—618页，练习使役句、假设、推测和情绪表达。另收录「結納」词条和4道听力即答题。听力选项来自截图，第6题保留原标并附语境辨析；其余例句为学习用原创。',
