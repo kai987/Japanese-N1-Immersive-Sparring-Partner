@@ -23,6 +23,8 @@ def check(root,request=None):
     edited='edit-vocabulary' in state['responses']
     if edited:
         stages+=['edit-vocabulary','blind-vocabulary']
+    star_edited='edit-star-v1' in state['responses']
+    if star_edited: stages+=['edit-star-v1','blind-star-v1']
     require([r['stage'] for r in usage['calls'] if r['status']=='complete']==stages and
             all(r['status']=='complete' and r['outputHash']==digest(packed(state['responses'][r['stage']]).encode())
                 for r in usage['calls']),'Missing settled API stage')
@@ -46,7 +48,7 @@ def check(root,request=None):
     items=blind(groups,lesson['immersion'],main)
     require(digest(packed(items).encode())==review['blindSHA256'] and len(items)==review['blindCount'],'Blind input differs')
     solutions=state['responses']['blind-check']['solutions']
-    if edited:
+    if edited or star_edited:
         # Replay exactly the settled inputs. Validate both the rejected and
         # corrected stages without making any inference calls at handoff.
         calls=iter(usage['calls'])
@@ -60,9 +62,14 @@ def check(root,request=None):
         require(next(calls,None) is None and expected=={k:draft[k] for k in expected},
                 'Repaired draft differs from reviewed responses')
         solutions=list(solutions)
-        edits=state['responses']['edit-vocabulary']['edits']
-        for edit,sol in zip(edits,state['responses']['blind-vocabulary']['solutions'],strict=True):
-            solutions[edit['n']-1]=dict(sol,n=edit['n'])
+        if edited:
+            edits=state['responses']['edit-vocabulary']['edits']
+            for edit,sol in zip(edits,state['responses']['blind-vocabulary']['solutions'],strict=True):
+                solutions[edit['n']-1]=dict(sol,n=edit['n'])
+        if star_edited:
+            n=next(i for i,q in enumerate(qs,1) if '★' in q['prompt'])
+            sol,=state['responses']['blind-star-v1']['solutions']
+            solutions[n-1]=dict(sol,n=n)
     for n,(answer,q) in enumerate(zip(solutions,qs+[main],strict=True),1):
         require(answer['n']==n and answer['ambiguous'] is False and answer['answer']==q['answer']
                 and q['optionNotes']==answer['optionNotes'],'Blind answer mismatch')

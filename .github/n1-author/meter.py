@@ -12,7 +12,8 @@ SOL, ASTRA = "gpt-6.2-sol", "gpt-6.3-astra"
 # Ordinary, cache read, 30m write, 12h write, output per million.
 RATES = {SOL: ["2","0.1","2.5","5","10"], ASTRA: ["8","0.4","10","20","40"]}
 STAGES = {"plan-language":(SOL,7200),"immersion-reading":(ASTRA,12500),"grammar-review":(ASTRA,5800),"blind-check":(ASTRA,11800),
-          "edit-vocabulary":(SOL,2800),"blind-vocabulary":(ASTRA,4400)}
+          "edit-vocabulary":(SOL,2800),"blind-vocabulary":(ASTRA,4400),
+          "edit-star-v1":(ASTRA,4800),"blind-star-v1":(ASTRA,4800)}
 
 def require(condition, message):
     if not condition:

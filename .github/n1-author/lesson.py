@@ -1,5 +1,6 @@
 """Prepare a public draft. Never write the canonical source, request or live lesson."""
 import copy
+import itertools
 import random
 import re
 import unicodedata
@@ -123,7 +124,7 @@ ending after a noun. Avoid grammatical giveaways. Plausible alternatives must fa
 Do not reveal the answer in the stem or mention review. Return JSON {edits:[{n,prompt}]}
 in the given order using the supplied item numbers. No explanations or other fields."""
 
-def resolve_vocabulary(qs, vocabulary_count, original, solved, ask):
+def resolve_vocabulary(qs, vocabulary_count, original, solved, ask, *, star_index=None):
     """Only once, edit rejected vocabulary stems and solve those new stems blind."""
     answers=copy.deepcopy(solved['solutions'])
     require(len(answers)==len(qs)==len(original),'Wrong solution count')
@@ -132,6 +133,7 @@ def resolve_vocabulary(qs, vocabulary_count, original, solved, ask):
         require(sol['n']==n and type(sol['ambiguous']) is bool and
                 type(sol['answer']) is int and 0<=sol['answer']<4,'Malformed blind solution')
         if sol['ambiguous'] or sol['answer']!=q['answer']:
+            if n==star_index:continue
             require(n<=vocabulary_count,f'Blind review requires specialist revision at Q{n}')
             rejected.append(dict(n=n,question=q,concern=sol['explanation']))
     if not rejected:
@@ -154,6 +156,80 @@ def resolve_vocabulary(qs, vocabulary_count, original, solved, ask):
         answers[item['n']-1]=dict(sol,n=item['n'])
     # The same explain() gate still requires unambiguous answers for every item.
     return answers
+
+
+EDIT_STAR = """You are a native Japanese JLPT N1 editor. Repair exactly the supplied
+rejected ordering question, keeping its educational grammar construction, meaning,
+register, questionType and Japanese instructions. Keep four fragments and the same
+third-slot answer INDEX in the final displayed options. Repartition movable adverbs,
+connectives and predicates into unambiguous adjacent chunks rather than adding hints.
+If needed revise the whole sentence without changing the tested grammatical construction.
+Inspect ALL 24 possible permutations; only one may form a natural complete sentence
+even under alternate adverb scope or discourse interpretation. Do not accept a second
+meaning merely because it differs from the intended meaning. Do not print the correct
+answer in the prompt. Return JSON {review:{question:{questionType,prompt,options,answer},
+natural,unique,completedSentence,reason,order},permutations:[{order,natural}]}.
+The order arrays use zero-based indexes; include all 24 distinct permutations exactly once.
+No learner-visible technical indexes. Set natural/unique false if unresolved."""
+
+BLIND_STAR = prompts.last + """ Independently evaluate ALL 24 permutations of the four
+fragments, including alternate adverb scope and different natural meanings, without
+assuming intended meaning. Also return a top-level permutations array of 24 objects
+{order,natural}, each order a distinct zero-based permutation; natural is true if the
+completed sentence is ordinary grammatical Japanese in the supplied context, even
+if the meaning differs. If multiple orders work, set ambiguous true. Do not force a
+solution. For the explanation begin with the single full learner-visible order, then
+write the exact completed natural sentence. The permutations are machine-only."""
+
+def one_natural_order(value):
+    require(isinstance(value,list) and len(value)==24,'Need all 24 permutation decisions')
+    orders={}
+    for item in value:
+        require(set(item)=={'order','natural'} and isinstance(item['order'],list) and
+                len(item['order'])==4 and all(type(i) is int for i in item['order']) and
+                sorted(item['order'])==list(range(4)) and type(item['natural']) is bool,
+                'Invalid permutation decision')
+        key=tuple(item['order'])
+        require(key not in orders,'Duplicate permutation decision')
+        orders[key]=item['natural']
+    require(set(orders)==set(itertools.permutations(range(4))),'Missing permutation')
+    accepted=[order for order,valid in orders.items() if valid]
+    require(len(accepted)==1,'Ordering still has competing natural sentences')
+    return list(accepted[0])
+
+def repair_star(qs,rev,vocab_count,original,answers,ask):
+    stars=[(vocab_count+i+1,r) for i,r in enumerate(rev) if r['order']]
+    if not stars:return
+    require(len(stars)==1,'Expected one ordering question')
+    n,row=stars[0]
+    q=qs[n-1]
+    sol=answers[n-1]
+    if not sol['ambiguous'] and sol['answer']==q['answer']:return
+    old=copy.deepcopy(row)
+    intended=q['answer']
+    response=ask('edit-star-v1',packed(dict(review=old,concern=sol['explanation'])),EDIT_STAR)
+    require(set(response)=={'review','permutations'},'Invalid specialist repair')
+    revised=copy.deepcopy(response['review'])
+    require(set(revised)=={'question','natural','unique','completedSentence','reason','order'},'Invalid review shape')
+    replacement=review_grammar([revised],1)[0]
+    require(set(replacement)=={'questionType','prompt','options','answer'} and
+            replacement['questionType']==q['questionType'] and replacement['answer']==intended and
+            (canon(replacement['prompt'])!=canon(q['prompt']) or replacement['options']!=q['options']) and
+            one_natural_order(response['permutations'])==revised['order'],'Invalid or unchanged ordering repair')
+    # The independent solver sees only the corrected learner-facing question.
+    subset=[dict(original[n-1],n=1,prompt=replacement['prompt'],options=replacement['options'])]
+    fresh=ask('blind-star-v1',packed(subset),BLIND_STAR)
+    require(set(fresh)=={'solutions','permutations'} and len(fresh['solutions'])==1 and
+            one_natural_order(fresh['permutations'])==revised['order'],'Independent ordering audit disagreed')
+    answer=fresh['solutions'][0]
+    require(answer['n']==1 and type(answer['answer']) is int and
+            answer['ambiguous'] is False and answer['answer']==intended,
+            'Independent star repair rejected')
+    # Update the shared question object in place; old paid responses remain untouched.
+    q.clear();q.update(replacement)
+    row.clear();row.update(revised,question=q)
+    answers[n-1]=dict(answer,n=n)
+
 
 def author(ctx,ask):
     date=ctx['date']
@@ -186,7 +262,9 @@ def author(ctx,ask):
             row["order"]=[question["options"].index(original_options[i]) for i in old_order]
             require(row["order"][2]==question["answer"],"Star position mismatch")
     solve=ask('blind-check',packed(blind_input),prompts.last)
-    answers=resolve_vocabulary(q+[main],sizes[0],blind_input,solve,ask)
+    star_index=next((sizes[0]+i+1 for i,row in enumerate(rev) if row['order']),None)
+    answers=resolve_vocabulary(q+[main],sizes[0],blind_input,solve,ask,star_index=star_index)
+    repair_star(q+[main],rev,sizes[0],blind_input,answers,ask)
     blind_input=blind(groups,immersion,main)
     explain(q+[main],answers)
     for row in rev:

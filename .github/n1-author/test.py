@@ -112,6 +112,53 @@ class Tests(unittest.TestCase):
             resolve_vocabulary([q],1,items,dict(solutions=[sol]),ask)
         self.assertEqual(resolve_vocabulary([q],1,items,dict(solutions=fixed),None),fixed)
 
+
+    def test_star_repair(self):
+        import itertools
+        from lesson import repair_star, one_natural_order, resolve_vocabulary
+        q=dict(questionType='文の組み立て・星取り',
+               prompt='「彼女は、反論を ＿＿ ＿＿ ★ ＿＿ と述べた。」',
+               options=['初めて','退けずに受け止めた','自分の見方が変わったのだ','からこそ'],answer=0)
+        row=dict(question=q,natural=True,unique=True,completedSentence='彼女は、反論を退けずに受け止めたからこそ初めて自分の見方が変わったのだと述べた。',reason='理由を確認したが別の成立する読みもある。',order=[1,3,0,2])
+        old=copy.deepcopy(row)
+        rejected=dict(n=1,answer=0,ambiguous=True,explanation='初めての係り先が二通り',optionNotes=list('abcd'))
+        items=[dict(n=1,prompt=q['prompt'],options=q['options'],paragraphs=[],instructions='',table=None)]
+        replacement={**q,'options':['初めて自分の見方が','退けずに受け止めた','変わったのだ','からこそ']}
+        corrected=dict(row,question=replacement,reason='係り先を一つの断片として固定した。')
+        permutations=[dict(order=list(o),natural=list(o)==[1,3,0,2]) for o in itertools.permutations(range(4))]
+        specialist=dict(review=corrected,permutations=permutations)
+        solved=dict(solutions=[dict(rejected,ambiguous=False,explanation='②→④→①→③。完成文。')],permutations=permutations)
+        seen=[]
+        def ask(stage,src,task):
+            seen.append(stage)
+            if stage=='edit-star-v1':
+                self.assertEqual(json.loads(src)['review'],old)
+                return specialist
+            self.assertEqual(json.loads(src),[dict(items[0],options=replacement['options'])])
+            self.assertNotIn('answer',json.loads(src)[0])
+            return solved
+        answers=resolve_vocabulary([q],0,items,dict(solutions=[rejected]),ask,star_index=1)
+        repair_star([q],[row],0,items,answers,ask)
+        self.assertEqual(seen,['edit-star-v1','blind-star-v1'])
+        self.assertEqual(q,replacement)
+        self.assertEqual(q,row['question'])
+        self.assertEqual(row['order'],[1,3,0,2])
+        self.assertTrue(rejected['ambiguous'])
+        self.assertEqual(items[0]['options'],old['question']['options'])
+        explain([q],answers)
+        self.assertEqual(one_natural_order(permutations),row['order'])
+        for bad in [permutations[:-1],permutations[:-1]+[permutations[0]],
+                    [dict(p,natural=True) if i==0 else p for i,p in enumerate(permutations)]]:
+            with self.assertRaises(ValueError):one_natural_order(bad)
+        # A disagreement cannot modify any original learner item.
+        q=copy.deepcopy(old['question']);row=dict(old,question=q)
+        answers=[copy.deepcopy(rejected)]
+        def bad_ask(stage,src,task):
+            return specialist if stage=='edit-star-v1' else {**solved,'solutions':[dict(solved['solutions'][0],ambiguous=True)]}
+        with self.assertRaises(ValueError):repair_star([q],[row],0,items,answers,bad_ask)
+        self.assertEqual(q,old['question'])
+        self.assertEqual(answers,[rejected])
+
     def test_public(self):
         with self.assertRaises(ValueError):public({'bad':'test@example.org'})
     def test_calendar(self):
