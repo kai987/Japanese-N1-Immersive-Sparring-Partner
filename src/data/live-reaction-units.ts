@@ -20,6 +20,7 @@ import { liveDecember11Groups } from './live-reactions-2026-12-11.ts'
 import { liveDecember13Groups } from './live-reactions-2026-12-13.ts'
 import { liveDecember14Groups } from './live-reactions-2026-12-14.ts'
 import { liveDecember23Groups } from './live-reactions-2026-12-23.ts'
+import { liveDecember28Groups } from './live-reactions-2026-12-28.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -90,6 +91,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-28', date: '2026-12-28', title: 'ドラえもん「のび太の結婚前夜」続き・N1聴解',
+    description: '续读《大雄的结婚前夜》，与12月23日共用漫画。对照第614—618页，练习使役句、假设、推测和情绪表达。另收录「結納」词条和4道听力即答题。听力选项来自截图，第6题保留原标并附语境辨析；其余例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveDecember28Groups), groups: liveDecember28Groups,
+    manga: weddingEveManga,
+  },
   {
     id: '2026-12-23', date: '2026-12-23', title: 'ドラえもん「のび太の結婚前夜」',
     description: '《大雄的结婚前夜》，てんとう虫コミックス第25卷第15话。静香和出木杉排练《白雪公主》，大雄却担心起自己的婚事。结合婚礼日期记错一天、披露宴和前夜祭等线索，练习受害被动、否定推量和警告的说法。日期取自手机笔记「26-12-23」。四张截图中的重复内容已合并，例句为学习用原创。',
