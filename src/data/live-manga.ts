@@ -320,3 +320,31 @@ export const weddingEveManga: LiveMangaGallery = {
     { id: 'page-621-ja', file: 'nobita-no-kekkon-zenya/wedding-page-621-ja.jpg', label: '第621页 · 日文黑白', alt: '第621页 · 日文黑白，大雄回到现在，含泪向静香许诺', width: 1352, height: 1920, originalFilename: 'IMG_3753.JPG' },
   ],
 }
+
+export const robinsonManga: LiveMangaGallery = {
+  id: 'robinson-crusoe-set',
+  title: 'ロビンソンクルーソーセット',
+  description: '《鲁滨逊漂流装置》共20张原图。中文封面和日文开篇之后，第340—348页按日文版页码排列，每页先看中文彩色版，再看日文黑白版。',
+  pages: [
+    { id: 'cover-zh', file: 'robinson-crusoe-set/robinson-cover-zh.jpg', label: '封面 · 中文彩色', alt: '封面 · 中文彩色，《鲁滨逊漂流装置》，大雄和静香在椰子树下，哆啦A梦从水里探出头', width: 1280, height: 1815, originalFilename: 'IMG_3824.JPG' },
+    { id: 'opening-ja', file: 'robinson-crusoe-set/robinson-opening-ja.jpg', label: '开篇 · 日文黑白', alt: '开篇 · 日文黑白，大雄和静香在打羽毛球，胖虎和小夫也来加入', width: 1352, height: 1920, originalFilename: 'IMG_3825.JPG' },
+    { id: 'page-340-zh', file: 'robinson-crusoe-set/robinson-page-340-zh.jpg', label: '第340页 · 中文彩色', alt: '第340页 · 中文彩色，哆啦A梦拿出木桶，介绍鲁滨逊漂流套装', width: 1280, height: 1815, originalFilename: 'IMG_3826.JPG' },
+    { id: 'page-340-ja', file: 'robinson-crusoe-set/robinson-page-340-ja.jpg', label: '第340页 · 日文黑白', alt: '第340页 · 日文黑白，哆啦A梦拿出木桶，介绍鲁滨逊漂流套装', width: 1352, height: 1920, originalFilename: 'IMG_3827.JPG' },
+    { id: 'page-341-zh', file: 'robinson-crusoe-set/robinson-page-341-zh.jpg', label: '第341页 · 中文彩色', alt: '第341页 · 中文彩色，大雄和静香在公园划船，大雄悄悄按下木桶的按钮', width: 1280, height: 1815, originalFilename: 'IMG_3828.JPG' },
+    { id: 'page-341-ja', file: 'robinson-crusoe-set/robinson-page-341-ja.jpg', label: '第341页 · 日文黑白', alt: '第341页 · 日文黑白，大雄和静香在公园划船，大雄悄悄按下木桶的按钮', width: 1352, height: 1920, originalFilename: 'IMG_3829.JPG' },
+    { id: 'page-342-zh', file: 'robinson-crusoe-set/robinson-page-342-zh.jpg', label: '第342页 · 中文彩色', alt: '第342页 · 中文彩色，浓雾散去，小船漂到了海上，两人望见远处的陆地', width: 1280, height: 1815, originalFilename: 'IMG_3830.JPG' },
+    { id: 'page-342-ja', file: 'robinson-crusoe-set/robinson-page-342-ja.jpg', label: '第342页 · 日文黑白', alt: '第342页 · 日文黑白，浓雾散去，小船漂到了海上，两人望见远处的陆地', width: 1352, height: 1920, originalFilename: 'IMG_3831.JPG' },
+    { id: 'page-343-zh', file: 'robinson-crusoe-set/robinson-page-343-zh.jpg', label: '第343页 · 中文彩色', alt: '第343页 · 中文彩色，两人登上无人岛，大雄决定先盖一间房子', width: 1280, height: 1815, originalFilename: 'IMG_3832.JPG' },
+    { id: 'page-343-ja', file: 'robinson-crusoe-set/robinson-page-343-ja.jpg', label: '第343页 · 日文黑白', alt: '第343页 · 日文黑白，两人登上无人岛，大雄决定先盖一间房子', width: 1352, height: 1920, originalFilename: 'IMG_3833.JPG' },
+    { id: 'page-344-zh', file: 'robinson-crusoe-set/robinson-page-344-zh.jpg', label: '第344页 · 中文彩色', alt: '第344页 · 中文彩色，大雄用喷雾让树干变得轻巧，搭起一间木屋', width: 1280, height: 1815, originalFilename: 'IMG_3834.JPG' },
+    { id: 'page-344-ja', file: 'robinson-crusoe-set/robinson-page-344-ja.jpg', label: '第344页 · 日文黑白', alt: '第344页 · 日文黑白，大雄用喷雾让树干变得轻巧，搭起一间木屋', width: 1352, height: 1920, originalFilename: 'IMG_3835.JPG' },
+    { id: 'page-345-zh', file: 'robinson-crusoe-set/robinson-page-345-zh.jpg', label: '第345页 · 中文彩色', alt: '第345页 · 中文彩色，大雄用树叶做成衣服，雨停后两人出门找食物', width: 1280, height: 1815, originalFilename: 'IMG_3836.JPG' },
+    { id: 'page-345-ja', file: 'robinson-crusoe-set/robinson-page-345-ja.jpg', label: '第345页 · 日文黑白', alt: '第345页 · 日文黑白，大雄用树叶做成衣服，雨停后两人出门找食物', width: 1352, height: 1920, originalFilename: 'IMG_3837.JPG' },
+    { id: 'page-346-zh', file: 'robinson-crusoe-set/robinson-page-346-zh.jpg', label: '第346页 · 中文彩色', alt: '第346页 · 中文彩色，大雄戴上眼镜辨认可食用的果实，又把鱼形鱼糕撒进水里', width: 1280, height: 1815, originalFilename: 'IMG_3838.JPG' },
+    { id: 'page-346-ja', file: 'robinson-crusoe-set/robinson-page-346-ja.jpg', label: '第346页 · 日文黑白', alt: '第346页 · 日文黑白，大雄戴上眼镜辨认可食用的果实，又把鱼形鱼糕撒进水里', width: 1352, height: 1920, originalFilename: 'IMG_3839.JPG' },
+    { id: 'page-347-zh', file: 'robinson-crusoe-set/robinson-page-347-zh.jpg', label: '第347页 · 中文彩色', alt: '第347页 · 中文彩色，两人吃完烤鱼，在海边看夕阳，大雄再次按下木桶的按钮', width: 1280, height: 1815, originalFilename: 'IMG_3840.JPG' },
+    { id: 'page-347-ja', file: 'robinson-crusoe-set/robinson-page-347-ja.jpg', label: '第347页 · 日文黑白', alt: '第347页 · 日文黑白，两人吃完烤鱼，在海边看夕阳，大雄再次按下木桶的按钮', width: 1352, height: 1920, originalFilename: 'IMG_3841.JPG' },
+    { id: 'page-348-zh', file: 'robinson-crusoe-set/robinson-page-348-zh.jpg', label: '第348页 · 中文彩色', alt: '第348页 · 中文彩色，两人平安回到公园，租船人向大雄家收取五小时的超时费', width: 1280, height: 1815, originalFilename: 'IMG_3842.JPG' },
+    { id: 'page-348-ja', file: 'robinson-crusoe-set/robinson-page-348-ja.jpg', label: '第348页 · 日文黑白', alt: '第348页 · 日文黑白，两人平安回到公园，租船人向大雄家收取五小时的超时费', width: 1352, height: 1920, originalFilename: 'IMG_3843.JPG' },
+  ],
+}

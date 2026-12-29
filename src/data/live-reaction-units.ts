@@ -23,7 +23,7 @@ import { liveDecember23Groups } from './live-reactions-2026-12-23.ts'
 import { liveDecember28Groups } from './live-reactions-2026-12-28.ts'
 import { liveDecember29Groups } from './live-reactions-2026-12-29.ts'
 import { liveDecember29RobinsonGroups } from './live-reactions-2026-12-29-robinson.ts'
-import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
+import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, robinsonManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
   { id: 'grammar', label: '文法・口语' },
@@ -97,6 +97,7 @@ export const liveUnits: LiveUnit[] = [
     id: '2026-12-29-robinson', date: '2026-12-29', title: 'ドラえもん「ロビンソンクルーソーセット」',
     description: '下午场《鲁滨逊漂流套装》（てんとう虫コミックス第39卷第18话）。大雄想和静香两个人尽情玩耍，坐上公园里的小船后，浓雾把他们带到了海上。围绕漂流的情节，辨析「二人きり／二人とも」「～出す」「～かける」。三张笔记中的重叠内容已合并，历史、交友等词汇为课堂扩展，例句为学习用原创。',
     countLabel: liveUnitCountLabel(liveDecember29RobinsonGroups), groups: liveDecember29RobinsonGroups,
+    manga: robinsonManga,
   },
   {
     id: '2026-12-29', date: '2026-12-29', title: 'ドラえもん「のび太の結婚前夜」静香とパパの会話',
