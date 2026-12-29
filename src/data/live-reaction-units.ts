@@ -22,6 +22,7 @@ import { liveDecember14Groups } from './live-reactions-2026-12-14.ts'
 import { liveDecember23Groups } from './live-reactions-2026-12-23.ts'
 import { liveDecember28Groups } from './live-reactions-2026-12-28.ts'
 import { liveDecember29Groups } from './live-reactions-2026-12-29.ts'
+import { liveDecember29RobinsonGroups } from './live-reactions-2026-12-29-robinson.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -92,6 +93,11 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-29-robinson', date: '2026-12-29', title: 'ドラえもん「ロビンソンクルーソーセット」',
+    description: '下午场《鲁滨逊漂流套装》（てんとう虫コミックス第39卷第18话）。大雄想和静香两个人尽情玩耍，坐上公园里的小船后，浓雾把他们带到了海上。围绕漂流的情节，辨析「二人きり／二人とも」「～出す」「～かける」。三张笔记中的重叠内容已合并，历史、交友等词汇为课堂扩展，例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveDecember29RobinsonGroups), groups: liveDecember29RobinsonGroups,
+  },
   {
     id: '2026-12-29', date: '2026-12-29', title: 'ドラえもん「のび太の結婚前夜」静香とパパの会話',
     description: '续读《大雄的结婚前夜》第619—621页。静香担心自己没有为父母做过什么，爸爸却说，女儿的出生就是第一份礼物。结合父女的对话和大雄最后的承诺，练习「ていく／てくる」、听觉与视觉的「が／に」以及「てみせる」。与12月23日、28日共用漫画。课堂扩展另作辨析，例句为学习用原创。',
