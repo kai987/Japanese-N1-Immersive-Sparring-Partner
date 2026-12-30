@@ -14,7 +14,7 @@
   "modelVersion": "1.0.0",
   "sharedSource": {
     "repository": "https://github.com/kai987/japan-it-ai-daily",
-    "commit": "093e9a36f71bad0759ec5c7f2282796078c14350"
+    "commit": "156d2b648221c479e901ca8c6120b47565b17f58"
   },
   "providers": {
     "daily": "https://pub-7561025e67be4103ac4bafb331864381.r2.dev/",
@@ -22,10 +22,10 @@
     "jlpt": "https://kai-jlpt-readings.kai987.workers.dev/"
   },
   "summary": {
-    "total": 15857,
-    "reused": 2712,
+    "total": 15866,
+    "reused": 2721,
     "uploads": 13145,
-    "savedBytes": 99810097,
+    "savedBytes": 100141434,
     "uploadBytes": 713519332
   },
   "clips": {
@@ -5292,6 +5292,13 @@
       "sha256": "ae1463bf997781d0e01d4cd8ede028f9d42115723e4127e811300241d8b00e73",
       "bytes": 18539,
       "duration": 1.489
+    },
+    "0b76c5ebbaecd087": {
+      "provider": "daily",
+      "path": "japanese/2026-12-30/example-04--b0a2b265ec42bd724a14fc46623ad7991bcb79fff572215dfd90b006b1758aa2.mp3",
+      "bytes": 50155,
+      "duration": 4.18,
+      "sha256": "b0a2b265ec42bd724a14fc46623ad7991bcb79fff572215dfd90b006b1758aa2"
     },
     "0b77f72a3ff8c4ee": {
       "provider": "r2",
@@ -22506,6 +22513,13 @@
       "bytes": 61753,
       "duration": 5.146
     },
+    "34e8d315570108d1": {
+      "provider": "daily",
+      "path": "japanese/2026-12-30/example-03--40cdbd73049af0474b0166b43fe79f0a2ca46517646749cd91056c38420dcfbf.mp3",
+      "bytes": 47961,
+      "duration": 3.997,
+      "sha256": "40cdbd73049af0474b0166b43fe79f0a2ca46517646749cd91056c38420dcfbf"
+    },
     "34f0b9ee247e5cda": {
       "provider": "r2",
       "path": "morioki-normal/34f0b9ee247e5cda--e21726c769512b9d21f799d50eaac5c0364113c3ae8379cdfa5dfb575c3058c1.mp3",
@@ -23562,6 +23576,13 @@
       "bytes": 14778,
       "duration": 1.173,
       "sha256": "95ad8f622d978bcc5007019595774518bbfdb05a1bce3c188d13674f54847bee"
+    },
+    "37aec22b430da5ef": {
+      "provider": "daily",
+      "path": "japanese/2026-12-30/example-02--151174987b4e791342606e338a08128a8f46a459c6f7bd5109a782af16413103.mp3",
+      "bytes": 61753,
+      "duration": 5.146,
+      "sha256": "151174987b4e791342606e338a08128a8f46a459c6f7bd5109a782af16413103"
     },
     "37b96e83642622df": {
       "provider": "r2",
@@ -36975,6 +36996,13 @@
       "bytes": 42049,
       "duration": 3.439
     },
+    "56a636e87ff8486c": {
+      "provider": "daily",
+      "path": "japanese/2026-08-22/example-12--5dcda36607fe092cacfb9244d035dcab42570d725d19ba729ba2ee5805a009a6.mp3",
+      "bytes": 64888,
+      "duration": 5.407,
+      "sha256": "5dcda36607fe092cacfb9244d035dcab42570d725d19ba729ba2ee5805a009a6"
+    },
     "56a8055f431fc5d3": {
       "provider": "r2",
       "path": "morioki-normal/56a8055f431fc5d3--1cec2f38871e06421b4bc3d79cb49a3343d8d6c5da8ad714ec497282b108a844.mp3",
@@ -38535,6 +38563,13 @@
       "sha256": "1b5626a95111ba2ebbe12f4f3a314beaed9702a2aba90df316e872ada3185994",
       "bytes": 41378,
       "duration": 3.448
+    },
+    "5a3f689a3c65f426": {
+      "provider": "jlpt",
+      "path": "v2/309172850cf32c2b2b23a6ef4f9692ce63153bbcbf006313b196d903c5f3446a/8f1ef907df40baed39f280baba1b038864af9fc5b35e5b3aa7809d80968caa4f--f56f502aa179ed39da2bc8f4ad8a24a6aa0ff0580dfd9c744035ac9a0511e49a.mp3",
+      "bytes": 12852,
+      "duration": 1.071,
+      "sha256": "f56f502aa179ed39da2bc8f4ad8a24a6aa0ff0580dfd9c744035ac9a0511e49a"
     },
     "5a48e9810298c37d": {
       "provider": "daily",
@@ -52977,6 +53012,13 @@
       "bytes": 31391,
       "duration": 2.545
     },
+    "7a35d136760af6aa": {
+      "provider": "jlpt",
+      "path": "v2/4ebaaaee08bdda695eb1c89d99c24492499a0fa601d174e5d34d1b1e56d90f1c/485b57c51f8d4400202ae6ff86d62b90c29869c2ec3cb634014ca30c46d1f444--54e62870b1767aff0e9be88e974f3ad0da8773cb46b68db788f45d40968eb883.mp3",
+      "bytes": 13166,
+      "duration": 1.097,
+      "sha256": "54e62870b1767aff0e9be88e974f3ad0da8773cb46b68db788f45d40968eb883"
+    },
     "7a3f778f527ead2b": {
       "provider": "daily",
       "path": "japanese/2026-12-15/example-04--f14f388404df2296f5a4a7b481e30027c80b4b58631c41a4ba0f83c900cd0389.mp3",
@@ -57114,6 +57156,13 @@
       "bytes": 19793,
       "duration": 1.569
     },
+    "83cbb453d9f08237": {
+      "provider": "daily",
+      "path": "japanese/2026-12-30/example-01--0c2d1f4eda625771b62e4b2e9a08602dc4080fc5fbf359a66505604f0ecd8519.mp3",
+      "bytes": 49528,
+      "duration": 4.127,
+      "sha256": "0c2d1f4eda625771b62e4b2e9a08602dc4080fc5fbf359a66505604f0ecd8519"
+    },
     "83d15ac922d6c315": {
       "provider": "r2",
       "path": "morioki-normal/83d15ac922d6c315--58b9405e81d5b1844c17a790bad99cf0456746f7cb9b82a5a89447a5d30bba68.mp3",
@@ -57771,6 +57820,13 @@
       "sha256": "5493ec358949ae826c708651597a0bf2787a83d9adbd494bfe56b15b59853f6b",
       "bytes": 133896,
       "duration": 11.078
+    },
+    "85406fe335ba237f": {
+      "provider": "jlpt",
+      "path": "v2/e665b5d5884d1bd4adf1f97efb3a93d0fcdf007542c5f036e101772e23526c35/63db573aedbae5a3f79ef3427a02c1dd91f456e4ca7bbe5d825784a948d28aa0--dd389ce7933754f39c76e6f7432098bf73fd8a1f613e5a7b0df82b33177a29b8.mp3",
+      "bytes": 12539,
+      "duration": 1.045,
+      "sha256": "dd389ce7933754f39c76e6f7432098bf73fd8a1f613e5a7b0df82b33177a29b8"
     },
     "854bbb825b8b6ede": {
       "provider": "r2",
@@ -58821,6 +58877,13 @@
       "sha256": "92824857dc7f90083cfb81dbef4f2f28d206079b61bf829d4c9d46db4b97d7b7",
       "bytes": 60858,
       "duration": 4.994
+    },
+    "87f68684f610f330": {
+      "provider": "jlpt",
+      "path": "v2/71c4f395e97dbd3610f7163d2bdbe922696dc93a9147d1b306e0c1d3638c3917/e6e12b25189036ddf62596d42dc831a5ede9a707d6e0cb617db22c27c091ea2d--86ae885fa0e625d4e0e40376c990d1f691ee1020526592854119ddd425dcb9cc.mp3",
+      "bytes": 18495,
+      "duration": 1.541,
+      "sha256": "86ae885fa0e625d4e0e40376c990d1f691ee1020526592854119ddd425dcb9cc"
     },
     "8803014aa9cee9a6": {
       "provider": "r2",
@@ -111029,5 +111092,5 @@
       "duration": 2.046
     }
   },
-  "verifiedAt": "2026-12-29T19:00:04.658Z"
+  "verifiedAt": "2026-12-30T03:16:51.463Z"
 }
