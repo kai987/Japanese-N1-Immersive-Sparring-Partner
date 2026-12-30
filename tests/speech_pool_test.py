@@ -8,12 +8,15 @@ spec.loader.exec_module(pool)
 
 class PoolTests(unittest.TestCase):
     def test_profile_limits(self):
-        for kind in ('it','n1'):
-            self.assertEqual(pool.choose(kind,0,0,0),1)
-            self.assertEqual(pool.choose(kind,1,1600,1600),1)
-            self.assertEqual(pool.choose(kind,80,500,8),1)
-        self.assertEqual(pool.choose('it',13,1147,163),3)
-        self.assertEqual(pool.choose('n1',60,2082,92),3)
+        # Verify the default decision independently of the caller's runtime
+        # serial preference. The production worker must keep AIVIS_SERIAL=1.
+        with patch.dict(os.environ, {'AIVIS_SERIAL': '0'}):
+            for kind in ('it','n1'):
+                self.assertEqual(pool.choose(kind,0,0,0),1)
+                self.assertEqual(pool.choose(kind,1,1600,1600),1)
+                self.assertEqual(pool.choose(kind,80,500,8),1)
+            self.assertEqual(pool.choose('it',13,1147,163),3)
+            self.assertEqual(pool.choose('n1',60,2082,92),3)
         with patch.dict(os.environ,{'AIVIS_SERIAL':'1'}):
             self.assertEqual(pool.choose('it',13,1147,163),1)
             self.assertEqual(pool.choose('n1',60,2082,92),1)
