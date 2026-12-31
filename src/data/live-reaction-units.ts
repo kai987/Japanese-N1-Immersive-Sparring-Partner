@@ -24,6 +24,7 @@ import { liveDecember28Groups } from './live-reactions-2026-12-28.ts'
 import { liveDecember29Groups } from './live-reactions-2026-12-29.ts'
 import { liveDecember29RobinsonGroups } from './live-reactions-2026-12-29-robinson.ts'
 import { liveDecember31Groups } from './live-reactions-2026-12-31.ts'
+import { liveDecember31AfternoonGroups } from './live-reactions-2026-12-31-afternoon.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, robinsonManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -94,6 +95,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-31-afternoon', date: '2026-12-31', title: '【午後】ドラえもん「ロビンソンクルーソーセット」完結編',
+    description: '下午场《鲁滨逊漂流套装》（封面《鲁滨逊漂流装置》）第345—348页。大雄为什么想趁还没露馅就回去？从岛上找食物读到还船，练习「いざとなると」「うちに」和「ボロが出る」。另有考试等课堂扩展。手机笔记原题为「【ライブ条反】26-12-31」，例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveDecember31AfternoonGroups), groups: liveDecember31AfternoonGroups,
+    manga: robinsonManga,
+  },
   {
     id: '2026-12-31', date: '2026-12-31', title: 'ドラえもん「ロビンソンクルーソーセット」続き',
     description: '续读《鲁滨逊漂流套装》（封面《鲁滨逊漂流装置》）第341—345页。从雾中划船到木屋避雨，比较「終わったそうだ」和「潰れそう」，练习转述消息、描述变化和说明移动方向。按12月31日归档，手机笔记原题为「【ライブ条反】26-12-30」。与12月29日下午场共用漫画。词典用例单独注明，其余例句为学习用原创。',
