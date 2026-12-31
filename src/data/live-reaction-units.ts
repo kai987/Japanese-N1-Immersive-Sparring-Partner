@@ -25,6 +25,7 @@ import { liveDecember29Groups } from './live-reactions-2026-12-29.ts'
 import { liveDecember29RobinsonGroups } from './live-reactions-2026-12-29-robinson.ts'
 import { liveDecember31Groups } from './live-reactions-2026-12-31.ts'
 import { liveDecember31AfternoonGroups } from './live-reactions-2026-12-31-afternoon.ts'
+import { liveJanuary1Groups } from './live-reactions-2027-01-01.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, robinsonManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -60,6 +61,10 @@ const legacyCategories: LiveCategory[] = [
   'vocabulary', 'vocabulary', 'vocabulary', 'vocabulary',
 ]
 // Manga titles are display metadata, not speech or progress identities.
+// 01/01: The Dragon Palace clue and パイロット・月日・年を取る・近づけば近づくほど
+// match the opening TV scene. The photo omits the title.
+// https://www.shogakukan.co.jp/books/09140505
+// https://ameblo.jp/kuro-yokoyama/entry-12399603928.html
 // 11/18 basis: 掃除・ポイ捨て・子供のくせに・生意気・腕章を腕にはめる.
 // The title was identified from the notes and plot, and is now confirmed by the
 // supplied Japanese title page in the paired Chinese/Japanese manga gallery.
@@ -95,6 +100,11 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2027-01-01', date: '2027-01-01', title: 'ドラえもん「竜宮城の八日間」',
+    description: '《龙宫城的八天》，てんとう虫コミックス第25卷第13话。宇航员的归来为什么让静香想起了浦岛太郎？结合故事练习「月日が流れる」「近づけば近づくほど」，再辨析「べきだ／はずだ」和「一見／一目」。篇名根据龙宫线索和笔记内容判断，日中例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveJanuary1Groups), groups: liveJanuary1Groups,
+  },
   {
     id: '2026-12-31-afternoon', date: '2026-12-31', title: '【午後】ドラえもん「ロビンソンクルーソーセット」完結編',
     description: '下午场《鲁滨逊漂流套装》（封面《鲁滨逊漂流装置》）第345—348页。大雄为什么想趁还没露馅就回去？从岛上找食物读到还船，练习「いざとなると」「うちに」和「ボロが出る」。另有考试等课堂扩展。手机笔记原题为「【ライブ条反】26-12-31」，例句为学习用原创。',
