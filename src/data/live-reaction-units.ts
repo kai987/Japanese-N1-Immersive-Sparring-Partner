@@ -23,6 +23,7 @@ import { liveDecember23Groups } from './live-reactions-2026-12-23.ts'
 import { liveDecember28Groups } from './live-reactions-2026-12-28.ts'
 import { liveDecember29Groups } from './live-reactions-2026-12-29.ts'
 import { liveDecember29RobinsonGroups } from './live-reactions-2026-12-29-robinson.ts'
+import { liveDecember31Groups } from './live-reactions-2026-12-31.ts'
 import { mujintoManga, osodaManga, otonaWanshoManga, otoshimonoManga, robinsonManga, tanpopoManga, weddingEveManga, yokanManga, type LiveMangaGallery } from './live-manga.ts'
 
 export const liveCategories = [
@@ -93,6 +94,12 @@ const legacyCategories: LiveCategory[] = [
 // 09/30: https://e-comi.shogakukan.co.jp/books/091405040000d0000000
 //        https://dora-world.com/contents/1514
 export const liveUnits: LiveUnit[] = [
+  {
+    id: '2026-12-31', date: '2026-12-31', title: 'ドラえもん「ロビンソンクルーソーセット」続き',
+    description: '续读《鲁滨逊漂流套装》（封面《鲁滨逊漂流装置》）第341—345页。从雾中划船到木屋避雨，比较「終わったそうだ」和「潰れそう」，练习转述消息、描述变化和说明移动方向。按12月31日归档，手机笔记原题为「【ライブ条反】26-12-30」。与12月29日下午场共用漫画。词典用例单独注明，其余例句为学习用原创。',
+    countLabel: liveUnitCountLabel(liveDecember31Groups), groups: liveDecember31Groups,
+    manga: robinsonManga,
+  },
   {
     id: '2026-12-29-robinson', date: '2026-12-29', title: 'ドラえもん「ロビンソンクルーソーセット」',
     description: '下午场《鲁滨逊漂流套装》（てんとう虫コミックス第39卷第18话）。大雄想和静香两个人尽情玩耍，坐上公园里的小船后，浓雾把他们带到了海上。围绕漂流的情节，辨析「二人きり／二人とも」「～出す」「～かける」。三张笔记中的重叠内容已合并，历史、交友等词汇为课堂扩展，例句为学习用原创。',
